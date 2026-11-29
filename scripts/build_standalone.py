@@ -49,10 +49,13 @@ modules.insert(modules.index('west-block-data.js'), 'jinglin-context-data.js')
 modules.insert(modules.index('street-detail.js'), 'jinglin-context.js')
 # street-detail initializes streetStops immediately. Its old-town data and the
 # landmark survey it reads must already exist in the flattened standalone scope.
-street_data_dependencies = ['landmarks/survey.js', 'landmarks/data.js', 'old-town-streets-data.js']
+modules.insert(modules.index('landmarks/survey.js'),'landmarks/extended-survey.js')
+modules.insert(modules.index('landmarks/LandmarkManager.js'),'landmarks/HeritageTemples.js')
+street_data_dependencies = ['landmarks/extended-survey.js','landmarks/survey.js', 'landmarks/data.js', 'old-town-streets-data.js']
 for name in street_data_dependencies:
     modules.remove(name)
 modules[modules.index('street-detail.js'):modules.index('street-detail.js')] = street_data_dependencies
+modules.insert(modules.index('survey-surfaces.js'),'moat-terrain.js')
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable
 # HTML embeds the same modules as data URLs, so file:// needs no CDN or fetch.

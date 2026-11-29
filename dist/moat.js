@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {moatReaches,moatEvidence,moatRoadClear,moatPlantClear,planMoatLandscape} from './moat-data.js';
+import {moatReaches,moatSection,moatEvidence,moatRoadClear,moatPlantClear,planMoatLandscape} from './moat-data.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch} from './vegetation.js';
@@ -39,39 +39,48 @@ export function addMoatLandscape(scene){
     const len=Math.hypot(na[0]+nb[0],na[1]+nb[1]),n=len>.01?[(na[0]+nb[0])/len,(na[1]+nb[1])/len]:nb;
     const miter=Math.min(2,1/Math.max(.1,n[0]*nb[0]+n[1]*nb[1]));return n.map(v=>v*miter);
   });
+  const slopePositions=[],slopeUV=[];
+  function slopeQuad(p,q,r,s){for(const v of [p,q,r,p,r,s]){slopePositions.push(...v);slopeUV.push(v[0]/2,(v[1]+v[2])/2);}}
   let bankSections=0;
   for(let i=0;i<points.length;i++){
     const j=(i+1)%points.length,a=points[i],b=points[j],length=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(length/4),half=widths[i]/2;
     const at=(t,offset)=>[a[0]+(b[0]-a[0])*t+(joins[i][0]*(1-t)+joins[j][0]*t)*offset,a[1]+(b[1]-a[1])*t+(joins[i][1]*(1-t)+joins[j][1]*t)*offset];
     const strip=(lo,hi,t0,t1,color,y,kind)=>surfaces.polygon([at(t0,lo),at(t1,lo),at(t1,hi),at(t0,hi)],color,y,kind);
     // Continuous joined water mesh; both banks use the same mitered path.
-    strip(-half,half,0,1,'#7d9e91',.055,'water');
+    strip(-half,half,0,1,'#779b8b',moatSection.waterLevel,'water');
     for(let k=0;k<steps;k++){
       const t0=k/steps,t1=(k+1)/steps,mid=(t0+t1)/2;
       for(const side of [-1,1]){
-        const p=at(mid,side*(half+.34));
+        const p=at(mid,side*(half+3.5));
         const crossing=!moatRoadClear(...p,1.4)||plan.bridges.some(q=>Math.hypot(q.x-p[0],q.z-p[1])<q.width/2+1.2);
         if(!crossing){
-          const u=at(t0,side*(half+.32)),v=at(t1,side*(half+.32)),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
+          const u=at(t0,side*(half+3.5)),v=at(t1,side*(half+3.5)),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
           bank.box('#727b68',...[(u[0]+v[0])/2,.22,(u[1]+v[1])/2,len+.025,.34,.58,yaw]);
           bank.box('#b1b2a0',(u[0]+v[0])/2,.43,(u[1]+v[1])/2,len+.04,.12,.72,yaw);bankSections++;
-          // Mortar joints and a dark waterline give the channel a readable edge.
+          // Low parapet at the upper path, above the recessed sloping bank.
           bank.box('#59695c',(u[0]+v[0])/2,.09,(u[1]+v[1])/2,len,.06,.61,yaw);
           for(const t of [.2,.55,.9]){const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];furniture.box('#7b8272',q[0],.497,q[1],.022,.012,.7,yaw);}
         }
-        const walk=at(mid,side*(half+2));
-        if(moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+4.4)),.1)){
-          strip(side*(half+.76),side*(half+3.2),t0,t1,'#b6b6a4',.08,'paving');
-          const grass=at(mid,side*(half+5));
-          if(moatPlantClear(...grass,.8))strip(side*(half+3.35),side*(half+6.6),t0,t1,k%3?'#7c8962':'#87926a',.062,'grass');
+        // Waterline, sloping stone revetment and the upper path occupy
+        // different elevations, including below road bridges.
+        const xyz=(t,off,y)=>{const q=at(t,side*(half+off));return [q[0],ground(...q)+y,q[1]];};
+        slopeQuad(xyz(t0,0,moatSection.waterLevel-.22),xyz(t1,0,moatSection.waterLevel-.22),xyz(t1,3.15,-.03),xyz(t0,3.15,-.03));
+        slopeQuad(xyz(t0,3.15,-.03),xyz(t1,3.15,-.03),xyz(t1,3.8,.10),xyz(t0,3.8,.10));
+        const walk=at(mid,side*(half+5));
+        if(moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+7.4)),.1)){
+          strip(side*(half+3.8),side*(half+6.2),t0,t1,'#b6b6a4',.08,'paving');
+          const grass=at(mid,side*(half+8));
+          if(moatPlantClear(...grass,.8))strip(side*(half+6.35),side*(half+9.6),t0,t1,k%3?'#7c8962':'#87926a',.062,'grass');
         }
         if(!crossing&&k%9===3){
           const p=at(mid,side*(half-.2));
-          for(let reed=0;reed<5;reed++)furniture.box(reed%2?'#6f7850':'#93905b',p[0]+Math.sin(reed*2.4)*.22,.26+reed*.027,p[1]+Math.cos(reed*2.4)*.22,.035,.40+reed*.055,.035);
+          for(let reed=0;reed<5;reed++)furniture.box(reed%2?'#6f7850':'#93905b',p[0]+Math.sin(reed*2.4)*.22,moatSection.waterLevel+.26+reed*.027,p[1]+Math.cos(reed*2.4)*.22,.035,.40+reed*.055,.035);
         }
       }
     }
   }
+  const slopeGeo=new T.BufferGeometry();slopeGeo.setAttribute('position',new T.Float32BufferAttribute(slopePositions,3));slopeGeo.setAttribute('uv',new T.Float32BufferAttribute(slopeUV,2));slopeGeo.computeVertexNormals();
+  const slopeMap=moatTexture('stone'),slopeMesh=new T.Mesh(slopeGeo,new T.MeshStandardMaterial({color:'#b4aa8d',map:slopeMap,bumpMap:slopeMap,bumpScale:.035,roughness:.9,side:T.DoubleSide}));slopeMesh.name='护城河下沉石岸坡';slopeMesh.receiveShadow=true;root.add(slopeMesh);
   const lenses=[];
   for(const b of plan.bridges){
     const yaw=-Math.atan2(b.dz,b.dx),nx=-b.dz,nz=b.dx;
@@ -121,7 +130,7 @@ export function addMoatLandscape(scene){
   bank.finish();furniture.finish();trees.finish();foliage.finish();
   const lightMaterial=new T.MeshStandardMaterial({color:'#e8d9b0',emissive:'#ffce83',emissiveIntensity:0}),lightMesh=new T.InstancedMesh(new T.BoxGeometry(.22,.17,.22),lightMaterial,lenses.length),matrix=new T.Matrix4();
   lenses.forEach((p,i)=>{matrix.makeTranslation(...p);lightMesh.setMatrixAt(i,matrix);});lightMesh.name='沿河低位灯';detail.add(lightMesh);
-  root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections};
+  root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections,section:moatSection};
   let released=false;
   return {root,setNight(v){lightMaterial.emissiveIntensity=v?1.6:0;},update(camera){const visible=camera.position.y<(detail.visible?180:150);if(visible===detail.visible)return false;detail.visible=visible;return true;},dispose(){
     if(released)return;released=true;root.removeFromParent();const geometries=new Set(),materials=new Set(),textures=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){materials.add(m);if(m.map)textures.add(m.map);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());root.clear();

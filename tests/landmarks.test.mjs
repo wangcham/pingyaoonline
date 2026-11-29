@@ -28,8 +28,8 @@ test('OSM tower footprint exactly matches the existing map projection',()=>{
   landmarkSurvey.tower.ring.map(p=>geographicToLocal(p)).forEach((p,i)=>p.forEach((v,j)=>assert.ok(Math.abs(v-mapped[i][j])<=.051)));
 });
 test('core monuments lie inside the surveyed city and reserve their parcels',()=>{
-  assert.equal(landmarkRecords.length,5);
-  for(const r of landmarkRecords.filter(r=>r.id!=='wall')) {
+  assert.equal(landmarkRecords.length,9);
+  for(const r of landmarkRecords.filter(r=>r.id!=='wall'&&!r.site?.outside)) {
     assert.ok(pointInRing(...r.position,mapData.wall),r.id);
     assert.ok(isLandmarkParcel(...r.position),r.id);
     assert.ok(r.ring.every(p=>pointInRing(...p,mapData.wall)),r.id+' footprint outside walls');

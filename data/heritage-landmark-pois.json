@@ -1,0 +1,325 @@
+{
+  "date": "2026-11-29",
+  "crs": "GCJ-02",
+  "provider": "Amap v5/place/text",
+  "results": [
+    {
+      "query": "平遥城隍庙",
+      "status": "1",
+      "pois": [
+        {
+          "id": "B016200SCO",
+          "name": "城隍庙",
+          "location": "112.188888,37.202907",
+          "address": "城隍庙街51号",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/5f122bbded7601550000003047610350?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/fe712a6ce80f4bcb9357e3c8/comment/content_service__1774175222087_25533079_1774175224281_46871247.jpg"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e62ef1817d0c4c45bd5aef2d58cdf2eb"
+            }
+          ]
+        },
+        {
+          "id": "B0FFGCW9UU",
+          "name": "平遥古城-城隍庙主殿",
+          "location": "112.188864,37.203026",
+          "address": "城隍庙街51号城隍庙内",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFGCW9UU/comment/1188275C_0E9B_4FA1_9677_2F166054DCDE_L0_001_1440_1080_1742448424252_91961657.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFGCW9UU/comment/143B2F94_0261_4FD5_ADB7_07B58A2AF6D6_L0_001_1440_1080_1742448424253_78340504.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFGCW9UU/comment/content_media_external_file_1000002524_ss__1749650741456_68952411.jpg"
+            }
+          ]
+        },
+        {
+          "id": "B0FFM0Z2MU",
+          "name": "平遥城隍庙财神庙",
+          "location": "112.189804,37.202998",
+          "address": "古城街道城隍庙街51号平遥古城城隍庙",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFM0Z2MU/comment/content_media_external_file_85710_ss__1768519588151_25042685.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFM0Z2MU/comment/content_media_external_file_85720_ss__1768519588079_20555446.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFM0Z2MU/comment/content_media_external_file_85714_ss__1768519588108_99380026.jpg"
+            }
+          ]
+        },
+        {
+          "id": "B0H2TCPPYL",
+          "name": "城隍庙停车点",
+          "location": "112.182494,37.193987",
+          "address": "康宁路与昌源西街交叉口东80米",
+          "photos": null
+        }
+      ]
+    },
+    {
+      "query": "平遥清虚观",
+      "status": "1",
+      "pois": [
+        {
+          "id": "B016200SZ6",
+          "name": "平遥古城-清虚观",
+          "location": "112.190865,37.206582",
+          "address": "东大街109号",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/7658e0ea9aa05dae0000002359004214?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/eefe875794dd6f2b0000002971668870?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/484baa14828992ca0000002464436512?type=pic"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG1PWKY",
+          "name": "清虚观第一室",
+          "location": "112.190563,37.207021",
+          "address": "古城东大街109号清虚观内",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/499ba19ee6c5e0e90000002802646563?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/3255dde7978090e60000002802690246?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/bec621bc257981250000002802646562?type=pic"
+            }
+          ]
+        },
+        {
+          "id": "B0FFHFKLL6",
+          "name": "平遥古城-清虚仙迹",
+          "location": "112.190790,37.206605",
+          "address": "东大街109号平遥古城-清虚观",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/96dcf56cff06183f0000002802566562?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/44a94c170269b68b0000002802548767?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/b73b14d0949d28b00000002802604212?type=pic"
+            }
+          ]
+        },
+        {
+          "id": "B0L1R9D2SW",
+          "name": "清虚观碑亭",
+          "location": "112.190685,37.207071",
+          "address": "古城东大街109号清虚观内",
+          "photos": null
+        }
+      ]
+    },
+    {
+      "query": "平遥双林寺",
+      "status": "1",
+      "pois": [
+        {
+          "id": "B016200M7A",
+          "name": "双林寺",
+          "location": "112.131544,37.171457",
+          "address": "双林正街28号",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/4203bfc12b6281a40be3283f39ca6c19"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/3c08b251586d451ba93611087b475351"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c4d8272c2ef69a7707c27f48cf7ffdcd"
+            }
+          ]
+        },
+        {
+          "id": "B0FFH5SL8W",
+          "name": "双林寺停车场",
+          "location": "112.130972,37.171568",
+          "address": "双林正街28号双林寺内(西侧)",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/a1acba1bf6e012bf0000007131668363?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/04f4eab47394718f8f20acd9d7e02bbf"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/33d2436384c474c1c5580a350db1a93b"
+            }
+          ]
+        },
+        {
+          "id": "B01620MVLF",
+          "name": "双林寺售票处",
+          "location": "112.131327,37.170566",
+          "address": "双林正街28双林寺附近",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/68d2f7b59f874ec3a6266f575f0da602"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B01620MVLF/comment/cd002293a2e4c063c70aa100eb0840bd_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B01620MVLF/comment/content_media_external_file_4307_ss__1750002178917_73325158.jpg"
+            }
+          ]
+        },
+        {
+          "id": "B01620NNYZ",
+          "name": "双林寺彩塑艺术馆",
+          "location": "112.131473,37.170805",
+          "address": "中都乡桥头村双林正街28号",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/aa94f67094e20a730000002639202343?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B01620NNYZ/comment/1c2212ac70e32654e4b7565e45eb2564_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/fd34be37321f017db202b5eeb225661f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "query": "平遥镇国寺",
+      "status": "1",
+      "pois": [
+        {
+          "id": "B016200M9Q",
+          "name": "镇国寺",
+          "location": "112.276749,37.285973",
+          "address": "郝洞村",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/dc3cd59f3bdebb92e810802eba95d567"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a43f0da32c5640dd8f78b5de3b751466"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/09834c0cd29bcbd70bfdb06bb21fc4f1"
+            }
+          ]
+        },
+        {
+          "id": "B0H2TUP8KA",
+          "name": "镇国寺停车场",
+          "location": "112.276483,37.285971",
+          "address": "郝洞村镇国寺",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/8f611f83dec767df24deb97709fa979e"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/f1f5c22c029e241b0000008081480442?type=pic"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/1987089190d474970000006684148629?type=pic"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG7Q2UB",
+          "name": "镇国寺售票处",
+          "location": "112.276903,37.285853",
+          "address": "073乡道与411县道交叉口东北480米",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFG7Q2UB/comment/content_media_external_file_117961_ss__1757926160565_48687415.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFG7Q2UB/comment/73937FF4_6D5F_4C7B_A96A_DDE1A186FA0E_L0_001_1080_784_1734599773864_91185537.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFG7Q2UB/comment/5B390FB6_B1EF_47A9_BD70_122ED8BD2D7D_L0_001_2000_150_1771338535580_63618257.jpg"
+            }
+          ]
+        },
+        {
+          "id": "B016200M7A",
+          "name": "双林寺",
+          "location": "112.131544,37.171457",
+          "address": "双林正街28号",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/4203bfc12b6281a40be3283f39ca6c19"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/3c08b251586d451ba93611087b475351"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c4d8272c2ef69a7707c27f48cf7ffdcd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

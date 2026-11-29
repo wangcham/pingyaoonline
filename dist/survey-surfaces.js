@@ -3,7 +3,7 @@ import {westGroundHeight} from './west-terrain.js';
 
 // One draw per surface family, world-space UVs and opaque textures. Thousands
 // of small polygons do not become thousands of meshes or transparent layers.
-export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:customTileScale=null,textureFactory=null}={}){
+export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:customTileScale=null,textureFactory=null,maxEdge=0,refineNear=null,detailEdge=2}={}){
   const buffers=new Map(),materials=[],surfaceColor=new T.Color();
   function polygon(ring,color,y=.02,kind='ground',holes=[]){
     if(ring.length<3)return;
@@ -19,6 +19,17 @@ export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:cus
       for(const h of inner)if(T.ShapeUtils.isClockWise(h))h.reverse();
       indices=T.ShapeUtils.triangulateShape(contour,inner).flat();
       vertices=[...contour,...inner.flat()].map(p=>[p.x,-p.y]);
+    }
+    if(maxEdge){
+      const refined=[],triangles=[];
+      function refine(a,b,c,depth=0){
+        const lengths=[[a,b,c],[b,c,a],[c,a,b]].map(v=>({v,l:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])})).sort((a,b)=>b.l-a.l);
+        const limit=refineNear&&refineNear((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3)?detailEdge:maxEdge;
+        if(lengths[0].l>limit&&depth<24){const [p,q,r]=lengths[0].v,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];refine(p,m,r,depth+1);refine(m,q,r,depth+1);}
+        else{const base=refined.length;refined.push(a,b,c);triangles.push(base,base+1,base+2);}
+      }
+      for(let i=0;i<indices.length;i+=3)refine(vertices[indices[i]],vertices[indices[i+1]],vertices[indices[i+2]]);
+      vertices=refined;indices=triangles;
     }
     if(!buffers.has(kind))buffers.set(kind,{positions:[],colors:[],uv:[],indices:[]});
     const b=buffers.get(kind),base=b.positions.length/3,c=surfaceColor.set(color);

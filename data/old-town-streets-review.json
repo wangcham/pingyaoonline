@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-29",
+  "towerLettering": false,
+  "people": 0,
+  "frontages": 3573,
+  "remainingCourtyards": 824,
+  "southStreetFrontages": 132,
+  "scope": "古城内宽度不小于4米的地图街道，地标、已有建筑与绿地避让",
+  "accuracy": "铺面分户、业态、色彩为风格化示意",
+  "streetGeometry": {
+    "meshes": 1394,
+    "instancedTriangles": 17925864,
+    "textures": 10,
+    "distanceCulling": true,
+    "gpuBenchmark": false
+  },
+  "checks": [
+    "30 unit tests",
+    "syntax",
+    "standalone boot",
+    "road clearance",
+    "shop approach",
+    "landmark geometry",
+    "LOD",
+    "night lighting",
+    "resource disposal"
+  ],
+  "browserChecks": [
+    "市楼去字",
+    "西大街",
+    "北大街",
+    "海子街",
+    "夜景"
+  ],
+  "screenshots": [
+    "old-town-west-street.jpg",
+    "old-town-haizi-street.jpg"
+  ]
+}

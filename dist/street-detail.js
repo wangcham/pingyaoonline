@@ -6,6 +6,7 @@ import {stationDetailStops} from './gucheng-station-data.js';
 import {addJinglinContext} from './jinglin-context.js';
 import {isWestNeighbourhood} from './west-neighbourhood-data.js';
 import {oldTownDetailStops} from './old-town-streets-data.js';
+import {heritageStops} from './landmarks/data.js';
 import {southCityStops} from './south-city-survey.js';
 import * as T from 'three';
 import {westSiteStops,isWestSiteParcel} from './west-sites-data.js';
@@ -26,6 +27,7 @@ import {addShuncheng, isShunchengParcel, shunchengStops} from './shuncheng.js';
 import {makeGrid, createRingQuery,pointInRing, projectOnSegment, segments} from './geography.js';
 
 export const streetStops = [
+  ...heritageStops,
   ...stationDetailStops,
   ...ringCommerceStops,
   ...waterfrontStops,

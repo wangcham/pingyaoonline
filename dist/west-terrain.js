@@ -1,3 +1,4 @@
+import {moatGroundOffset,isMoatCorridor} from './moat-data.js';
 import * as T from 'three';
 import {mapData} from './map-data.js';
 import {segments, sample,projectOnSegment} from './geography.js';
@@ -139,7 +140,7 @@ export function addWestRoadSurface(scene) {
   const tints=schoolGroundTints.map(tint=>({...tint,color:new T.Color(tint.color)}));
   for(let i=0;i<terrain.count;i++) {
     const x=terrain.getX(i),z=terrain.getZ(i);
-    terrain.setY(i,westGroundHeight(x,z)-.075);
+    terrain.setY(i,westGroundHeight(x,z)+moatGroundOffset(x,z)-.16);
     terrainUV.setXY(i,x/4,z/4);
     color.copy(originalColor).lerp(cityColor,smooth(242,285,z));
     for(const {center:[cx,cz],radius,color:tint} of tints){
@@ -149,7 +150,9 @@ export function addWestRoadSurface(scene) {
     color.toArray(groundColors,i*3);
   }
   ground.setAttribute('color',new T.BufferAttribute(groundColors,3));
-  ground.computeVertexNormals();
+  const kept=[];
+  for(let i=0;i<ground.index.count;i+=3){const ids=[0,1,2].map(j=>ground.index.getX(i+j)),x=ids.reduce((n,j)=>n+terrain.getX(j)/3,0),z=ids.reduce((n,j)=>n+terrain.getZ(j)/3,0);if(!isMoatCorridor(x,z,4))kept.push(...ids);}
+  ground.setIndex(kept);ground.computeVertexNormals();
   const terrainMesh=new T.Mesh(ground,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
   terrainMesh.receiveShadow=true;
   scene.add(terrainMesh);

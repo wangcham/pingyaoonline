@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-29",
+  "scope": ["东大街", "北大街", "罗哲文路", "王景慧街"],
+  "people": 0,
+  "result": {
+    "eastStreetFrontages": 97,
+    "northStreetFrontages": 97,
+    "courtyardEntrances": 34,
+    "details": ["街道独立的砖木配色", "低层铺房和两层门面高差", "院门、可通行入口与内部小院", "折叠木门板、石座、菱形梁枋装饰及窗下栏杆", "城外玻璃店面、卷帘、雨棚与不同商品陈列", "检查道路和相邻建筑避让后铺设的门前场地", "少量花盆与座椅", "夜间灯笼、招牌和橱窗照明"]
+  },
+  "references": [
+    {"url": "https://you.ctrip.com/travels/pingyao365/4116115.html", "use": "查看东大街章节镖局院落及清虚观照片，参考木窗、砖墙、台阶、瓦顶和院门细节；院落照片未当作整条街的逐户立面测绘。"},
+    {"url": "https://www.sohu.com/a/807835334_121106854", "use": "晋中日报2024-09-10报道提及北大街旅拍店；仅作布艺、客栈等街区业态背景，不复刻人物、肖像或人形模特。"},
+    {"url": "https://www.thepaper.cn/newsDetail_forward_1921324", "use": "核对东侧罗哲文路、北侧王景慧街的路名关系。"},
+    {"url": "https://www.openstreetmap.org/copyright", "use": "沿用项目中的道路和建筑轮廓，未更改道路走向或拓宽街道。"}
+  ],
+  "accuracy": "门面高度、院门比例、分户和陈列为照片参考的风格化近似；城外未获得逐户清晰实景，保留已有建筑尺度，门头为业态示意，不代表真实店名或营业状态。没有新增人物、人形模特或照片人物贴图。",
+  "checks": ["城内门面与原院落互不重叠", "院门至内部小院的射线通行检查", "陈列、花盆和铺装避让公共道路", "远近显示、昼夜材质及资源释放", "30项单元测试", "单文件启动和新增街景搜索入口", "四条街道浏览器预览无控制台错误"],
+  "screenshots": ["east-street-refined.jpg", "north-street-refined.jpg", "east-ring-refined.jpg", "north-ring-refined.jpg"]
+}

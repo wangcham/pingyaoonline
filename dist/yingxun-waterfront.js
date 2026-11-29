@@ -7,6 +7,8 @@ import {westGroundHeight} from './west-terrain.js';
 import {moatTexture} from './moat.js';
 
 export const waterfrontStops=[
+ {name:'迎薰公园 · 音乐喷泉广场',keywords:'迎薰公园 喷泉 音乐喷泉 步道 绿化',address:'东侧圆形广场 · 喷水布局和效果近似',eye:[304,3,803],target:[304,3,758]},
+ {name:'迎薰公园 · 园路与绿化全景',keywords:'迎薰公园 全景 绿化 步道',address:'卫星图及航拍参考 · 园林细部近似',eye:[420,160,1040],target:[80,0,800]},
  {name:'人工湖 · 临水步道',keywords:'人工湖 迎薰公园 湖岸 水边 南门',address:'迎薰公园西侧水景 · 水岸细节参考公开航拍近似复原',eye:[-266,4.2,777],target:[-232,1,744]},
  {name:'人工湖 · 东侧水景',keywords:'人工湖 东湖 水景 迎薰公园 石岸',address:'迎薰公园东侧水景',eye:[155,9,797],target:[112,0,753]},
  {name:'小南门桥 · 护城河',keywords:'小南门桥 康宁路 桥 护城河',address:'康宁路跨护城河 · 桥位来自道路交点，石栏造型为照片参考近似',eye:[-579,3.8,907],target:[-597,1.1,891]},

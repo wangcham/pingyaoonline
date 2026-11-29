@@ -24,7 +24,7 @@ for(const [i,p] of layout.roofs.entries()){
   assert.ok(!westLinkOpenGround.some(g=>westLinkRingsIntersect(p.ring,g.ring)),p.id+' field/yard');
   assert.ok(!layout.roofs.slice(i+1).some(q=>westLinkRingsIntersect(p.ring,q.ring)),p.id+' duplicate footprint');
 }
-const planting=planYingxunPlanting();assert.ok(planting.trees.length>650&&planting.trees.length<1000);
+const planting=planYingxunPlanting();assert.ok(planting.trees.length>1100&&planting.trees.length<1500);
 assert.ok(planting.trees.filter(p=>p.x< -650&&p.z>850).length>100,'continuous green belt must reach the southwest corner');
 for(const tree of planting.trees){
   assert.ok(canPlantYingxun(tree.x,tree.z,3.2));
@@ -46,7 +46,7 @@ let draws=0,triangles=0;scene.traverse(o=>{
   assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));
   if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));
   triangles+=(g.index?.count??g.attributes.position.count)/3*(o.count??1);
-});assert.ok(draws<=20&&triangles<2500000,`${draws} draws / ${triangles} triangles`);
+});assert.ok(draws<=40&&triangles<4500000,`${draws} draws / ${triangles} triangles`);
 // New park vegetation / furniture must not obstruct the actual south-gate approach.
 for(const x of [-76,-71.5,-67])for(const y of [1,2.5,4]){
   const ray=new T.Raycaster(new T.Vector3(x,y,720),new T.Vector3(0,0,-1),0,55);

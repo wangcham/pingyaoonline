@@ -1,3 +1,5 @@
+import {addMoatTerrain,moatTerrainGroundHeight} from './moat-terrain.js';
+import {createSurveySurfaces} from './survey-surfaces.js';
 import {schoolSites,isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
 import {addSchoolSite} from './school-sites.js';
 import {isWestNeighbourhood,westNeighbourIntersects,westNeighbourBlocks} from './west-neighbourhood-data.js';
@@ -78,8 +80,8 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   }
   const box = (color, ...args) => part('box', color, ...args);
 
-  const brick = ['#777c78','#878980','#727874','#929187','#80867e'];
-  const tiles = ['#444b49','#565956','#61605a','#4c4e4e','#6a6960'];
+  const brick = ['#b7a88d','#c4b393','#a6ae99','#c9b99c','#b1b29c'];
+  const tiles = ['#64716b','#737a6c','#7c796b','#68786e','#84816c'];
   const pick = values => values[Math.floor(random() * values.length)];
   function building(x,z,w,d,h,angle=0,formal=false,base=0) {
     const body = formal ? '#943e2e' : pick(brick);
@@ -93,7 +95,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
       const front = d/2+.015;
       const dx = local*Math.cos(angle)+front*Math.sin(angle);
       const dz = front*Math.cos(angle)-local*Math.sin(angle);
-      box(formal?'#d89754':'#554337',x+dx,base+h*.48,z+dz,w*.12,h*.58,.09,angle);
+      box(formal?'#d89754':'#8e513b',x+dx,base+h*.48,z+dz,w*.12,h*.58,.09,angle);
     }
   }
 
@@ -118,7 +120,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const {wall, gates} = locateGates(mapData);
   const [west, north, east, south] = mapData.bounds;
   const withinMap = (x, z) => x > west && x < east && z > north && z < south;
-  box('#aaa388',0,-1.1,0,15000,2,15000);
+  addMoatTerrain(scene);
 
   function surface(ring, color, elevation, height = 0) {
     const shape = new T.Shape(ring.map(([x,z]) => new T.Vector2(x,-z)));
@@ -140,7 +142,8 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   surface(mapData.wall.slice(0,-1),createPavingMaterial('yard'),-.04);
   for (const [kind, ring] of mapData.areas) {
     if(kind==='water'&&yingxunPonds.includes(ring))continue;
-    surface(ring,kind==='park'?'#829468':'#5f9294',.025);
+    if(kind==='park'&&ring.some(p=>isMoatCorridor(...p,6))){const land=createSurveySurfaces(scene,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)});land.polygon(ring,'#829468',.025);land.finish();}
+    else surface(ring,kind==='park'?'#829468':'#5f9294',.025);
   }
   for (const [name,height,ring,metadata] of mapData.buildings) {
     if (name==='又见平遥剧场'||name==='又见平遥'||oldTownDetailIntersects(ring)) continue;
@@ -328,7 +331,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   await checkpoint('正在准备七号巷院落…');
   const qixiangBlock=addQixiangBlock(scene);
   await checkpoint('正在准备古城与公园…');
-  addYingxunGreenery(scene);
+  const yingxunPark=addYingxunGreenery(scene);
   const waterfront=addYingxunWaterfront(scene);
   const moatLandscape=addMoatLandscape(scene);
   const ringCommerce=addRingCommerce(scene,[...commerceBuildings,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])]);
@@ -337,5 +340,5 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   for(const g of regionalCity.groups)g.config.retailFrontages=ringCommerce.root.userData.shops;
   addOldTownCourtyards(scene,ancientPlots);
   const oldTownStreets=addOldTownStreetDetails(scene);
-  return {lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
+  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
 }

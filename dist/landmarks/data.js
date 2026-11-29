@@ -1,4 +1,5 @@
 import {landmarkSurvey} from './survey.js';
+import {additionalHeritageSurvey} from './extended-survey.js';
 import {geographicToLocal, localToGeographic} from './coordinates.js';
 import {pointInRing, segments, projectOnSegment} from '../geography.js';
 
@@ -37,7 +38,22 @@ export const landmarkRecords=[
   {id:'temple',name:'平遥文庙',coordinate:localToGeographic(templeFrame.center),rotation:.188,height:17,ring:templeFrame.ring,
     description:'古城东南部的文庙，以棂星门、泮池、大成门、五开间大成殿及后部院落表现南北中轴。大成殿采用单檐歇山屋面和深出檐。',
     accuracy:'地块：OSM 文保边界；殿宇位置、屋面及院落间距：近似',sources:[landmarkSurvey.temple.osm,'https://zh.wikipedia.org/wiki/平遥文庙',heritageReference],view:[85,150,240]},
+  ...additionalHeritageSurvey.map(site=>({id:site.id,name:site.name,coordinate:localToGeographic(site.center),rotation:site.angle,height:17,ring:site.ring,site,
+    description:({chenghuang:'三进院落、戏楼、献殿、城隍殿及侧院，表现琉璃檐口、匾额和院内绿化。',qingxu:'东大街北侧的清虚观，表现木牌坊、龙虎殿、三清殿和后部楼阁。',shuanglin:'城外双林寺：围墙、三进院落与主要殿堂，补充入口及树木。此版不含殿内彩塑。',zhenguo:'城外镇国寺：天王殿、万佛殿与三佛楼院落，突出深出檐、木构斗拱及古树。此版不含殿内彩塑。'})[site.id],
+    accuracy:'定位：高德 POI 校核；地块：公开卫星图人工描绘；殿宇、设施和高度：近似',
+    sources:['https://www.amap.com/place/'+site.poi,'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',site.outside?'https://whc.unesco.org/en/list/812/':'https://www.aab.gov.hk/filemanager/aab/common/122meeting/AAB_43_2005-06_en.pdf'],view:[site.w*.8,65,site.d*.85]})),
 ].map(record=>({...record,crs:'WGS84',scale:1,approximate:true,position:geographicToLocal(record.coordinate)}));
+
+export function heritageWorld(record,u,y,v){return [record.position[0]+u*Math.cos(record.rotation)+v*Math.sin(record.rotation),y,record.position[1]-u*Math.sin(record.rotation)+v*Math.cos(record.rotation)];}
+export const heritageStops=landmarkRecords.filter(r=>r.id!=='wall').flatMap(r=>{
+  const d=r.site?.d??({tower:11,rishengchang:66,yamen:203,temple:221})[r.id];
+  const north=r.id==='rishengchang',sign=north?-1:1;
+  const alias=r.id==='rishengchang'?' 日升昌 票号':r.id==='temple'?' 孔庙 大成殿':'';
+  const axis=r.id==='shuanglin'?-10:north?-3:0;
+  const front={name:r.name+' · 地标近景',keywords:r.name+alias+' 地标 古建 精修 院落',address:r.id==='tower'?'通街入口与木构细节':'入口、匾额与木构细节 · 按资料近似',eye:heritageWorld(r,north?-7:axis,r.id==='tower'?2.1:3,sign*(d/2+(north?9:15))),target:heritageWorld(r,axis,r.id==='tower'?9:5,sign*d*.3)};
+  const court={name:r.name+' · 院落全景',keywords:r.name+alias+' 地标 俯瞰 全景',address:'院落布局与屋顶 · 未实测部分为近似',eye:heritageWorld(r,-(r.site?.w??50)*.8,r.id==='tower'?32:85,sign*d*.7),target:heritageWorld(r,0,2,0)};
+  return [front,court];
+});
 
 export function isLandmarkParcel(x,z,radius=0) {
   return landmarkRecords.some(({ring})=>ring && (pointInRing(x,z,ring)||segments([...ring,ring[0]]).some(edge=>projectOnSegment([x,z],edge).distance<radius+1.5)));

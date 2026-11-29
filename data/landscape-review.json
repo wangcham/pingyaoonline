@@ -1,0 +1,32 @@
+{
+  "reviewed": "2026-11-29",
+  "scope": "古城铺装、城墙接缝及城楼、下沉护城河、迎薰公园绿化步道和喷泉",
+  "sources": [
+    {"url": "https://sx.cri.cn/n/20250716/32881a84-39e4-d0dd-3a00-8850b142f8e4.html", "publisher": "山西日报，经国际在线转载", "published": "2025-07-16", "observed": "迎薰公园夏季航拍；图注明确提及音乐喷泉广场、健身步道。参考密集树冠、园路与水景的关系。"},
+    {"url": "https://sx.ifeng.com/c/8e2YgRgCnXZ", "publisher": "山西日报，经凤凰网转载", "published": "2024-10-28", "observed": "公园秋季航拍；参考树木色差、弯曲园路、浅灰褐至土黄色城墙及河岸层次。"},
+    {"url": "https://xinwen.bjd.com.cn/content/s6837ced1e4b0ec1c3d97b20f.html", "published": "2025-05-29", "observed": "城墙与护城河照片；参考风化砖色、倾斜石岸和高于水面的步道。"},
+    {"url": "https://stat.ameba.jp/user_images/20260220/23/sisiza1949-2/f5/f6/j/o0640047515753102201.jpg", "observed": "城楼照片；参考三层密叠屋檐、深色木构、灰绿瓦顶与楼身比例。"},
+    {"url": "https://stat.ameba.jp/user_images/20260220/23/sisiza1949-2/49/f3/j/o0640048715753102447.jpg", "observed": "街道照片；参考较明亮的暖灰石板和细砖缝。"},
+    {"url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer", "zoom": 17, "tileOrigin": [106375,50921], "tileGrid": [8,8], "imageryDate": null, "observed": "卫星影像核对城墙、瓮城、门洞方向及公园东侧圆形广场；与既有 OSM 和高德人工判读轮廓结合。"}
+  ],
+  "implementation": {
+    "paving": "暖浅灰石板、细灰缝、轻微颗粒与色差",
+    "wall": "暖土黄灰褐砖色、低处风化、连续斜墙及共享接缝顶点；门洞使用局部有向范围裁切，避免原先宽裁切误删瓮城墙段",
+    "gatehouses": "六座主门城楼采用三层密叠檐口、木栏与斗拱；瓮城外门采用低矮砖拱",
+    "moat": {"waterLevelBelowGroundMetres": 2.35, "bedBelowGroundMetres": 3.25, "estimated": true, "details": "地面实际下切、斜砌石岸、上层步道、加长跨河桥面；行走高度随地形变化并保留桥面高度"},
+    "park": {"trees": 1213, "pathSegments": 2008, "flowerBeds": 468, "fountainNozzles": 49, "fountainCenterLocal": [304.07755,758.53955], "people": 0, "details": "成片乔木与垂柳轮廓、园路描边、灌木花带、座椅、圆形铺装和动态喷水"}
+  },
+  "limits": [
+    "非实测 DEM；河床深度、岸坡和建筑尺寸按照片近似。",
+    "喷头数量、喷水节奏和园林细部为表现性建模，不是工程或现状设施清单。",
+    "城门方向结合既有地图推定，未测绘逐块砖石。",
+    "参考照片和卫星瓦片没有嵌入应用资源。"
+  ],
+  "checks": {
+    "wallWalkwaySamples": 814,
+    "openPortals": 12,
+    "recessedChannelSamples": 14,
+    "browser": "实际浏览器查看浅色石板、城墙城楼、下沉河岸、绿化全景、喷泉日夜景；当前预览无控制台错误。",
+    "screenshots": ["landscape-paving.jpg", "landscape-wall-moat.jpg", "landscape-park.jpg", "landscape-fountain.jpg"]
+  }
+}

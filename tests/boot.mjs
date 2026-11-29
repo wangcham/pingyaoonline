@@ -27,6 +27,7 @@ testRenderer.frame(performance.now()+1);
 assert.ok(testRenderer.scene.getObjectByName('古城四面护城河与河岸绿化'),'moat module must be present in both module and standalone boots');
 assert.ok(testRenderer.scene.getObjectByName('城外主干道沿街店面').userData.shops.length>900);
 assert.ok(testRenderer.scene.getObjectByName('小南门石桥'));
+assert.ok(testRenderer.scene.getObjectByName('护城河下切地形与县城地面'));
 assert.ok(testRenderer.scene.getObjectByName('人工湖石岸与亲水步道'));
 assert.ok(testRenderer.scene.getObjectByName('高铁站周边与绿化').userData.trees.length>300);
 const infillRecords=testRenderer.scene.getObjectByName('普通沿街建筑高度记录').userData.heightRecords;
@@ -38,6 +39,17 @@ assert.equal(ids.get('start').disabled,false);assert.equal(ids.get('start').text
 assert.match(ids.get('building-data-summary').textContent,/已记录 \d+/);
 ids.get('start').click();assert.equal(ids.get('intro').hidden,true,'unsupported capture must still enter the scene');assert.equal(ids.get('capture-retry').hidden,false);
 testRenderer.frame(performance.now()+16);
+// Standing on a recessed bank must not subtract its height again every frame.
+const {moatSegments:bootMoatSegments}=await import('../dist/moat-data.js');
+const {sample:bootSample}=await import('../dist/geography.js');
+const {landscapeWalkingHeight:bootGround}=await import('../dist/moat-terrain.js');
+const oldCameraPosition=testRenderer.camera.position.clone();
+const bankPoint=bootMoatSegments.map(s=>bootSample(s,.5)).find(([x,z])=>bootGround(x,z)<-2);
+assert.ok(bankPoint);testRenderer.camera.position.set(bankPoint[0],bootGround(...bankPoint)+2,bankPoint[1]);
+const bankAltitude=testRenderer.camera.position.y;
+for(let i=0;i<4;i++)testRenderer.frame(performance.now()+32+i*16);
+assert.ok(Math.abs(testRenderer.camera.position.y-bankAltitude)<.001,'stationary camera must not sink on recessed terrain');
+testRenderer.camera.position.copy(oldCameraPosition);
 for(const name of ['平遥站','家家利超市','万福隆超市总店']){
   assert.ok(testRenderer.scene.getObjectByName(name)?.userData.buildingRecord,name);
 }
@@ -58,7 +70,15 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
 const {schoolSites}=await import('../dist/school-sites-data.js');
 const {civicSiteSurveys}=await import('../dist/civic-sites-data.js');
 const {westNeighbourBlocks}=await import('../dist/west-neighbourhood-data.js');
-assert.equal(ids.get('landmark-list').children.length,8+schoolSites.length+civicSiteSurveys.length+westNeighbourBlocks.length,'all registered schools and neighbourhoods appear alongside existing landmarks');
+assert.equal(ids.get('landmark-list').children.length,12+schoolSites.length+civicSiteSurveys.length+westNeighbourBlocks.length,'all registered schools and neighbourhoods appear alongside existing landmarks');
+for(const name of ['平遥城隍庙','清虚观','双林寺','镇国寺']){
+ ids.get('street-open').click();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
+ const result=ids.get('street-results').children.find(c=>c.children[0].textContent===name+' · 地标近景');assert.ok(result,name+' searchable');result.click();
+ const before=testRenderer.camera.position.clone();testRenderer.frame(performance.now()+1000);
+ assert.ok(before.distanceTo(testRenderer.camera.position)<.01,name+' visit must not snap back into old city bounds');
+ assert.ok(testRenderer.scene.getObjectByName(name));
+}
+schoolResult.click();testRenderer.frame(performance.now()+1100);
 ids.get('night').click();testRenderer.frame(performance.now()+1200);
 const campus=testRenderer.scene.getObjectByName('山西省平遥中学');assert.ok(campus.children.some(o=>o.isPointLight&&o.visible),'campus lamps must follow day/night state');
 for(const [query,name] of [['田森','田森汇 · 顺城路立面'],['平遥三中','平遥三中 · 东南门'],['新华书店','新华书店 · 田森对面']]){
@@ -68,10 +88,16 @@ for(const [query,name] of [['田森','田森汇 · 顺城路立面'],['平遥三
 }
 assert.ok(testRenderer.scene.getObjectByName('田森汇'));assert.ok(testRenderer.scene.getObjectByName('平遥三中'));
 assert.equal(testRenderer.scene.getObjectByName('田森街区人物'),undefined,'people remain removed in the shareable build');
-for(const [query,name]of [['品牌内街','尚特奥特莱斯 · 品牌内街'],['明清街','明清街 · 南大街']]){
+for(const [query,name]of [['品牌内街','尚特奥特莱斯 · 品牌内街'],['明清街','明清街 · 南大街'],['东大街','东大街 · 木构商铺与院门'],['北大街','北大街 · 院门与生活街景'],['西大街','西大街 · 票号街景'],['城隍庙街','城隍庙街 · 庙前街景'],['文庙街','文庙街 · 花窗与书香院落'],['照壁南街','照壁南街 · 生活院落'],['账房','日昇昌 · 账房与窄院'],['小院近景','照壁南街 · 小院近景']]){
  ids.get('street-open').click();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const choice=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(choice,query+' search');choice.click();testRenderer.frame(performance.now()+1700);
 }
+const streetRefinement=testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport;
+assert.equal(streetRefinement.people,0);assert.equal(streetRefinement.courtyardEntrances.filter(p=>['东大街','北大街'].includes(p.street)).length,34);
+for(const street of ['西大街','城隍庙街','文庙街','照壁南街']){assert.ok(streetRefinement.refinedStreets[street]>0);assert.ok(streetRefinement.courtyardDetails.some(p=>p.street===street));}
+const ringRefinement=testRenderer.scene.getObjectByName('城外主干道沿街店面').userData;
+assert.equal(ringRefinement.people,0);
+for(const road of ['罗哲文路','王景慧街'])assert.equal(ringRefinement.refinedRoads[road],ringRefinement.shops.filter(p=>p.road===road).length);
 // The visible duplicate houses came from two independent generators. Exercise
 // their combined scene, not just the individual mall/market constructor.
 const {collectBuildingRecords}=await import('../dist/building-heights.js');

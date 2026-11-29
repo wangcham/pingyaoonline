@@ -7,11 +7,12 @@ import {createPingyaoBellTower} from './PingyaoBellTower.js';
 import {createRishengchang} from './Rishengchang.js';
 import {createPingyaoCountyYamen} from './PingyaoCountyYamen.js';
 import {createPingyaoConfucianTemple} from './PingyaoConfucianTemple.js';
+import {createHeritageTemple} from './HeritageTemples.js';
 
 export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
   const materials=createHeritageMaterials(),entries=new Map(),raycaster=new T.Raycaster();
   for(const key of ['tile','green','gold'])materials[key].side=T.DoubleSide;
-  const factories={wall:createPingyaoCityWall,tower:createPingyaoBellTower,rishengchang:createRishengchang,yamen:createPingyaoCountyYamen,temple:createPingyaoConfucianTemple};
+  const factories={wall:createPingyaoCityWall,tower:createPingyaoBellTower,rishengchang:createRishengchang,yamen:createPingyaoCountyYamen,temple:createPingyaoConfucianTemple,chenghuang:createHeritageTemple,qingxu:createHeritageTemple,shuanglin:createHeritageTemple,zhenguo:createHeritageTemple};
   let disposed=false;
   function load(id) {
     if(disposed)throw new Error('LandmarkManager is disposed');
@@ -64,7 +65,10 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     object.traverse(child=>{child.userData.landmarkId=record.id;});object.updateMatrixWorld(true);
     entries.set(record.id,{record,object,dispose:release});onChange();
   }
-  return {entries,load,unload,update,pick,dispose,registerExternal,loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
+  return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
+    materials.lantern.emissiveIntensity=enabled?1.2:0;materials.sign.emissiveIntensity=enabled?.32:0;
+    for(const key of ['wood','paint','gold','green']){materials[key].emissive.set('#aa713b');materials[key].emissiveIntensity=enabled?(key==='gold'?.55:.12):0;}
+  },loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
 }
 
 export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,groundHeight=()=>0}) {

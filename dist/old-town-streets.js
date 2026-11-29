@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {oldTownFrontages,oldTownStreetRoutes,wuTemple} from './old-town-streets-data.js';
+import {oldTownFrontages,oldTownStreetRoutes,wuTemple,oldTownStreetProfiles} from './old-town-streets-data.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createPavingMaterial} from './paving.js';
@@ -10,11 +10,11 @@ import {stableDetailVisibility} from './render-stability.js';
 
 export function addOldTownStreetDetails(scene){
  const root=new T.Group();root.name='古城实景参考街巷';scene.add(root);
- const shell=createCommerceMaterials(root,{chunkSize:120}),fineRoot=new T.Group();root.add(fineRoot);
- const skin=createCommerceMaterials(fineRoot,{chunkSize:100}),a=createUrbanBatch(fineRoot,{chunkSize:100}),lanternBatch=createUrbanBatch(fineRoot,{chunkSize:100});
- const pavement=createUrbanBatch(root,{paving:createPavingMaterial(),chunkSize:120});
+ const shell=createCommerceMaterials(root,{chunkSize:160}),fineRoot=new T.Group();root.add(fineRoot);
+ const skin=createCommerceMaterials(fineRoot,{chunkSize:160}),a=createUrbanBatch(fineRoot,{chunkSize:160}),lanternBatch=createUrbanBatch(fineRoot,{chunkSize:160});
+ const pavement=createUrbanBatch(root,{paving:createPavingMaterial(),chunkSize:160});
  const labelRows=[],lampMaterials=[],controllers=[],heritageMaterials=createHeritageMaterials();
- const report={approximate:true,frontages:oldTownFrontages.length,streets:{},latticePanels:0,lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
+ const report={approximate:true,frontages:oldTownFrontages.length,streets:{},refinedStreets:{},courtyardEntrances:[],courtyardDetails:[],characterFronts:{},latticePanels:0,lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
  function at(p,u,y,v){const c=Math.cos(p.angle),s=Math.sin(p.angle);return [p.x+u*c+v*s,y,p.z-u*s+v*c];}
  function block(batch,p,kind,color,u,y,v,w,h,d){batch.box(kind,color,...at(p,u,y,v),w,h,d,p.angle);}
  function timber(p,color,u,y,v,w,h,d){a.box(color,...at(p,u,y,v),w,h,d,p.angle);}
@@ -27,13 +27,15 @@ export function addOldTownStreetDetails(scene){
   lanternBatch.part('globe',color,...at(p,u,y,v),.53,.71,.53,p.angle);
   for(const dy of [-.34,.34])timber(p,'#c09a4a',u,y+dy,v,.29,.065,.29);
   timber(p,'#604531',u,y+.59,v,.035,.48,.035);timber(p,'#bb7634',u,y-.58,v,.055,.42,.055);
-  block(skin,p,'lamp',color,u,y,v+.255,.15,.42,.03);report.lanterns++;
+  // Refined streets use the luminous lantern body, without a bright rectangular
+  // patch floating on the curved shade at night.
+  if(!p.streetProfile)block(skin,p,'lamp',color,u,y,v+.255,.15,.42,.03);report.lanterns++;
  }
  function lattice(p,u,y,v,w,h){
   timber(p,'#282922',u,y,v,w,h,.09);
   for(const side of [-1,1]){timber(p,'#775c45',u+side*w/2,y,v+.055,.075,h+.12,.09);timber(p,'#8d7152',u,y+side*h/2,v+.06,w,.075,.1);}
-  for(let x=-w/2+.16;x<w/2;x+=.23)timber(p,'#775b40',u+x,y,v+.065,.035,h,.05);
-  for(let dy=-h/2+.16;dy<h/2;dy+=.25)timber(p,'#806448',u,y+dy,v+.07,w,.035,.05);
+  for(let x=-w/2+.16;x<w/2;x+=p.primary?.23:.38)timber(p,'#775b40',u+x,y,v+.065,.035,h,.05);
+  for(let dy=-h/2+.16;dy<h/2;dy+=p.primary?.25:.4)timber(p,'#806448',u,y+dy,v+.07,w,.035,.05);
   timber(p,'#aea28b',u,y-h/2-.12,v+.12,w+.2,.12,.32);report.latticePanels++;
  }
  const trades=['平遥牛肉','推光漆器','手工布鞋','山西陈醋','传统面食','茶','客栈'];
@@ -95,10 +97,138 @@ export function addOldTownStreetDetails(scene){
    for(const dy of [-.35,.35])timber(p,'#865238',u,4.88+dy,z,.50,.09,.50);report.lanterns++;
   }
  }
+ function courtyardEntrance(p,profile){
+  const {w,d,height:h,detailSeed:seed}=p,front=d/2,wood=profile.wood[seed%3],wall=profile.walls[seed%3];
+  // A real central opening and visible courtyard replace the solid shop cube.
+  for(const side of [-1,1]){
+   block(shell,p,'brick',wall,side*(w/2-.22),1.8,0,.44,3.6,d);
+   block(shell,p,'brick',wall,side*(w/4+.57),1.72,front-.22,(w-2.28)/2,3.44,.44);
+   block(shell,p,'stone',profile.roof[seed%3],side*(w/4+.57),3.49,front-.22,(w-2.28)/2+.06,.18,.66);
+   block(shell,p,'stone',profile.roof[seed%3],side*(w/2-.22),3.66,0,.58,.16,d);
+   block(skin,p,'stone','#aaa18a',side*1.25,.35,front+.16,.46,.7,.7);
+   timber(p,wood,side*1.13,1.6,front-.34,.13,2.9,.85);
+   for(let j=0;j<6;j++)timber(p,'#b49b6c',side*1.21,.7+j*.32,front-.30,.045,.055,.075);
+   lantern(p,side*1.73,2.65,front+.60,seed%3===0);
+   lattice(p,side*w*.34,1.95,front+.03,1.24,1.18);
+   block(skin,p,'stone','#b1a48b',side*2.65,.22,0,1.2,.28,d-1.1);
+   timber(p,wood,side*2.65,.62,-.6,1.2,.12,1.6);
+   for(const dz of [-1.18,-.05])timber(p,wood,side*2.65,.36,dz,.8,.45,.12);
+  }
+  block(shell,p,'brick',wall,0,1.8,-front+.2,w,3.6,.4);
+  lattice(p,0,2.1,-front+.43,2.8,1.6);
+  pavement.part('paving','#ded4bd',...at(p,0,.13,0),w-.5,.1,d-.4,p.angle);
+  block(skin,p,'stone','#c7b99d',0,.19,front+.35,2.15,.15,.85);
+  timber(p,wood,0,3.04,front,2.62,.24,.52);
+  block(shell,p,'brick',wall,0,3.61,front-.18,3,.92,.48);
+  for(let row=0;row<3;row++)for(let j=0;j<7;j++)timber(p,row%2?'#b3a68b':'#d2bea0',-.99+j*.33,3.3+row*.23,front+.085,.24,.10,.05);
+  for(const side of [-1,1]){
+   shell.quad('roof',profile.roof[seed%3],[[-1.8,h,front+side*.9],[1.8,h,front+side*.9],[1.8,h+.66,front],[-1.8,h+.66,front]].map(q=>at(p,...q)));
+   shell.quad('brick',wall,[[side*1.5,h,front-.7],[side*1.5,h,front+.7],[side*1.5,h+.57,front],[side*1.5,h,front-.7]].map(q=>at(p,...q)));
+   timber(p,wood,0,h-.04,front+side*.65,3.25,.22,.18);
+  }
+  timber(p,'#6b776a',0,h+.72,front,3.8,.14,.22);
+  for(const u of [-w/2+.15,w/2-.15]){
+   a.part('stem','#927c58',...at(p,u,.36,front+.55),.50,.54,.50);
+   a.part('globe','#77965b',...at(p,u,.86,front+.55),.65,.68,.65);
+  }
+  if(profile.character)smallCourtyard(p,profile);
+  // Empty decorative lintel, not a fabricated household name or business.
+  timber(p,wood,0,3.45,front+.14,1.55,.42,.10);
+  report.courtyardEntrances.push({x:p.x,z:p.z,w:p.w,d:p.d,angle:p.angle,street:p.street});
+ }
+ // Photo-inspired domestic details stay behind the gate and off the walking axis.
+ function smallCourtyard(p,profile){
+  const {w,d,detailSeed:seed}=p,wood=profile.wood[seed%3],side=seed%2?1:-1,u=side*(w/2-1.15);
+  for(let z=-d/2+.8;z<d/2-.5;z+=.68){
+   block(skin,p,'stone',z>0?'#c4baa4':'#b5ae9b',0,.205,z,1.54,.045,.63);
+   for(const x of [-.88,.88])timber(p,'#9e9c88',x,.19,z,.065,.04,.63);
+  }
+  // Inlaid brick border around an offset planting bed; never a screen across entry.
+  block(skin,p,'stone','#b1a58d',u,.27,-1.95,1.36,.24,1.2);
+  timber(p,'#776a4c',u,.405,-1.95,1.12,.035,.96);
+  a.part('stem','#7b6346',...at(p,u,1.2,-1.95),.14,1.6,.14);
+  for(const [dx,dy,dz] of [[0,2.15,0],[-.3,1.95,.15],[.26,2.03,-.2]])a.part('globe',seed%2?'#879967':'#6f8a58',...at(p,u+dx,dy,-1.95+dz),.82,.93,.82);
+  const jarU=-side*(w/2-1.12),jarZ=1.2;
+  a.part('globe','#76644f',...at(p,jarU,.65,jarZ),.86,1.0,.86);
+  a.part('stem','#af9670',...at(p,jarU,1.12,jarZ),.65,.12,.65);
+  a.part('stem','#394f4b',...at(p,jarU,1.19,jarZ),.51,.025,.51);
+  // A shallow geometric brick panel, with a small ledge, on the rear side wall.
+  const panelU=-side*(w/2-1.4),back=-d/2+.45;
+  timber(p,'#a6987c',panelU,2.05,back,1.48,1.14,.07);
+  for(const dx of [-.61,.61])timber(p,'#d1c2a4',panelU+dx,2.05,back+.05,.06,.92,.05);
+  for(const dy of [-.46,.46])timber(p,'#d1c2a4',panelU,2.05+dy,back+.05,1.28,.06,.05);
+  for(let j=0;j<3;j++)timber(p,wood,panelU+(j-1)*.34,2.05,back+.08,.12,.53,.06);
+  block(skin,p,'stone','#b9ad93',panelU,1.36,back+.16,1.6,.12,.32);
+  report.courtyardDetails.push({street:p.street,x:p.x,z:p.z,character:profile.character});
+ }
+ function characterFront(p,profile){
+  if(!profile.character)return;
+  const {w,d,detailSeed:seed}=p,front=d/2,wood=profile.wood[seed%3];
+  report.characterFronts[p.street]=(report.characterFronts[p.street]??0)+1;
+  // Paper-backed transoms and interlocking rectangular joinery, without added text.
+  for(const side of [-1,1]){
+   const u=side*w*.3;
+   timber(p,'#d1c6a7',u,2.12,front+.235,1.44,.86,.035);
+   for(let j=0;j<4;j++){
+    const x=u-.54+j*.36;
+    for(const dx of [-.13,.13])timber(p,wood,x+dx,2.12,front+.27,.035,.78,.035);
+    for(const y of [1.84,2.12,2.40])timber(p,wood,x,y,front+.28,.28,.035,.035);
+   }
+  }
+  if(profile.character==='merchant'){
+   for(let x=-w/2+.65;x<w/2-.4;x+=.40)timber(p,seed%2?'#526b5b':'#7b654e',x,3.20,front+.45,.22,.25,.035);
+   for(const side of [-1,1])for(let j=0;j<3;j++)timber(p,'#b5a17d',side*(w/2-.39),.6+j*.23,front+.39,.24,.07,.04);
+  }else if(profile.character==='temple'){
+   for(const side of [-1,1]){
+    timber(p,'#875442',side*(w/2-.33),1.9,front+.24,.18,3.2,.22);
+    for(let k=0;k<5;k++)timber(p,'#668575',side*(w/2-.33),3.45+k*.10,front+.26,.26+k*.12,.065,.26);
+   }
+  }else if(profile.character==='scholar'){
+   // Closed stitched books and rolled paper, set on the existing side counters.
+   for(const side of [-1,1])for(let j=0;j<4;j++){
+    const x=side*2.65-.65+j*.42;
+    timber(p,j%2?'#536b71':'#8b7654',x,1.12,front+.61,.32,.13,.46);
+    timber(p,'#d9cfb3',x,1.19,front+.61,.29,.035,.41);
+    for(let k=0;k<3;k++)timber(p,'#c4b892',x-.1+k*.065,1.22,front+.61,.018,.012,.34);
+   }
+  }else{
+   for(const side of [-1,1]){
+    const x=side*(w/2-.75);
+    block(skin,p,'stone','#b9ae96',x,.39,front+.6,.87,.18,.47);
+    for(const dx of [-.28,.28])block(skin,p,'stone','#9c9987',x+dx,.20,front+.6,.15,.3,.38);
+   }
+  }
+ }
+ function streetJoinery(p,profile){
+  const {w,d,height:h,detailSeed:seed}=p,front=d/2,wood=profile.wood[seed%3];
+  for(const side of [-1,1]){
+   // Folded shutters, carved stone piers and rainwater pipes stop short of the door.
+   for(let j=0;j<4;j++)timber(p,j%2?wood:'#9d7c56',side*(w/2-.55-j*.10),1.64,front+.31+j*.04,.075,2.7,.16);
+   block(skin,p,'stone','#b7aa90',side*(w/2-.24),.61,front+.16,.35,1.08,.38);
+   for(let y=.30;y<.95;y+=.22)timber(p,'#8f8a78',side*(w/2-.24),y,front+.365,.23,.04,.025);
+   timber(p,'#807a65',side*(w/2-.12),h/2,front+.15,.065,h,.065);
+   // Stepped gable caps add different silhouettes without expanding footprints.
+   for(let k=0;k<7;k++){const z=-d/2+(k+.5)*d/7;block(shell,p,'stone',profile.roof[seed%3],side*(w/2-.08),h+.29+p.roofRise*(1-Math.abs(z)/(d/2+.65)),z,.20,.24,d/7+.05);}
+   if(seed%3===0){
+    const u=side*(w/2-.42);a.part('stem','#a38a61',...at(p,u,.35,front+.61),.48,.55,.48);
+    a.part('globe',side===1?'#7d985b':'#839e68',...at(p,u,.88,front+.61),.62,.68,.62);
+   }
+  }
+  // Panelled frieze and small diamond inserts read clearly at street height.
+  for(let u=-w/2+.7;u<w/2-.5;u+=.9){
+   timber(p,wood,u,3.17,front+.39,.76,.32,.05);
+   skin.quad('stone','#c3b184',[[u-.14,3.17,front+.425],[u,3.29,front+.425],[u+.14,3.17,front+.425],[u,3.05,front+.425]].map(q=>at(p,...q)));
+  }
+  if(h>5){
+   for(let u=-w/2+.3;u<w/2;u+=.28)timber(p,wood,u,4.34,front+.55,.045,.55,.045);
+   for(const y of [4.06,4.64])timber(p,wood,0,y,front+.55,w-.3,.08,.09);
+  }
+ }
  for(const p of oldTownFrontages){
-  const {w,d,height:h,variant:v}=p,front=d/2,wood=['#5b4031','#654433','#493b32','#724839'][v%4];
+  const {w,d,height:h,variant:v}=p,front=d/2,profile=oldTownStreetProfiles[p.street],wood=profile?profile.wood[p.detailSeed%3]:['#844e35','#8e4839','#6e5840','#985b3f'][v%4];
   report.streets[p.street]=(report.streets[p.street]??0)+1;
-  block(shell,p,'brick',['#8a8980','#777e7b','#99958a','#85857d'][v%4],0,h/2+.22,0,w,h,d);
+  if(profile){report.refinedStreets[p.street]=(report.refinedStreets[p.street]??0)+1;if(p.entranceType==='courtyard'){courtyardEntrance(p,profile);continue;}}
+  block(shell,p,'brick',profile?profile.walls[p.detailSeed%3]:['#c3b197','#b5b9a1','#d0bea0','#b3afa1'][v%4],0,h/2+.22,0,w,h,d);
   block(shell,p,'stone','#676b67',0,.4,0,w+.05,.7,d+.05);
   // Recessed dark shop interior, separate door leaves, transoms and stone thresholds.
   timber(p,'#242720',0,1.64,front+.03,w-.85,2.72,.06);
@@ -119,41 +249,35 @@ export function addOldTownStreetDetails(scene){
    block(skin,p,'stone','#99978a',u,h+.13,front+.7,.23,.11,.3);
   }
   for(let u=-w/2+.7;u<w/2;u+=1.15){
-   timber(p,'#465e54',u,h-.43,front+.2,.87,.3,.12);
+   timber(p,'#477768',u,h-.43,front+.2,.87,.3,.12);
    timber(p,'#b4a67a',u,h-.43,front+.27,.65,.055,.035);
   }
   for(const side of [-1,1])lantern(p,side*w*.36,2.96,front+.68);
-  if(h>5){for(const u of [-2.6,0,2.6])lattice(p,u,4.97,front+.08,1.85,1.25);timber(p,wood,0,4.13,front+.23,w,.19,.26);}
+  if(h>5){for(const u of [-2.6,0,2.6])lattice(p,u,profile?h-.98:4.97,front+.08,1.85,1.25);timber(p,wood,0,4.13,front+.23,w,.19,.26);}
   // Roof planes have independent metre-scaled tile UVs and actual raised tile rolls.
-  const roofY=h+.25,roofH=1.45,half=d/2+.65;
+  const roofY=h+.25,roofH=p.roofRise??1.45,half=d/2+.65;
   for(const side of [-1,1]){
    const pts=[[-w/2-.3,roofY,side*half],[w/2+.3,roofY,side*half],[w/2+.3,roofY+roofH,0],[-w/2-.3,roofY+roofH,0]].map(q=>at(p,...q));
-   shell.quad('roof','#777b74',pts);
-   for(let u=-w/2;u<=w/2;u+=.28)for(let step=0;step<4;step++){
-    const t=(step+.5)/4;timber(p,step%2?'#666d68':'#74796e',u,roofY+roofH*t+.045,side*half*(1-t),.065,.075,half/4+.045);
+   shell.quad('roof',profile?profile.roof[p.detailSeed%3]:['#92998a','#89938a','#9d9786'][v%3],pts);
+   for(let u=-w/2;u<=w/2;u+=p.primary?.28:.56)for(let step=0;step<2;step++){
+    const t=(step+.5)/2;timber(p,step%2?'#666d68':'#74796e',u,roofY+roofH*t+.045,side*half*(1-t),.065,.075,half/2+.045);
    }
   }
   timber(p,'#68706a',0,roofY+roofH+.1,0,w+.7,.2,.28);
   for(const side of [-1,1])timber(p,'#59625c',side*w/2,roofY+roofH+.3,0,.18,.5,.25);
   // Small street-side displays stay on the apron, clear of the road and doorway.
-  const u=v%2?-2.7:2.7;
-  if(p.street==='南大街')mingqingShop(p);
-  else if(v%3===0){
-   timber(p,'#6d5035',u,.55,front+.65,1.7,.85,.65);timber(p,'#b8a07b',u,1.02,front+.65,1.8,.09,.7);
-   for(let j=0;j<6;j++){const bx=u-.65+j*.25;timber(p,['#a34e27','#d0b374','#64764d'][j%3],bx,1.23,front+.65,.16,.34,.24);}
-  }else if(v%3===1){
-   block(skin,p,'stone','#777765',u,.4,front+.58,.6,.6,.62);
-   a.part('globe','#67744b',...at(p,u,.9,front+.58),.82,.7,.8);
-  }else{
-   timber(p,'#776049',u,.52,front+.57,1.25,.12,.5);
-   for(const side of [-1,1])timber(p,'#514439',u+side*.46,.28,front+.57,.11,.46,.38);
-  }
+  mingqingShop(p);
+  if(profile){streetJoinery(p,profile);characterFront(p,profile);}
  }
  // Real jointed paving continues along the mapped polylines; thin gutter channels
  // and intermittent grates replace the former featureless road margins.
  for(const [,width,name,path] of oldTownStreetRoutes)for(const line of segments(path)){
   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length,angle=-Math.atan2(dz,dx);
   pavement.part('paving','#d2cec1',(line.start[0]+line.end[0])/2,.164,(line.start[1]+line.end[1])/2,line.length,.025,width,angle);
+  if(oldTownStreetProfiles[name])for(const side of [-1,1]){
+   const x=(line.start[0]+line.end[0])/2-dz*side*(width/2-.54),z=(line.start[1]+line.end[1])/2+dx*side*(width/2-.54);
+   pavement.part('paving',name==='东大街'?'#c3b79b':'#d5c9ad',x,.182,z,line.length,.018,.43,angle);
+  }
   for(const side of [-1,1])for(let t=.55;t<line.length-.5;t+=1.1){
    const x=line.start[0]+dx*t-dz*side*(width/2-.18),z=line.start[1]+dz*t+dx*side*(width/2-.18);
    a.box('#737970',x,.185,z,1.075,.065,.24,angle);
@@ -209,7 +333,7 @@ export function addOldTownStreetDetails(scene){
  const labels=new Map();
  for(const p of labelRows){
   const index=unique.indexOf(labelKey(p)),x=index%columns/4,y=Math.floor(index/columns)/16;
-  const key=`${Math.floor(p.position[0]/100)}:${Math.floor(p.position[2]/100)}`;if(!labels.has(key))labels.set(key,{p:[],uv:[]});const b=labels.get(key),c=Math.cos(p.angle),s=Math.sin(p.angle);
+  const key=`${Math.floor(p.position[0]/160)}:${Math.floor(p.position[2]/160)}`;if(!labels.has(key))labels.set(key,{p:[],uv:[]});const b=labels.get(key),c=Math.cos(p.angle),s=Math.sin(p.angle);
   const points=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[p.position[0]+u*p.w/2*c,p.position[1]+v*p.h/2,p.position[2]-u*p.w/2*s]);
   const uv=[[x,1-y-1/16],[x+1/4,1-y-1/16],[x+1/4,1-y],[x,1-y]];
   for(const i of [0,1,2,0,2,3]){b.p.push(...points[i]);b.uv.push(...uv[i]);}

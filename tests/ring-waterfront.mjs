@@ -8,7 +8,7 @@ import {addYingxunWaterfront} from '../dist/yingxun-waterfront.js';
 import {yingxunPonds} from '../dist/yingxun-park-data.js';
 import {createPingyaoCityWall} from '../dist/landmarks/PingyaoCityWall.js';
 import {createHeritageMaterials} from '../dist/landmarks/architecture.js';
-import {buildingRoadClearance} from '../dist/road-clearance.js';
+import {buildingRoadClearance,clearanceRect} from '../dist/road-clearance.js';
 import {pointInRing} from '../dist/geography.js';
 import {mapData} from '../dist/map-data.js';
 const noop=()=>{},ctx=new Proxy({measureText:()=>({width:100})},{get:(o,k)=>o[k]??noop});globalThis.document={createElement:()=>({getContext:()=>ctx})};
@@ -16,6 +16,10 @@ const scene=new T.Scene(),commerce=addRingCommerce(scene,[...createRegionalLayou
 const shops=commerce.root.userData.shops;
 assert.ok(shops.length>400,'surveyed roofs alone must provide continuous street retail');
 for(const road of ['王景慧街','罗哲文路','柳根街','康宁路'])assert.ok(shops.some(s=>s.road===road),road+' missing frontages');
+for(const road of ['王景慧街','罗哲文路'])assert.equal(commerce.root.userData.refinedRoads[road],shops.filter(p=>p.road===road).length,road+' needs individual frontage detail on every mapped shop');
+for(const p of commerce.root.userData.streetFixtures)assert.ok(buildingRoadClearance.clear(clearanceRect(p.x,p.z,p.w,p.d,p.angle)),'new planter blocks a mapped road');
+assert.ok(shops.some(p=>p.forecourt),'roadside shops need usable paved approaches');
+for(const p of shops.filter(p=>p.forecourt))assert.ok(buildingRoadClearance.clear(p.forecourt.ring),'forecourt covers a mapped road');
 for(const p of shops){assert.ok(buildingRoadClearance.clear(p.apron),'shop apron intersects road');assert.equal(pointInRing(p.x,p.z,mapData.wall),false);assert.ok(!yingxunPonds.some(r=>p.apron.some(q=>pointInRing(...q,r))));}
 const lake=addYingxunWaterfront(scene),water=lake.root.getObjectByName('迎薰人工湖水面');
 assert.ok(water);assert.equal(lake.root.userData.ponds,2);assert.ok(lake.root.userData.benches.length>=4);

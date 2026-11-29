@@ -8,4 +8,5 @@ export const cityExtensionRoads=cityExtensionData.roads.filter((r,i)=>{
  return !extensionRoadKeys.has(JSON.stringify(r[3]))&&(!m.bridge||m.bridge==='no')&&(!m.tunnel||m.tunnel==='no')&&(!m.layer||Number(m.layer)===0);
 });
 export const citySurfaceRoads=[...mapData.roads,...cityExtensionRoads];
-export const cityExperienceBounds=[-5000,-2500,4000,6500];
+// The two World Heritage temples are separate destinations outside the city.
+export const cityExperienceBounds=[-5600,-9600,8500,6500];

@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-29",
+  "scope": [
+    "西大街",
+    "日昇昌周边及窄院",
+    "城隍庙街",
+    "文庙街",
+    "照壁南街"
+  ],
+  "people": 0,
+  "sources": [
+    {
+      "url": "https://you.ctrip.com/travels/2036024/4093856.html",
+      "use": "查看日昇昌入口、青绿木门与窄院照片；木构和院内陈设近似"
+    },
+    {
+      "url": "https://you.ctrip.com/travels/shanxi100056/3979171.html",
+      "use": "查看城隍庙重檐、绿釉瓦、朱柱与六角窗照片"
+    },
+    {
+      "url": "https://www.wenyuankui.com/attractions/rishengchangpiaohao.html",
+      "use": "票号临街铺面与纵向院落布局文字说明"
+    },
+    {
+      "url": "https://gs.ctrip.com/html5/you/travels/365/4026373.html",
+      "use": "照壁南街位置与街名资料；不是逐户立面照片"
+    }
+  ],
+  "limitations": [
+    "既有地图道路与地标定位保留；门面分户、颜色、陈设与尺寸为风格化近似",
+    "照壁南街缺少逐户正面照片，不声称逐店复刻",
+    "实景照片仅用于观察，没有打包为材质；未加入人物或人形模型"
+  ],
+  "frontages": {
+    "西大街": 166,
+    "城隍庙街": 65,
+    "文庙街": 11,
+    "照壁南街": 31
+  },
+  "newCourtyardEntrances": 64,
+  "streetGeometry": {
+    "draws": 1394,
+    "triangles": 18033274,
+    "clearance": "passed",
+    "lod": "passed",
+    "dispose": "passed"
+  },
+  "heritageGeometry": {
+    "triangles": 1193218,
+    "meshes": 183,
+    "buildAndTestsMs": 1464,
+    "lifecycle": "passed",
+    "picking": "passed",
+    "passage": "passed"
+  },
+  "checks": [
+    "30 unit tests passed",
+    "syntax passed",
+    "all courtyard centre passages and mapped-road clearance passed",
+    "heritage centre passages, bounds, picking and disposal passed",
+    "standalone build and boot passed",
+    "browser: four streets, Rishengchang ledger courtyard, residential courtyard, two temple approaches, night; no console errors"
+  ],
+  "screenshots": [
+    "west-street-refined.jpg",
+    "rishengchang-court-refined.jpg",
+    "chenghuang-street-refined.jpg",
+    "wenmiao-street-refined.jpg",
+    "zhaobinan-street-refined.jpg",
+    "zhaobinan-courtyard-refined.jpg",
+    "zhaobinan-street-night.jpg",
+    "chenghuang-entrance-refined.jpg"
+  ]
+}

@@ -47,11 +47,11 @@ export function planYingxunPlanting(){
   const trees=[],shrubs=[],xs=yingxunParkBoundary.map(p=>p[0]),zs=yingxunParkBoundary.map(p=>p[1]);
   // Deterministic density approximation within image-observed green land only.
   // Trunks are not surveyed tree positions. No camera-dependent regeneration.
-  for(let z=Math.min(...zs)+8;z<Math.max(...zs);z+=17)for(let x=Math.min(...xs)+8;x<Math.max(...xs);x+=17){
+  for(let z=Math.min(...zs)+8;z<Math.max(...zs);z+=12.5)for(let x=Math.min(...xs)+8;x<Math.max(...xs);x+=12.5){
     const hash=(Math.imul(Math.round(x),73856093)^Math.imul(Math.round(z),19349663))>>>0;
     const px=x+(hash%11-5)*.65,pz=z+((hash>>>4)%11-5)*.65;
     if(!canPlantYingxun(px,pz,3.2))continue;
-    trees.push({x:px,z:pz,height:6.2+hash%24/10,crown:5.8+hash%17/10,base:.04,estimated:true});
+    trees.push({x:px,z:pz,height:8.6+hash%28/10,crown:9.4+hash%21/10,base:.04,estimated:true});
     if(hash%5===0&&canPlantYingxun(px+4,pz+3,2))shrubs.push({x:px+4,z:pz+3,width:2.3,height:.8});
   }
   yingxunPlantingCache={trees,shrubs};return yingxunPlantingCache;

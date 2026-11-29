@@ -6,7 +6,7 @@ import {pointInRing} from '../dist/geography.js';
 import {isLandmarkParcel} from '../dist/landmarks/data.js';
 const plots=createOldTownLayout();
 test('dense internal courtyards remain within city and outside landmark footprints',()=>{
-  assert.ok(plots.length>1300&&plots.length<2500);
+  assert.ok(plots.length>700&&plots.length<1500);
   for(const p of plots)for(const dx of [-p.w/2,0,p.w/2])for(const dz of [-p.d/2,0,p.d/2]){
     const [x,z]=townWorld(p.x+dx,p.z+dz);
     assert.ok(pointInRing(x,z,mapData.wall));assert.equal(isLandmarkParcel(x,z),false);

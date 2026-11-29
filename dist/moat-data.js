@@ -41,7 +41,7 @@ export function planMoatBridges(){
     if(t<0||t>1||u<0||u>1)continue;
     const x=a[0]+rx*t,z=a[1]+rz*t;if(bridges.some(p=>Math.hypot(x-p.x,z-p.z)<10))continue;
     const culvert=!['footway','pedestrian'].includes(road.type)&&!['下西关街','上东关街','下东关街','康宁路'].includes(road.name);
-    bridges.push({x,z,dx:sx/road.length,dz:sz/road.length,width:Math.max(3.2,road.width),length:(river.width+4)/sine+3,road:road.name||road.type,culvert,smallSouth:road.name==='康宁路'&&z>800&&z<1000,estimated:true});
+    bridges.push({x,z,dx:sx/road.length,dz:sz/road.length,width:Math.max(3.2,road.width),length:(river.width+8)/sine+4,road:road.name||road.type,culvert,smallSouth:road.name==='康宁路'&&z>800&&z<1000,estimated:true});
   }
   return bridges;
 }
@@ -52,7 +52,7 @@ export function planMoatLandscape(){
     for(let t=6;t<line.length;t+=13){
       const cx=line.start[0]+dx*t,cz=line.start[1]+dz*t;
       for(const side of [-1,1]){
-        const offset=side*(line.width/2+(side===1?8:4.8));
+        const offset=side*(line.width/2+(side===1?11:9.5));
         const x=cx-dz*offset,z=cz+dx*offset;
         if(!moatPlantClear(x,z,2.5)||bridges.some(b=>Math.hypot(x-b.x,z-b.z)<b.width/2+8)||trees.some(p=>Math.hypot(p.x-x,p.z-z)<9))continue;
         const variation=(Math.round(x*7+z*11)>>>0)%7;
@@ -61,7 +61,7 @@ export function planMoatLandscape(){
         if(moatPlantClear(bx,bz,1.1))shrubs.push({x:bx,z:bz,width:2.2,height:.6+variation*.03});
       }
       if(Math.floor(t/13)%4===1){
-        const offset=line.width/2+6.1,x=cx-dz*offset,z=cz+dx*offset;
+        const offset=line.width/2+7.3,x=cx-dz*offset,z=cz+dx*offset;
         if(moatPlantClear(x,z,1.5)&&!bridges.some(b=>Math.hypot(x-b.x,z-b.z)<b.width/2+8)&&!furniture.some(p=>Math.hypot(x-p.x,z-p.z)<27))furniture.push({x,z,angle:-Math.atan2(dz,dx),dx,dz});
       }
     }
@@ -76,3 +76,17 @@ export const moatStops=[
   {name:'下东门外围 · 河岸绿带',keywords:'东门 下东门 亲翰门 护城河 绿化',eye:[418,7,-178],target:[350,5,-220]},
   {name:'上东门外围 · 护城河与绿化',keywords:'东门 上东门 泰和门 太和门 护城河',eye:[535,7,445],target:[467,5,400]},
 ].map(p=>({...p,address:'城墙外围河岸与绿带 · 沿地图和卫星图近似细化'}));
+
+// Relative metres, estimated from photos rather than a measured DEM.
+// Water is below the public paths; bridge decks retain the existing road level.
+export const moatSection={waterLevel:-2.35,bedLevel:-3.25,bankRun:3.4,estimated:true};
+export function moatGroundOffset(x,z){
+ let level=0;
+ for(const line of moatGrid.at(x,z)){
+  const edge=projectOnSegment([x,z],line).distance-line.width/2;
+  if(edge>=moatSection.bankRun+1)continue;
+  const t=Math.max(0,Math.min(1,(edge-.75)/(moatSection.bankRun+.25)));
+  level=Math.min(level,moatSection.bedLevel*(1-t*t*(3-2*t)));
+ }
+ return level;
+}

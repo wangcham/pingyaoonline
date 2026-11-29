@@ -1,0 +1,196 @@
+{
+  "date": "2026-11-29",
+  "scope": [
+    "市楼",
+    "日昇昌",
+    "县衙",
+    "文庙",
+    "城隍庙",
+    "清虚观",
+    "双林寺",
+    "镇国寺"
+  ],
+  "people": 0,
+  "accuracy": [
+    "既有四处地标沿用 OSM 地块；新四处使用高德 POI 核对和公开卫星瓦片人工描绘。",
+    "清虚观模型相对描绘中心向西调整 4 米并收窄，以避开现有地图道路；原始描绘边界保留。",
+    "双林寺主殿轴线和前后间距按卫星可见屋顶调整，主要建筑仍为概括模型。",
+    "新寺院殿宇分间、立面、楼高、树种和单体设施未实测，不声称文物测绘精度。",
+    "本版没有制作殿内彩塑、人物或完整展陈。",
+    "远郊寺院周边只建了所示绿地、场地与局部田地，没有宣称周边村落已完整还原。",
+    "卫星图和实拍图仅用于临时参考，未嵌入模型贴图。"
+  ],
+  "sources": [
+    {
+      "url": "https://www.zgbk.com/c/2022-12-22/88958.shtml",
+      "use": "市楼形制、黄绿琉璃屋面及约 18.5 米高度"
+    },
+    {
+      "url": "https://whc.unesco.org/en/list/812/",
+      "use": "双林寺、镇国寺与古城的世界遗产构成及建筑特征"
+    },
+    {
+      "url": "https://www.aab.gov.hk/filemanager/aab/common/122meeting/AAB_43_2005-06_en.pdf",
+      "use": "城内地标相对布局"
+    },
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "use": "18 级卫星瓦片，影像日期未知；描绘见 heritage-satellite-traces.json"
+    },
+    {
+      "url": "https://cdn.4travel.jp/img/thumbnails/imk/tips_pict/16/96/97/650x450_16969764.jpg?updated_at=1575785638",
+      "use": "市楼重檐、过街和周边商铺外观参考"
+    },
+    {
+      "url": "https://p0.itc.cn/images01/20200825/0f06c925ee814be8ae0b6cd8a4a98772.jpeg",
+      "use": "日昇昌记匾额、木构门脸及灯笼参考"
+    },
+    {
+      "url": "https://imaginoso.com/china/pingyao/ancient-county-government-office-primary-law-court-qinmin-hall-door-tablet-biane",
+      "use": "亲民堂匾额与彩绘梁枋参考"
+    },
+    {
+      "url": "https://dimg04.c-ctrip.com/images/1mf5m12000djgd1mk9C7C_W_640_0_Q90.jpg",
+      "use": "文庙大成殿外观与竖匾参考"
+    }
+  ],
+  "rejectedPhoto": "高德清虚观首张照片可见“沁阳宫”，没有用于清虚观建模。",
+  "sites": [
+    {
+      "id": "chenghuang",
+      "name": "平遥城隍庙",
+      "modelCenter": [
+        70.01521098133742,
+        185.22091712653497
+      ],
+      "modelWidth": 50,
+      "modelDepth": 137,
+      "rotation": 0.18,
+      "footprint": [
+        [
+          27.921408467701557,
+          120.2950963999254
+        ],
+        [
+          87.375931792046,
+          108.4040298984246
+        ],
+        [
+          108.30392400221525,
+          250.62228823768692
+        ],
+        [
+          56.45957966338689,
+          261.56225397010303
+        ]
+      ]
+    },
+    {
+      "id": "qingxu",
+      "name": "清虚观",
+      "modelCenter": [
+        227.66369624340314,
+        -274.31746119732463
+      ],
+      "modelWidth": 48,
+      "modelDepth": 110,
+      "rotation": 0.16,
+      "footprint": [
+        [
+          186.7838947903499,
+          -327.74865953324365
+        ],
+        [
+          258.12932277956327,
+          -338.2122409110386
+        ],
+        [
+          277.1547702433535,
+          -223.58775250393649
+        ],
+        [
+          204.38243369435588,
+          -210.27028314690767
+        ]
+      ]
+    },
+    {
+      "id": "shuanglin",
+      "name": "双林寺",
+      "modelCenter": [
+        -5005.260718078001,
+        3680.7615642082073
+      ],
+      "modelWidth": 80,
+      "modelDepth": 137,
+      "rotation": 0.19,
+      "footprint": [
+        [
+          -5058.5319709766145,
+          3615.5708397466437
+        ],
+        [
+          -4979.10072781529,
+          3608.433230860517
+        ],
+        [
+          -4948.184375686631,
+          3742.1454433504828
+        ],
+        [
+          -5035.225797833471,
+          3756.896742875185
+        ]
+      ]
+    },
+    {
+      "id": "zhenguo",
+      "name": "镇国寺",
+      "modelCenter": [
+        7914.6828364886405,
+        -9108.405909976942
+      ],
+      "modelWidth": 66,
+      "modelDepth": 86,
+      "rotation": 0.13,
+      "footprint": [
+        [
+          7874.015942534789,
+          -9147.72211045218
+        ],
+        [
+          7943.458825777624,
+          -9153.898639938909
+        ],
+        [
+          7955.349730442493,
+          -9069.327302000034
+        ],
+        [
+          7885.906847199659,
+          -9062.675587516647
+        ]
+      ]
+    }
+  ],
+  "verification": {
+    "unitTests": 30,
+    "syntax": "passed",
+    "standalone": "passed",
+    "geometry": "市楼高度、通街孔道、新院落道路避让、殿堂中央通道、有限几何、LOD 和卸载通过",
+    "streetRegression": "266 铺面、132 个南大街门面，避让与资源释放通过",
+    "browser": "八处均检查了近景或院落视角；日升昌近景和市楼夜景经调整复核；无控制台 error",
+    "gpuBenchmark": "not performed"
+  },
+  "screenshots": [
+    "heritage-tower-day.jpg",
+    "heritage-tower-night.jpg",
+    "heritage-rishengchang.jpg",
+    "heritage-wenmiao.jpg",
+    "heritage-yamen.jpg",
+    "heritage-qingxu.jpg",
+    "heritage-chenghuang.jpg",
+    "heritage-shuanglin.jpg",
+    "heritage-zhenguo.jpg"
+  ]
+}

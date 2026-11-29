@@ -1,3 +1,4 @@
+import {landscapeWalkingHeight} from './moat-terrain.js';
 import {schoolSiteStops} from './school-sites-data.js';
 import {westNeighbourStops,isWestNeighbourhood} from './west-neighbourhood-data.js';
 import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
@@ -21,6 +22,7 @@ import {createDaySky} from './sky.js';
 import {stableDepthOptions} from './render-stability.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {localToGeographic} from './landmarks/coordinates.js';
+import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
 import {createFlightPointer} from './flight-pointer.js';
 import {attachFullscreen} from './fullscreen.js';
 import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManager.js';
@@ -50,7 +52,7 @@ sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:1,far:2500});
 sun.shadow.normalBias = .14;
 scene.add(sun,sun.target,sky,daySky);
-const {lantern,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+const {yingxunPark,lantern,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
@@ -82,8 +84,9 @@ function lighting() {
   regionalCity.setNight(isNight);guchengStation.setNight(isNight);
   qixiangBlock.setNight(isNight);
   oldTownStreets.setNight(isNight);
+  landmarkManager.setNight(isNight);
   moatLandscape.setNight(isNight);
-  ringCommerce.setNight(isNight);waterfront.setNight(isNight);
+  ringCommerce.setNight(isNight);waterfront.setNight(isNight);yingxunPark.setNight(isNight);
   renderer.shadowMap.needsUpdate = true;
 }
 lighting();
@@ -300,6 +303,7 @@ for (const route of mapData.shunchengWays) mapLine(route,'#e7dac0',1.2);
 mapLine(mapData.wall,'#e5ba80',1.6);
 mapLine(schoolBoundary,'#c6d7d2',1.1);
 for(const site of westSiteSurveys)mapLine([...site.boundary,site.boundary[0]],'#c6d7d2',1.1);
+for(const r of landmarkRecords.filter(r=>r.site?.outside))mapLine([...r.ring,r.ring[0]],'#e5ba80',2.3);
 background.fillStyle='#f4e4c8';
 background.font='12px system-ui';
 background.fillText('北',140,15);
@@ -322,7 +326,7 @@ function updateMap() {
 let shadowRegion='';
 function updateStreetShadow(){
   const {x,y,z}=camera.position;
-  const close=((x>-2110&&x<-1190&&z>0&&z<230)||isPingyaoSchoolParcel(x,z,30)||isWestNeighbourhood(x,z,30)||isWestSiteParcel(x,z,30)||isWestLinkStudy(x,z)||isYingxunPark(x,z)||isSouthCityStudy(x,z)||isRegionalBuilding(x,z,60))&&y-westGroundHeight(x,z)<150;
+  const close=((x>-2110&&x<-1190&&z>0&&z<230)||isLandmarkParcel(x,z,60)||isPingyaoSchoolParcel(x,z,30)||isWestNeighbourhood(x,z,30)||isWestSiteParcel(x,z,30)||isWestLinkStudy(x,z)||isYingxunPark(x,z)||isSouthCityStudy(x,z)||isRegionalBuilding(x,z,60))&&y-westGroundHeight(x,z)<150;
   const cx=close?Math.round(x/64)*64:0,cz=close?Math.round(z/64)*64:0,key=`${close}:${cx}:${cz}`;
   if(key===shadowRegion)return;shadowRegion=key;
   const ground=close?westGroundHeight(cx,cz):0,radius=close?260:1300;
@@ -340,12 +344,12 @@ function render(now) {
     movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
     movement.applyAxisAngle(T.Object3D.DEFAULT_UP,yaw).normalize();
     const boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const previousGround=westGroundHeight(camera.position.x,camera.position.z);
+    const previousGround=landscapeWalkingHeight(camera.position.x,camera.position.z);
     const previousAltitude=camera.position.y-previousGround;
     const speed = boost ? 255 : T.MathUtils.clamp(8+previousAltitude*.42,8,103);
     camera.position.addScaledVector(movement,speed*dt);
     camera.position.clamp(minBounds,maxBounds);
-    const ground=westGroundHeight(camera.position.x,camera.position.z);
+    const ground=landscapeWalkingHeight(camera.position.x,camera.position.z);
     const altitude=T.MathUtils.clamp(previousAltitude+movement.y*speed*dt,1.65,maxBounds.y);
     camera.position.y=ground+altitude;
     get('altitude').textContent = altitude.toFixed(1);
@@ -374,6 +378,7 @@ function render(now) {
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera))renderer.shadowMap.needsUpdate=true;
+  yingxunPark.update(camera,now);
   if(moatLandscape.update(camera))renderer.shadowMap.needsUpdate=true;
   if(ringCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
