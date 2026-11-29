@@ -1,4 +1,4 @@
-import {addMoatTerrain,moatTerrainGroundHeight} from './moat-terrain.js';
+import {addMoatTerrain,addGateApproachPaving,moatTerrainGroundHeight} from './moat-terrain.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {schoolSites,isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
 import {addSchoolSite} from './school-sites.js';
@@ -6,13 +6,15 @@ import {isWestNeighbourhood,westNeighbourIntersects,westNeighbourBlocks} from '.
 import {addWestNeighbourhood} from './west-neighbourhood.js';
 import {citySurfaceRoads} from './city-extension.js';
 import {cityExtensionData} from './city-extension-data.js';
-import {isRegionalBuilding,isRegionalSurveyArea,isGuchengStationParcel} from './regional-survey.js';
+import {isRegionalBuilding,isRegionalSurveyArea,isGuchengStationParcel,createRegionalLayout} from './regional-survey.js';
 import {addRegionalDistricts} from './regional-districts.js';
 import {addGuchengStation} from './gucheng-station.js';
 import {addQixiangBlock} from './qixiang-block.js';
 import {isQixiangBlock} from './qixiang-block-data.js';
 import {isSouthCityStudy} from './south-city-survey.js';
 import {addSouthCity} from './south-city.js';
+import {addSouthLandmarks} from './south-landmarks.js';
+import {southLandmarkIntersects} from './south-landmark-data.js';
 import {isWestSiteParcel,westSiteIntersectsRing} from './west-sites-data.js';
 import {addTiansen} from './tiansen.js';
 import {stationStreetIntersects} from './shuncheng.js';
@@ -22,11 +24,13 @@ import {civicSiteSurveys} from './civic-sites-data.js';
 import {isWestLinkStudy,westLinkBoundary,westLinkRingsIntersect} from './west-link-survey.js';
 import {isYingxunPark,yingxunPonds} from './yingxun-park-data.js';
 import {addRingCommerce} from './ring-commerce.js';
+import {planWestShoppingFrontages,addWestShoppingBuildings} from './west-shopping-route.js';
 import {addYingxunWaterfront} from './yingxun-waterfront.js';
 import {addWestLinkDistrict} from './west-link-district.js';
 import {addYingxunGreenery} from './yingxun-greenery.js';
 import {addMoatLandscape} from './moat.js';
-import {isMoatCorridor} from './moat-data.js';
+import {isMoatCorridor,moatBridgeSurface} from './moat-data.js';
+import {isGateApproach,visibleGateRoadRuns} from './gate-approaches.js';
 import {buildingRoadClearance,clearanceRect} from './road-clearance.js';
 import * as T from 'three';
 import {isPingyaoSchoolParcel} from './pingyao-school-data.js';
@@ -121,6 +125,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const [west, north, east, south] = mapData.bounds;
   const withinMap = (x, z) => x > west && x < east && z > north && z < south;
   addMoatTerrain(scene);
+  addGateApproachPaving(scene);
 
   function surface(ring, color, elevation, height = 0) {
     const shape = new T.Shape(ring.map(([x,z]) => new T.Vector2(x,-z)));
@@ -139,7 +144,6 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     mesh.receiveShadow=true;
     scene.add(mesh);return mesh;
   }
-  surface(mapData.wall.slice(0,-1),createPavingMaterial('yard'),-.04);
   for (const [kind, ring] of mapData.areas) {
     if(kind==='water'&&yingxunPonds.includes(ring))continue;
     if(kind==='park'&&ring.some(p=>isMoatCorridor(...p,6))){const land=createSurveySurfaces(scene,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)});land.polygon(ring,'#829468',.025);land.finish();}
@@ -148,7 +152,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   for (const [name,height,ring,metadata] of mapData.buildings) {
     if (name==='又见平遥剧场'||name==='又见平遥'||oldTownDetailIntersects(ring)) continue;
     const [cx,cz]=ring.reduce((sum,p)=>[sum[0]+p[0]/ring.length,sum[1]+p[1]/ring.length],[0,0]);
-    if (stationStreetIntersects(ring) || schoolSiteIntersects(ring) || westNeighbourIntersects(ring) || isQixiangBlock(cx,cz) || isRegionalBuilding(cx,cz) || isSouthCityStudy(cx,cz) || westSiteIntersectsRing(ring) || westLinkRingsIntersect(ring,westLinkBoundary) || isLandmarkParcel(cx,cz) || ring.some(([x,z])=>isLandmarkParcel(x,z)) || isPingyaoSchoolParcel(cx,cz)) continue;
+    if (stationStreetIntersects(ring) || schoolSiteIntersects(ring) || westNeighbourIntersects(ring) || isQixiangBlock(cx,cz) || isRegionalBuilding(cx,cz) || isSouthCityStudy(cx,cz) || southLandmarkIntersects(ring) || westSiteIntersectsRing(ring) || westLinkRingsIntersect(ring,westLinkBoundary) || isLandmarkParcel(cx,cz) || ring.some(([x,z])=>isLandmarkParcel(x,z)) || isPingyaoSchoolParcel(cx,cz)) continue;
     const mesh=surface(ring,'#948b7b',.035,height);
     commerceBuildings.push({x:cx,z:cz,ring,height});
     if(cx>=-2110&&cx<=-1190&&cz>=-260&&cz<=850)mesh.userData.buildingRecord={...metadata,name,x:cx,z:cz,height,footprint:ring};
@@ -172,12 +176,14 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
       const main=width>=7;
       const color=inside?'ancient-paving':(main?'#747678':'#8c8a82');
       const detailed=['顺城路 × 上西关街','顺城北路','顺城南路','下西关街'].includes(name);
-      if (!detailed) segment(color,line.start,line.end,.065,width,main?.113:.075);
-      indexLine(line,width/2+34);
-      if (main && line.length>7 && !inside && !detailed) {
-        const [ax,az]=sample(line,.11), [bx,bz]=sample(line,.89);
-        segment('#cdbb91',[ax,az],[bx,bz],.022,.19,.161);
+      if (!detailed) for(const [a,b] of visibleGateRoadRuns(line,width,moatBridgeSurface)){
+        segment(color,a,b,.065,width,main?.113:.075);
+        if(main&&!inside&&Math.hypot(b[0]-a[0],b[1]-a[1])>7){
+          const [ax,az]=a.map((v,i)=>v+(b[i]-v)*.11),[bx,bz]=a.map((v,i)=>v+(b[i]-v)*.89);
+          segment('#cdbb91',[ax,az],[bx,bz],.022,.19,.161);
+        }
       }
+      indexLine(line,width/2+34);
       roadLines.push({line,width,type,name,inside});
     }
   }
@@ -209,7 +215,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     return {ring, bounds:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
   });
   function canBuild(x,z,radius) {
-    if(isMoatCorridor(x,z,radius))return false;
+    if(isMoatCorridor(x,z,radius)||isGateApproach(x,z,radius))return false;
     if(isOldTownDetailParcel(x,z,radius))return false;
     if (isWestNeighbourhood(x,z,radius)||!withinMap(x,z)||isRegionalSurveyArea(x,z,radius)||isGuchengStationParcel(x,z,radius)||isSouthCityStudy(x,z,radius)||isStreetDetailParcel(x,z,radius)||isLandmarkParcel(x,z,radius)||isWestInteriorStudy(x,z,radius)||isPingyaoSchoolParcel(x,z,radius)||isWestLinkStudy(x,z,radius)||isYingxunPark(x,z,radius)) return false;
     if (gates.some(({center:[gx,gz],normal:[nx,nz]})=>{
@@ -325,6 +331,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const westLink=addWestLinkDistrict(scene);
   await checkpoint('正在准备南城街坊…');
   const southCity=addSouthCity(scene);
+  const southLandmarks=addSouthLandmarks(scene);
   await checkpoint('正在准备其他片区…');
   const regionalCity=addRegionalDistricts(scene,{progressive:true});
   const guchengStation=addGuchengStation(scene);
@@ -334,11 +341,15 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const yingxunPark=addYingxunGreenery(scene);
   const waterfront=addYingxunWaterfront(scene);
   const moatLandscape=addMoatLandscape(scene);
-  const ringCommerce=addRingCommerce(scene,[...commerceBuildings,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])]);
+  const commerceHosts=[...commerceBuildings,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])];
+  const occupiedFrontages=[...commerceHosts,...createRegionalLayout().roofs].map(p=>p.ring??clearanceRect(p.x,p.z,p.w,p.d,p.angle??0));
+  const westShopping=planWestShoppingFrontages(occupiedFrontages);
+  addWestShoppingBuildings(scene,westShopping);
+  const ringCommerce=addRingCommerce(scene,commerceHosts,westShopping.shops);
   // Progressive regional details have not started yet. Let their courtyard
   // builder preserve clear entrances on the faces selected for street retail.
   for(const g of regionalCity.groups)g.config.retailFrontages=ringCommerce.root.userData.shops;
   addOldTownCourtyards(scene,ancientPlots);
   const oldTownStreets=addOldTownStreetDetails(scene);
-  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
+  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
 }

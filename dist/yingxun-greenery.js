@@ -1,16 +1,18 @@
 import {isMoatCorridor} from './moat-data.js';
+import {isGateApproach} from './gate-approaches.js';
 import {moatTerrainGroundHeight} from './moat-terrain.js';
 import {sample} from './geography.js';
 import * as T from 'three';
 import {createSurveySurfaces} from './survey-surfaces.js';
-import {createTreeBatch} from './vegetation.js';
+import {createTreeBatch,createTreeDistanceLOD} from './vegetation.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {westGroundHeight} from './west-terrain.js';
 import {yingxunParkBoundary,yingxunClearings,yingxunPonds,yingxunParkPaths,isYingxunPark,canPlantYingxun,planYingxunPlanting} from './yingxun-park-data.js';
 
 export function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
-  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:8,park:true});
+  const chunkSize=180;
+  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
   surfaces.polygon(yingxunParkBoundary,'#768060',.012,'ground',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#b6b3a2',.055,'paving');
   let pathSegments=0,flowerBeds=0;
@@ -19,37 +21,28 @@ export function addYingxunGreenery(scene){
     const steps=Math.ceil(line.length/5),dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
     for(let i=0;i<steps;i++){
       const a=sample(line,i/steps),b=sample(line,(i+1)/steps),mid=sample(line,(i+.5)/steps);
-      if(!isYingxunPark(...a)||!isYingxunPark(...b))continue;
+      if(!isYingxunPark(...a)||!isYingxunPark(...b)||isGateApproach(...mid,width/2))continue;
       paths.strip(a,b,width+.38,'#9f977f',.15,'paving');paths.strip(a,b,width,'#d8cfb6',.18,'paving');pathSegments++;
       if(i%8!==2)continue;
       for(const side of [-1,1]){
         const x=mid[0]-dz*side*(width/2+3.4),z=mid[1]+dx*side*(width/2+3.4);
         if(!canPlantYingxun(x,z,1.6))continue;
-        for(let j=0;j<5;j++)batch.part('globe',j%2?'#7b8c57':'#81995c',x+dx*(j-2)*.55,.42,z+dz*(j-2)*.55,.9,.7,.9);
-        for(let j=0;j<8;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-3.5)*.32,.78,z+dz*(j-3.5)*.32,.16,.14,.16);flowerBeds++;
+        for(let j=0;j<3;j++)batch.part('globe',j%2?'#7b8c57':'#81995c',x+dx*(j-1)*.75,.42,z+dz*(j-1)*.75,1.1,.7,1.1);
+        for(let j=0;j<5;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-2)*.45,.78,z+dz*(j-2)*.45,.19,.15,.19);flowerBeds++;
       }
     }
   }
-  const plan=planYingxunPlanting();plan.trees.forEach((p,i)=>{
-    trees.tree(p,i);
-    // Dense crown masses match the park canopy in the public aerial photos;
-    // fine leaves and branches remain at the edges rather than appearing bare.
-    for(let j=0;j<7;j++){
-      const a=j*2.4+i*.37,spread=j===4?0:p.crown*.21;
-      batch.part('globe',['#6b8e4b','#91a563','#50794a','#a5ae66'][(i+j)%4],p.x+Math.cos(a)*spread,p.height*(j===4?.86:.72+(j%2)*.07),p.z+Math.sin(a)*spread,p.crown*.66,p.height*.40,p.crown*.64,a);
-    }
-    // Drooping foliage silhouettes alternate with spreading deciduous crowns.
-    if(i%3===0)for(let j=0;j<8;j++){
-      const aa=j*Math.PI/4+i*.37;batch.part('globe','#789b55',p.x+Math.cos(aa)*p.crown*.27,p.height*.55,p.z+Math.sin(aa)*p.crown*.27,p.crown*.23,p.height*.45,p.crown*.21,aa);
-    }
-  });plan.shrubs.forEach(p=>trees.shrub(p.x,p.z,p.width,p.height,.03));
+  const plan=planYingxunPlanting();
+  plan.trees.forEach((p,i)=>trees.tree({...p,form:i%3===0?'willow':'broadleaf'},i));
+  plan.shrubs.forEach(p=>trees.shrub(p.x,p.z,p.width,p.height,.03));
   // A handful of benches at path nodes. There is no fence across the gate plaza.
   for(const [x,z,angle] of [[-41,849,.16],[-83,855,.16],[-275,883,.2],[-328,865,.2],[62,823,.15],[100,907,.15]]){
     batch.box('#807156',x,.48,z,2.3,.14,.65,angle);
     for(const k of [-.8,.8])batch.box('#696b60',x+k,.23,z,.12,.46,.5,angle);
     batch.box('#807156',x,.85,z-.29,2.3,.65,.1,angle);
   }
-  surfaces.finish();paths.finish();batch.finish();trees.finish();
+  surfaces.finish();paths.finish();batch.finish();
+  const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,westGroundHeight,chunkSize);
   // Satellite imagery shows concentric paving in the eastern round plaza;
   // the 2025 Shanxi Daily aerial caption identifies the park's music fountain.
   // Nozzle count and jet choreography below are illustrative, not surveyed.
@@ -68,13 +61,15 @@ export function addYingxunGreenery(scene){
   let last=-Infinity;
   root.setNight=value=>{jetMat.emissiveIntensity=value?.8:.08;};
   root.update=(camera,now=0)=>{
+    const changed=updateTrees(camera.position);
     const active=Math.hypot(camera.position.x-center[0],camera.position.z-center[1])<500&&camera.position.y<220;
-    jetMesh.visible=spray.visible=active;if(!active||now-last<40)return;last=now;
+    jetMesh.visible=spray.visible=active;if(!active||now-last<40)return changed;last=now;
     for(const [i,p]of jets.entries()){
       const h=p.h*(.74+.26*Math.sin(now*.0012+p.phase));transform.position.set(p.x,h/2+.08,p.z);transform.scale.set(.095,h,.095);transform.updateMatrix();jetMesh.setMatrixAt(i,transform.matrix);
       for(let j=0;j<3;j++){const t=(now*.00055+j/3+i*.031)%1;transform.position.set(p.x+Math.sin(p.phase+j)*t*.35,.1+h*(1-t*t),p.z+Math.cos(p.phase+j)*t*.35);transform.scale.setScalar(.07+.025*j);transform.updateMatrix();spray.setMatrixAt(i*3+j,transform.matrix);}
     }
     jetMesh.instanceMatrix.needsUpdate=true;spray.instanceMatrix.needsUpdate=true;
+    return changed;
   };
   root.update({position:new T.Vector3(center[0],2,center[1])},0);
   root.userData={approximate:true,survey:'Amap satellite visual interpretation + existing OSM paths/water',treeCount:plan.trees.length,shrubCount:plan.shrubs.length,pathSegments,flowerBeds,fountain:{center,nozzles:jets.length,estimated:true},people:0};

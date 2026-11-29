@@ -13,18 +13,19 @@ footer{bottom:0;background:linear-gradient(transparent,#18211cf2);font-size:.82r
 .brand,nav,#help{display:flex;align-items:center;gap:12px}
 .brand{font-family:"Songti SC",SimSun,serif;font-size:1.25rem;letter-spacing:.13em}
 .brand small{display:block;margin-top:4px;font:10px ui-monospace,monospace;letter-spacing:.13em}
+body.entered .brand{display:none}
+header nav{margin-left:auto}
 .seal{display:grid;align-content:center;text-align:center;width:38px;height:43px;background:#9e452f;color:#fffbe9;font-size:.85rem;line-height:1.08;border:3px double #e9b99a;letter-spacing:0}
 button{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;background:#1d2922dc;cursor:pointer;padding:.65rem .85rem;border-radius:4px;pointer-events:auto}
 button:hover,button[aria-pressed=true]{background:#4b5040;border-color:#f3e7cc}
 button:focus-visible,a:focus-visible{outline:2px solid #ffce8a;outline-offset:4px}
 button:disabled{opacity:.65;cursor:wait}
 #intro{position:absolute;top:50%;transform:translateY(-50%);left:clamp(24px,7vw,110px);width:min(37rem,90%);pointer-events:none;text-shadow:0 2px 20px #15221b}
-body:not(.flying) main::after{content:"";position:absolute;inset:0;z-index:-0;pointer-events:none;background:linear-gradient(90deg,#17201bdc 0%,#18211ca0 25%,transparent 67%)}
+body:not(.entered) main::after{content:"";position:absolute;inset:0;z-index:-0;pointer-events:none;background:linear-gradient(90deg,#17201bdc 0%,#18211ca0 25%,transparent 67%)}
 header,footer,#intro,#instruments,#touch{z-index:1}
 .eyebrow{font-size:.82rem;letter-spacing:.34em;color:#f4cf99}
 h1,h2,h3{font-family:"Songti SC",SimSun,serif}
 h1{font-size:clamp(3.5rem,8vw,8rem);letter-spacing:.06em;margin:.12em 0;line-height:1.12}
-.lead{font-size:1.05rem;line-height:1.8;color:#f1e8d8;margin:1.2rem 0 1.7rem}
 .primary{background:#e2bf87;color:#28271d;font-weight:700;padding:.85rem 1.45rem;text-shadow:none;border-color:#f5d7a5}
 .primary:hover{background:#f4d8a6}
 #error{font-size:.9rem;max-width:28rem}
@@ -47,6 +48,8 @@ iframe{width:100%;aspect-ratio:16/9;border:0;margin-top:14px}
 
 select{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;background:#1d2922dc;cursor:pointer;padding:.65rem .5rem;border-radius:4px;pointer-events:auto}
 #minimap{display:block;width:132px;height:132px;margin-top:8px;border-radius:4px;background:#26332b}
+#minimap-streets{display:block;padding:0;background:transparent;border:0}
+body.mouse-look #minimap-streets{pointer-events:none}
 @media(max-width:640px){header{align-items:flex-start}nav{flex-wrap:wrap;justify-content:flex-end}select{font-size:.75rem;padding:.45rem .2rem}#minimap{width:94px;height:94px}}
 
 #street-location{position:absolute;z-index:1;top:88px;left:clamp(14px,4vw,64px);max-width:calc(100% - 28px);padding:10px 14px;background:#20291fe8;border:1px solid #ffffff35;border-radius:5px;pointer-events:none}
@@ -59,7 +62,7 @@ select{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;ba
 #street-results{display:grid;gap:6px}
 #street-results button{text-align:left}
 #street-results small{display:block;color:#e4d9c5;margin-top:.2em}
-@media(max-width:750px){#street-location{top:112px}}
+@media(max-width:750px){#street-location{top:153px}}
 
 .map-lookup{font-size:.9rem;margin:0 0 14px}
 
@@ -75,6 +78,22 @@ select{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;ba
 #landmark-coordinate{overflow-wrap:anywhere}#landmark-sources{display:flex;gap:15px;flex-wrap:wrap}
 .landmark-option{display:flex;align-items:center;gap:8px;font-size:13px}
 header{z-index:3}nav button{white-space:nowrap}
+#scene-settings{position:absolute;top:100%;right:clamp(18px,4vw,64px);width:min(280px,calc(100vw - 36px));display:grid;gap:6px;padding:8px 11px;border:1px solid #f3e7cc56;border-radius:5px;background:#1d2922e8;font-size:.82rem;pointer-events:auto}
+body.entered #scene-settings{display:none}
+#scene-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+#weather-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border:0;padding:0;margin:0;min-width:0}
+#weather-tabs legend{padding:0;margin:0 0 5px}
+#weather-tabs label{position:relative;cursor:pointer;text-align:center}
+#weather-tabs input{position:absolute;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+#weather-tabs span{display:block;padding:6px 2px;border:1px solid #f3e7cc42;border-radius:4px;white-space:nowrap}
+#weather-tabs input:checked+span{color:#242619;background:#f0c892;border-color:#f0c892}
+#weather-tabs input:focus-visible+span{outline:2px solid #ffce8a;outline-offset:2px}
+#festival-setting{display:flex;align-items:center;gap:10px;margin:1rem 0;pointer-events:auto;width:max-content}
+#scene-time-value{font-variant-numeric:tabular-nums;color:#ffdaa2}
+#scene-time{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:#ffc67d;cursor:pointer;touch-action:pan-y}
+#scene-time:focus-visible{outline:2px solid #ffce8a;outline-offset:2px}
+@media(max-width:640px){#scene-settings{right:14px;width:min(247px,calc(100vw - 28px))}}
+@media(max-height:550px){#intro{top:auto;bottom:65px;transform:none}#intro h1{font-size:clamp(2.5rem,9vh,4rem)}}
 @media(max-width:1100px){header{align-items:flex-start}nav{flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:73%}nav button{font-size:.78rem;padding:.5rem}.brand{flex-shrink:0;font-size:1rem}.brand small{display:none}}
 
 #flight-landmark-info{position:absolute;right:24px;top:90px;width:min(330px,70vw);padding:16px;background:#202927e8;color:#eee9dc;border:1px solid #a49c7e70;border-radius:8px;line-height:1.7;pointer-events:none;font-size:13px;z-index:8}
@@ -111,33 +130,35 @@ THE SOFTWARE.
 </head><body>
 <main>
 <div id="world" aria-label="平遥县城三维体验地图"></div>
-<header><div class="brand"><span class="seal">平<br>遥</span><span>平遥online<small>PINGYAO · STREET EXPERIENCE</small></span></div><nav><button id="fullscreen" type="button" aria-pressed="false" title="占满整个屏幕">全屏</button><button id="night" aria-pressed="false">☾ 夜景</button><button id="overview">俯瞰县城</button><button id="street-open" disabled>搜索街景</button><button id="city-plan-open" disabled>全城分区</button><button id="sources">资料与模型</button><button id="capture-retry" hidden>重试锁定鼠标</button></nav></header>
+<header><div class="brand"><span class="seal">平<br>遥</span><span>平遥online<small>PINGYAO · STREET EXPERIENCE</small></span></div><nav><button id="fullscreen" type="button" aria-pressed="false" title="占满整个屏幕">全屏</button><button id="overview">俯瞰县城</button><button id="capture-retry" hidden>重试锁定鼠标</button></nav>
+<div id="scene-settings">
+<div id="scene-clock"><label for="scene-time">时间</label><output id="scene-time-value" for="scene-time">14:00 · 日间</output><input id="scene-time" type="range" min="0" max="1435" step="5" value="840" aria-valuetext="14:00 日间"></div>
+<fieldset id="weather-tabs"><legend>天气</legend>
+<label><input type="radio" name="weather" id="weather-clear" value="clear" checked><span>晴天</span></label>
+<label><input type="radio" name="weather" id="weather-rain" value="rain"><span>下雨</span></label>
+<label><input type="radio" name="weather" id="weather-snow" value="snow"><span>大雪</span></label>
+<label><input type="radio" name="weather" id="weather-fog" value="fog"><span>大雾</span></label>
+<label><input type="radio" name="weather" id="weather-storm" value="storm"><span>雷暴</span></label>
+</fieldset></div></header>
 <section id="intro">
 <p class="eyebrow">山西 · 晋中</p><h1>平遥online</h1>
-<p class="lead">从平遥二中门前出发，<br>沿街探索，自由切换高度与视角。</p>
+<label id="festival-setting" for="festival-select">节日 <select id="festival-select"><option value="ordinary">日常</option><option value="spring">春节</option></select></label>
 <button id="start" class="primary" disabled>正在载入场景…</button>
 <p id="error" role="status"></p>
 <p id="region-status" role="status" hidden></p><button id="region-retry" type="button" hidden>重试街区细节</button>
 </section>
 <div id="street-location" hidden><strong id="street-name"></strong><small id="street-note"></small></div>
-<aside id="instruments" hidden><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></aside>
+<aside id="instruments" hidden><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><button id="minimap-streets" type="button" aria-label="通过小地图选择街景地点" title="打开街景地点"><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></button></aside>
 <div id="touch" hidden aria-label="移动方向"><button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyA" aria-label="左移">←</button><button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="右移">→</button><button data-key="Space" aria-label="上升">＋</button><button data-key="KeyQ" aria-label="下降">－</button></div>
 <footer><div id="help"><kbd>W A S D</kbd> 移动 <kbd>空格 / Q</kbd> 升降 <kbd>Shift</kbd> 加速 <kbd>Esc</kbd> 暂停</div><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span></footer>
-<dialog id="city-plan-dialog" aria-labelledby="city-plan-title">
-<form method="dialog"><button aria-label="关闭全城分区">×</button></form>
-<p class="eyebrow">平遥 · 全城建设范围</p><h2 id="city-plan-title">25 个片区，一直延伸至古城站</h2>
-<p>涵盖古城内外、西城、东城、南城、北城及古城站连接片区。已有局部模型不代表整片完成；农田、水面和真实空地按实际用途保留。</p>
-<div class="city-plan-actions"><button id="city-plan-all" type="button">显示全部</button><button id="city-plan-export" type="button">导出分区清单</button><button id="city-plan-visit" type="button" hidden>查看小南门绿带</button></div>
-<div class="city-plan-layout"><canvas id="city-plan-map" width="1080" height="1080" aria-label="全城编号分区示意图，北向上，非卫星底图"></canvas><div id="city-plan-list" aria-label="片区列表"></div></div>
-<p class="city-plan-note">每格 500 米；跨界格共用同一编号。选择片区可查看核对格与卫星地图链接。虚线表示当前三维地图边界，边界外仍待接入详细路网与模型。</p>
-<div id="city-plan-detail" aria-live="polite"></div>
-</dialog>
 <dialog id="street-dialog">
 <form method="dialog"><button aria-label="关闭街景搜索">×</button></form>
 <h2>街景与校园</h2>
 <section class="detail-block-card" aria-label="学校与周边"><strong>校园与周边街坊</strong><p>校门、教学楼、操场与邻近住宅街景。</p><button id="school-vocational" type="button">平遥县职业中学</button> <button id="school-experimental" type="button">平遥实验中学</button> <button id="school-gutao" type="button">古陶一中</button></section>
 <section class="detail-block-card" aria-label="西城新增街景"><strong>西城 · 医院、奥莱与生活街区</strong><p>查看医院与政务片区、西城新区、柳根花园、兴平路和书林家园的沿街及内部街景。</p><button id="west-neighbourhood" type="button">西城完整街坊</button> <button id="civic-hospital" type="button">人民医院</button> <button id="civic-outlets" type="button">奥特莱斯</button> <button id="civic-government" type="button">政务大厅</button> <button id="civic-ziyuechen" type="button">紫悦宸</button></section>
 <section class="detail-block-card" aria-label="七号巷精细区块"><strong>七号巷北侧</strong><p>主房、附房、小院和内部巷道连成完整街坊。</p><button id="qixiang-entry" type="button">进入街坊</button> <button id="qixiang-overview" type="button">俯瞰整块</button></section>
+<section class="detail-block-card" aria-label="铁北至柳根花园沿街街景"><strong>铁北 · 下西关街 · 柳根花园</strong><p>选一段进入街景，小地图显示串联路线。</p><button id="west-shopping-0" type="button">铁北</button> <button id="west-shopping-1" type="button">下西关街</button> <button id="west-shopping-2" type="button">永安北路</button> <button id="west-shopping-3" type="button">上西关街</button> <button id="west-shopping-4" type="button">柳根花园</button></section>
+<section class="detail-block-card" aria-label="南城曙光街街景"><strong>南城 · 曙光街</strong><p>沿街建筑与院落按现有资料估算。</p><button id="south-old-court" type="button">旧法院楼</button> <button id="south-old-hospital" type="button">旧人民医院</button> <button id="south-traffic" type="button">交警大队</button> <button id="south-eye-hospital" type="button">康明眼科</button></section>
 <form id="street-search"><label for="street-query">搜学校、路名或店铺</label><div class="search-row"><input id="street-query" type="search" placeholder="例如 平遥中学" autocomplete="off"><button type="submit">搜索</button></div></form>
 <p class="map-lookup"><a id="amap-lookup" href="https://www.amap.com/ssr/embed/search?keyword=%E6%99%AF%E6%9E%97%E6%B1%9F%E7%B1%B3%E6%B2%B9%E7%B3%95&amp;city=140728" target="_blank" rel="noopener">在高德核对</a> <button id="shuncheng-guide" type="button">顺城路各路口</button></p>
 <div id="street-results"></div>
@@ -150,42 +171,7 @@ THE SOFTWARE.
 <div id="landmark-list"></div>
 <section id="landmark-card" hidden><p id="landmark-description"></p><p id="landmark-accuracy"></p><small id="landmark-coordinate"></small><p id="landmark-sources"></p><button id="landmark-visit" class="primary">前往这里</button></section>
 </dialog>
-<dialog id="details"><form method="dialog"><button aria-label="关闭">×</button></form><h2>资料与实景模型</h2><p>城墙、城门点位和道路来自 OpenStreetMap。地图中缺失的建筑使用程序生成的示意模型。下西关街使用高程数据估算纵坡；路拱、路缘、排水设施和铺装为建模细节。其他地段仍为简化地形。城门楼和街道宽度经过简化。</p>
-<p><a href="https://whc.unesco.org/en/list/812/maps/" target="_blank" rel="noopener">UNESCO 世界遗产中心 · 平遥古城地图</a></p>
-<p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
-<h3>七号巷北侧精细街坊 · C03-01</h3><p>以 <a href="https://www.amap.com/ssr/embed/view?lng=112.16373440475463&amp;lat=37.1994&amp;zoom=19&amp;maptype=satellite&amp;platform=pc" target="_blank" rel="noopener">19 级卫星影像</a>核对约 210 × 72 米范围内的屋顶组团、院落与边界巷道。主房、侧房、附房、开放院门、内部铺装和排水分别建模。60 个院落是建模单元，不是已核实的户籍或房产数量；分户、层高和门线近似。空调、热水器、自行车、晾衣、花盆、门灯等为参考性生活细节，没有冒充逐户实拍。本区块单独验收，其他地区仍保留原有建设状态。</p>
-<h3>人民医院、奥莱、政务大厅与紫悦宸</h3>
-<p>2026-11-26 查看高德固定中心的 17–19 级卫星图及可见外观相册，将四处从普通街坊模型替换为独立楼群：人民医院新院区 9 处、尚特奥特莱斯 9 处、政务大厅 2 处主要楼体、紫悦宸 12 处住宅楼体。加入院内通路、铺装分区、停车线、树池、门窗、屋顶设备、入口及夜间照明。搜索“紫悦城”也可定位到地图上的“紫悦宸”。</p>
-<p>卫星影像拍摄日期未知，轮廓由人工判读，包含屋顶视差；楼高及设施位置仍有估算。医院住院楼暂按 15 层（13–17 层待核），紫悦宸各楼暂按约 6 层。奥莱以东侧商业组团和公开相册为参考，未将西侧施工场地虚构为完成的商场。政务大厅缺少清晰正面照片，暂用浅灰米色墙面，蓝色屋面按卫星图表达。地砖颜色、铺装分区有影像参考，单砖和窗格不是逐个实测。</p>
-<p><a href="https://www.amap.com/place/B0FFHTX6L6" target="_blank" rel="noopener">人民医院新院区</a> · <a href="https://www.amap.com/place/B0K0TUX1YO" target="_blank" rel="noopener">尚特奥特莱斯</a> · <a href="https://www.amap.com/place/B0FFGRNCQT" target="_blank" rel="noopener">平遥县政务大厅</a> · <a href="https://www.amap.com/place/B0FFKR097X" target="_blank" rel="noopener">紫悦宸</a>。高德卫星影像 / DigitalGlobe &amp; SpaceView 仅作人工判读参考，未下载或嵌入卫星瓦片；道路来源为 © OpenStreetMap contributors。</p>
-<h3>全城街坊与古城站</h3><p>北城、东关、西城新区、西南片区及古城站连接段，依据高德卫星影像判读屋顶、内部巷道和空地，补充 OSM 路网。连排屋顶组团中的逐户边界、楼层、立面、院墙、树位和铺装包含估算；高楼没有统一压成低楼，未核实的层数保留估算范围。影像拍摄日期未知。</p><p>古城站站房按广场南侧的屋顶定位，外观参考<a href="https://m.thepaper.cn/newsDetail_forward_33565391" target="_blank" rel="noopener">中国铁路公开照片</a>；地图 POI 位于站前广场，不代替站房轮廓。各分区仍保留待逐栋校核与待验收状态。</p><h3>平遥中学</h3><p>古城东侧的山西省平遥中学，与城西平遥二中分开建模。校园边界采用 <a href="https://www.openstreetmap.org/way/401952981" target="_blank" rel="noopener">OSM 401952981</a>；楼群、运动场、球场、校内道路及绿地分区参考 <a href="https://www.amap.com/place/B016200A69" target="_blank" rel="noopener">高德卫星图与公开相册</a>（2026-11-25 核对，影像拍摄日期未知）。红白楼体、白色弧角校名墙、校史墙、红色雕塑及屋顶球体参考用户照片。地图相册存在不同版本的校门景墙，本版采用用户照片版本。按补充的卫星截图收窄并退让南部两排楼，校名墙移至东南门对外前区，入口通道与庭园分开；校史景墙按实景改为两排错列的低墙与黑白石座，未辨清年份留空；入口改用银灰矮护栏与蓝白板面，前庭外缘保持敞开。尺寸和门线细部仍为近似。</p><p>内部建筑轮廓为影像人工判读，楼高、部分楼层及功能为估算；广场采用卫星图可见的浅灰色分区，单块砖尺寸、砖缝、树种、设施及入口细部位置近似，并非逐砖或测绘级复原。所有校园建筑可在建筑数据中查看来源与置信度。近处点击校园可查看介绍。</p><h3>古城铺装与院落</h3><p>古城街道按提供的照片改为灰色长方石板，保留磨损与接缝。街区内部新增连续院落及窄巷，避让地图道路、地标、已有建筑和公园。缺少测绘的住宅院落、宇峰写字楼后巷及北侧街坊均为示意布局，不代表真实门牌或店铺顺序。</p>
-<h3>下西关街与路口商铺</h3><p>沿街店面按高德卫星影像显示的连续铺房关系调整，共墙排列，校门与道路通道留空。路口西南角的平遥黄金珠宝城、东南角的周大生已核对公开门店地址和照片，并接入楼体底层。屋面高度、店铺分界及门脸尺寸仍为近似。希岸酒店附近的示意支路止于顺城路车道边缘，以贴地坡面连接。</p>
-<h3>街区内部与二中周边</h3><p>下西关街两侧向后方延伸多排现代楼房、经营用房和连接巷道，以平屋顶、女儿墙和日常门窗表达城外街坊；补充二中操场及东侧附属楼。又见平遥西侧原先扩大绘制的草坪已改为建筑街坊，保留地图确认的绿地。街坊分界、支巷及楼层根据卫星影像的总体形态近似表达，未逐户测绘；学校、主路、剧场及既有建筑占地保持避让。</p>
-<h3>建筑数据</h3><p id="building-data-summary"></p><button id="building-data-export" type="button">导出建筑数据</button><h3>建筑高度参考</h3><p>城西普通建筑按位置参考 <a href="https://doi.org/10.14459/2025mp1782307" target="_blank" rel="noopener">GlobalBuildingAtlas / GBA.Height</a>（Zhu 等，2025；<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>）。本地裁剪、重采样及量化；原始影像主要为 2019 年，所得高度是遥感估算。已建模的较高楼体保留独立高度，不被旧数据压低。新建高楼的逐栋位置、层数仍待核实；此版本未完成当前全部高低楼复原。</p>
-<h3>下西关街夜间与设施</h3><p>沿本段道路补充路灯、非机动车泊位与车架，避让已建模的路口、校门和支巷入口；设施位置为近似。夜景点亮部分橱窗、商铺招牌及路灯，灯光地面跟随路面坡度。建筑分界、门脸、层数和道路宽度仍有估算，不代表逐栋实测。</p><h3>下西关街绿化</h3><p>从下西门外沿下西关街至景林江米油糕附近，补充树池、行道树和低矮灌木，保留校门、店门及路口通道。道路和剧场公园边界已用最新 OSM 数据核对。树木使用分枝、几何叶片与不规则透光树冠；虽已查看高德卫星影像，但未逐株测绘，树位、树种及花池仍为近似示意。</p>
-<h3>城西街景资料</h3>
-<p>可查证的路名和地名用于标牌。油糕店、烘焙店及商场的立面是手工示意，学校教学楼参考公开照片，下西关街已核对部分商户名，模型按所在路段近似摆放；同一入口无法分清的店铺未做独立门面，未知招牌留空。城西重点建模范围从平遥二中到下西门，另沿西城墙补到又见平遥和上西门。</p>
-<p><a href="https://www.trip.com/restaurant/china/pingyao-county/detail/restaurant-78632570/" target="_blank" rel="noopener">景林江米油糕店址</a> · <a href="https://www.sohu.com/a/704906549_121123761" target="_blank" rel="noopener">平遥二中公开照片</a> · <a href="https://www.openstreetmap.org/way/421602220" target="_blank" rel="noopener">转盘路口地图</a></p>
-<p><a href="https://www.sohu.com/a/681908732_142447" target="_blank" rel="noopener">又见平遥剧场参考照片</a> · <a href="https://www.openstreetmap.org/way/1313449886" target="_blank" rel="noopener">剧场轮廓</a>。入口广场和建筑外观经过简化。</p>
-<p>下西关街与顺城路口的商业楼参考<a href="https://www.amap.com/place/B0FFG6RE2A" target="_blank" rel="noopener">陶源丰新天地</a>和<a href="https://www.amap.com/place/B0FFH6N4AV" target="_blank" rel="noopener">宇峰购物广场</a>地名与地址，楼体高度、外立面和商场入口为近似。剧场草地是场景示意，<a href="https://www.openstreetmap.org/way/1313450267" target="_blank" rel="noopener">永定公园</a>边界参考地图。</p>
-<h3>西南角楼航拍扫描</h3><p>Lionel / Sketchfab · CC Attribution。该实景模型可在下方独立旋转查看。</p>
-<button id="scan">加载实景模型</button><div id="scan-view"></div>
-<p><a href="https://sketchfab.com/3d-models/pingyao-city-walls-china-8e09151d99a148159599fbb37589d05b" target="_blank" rel="noopener">前往 Sketchfab 查看原作与许可</a></p></dialog>
 </main>
-<script type="module">
-// Links and attribution displayed in the project are also listed in README.md.
-const dialog = document.querySelector('#details');
-document.querySelector('#sources').addEventListener('click', () => dialog.showModal());
-document.querySelector('#scan').addEventListener('click', event => {
-  const frame = document.createElement('iframe');
-  frame.title = '平遥古城西南角楼航拍模型 · Lionel';
-  frame.src = 'https://sketchfab.com/models/8e09151d99a148159599fbb37589d05b/embed';
-  frame.allow = 'fullscreen; xr-spatial-tracking';
-  frame.allowFullscreen = true;
-  document.querySelector('#scan-view').replaceChildren(frame);
-  event.currentTarget.hidden = true;
-});
-</script>
 <script type="module">
 import('three').then(async T => {
 // © OpenStreetMap contributors (ODbL). See README.md.
@@ -971,6 +957,21 @@ function planMoatBridges(){
   }
   return bridges;
 }
+const moatBridgeRampRun=2.2;
+const moatBridgeDeckLift=.27;
+const moatBridgeLandingLift=.18;
+const smallSouthBridgeRise=.55;
+const bridgeSurfacePlan=planMoatBridges();
+function moatBridgeSurface(x,z){
+ for(const b of bridgeSurfacePlan){
+  const dx=x-b.x,dz=z-b.z,along=Math.abs(dx*b.dx+dz*b.dz),side=Math.abs(-dx*b.dz+dz*b.dx),span=b.length/2;
+  if(side>b.width/2+.015||along>span+moatBridgeRampRun+.001)continue;
+  const lift=along<=span?moatBridgeDeckLift+(b.smallSouth?smallSouthBridgeRise*(1-(along/span)**2):0):
+   moatBridgeDeckLift+(moatBridgeLandingLift-moatBridgeDeckLift)*Math.min(1,(along-span)/moatBridgeRampRun);
+  return {bridge:b,lift};
+ }
+ return null;
+}
 function planMoatLandscape(){
   const trees=[],shrubs=[],furniture=[],bridges=planMoatBridges();
   for(const line of moatSegments){
@@ -1015,6 +1016,72 @@ function moatGroundOffset(x,z){
   level=Math.min(level,moatSection.bedLevel*(1-t*t*(3-2*t)));
  }
  return level;
+}
+
+
+// Gate dimensions and approach alignments are visual estimates in local metres.
+const mainGateAngles={亲翰门:1.78,拱极门:1.3,凤仪门:1.57,迎薰门:.92,永定门:1.95,泰和门:1.24};
+const mainGatePortals=locateGates(mapData).gates.map(g=>({...g,
+ x:g.center[0],z:g.center[1],angle:mainGateAngles[g.name],half:11,depth:6,opening:5.45,spring:3.1,tower:true,
+}));
+const outerGatePortals=[
+ ['凤仪门外门',-1175,82.5,.126],
+ ['小南门',-599.3,847,.09],
+ ['北门瓮城外门',-555.1,-681.7,.37],
+ ['上西门瓮城外门',-1083.1,827.6,1.69],
+ ['下东门瓮城外门',349.2,-218.2,1.75],
+ ['上东门瓮城外门',468.8,396.1,1.78],
+].map(([name,x,z,angle])=>({name,x,z,angle,half:8.6,depth:5.3,opening:name==='小南门'?4.9:4.55,spring:2.7}));
+const gatePortals=[...mainGatePortals,...outerGatePortals];
+
+const gateByName=new Map(gatePortals.map(p=>[p.name,p]));
+function throughGate(name,direction=1){
+ const p=gateByName.get(name),distance=p.depth+2,dx=Math.sin(p.angle)*distance*direction,dz=Math.cos(p.angle)*distance*direction;
+ return [[p.x-dx,p.z-dz],[p.x,p.z],[p.x+dx,p.z+dz]];
+}
+const crossingBridges=planMoatBridges().filter(b=>!b.culvert);
+const gateApproaches=[
+ {name:'拱极门',width:5.6,crossing:[-562,-709],points:[[-527.8,-652],...throughGate('拱极门',-1),[-550,-668],...throughGate('北门瓮城外门',-1)]},
+ {name:'亲翰门',width:5.6,crossing:[379,-233],points:[[312,-198.3],...throughGate('亲翰门'),[340.7,-215.8],...throughGate('下东门瓮城外门'),[362,-225]]},
+ {name:'泰和门',width:5.8,crossing:[494,391],points:[[425,376.7],...throughGate('泰和门'),[451,399.7],...throughGate('上东门瓮城外门')]},
+ {name:'迎薰门',width:6.6,crossing:[-46,678],points:[[-90.9,632.8],...throughGate('迎薰门'),[-68,658],[-61,666]]},
+ {name:'小南门',width:7,crossing:[-595,892],points:[[-603.3,833.7],...throughGate('小南门')]},
+ {name:'永定门',width:5.6,crossing:[-1118,833],points:[[-1037.3,814.5],...throughGate('永定门',-1),[-1067,820],...throughGate('上西门瓮城外门',-1)]},
+ {name:'凤仪门',width:6.4,crossing:[-1211,64],points:[[-1136,62.6],...throughGate('凤仪门',-1),[-1166.4,64.6],...throughGate('凤仪门外门'),[-1190,93],[-1198,83],[-1198.7,69]]},
+].map(({crossing,points,...route})=>{
+ const bridge=crossingBridges.find(b=>Math.hypot(b.x-crossing[0],b.z-crossing[1])<4);
+ const [x,z]=points.at(-1),dir=Math.sign((bridge.x-x)*bridge.dx+(bridge.z-z)*bridge.dz);
+ const at=t=>[bridge.x+bridge.dx*t*dir,bridge.z+bridge.dz*t*dir],span=bridge.length/2;
+ const approach=at(-span-moatBridgeRampRun),exit=at(span+moatBridgeRampRun);
+ return {...route,bridge,deckSegment:points.length+1,points:[...points,approach,at(-span),at(span),exit]};
+});
+const gatePavingGrid=makeGrid(48);
+for(const approach of gateApproaches)for(const [i,line] of segments(approach.points).entries()){
+ const [x,z]=line.start,[a,b]=line.end,width=i>=approach.deckSegment-1?approach.bridge.width:approach.width,pad=width/2+9;
+ gatePavingGrid.add({line,width,first:i===0,last:i===approach.points.length-2},Math.min(x,a)-pad,Math.min(z,b)-pad,Math.max(x,a)+pad,Math.max(z,b)+pad);
+}
+function isGateApproach(x,z,pad=0){
+ return gatePavingGrid.at(x,z).some(({line,width,first,last})=>{
+  const dx=line.end[0]-line.start[0],dz=line.end[1]-line.start[1];
+  const along=((x-line.start[0])*dx+(z-line.start[1])*dz)/line.length;
+  return !(first&&along<0||last&&along>line.length)&&projectOnSegment([x,z],line).distance<width/2+pad;
+ });
+}
+
+// Trim existing road surfaces where the joined gate paving owns the passage.
+function visibleGateRoadRuns(line,width,alsoCovered){
+ if(Math.max(line.start[0],line.end[0])<-1430||Math.min(line.start[0],line.end[0])>655
+   ||Math.max(line.start[1],line.end[1])<-975||Math.min(line.start[1],line.end[1])>1185)return [[line.start,line.end]];
+ const intervals=[],steps=Math.ceil(line.length/1.2);
+ let start=null;
+ for(let i=0;i<steps;i++){
+  const a=i/steps,b=(i+1)/steps,point=sample(line,(a+b)/2);
+  const covered=isGateApproach(...point,width*.46)||alsoCovered?.(...point);
+  if(!covered&&start===null)start=a;
+  if(covered&&start!==null){intervals.push([sample(line,start),sample(line,a)]);start=null;}
+ }
+ if(start!==null)intervals.push([sample(line,start),line.end]);
+ return intervals;
 }
 
 
@@ -1295,88 +1362,6 @@ for(let z=-2500;z<6500;z+=500)for(let x=-5000;x<4000;x+=500){
     survey:'pending',buildings:'pending',roads:'pending',greenery:'pending',acceptance:'pending'});
 }
 const cityPlanStatusText={planned:'待逐格核对',partial:'已有局部模型',active:'本批修补中'};
-
-
-function drawCityPlan(canvas,selected='all'){
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,pad=48,scale=Math.min((w-pad*2)/9000,(h-pad*2)/9000);
-  const xy=([x,z])=>[pad+(x+5000)*scale,pad+(z+2500)*scale];
-  ctx.clearRect(0,0,w,h);ctx.fillStyle='#152024';ctx.fillRect(0,0,w,h);
-  ctx.save();ctx.beginPath();ctx.rect(pad,pad,9000*scale,9000*scale);ctx.clip();
-  for(const tile of cityPlanTiles){
-    const [x,z,r,b]=tile.boundsLocal,[px,py]=xy([x,z]);
-    const primary=tile.regions[0],group=cityPlanGroups.find(g=>g.id===primary[0]);
-    ctx.globalAlpha=(selected==='all'||tile.regions.includes(selected)) ? .46 : .1;ctx.fillStyle=group.color;
-    ctx.fillRect(px,py,(r-x)*scale-1,(b-z)*scale-1);
-  }
-  ctx.globalAlpha=1;
-  function path(points,color,width,dash=[]){
-    ctx.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
-  }
-  for(const [type,, ,points] of citySurfaceRoads)if(!['path','footway','steps'].includes(type))path(points,'#bdc9c044',.7);
-  for(const points of mapData.rail)path(points,'#a0b2bd',1,[3,3]);
-  path([...cityPlanScope.boundary,cityPlanScope.boundary[0]],'#e1ece4',1.6);
-  path(mapData.wall,'#ffe2a5',3);
-  if(selected==='all'||selected==='C03')path([...qixiangBoundary,qixiangBoundary[0]],'#fff4c4',3);
-  if(selected==='all'||selected==='C04')for(const block of [...civicDetailBlocks,...westNeighbourDetailBlocks])path([...block.boundary,block.boundary[0]],'#b5e8ee',2);
-  if(selected==='all')for(const block of schoolDetailBlocks)for(const ring of [block.boundary,...block.context])path([...ring,ring[0]],'#e8cfa0',2);
-  const [l,t,r,b]=cityExperienceBounds;path([[l,t],[r,t],[r,b],[l,b],[l,t]],'#e4e7dc',1,[7,5]);
-  ctx.font='600 13px "PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const region of cityPlanRegions){
-    if(selected!=='all'&&region.id!==selected)continue;
-    const [x,y]=xy(region.anchor),group=cityPlanGroups.find(g=>g.id===region.id[0]);
-    ctx.fillStyle='#172125';ctx.fillRect(x-21,y-11,42,22);ctx.strokeStyle=group.color;ctx.strokeRect(x-21,y-11,42,22);ctx.fillStyle='#f2f2e7';ctx.fillText(region.id,x,y);
-  }
-  ctx.font='12px "PingFang SC",sans-serif';ctx.textAlign='left';
-  for(const a of cityPlanAnchors){const [x,y]=xy(a.position);ctx.fillStyle='#ffe1a1';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();ctx.fillText(a.name,x+6,y+15);}
-  ctx.restore();ctx.font='12px "PingFang SC",sans-serif';ctx.textAlign='left';
-  ctx.fillStyle='#e9ede4';ctx.fillText('北 ↑',w-70,24);ctx.fillText('500 m / 格 · 分区示意，非卫星底图',20,h-14);
-  ctx.fillStyle='#b9c6bd';ctx.fillText('虚线：当前三维地图边界',20,22);
-  return {xy,scale,pad};
-}
-function attachCityPlanUI({pause,visitSmallSouth,visitQixiang,visitCivic,visitNeighbour,visitSchool}){
-  const get=id=>document.getElementById(id),dialog=get('city-plan-dialog'),canvas=get('city-plan-map'),list=get('city-plan-list'),detail=get('city-plan-detail');
-  let selected='all';
-  function refresh(){
-    drawCityPlan(canvas,selected);list.replaceChildren();
-    for(const region of cityPlanRegions){
-      const row=document.createElement('button');row.type='button';row.setAttribute('aria-pressed',String(selected===region.id));
-      const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=`${region.id} ${region.name}`;
-      small.textContent=region.id==='C03'?`${cityPlanStatusText[region.status]} · 七号巷北侧已单独细化，待验收`:`${cityPlanStatusText[region.status]} · 扩建楼体 ${citySurveyProgress.regions[region.id]?.buildings??0} 段，细节待完善`;
-      row.append(strong,small);row.addEventListener('click',()=>{selected=region.id;refresh();});list.append(row);
-    }
-    detail.replaceChildren();
-    const region=cityPlanRegions.find(r=>r.id===selected),intro=document.createElement('p');
-    intro.textContent=region?`${region.id} ${region.scope}。验收：待实景与用户检查。`:`共 25 个片区、${cityPlanTiles.length} 个固定核对格。覆盖数量不代表细节完成，当前按完整子区块逐一完善房屋、院落、通路和生活设施。`;
-    detail.append(intro);
-    if(selected==='all')for(const [i,block] of schoolDetailBlocks.entries()){const note=document.createElement('p'),visit=document.createElement('button');note.textContent=`${block.name}：${block.buildings} 处校园及周边楼体，含运动场、绿化和街边设施；细节含估算，待验收。`;visit.type='button';visit.textContent=`查看${block.name}与周边`;visit.addEventListener('click',()=>{dialog.close();visitSchool?.(i);});detail.append(note,visit);}
-    if(selected==='all'||selected==='C04')for(const [i,block] of civicDetailBlocks.entries()){
-      const note=document.createElement('p'),visit=document.createElement('button');note.textContent=`${block.id} ${block.name}：${block.buildings} 处楼体与院内道路、绿化、设施已单独细化；高度及细节含估算，待用户验收。`;
-      visit.type='button';visit.textContent=`查看${block.name}`;visit.addEventListener('click',()=>{dialog.close();visitCivic?.(i);});detail.append(note,visit);
-    }
-    if(selected==='all'||selected==='C04')for(const [i,block] of westNeighbourDetailBlocks.entries()){
-      const note=document.createElement('p'),visit=document.createElement('button');note.textContent=`${block.id} ${block.name}：${block.buildings} 处楼体，含沿街底商、内部通道与绿化；卫星判读及估算，待验收。`;
-      visit.type='button';visit.textContent=`查看${block.name}`;visit.addEventListener('click',()=>{dialog.close();visitNeighbour?.(i);});detail.append(note,visit);
-    }
-    if(selected==='all'||selected==='C03'){
-      const note=document.createElement('p'),visit=document.createElement('button');
-      note.textContent=`${qixiangSurvey.id} 七号巷北侧：本次按完整街坊细化 ${qixiangCourts.length} 个院落建模单元、${qixiangSolids.length} 段主房及附房。其他街坊尚未达到同样细节，验收待确认。`;
-      visit.type='button';visit.textContent='查看七号巷精细区块';visit.addEventListener('click',()=>{dialog.close();visitQixiang();});detail.append(note,visit);
-    }
-    const tiles=region?cityPlanTiles.filter(t=>t.regions.includes(region.id)):[];
-    for(const tile of tiles){const a=document.createElement('a');a.href=tile.satelliteURL;a.target='_blank';a.rel='noopener';a.textContent=`${tile.id} · ${citySurveyProgress.tiles[tile.id]?'已有 '+citySurveyProgress.tiles[tile.id]+' 段楼体，待校核':'待逐格核对'} ↗`;detail.append(a);}
-    get('city-plan-visit').hidden=selected!=='B02';
-  }
-  get('city-plan-open').disabled=false;
-  get('city-plan-open').addEventListener('click',()=>{pause();refresh();dialog.showModal();});
-  get('city-plan-all').addEventListener('click',()=>{selected='all';refresh();});
-  get('city-plan-visit').addEventListener('click',()=>{dialog.close();visitSmallSouth();});
-  get('city-plan-export').addEventListener('click',()=>{
-    const blob=new Blob([JSON.stringify({scope:cityPlanScope,regions:cityPlanRegions,tiles:cityPlanTiles,anchors:cityPlanAnchors,detailedBlocks:[{...qixiangSurvey,boundary:qixiangBoundary,courts:qixiangCourts.length,buildings:qixiangSolids.length},...civicDetailBlocks,...westNeighbourDetailBlocks,...schoolDetailBlocks]},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='平遥全城分区清单.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  });
-  return {refresh};
-}
 
 
 // OSM way 401952981 is Pingyao Middle School, NOT the western No. 2 school.
@@ -1848,8 +1833,21 @@ function stableDetailVisibility(visible,distance,enter,leave) {
   return visible?distance<leave:distance<enter;
 }
 
+function adaptiveRenderScale(maximum,onChange){
+  const minimum=Math.min(.7,maximum);
+  let ratio=maximum,slow=0,fast=0;
+  return milliseconds=>{
+    if(milliseconds<=0||milliseconds>=1000){slow=0;fast=0;return;}
+    slow=milliseconds>26?slow+1:Math.max(0,slow-1);
+    fast=milliseconds<18?fast+1:0;
+    const next=slow>=12?Math.max(minimum,ratio-.15):fast>=100?Math.min(maximum,ratio+.10):ratio;
+    if(next===ratio)return;
+    ratio=next;slow=0;fast=0;onChange(ratio);
+  };
+}
+
 // Keep scene entry separate from the optional browser Pointer Lock permission.
-function createFlightPointer({canvas,doc=document,win=window,isTouch,onStart,onPause,onTurn,onMode=()=>{},onError=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
+function createFlightPointer({canvas,doc=document,win=window,isTouch,canStart=()=>true,escapeReleases=true,onStart,onPause,onTurn,onMode=()=>{},onError=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
   let active=false,mode='idle',drag=null,request=0,timer=null;
   const listeners=[];
   function listen(target,type,handler){target.addEventListener(type,handler);listeners.push(()=>target.removeEventListener(type,handler));}
@@ -1883,7 +1881,10 @@ function createFlightPointer({canvas,doc=document,win=window,isTouch,onStart,onP
   function pause(){if(!active)return;release();onPause();}
   listen(canvas,'pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
-    if(!active){event.preventDefault();event.stopImmediatePropagation();start();}
+    if(!active){
+      if(!canStart())return;
+      event.preventDefault();event.stopImmediatePropagation();start();
+    }
     if(mode==='touch'||mode==='compatible'){
       canvas.setPointerCapture(event.pointerId);drag={id:event.pointerId,x:event.clientX,y:event.clientY};
     }
@@ -1903,7 +1904,7 @@ function createFlightPointer({canvas,doc=document,win=window,isTouch,onStart,onP
   });
   const endDrag=()=>{drag=null;};
   listen(canvas,'pointerup',endDrag);listen(canvas,'pointercancel',endDrag);listen(canvas,'lostpointercapture',endDrag);
-  listen(win,'keydown',event=>{if(event.code==='Escape')pause();});
+  if(escapeReleases)listen(win,'keydown',event=>{if(event.code==='Escape')pause();});
   // Browser/OS capture loss is authoritative; blur alone never voluntarily unlocks.
   return {start,release,requestCapture,get mode(){return mode;},dispose(){release();listeners.forEach(remove=>remove());}};
 }
@@ -2634,7 +2635,7 @@ function addWestRoadSurface(scene) {
         uvs.push(u/repeat,v/repeat);
         colors.push(variation,variation,variation);
       }
-      if(k>0) {
+      if(k>0&&!moatBridgeSurface((frame.x+frames[k-1].x)/2,(frame.z+frames[k-1].z)/2)) {
         const index=first+2*k;
         indices.push(index-2,index-1,index,index-1,index+1,index);
       }
@@ -2662,12 +2663,12 @@ function addWestRoadSurface(scene) {
 
   for(let i=2;i<frames.length-2;i+=7) {
     const a=frames[i], b=frames[i+2];
-    if(junctionInfluence(a.x)>.3) continue;
+    if(junctionInfluence(a.x)>.3||moatBridgeSurface(a.x,a.z)||moatBridgeSurface(b.x,b.z)) continue;
     flatDetail([roadPoint(a,-.065,.006),roadPoint(a,.065,.006),roadPoint(b,.065,.006),roadPoint(b,-.065,.006)],'#c8af79');
   }
   for(let i=16;i<frames.length-15;i+=39) {
     const f=frames[i];
-    if(junctionInfluence(f.x)>.15) continue;
+    if(junctionInfluence(f.x)>.15||isGateApproach(f.x,f.z)) continue;
     const offset=(i%2?1:-1)*1.75;
     const [x,y,z]=roadPoint(f,offset,.008);
     const lid=new T.Mesh(new T.CylinderGeometry(.29,.30,.025,20),new T.MeshStandardMaterial({color:'#4b4741',metalness:.66,roughness:.69}));
@@ -2676,7 +2677,7 @@ function addWestRoadSurface(scene) {
   }
   for(let i=20;i<frames.length-12;i+=27) {
     const f=frames[i];
-    if(junctionInfluence(f.x)>.15) continue;
+    if(junctionInfluence(f.x)>.15||isGateApproach(f.x,f.z)) continue;
     const side=i%2?1:-1;
     const shifted = d=>({...f,x:f.x+f.nz*d,z:f.z-f.nx*d});
     const from=shifted(-.36),to=shifted(.36);
@@ -2692,31 +2693,71 @@ function addWestRoadSurface(scene) {
 
 
 const moatTerrainGroundHeight=(x,z)=>westGroundHeight(x,z)+moatGroundOffset(x,z);
-const terrainBridges=planMoatBridges();
 function landscapeWalkingHeight(x,z){
- if(terrainBridges.some(b=>{const u=(x-b.x)*b.dx+(z-b.z)*b.dz,v=-(x-b.x)*b.dz+(z-b.z)*b.dx;return Math.abs(u)<b.length/2+2&&Math.abs(v)<b.width/2+.3;}))return westGroundHeight(x,z);
+ const bridge=moatBridgeSurface(x,z);
+ if(bridge)return westGroundHeight(x,z)+bridge.lift;
+ if(isGateApproach(x,z))return westGroundHeight(x,z)+moatBridgeLandingLift;
  return moatTerrainGroundHeight(x,z);
 }
+function addGateApproachPaving(scene){
+ const root=new T.Group();root.name='城门连续通道路面';scene.add(root);
+ const paving=createSurveySurfaces(root,{ground:westGroundHeight,tileScale:()=>3.2});
+ for(const {name,points,bridge,width,deckSegment} of gateApproaches){
+  const path=segments(points),normals=path.map(line=>[-(line.end[1]-line.start[1])/line.length,(line.end[0]-line.start[0])/line.length]);
+  const joins=points.map((_,i)=>{
+   if(i>=deckSegment-1)return normals[deckSegment];
+   const a=normals[Math.max(0,i-1)],b=normals[Math.min(i,normals.length-1)],sum=[a[0]+b[0],a[1]+b[1]],dot=sum[0]*b[0]+sum[1]*b[1];
+   return dot<.6?b:sum.map(v=>v/dot);
+  });
+  const widthAt=i=>i>=deckSegment-1?bridge.width:width;
+  for(const [i,line] of path.entries()){
+   if(Math.abs(i-deckSegment)<=1)continue;
+   const steps=Math.ceil(line.length/2);
+   function edge(t,side){
+    const p=sample(line,t),span=(widthAt(i)*(1-t)+widthAt(i+1)*t)/2;
+    return p.map((v,j)=>v+(joins[i][j]*(1-t)+joins[i+1][j]*t)*side*span);
+   }
+   for(let j=0;j<steps;j++){
+    const a=j/steps,b=(j+1)/steps;
+    paving.polygon([edge(a,-1),edge(b,-1),edge(b,1),edge(a,1)],name==='小南门'?'#c2bdac':'#b7b1a2',moatBridgeLandingLift,'paving');
+   }
+  }
+ }
+ const {meshes}=paving.finish();for(const mesh of meshes)mesh.name='城门石板与桥头接缝';
+ return root;
+}
 function addMoatTerrain(scene){
- const positions=[],colors=[],color=new T.Color();
- function patch(x,z,w,d){
+ const root=new T.Group();root.name='护城河下切地形与县城地面';scene.add(root);
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.97});
+ const oldTownMaterial=createPavingMaterial('yard');oldTownMaterial.vertexColors=true;
+ const bankColor=new T.Color('#a29374'),landColor=new T.Color('#aaa388');
+ const tiles=new Map(),tileSize=256;
+ function patch(x,z,w,d,tile,inside=false){
+  if(!tiles.has(tile))tiles.set(tile,{positions:[],colors:[],inside});
+  const {positions,colors}=tiles.get(tile);
   const q=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
   for(const i of [0,2,1,0,3,2]){
    const [px,pz]=q[i],offset=moatGroundOffset(px,pz),y=westGroundHeight(px,pz)+offset-.13;
-   positions.push(px,y,pz);color.set(offset<-.5?'#a29374':'#aaa388');colors.push(color.r,color.g,color.b);
+   const color=offset<-.5?bankColor:landColor;
+   positions.push(px,y,pz);colors.push(color.r,color.g,color.b);
   }
  }
  // A real depression replaces the former solid box at y=-0.1. Coarse land
  // cells are refined to 1 m only near the river, avoiding a full-county DEM mesh.
  const bounds=[-1408,-960,640,1184],step=16;
  for(let z=bounds[1];z<bounds[3];z+=step)for(let x=bounds[0];x<bounds[2];x+=step){
-  const dense=isMoatCorridor(x+8,z+8,18),s=dense?1:step;
-  for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s);
+  const dense=isMoatCorridor(x+8,z+8,4),s=dense?1:step;
+  const inside=pointInRing(x+8,z+8,mapData.wall),tile=`${Math.floor(x/tileSize)}:${Math.floor(z/tileSize)}:${inside}`;
+  for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s,tile,inside);
  }
- patch(-15000,-15000,30000,15000+bounds[1]);patch(-15000,bounds[3],30000,15000-bounds[3]);
- patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1]);patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1]);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
- const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}));mesh.name='护城河下切地形与县城地面';mesh.receiveShadow=true;scene.add(mesh);return mesh;
+ patch(-15000,-15000,30000,15000+bounds[1],'outer-north');patch(-15000,bounds[3],30000,15000-bounds[3],'outer-south');
+ patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1],'outer-west');patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1],'outer-east');
+ for(const {positions,colors,inside} of tiles.values()){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+  if(inside)g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
+  const mesh=new T.Mesh(g,inside?oldTownMaterial:material);mesh.receiveShadow=true;root.add(mesh);
+ }
+ return root;
 }
 
 
@@ -2922,7 +2963,7 @@ function atYufengAccess(x,z){
 }
 
 
-// Geometry leaves, not transparent cards: no alpha sorting or coplanar billboards.
+// Small opaque foliage volumes fill the crown behind individual leaf silhouettes.
 // Every tree shares these meshes; seeded variation remains stable between views.
 function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize=0}={}) {
   let state=47831;
@@ -2931,12 +2972,26 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
     state=seed;
     const positions=[],colors=[];
     const rotation=new T.Quaternion(),axis=new T.Vector3(),p=new T.Vector3();
-    for(let i=0;i<leafDensity;i++) {
-      const az=random()*Math.PI*2,vertical=random()*2-1,r=.62*Math.cbrt(random());
+    const lobe=new T.IcosahedronGeometry(1,0),lobePosition=lobe.attributes.position;
+    for(const [i,offset] of [-.16,.16].entries()){
+      const color=new T.Color(i?'#617943':'#506939');
+      for(let j=0;j<lobePosition.count;j++){
+        const x=lobePosition.getX(j),y=lobePosition.getY(j),z=lobePosition.getZ(j);
+        const rough=1+Math.sin(x*9+y*14+z*7+seed)*.15;
+        positions.push(x*.34*rough+offset,y*.32*rough+i*.06,z*.34*rough-offset*.46);
+        const tint=(.83+.16*y+.07*Math.sin(x*18+z*11))*rough;
+        colors.push(color.r*tint,color.g*tint,color.b*tint);
+      }
+    }
+    lobe.dispose();
+    // The two core lobes use the same geometry budget as ten layered leaves.
+    const edgeLeaves=Math.max(5,leafDensity-10);
+    for(let i=0;i<edgeLeaves;i++) {
+      const az=random()*Math.PI*2,vertical=random()*2-1,r=.36+.24*Math.sqrt(random());
       const spread=Math.sqrt(1-vertical*vertical);
       const center=new T.Vector3(Math.cos(az)*spread*r,vertical*r*.8,Math.sin(az)*spread*r);
       rotation.setFromEuler(new T.Euler(random()*2.4,random()*6.28,random()*3));
-      const length=.18+random()*.12,width=length*(.36+random()*.13);
+      const length=.15+random()*.10,width=length*(.43+random()*.17);
       const vertices=[[0,0,.018],[-width/2,0,0],[0,length*.55,0],[width/2,0,0],[0,-length*.45,0]];
       const shade=new T.Color().setHSL(.24+random()*.055,.25+random()*.18,.24+random()*.15);
       for(const index of [0,1,2,0,2,3,0,3,4,0,4,1]) {
@@ -2947,7 +3002,15 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    geometry.computeVertexNormals();return geometry;
+    geometry.computeVertexNormals();
+    const normals=geometry.attributes.normal;
+    // Keep the small crown volumes rounded under directional sunlight.
+    for(const [i,offset] of [-.16,.16].entries())for(let j=0;j<lobePosition.count;j++){
+      const n=i*lobePosition.count+j;
+      p.set(positions[3*n]-offset,positions[3*n+1]-i*.06,positions[3*n+2]+offset*.46).normalize();
+      normals.setXYZ(n,p.x,p.y,p.z);
+    }
+    return geometry;
   }
   const stemGeometry=new T.CylinderGeometry(.62,1,1,9,1);
   const barkColors=[],barkPosition=stemGeometry.attributes.position;
@@ -2959,7 +3022,8 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
   stemGeometry.setAttribute('color',new T.Float32BufferAttribute(barkColors,3));
   const geometries=[stemGeometry,leafCluster(63391),leafCluster(9127)],items=[[],[],[]];
   const up=new T.Vector3(0,1,0),transform=new T.Object3D();
-  let treeCount=0,shrubCount=0;
+  const treePositions=[];
+  let shrubCount=0;
   function branch(from,to,radius) {
     const a=new T.Vector3(...from),b=new T.Vector3(...to),direction=b.clone().sub(a);
     transform.position.copy(a).add(b).multiplyScalar(.5);
@@ -2967,37 +3031,40 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
     transform.scale.set(radius,direction.length(),radius);transform.updateMatrix();
     items[0].push({matrix:transform.matrix.clone(),color:'#ffffff'});
   }
-  function leaves(x,y,z,size,variant) {
+  function leaves(x,y,z,size,variant,stretch=1) {
     transform.position.set(x,y,z);transform.rotation.set(random()*.8,random()*Math.PI*2,random()*.7);
-    transform.scale.set(size*(.85+random()*.25),size,size*(.8+random()*.3));transform.updateMatrix();
+    transform.scale.set(size*(.85+random()*.25),size*stretch,size*(.8+random()*.3));transform.updateMatrix();
     items[1+variant%2].push({matrix:transform.matrix.clone(),color:['#e3e8ce','#c8d6be','#f0edcf'][variant%3]});
   }
-  function tree({x,z,height=7,crown=4,base=.42},index=treeCount) {
+  function tree({x,z,height=7,crown=4,base=.42,form='broadleaf'},index=treePositions.length) {
     state=(Math.round(x*97+z*791)+index*2357)>>>0;
     const y=ground(x,z)+base,phase=random()*Math.PI*2;
-    const leanX=(random()-.5)*.23,leanZ=(random()-.5)*.23;
-    const fork=[x+leanX,y+height*.43,z+leanZ];
-    branch([x,y,z],fork,.16+height*.006);
-    branch(fork,[x+leanX*2,y+height*.78,z+leanZ*2],.11);
+    const willow=form==='willow',leanX=(random()-.5)*height*.10,leanZ=(random()-.5)*height*.10;
+    const foot=[x,y+height*.13,z],fork=[x+leanX,y+height*(willow?.35:.43),z+leanZ];
+    branch([x,y,z],foot,.18+height*.008);
+    branch(foot,fork,.137+height*.005);
+    branch(fork,[x+leanX*1.55,y+height*.78,z+leanZ*1.55],.095);
     // A raised, irregular deciduous crown with visible branching and sky gaps.
     for(let j=0;j<(park?6:8);j++) {
       const theta=phase+j*2.39996,reach=crown*(.22+random()*.095);
       const start=[fork[0],y+height*(.39+j*.026),fork[2]];
       const tip=[x+Math.cos(theta)*reach,y+height*(.65+random()*.18),z+Math.sin(theta)*reach];
       const elbow=start.map((v,k)=>v+(tip[k]-v)*.57);
+      if(willow)elbow[1]+=.10*height;
       branch(start,elbow,.085-j*.004);branch(elbow,tip,.046);
       for(let k=0;k<(park?2:3);k++) {
         const spread=theta+(k-1)*.9,offset=crown*(.055+random()*.04);
         const end=[tip[0]+Math.cos(spread)*offset,tip[1]+(random()-.25)*height*.13,tip[2]+Math.sin(spread)*offset];
-        branch(elbow,end,.022);
-        leaves(...end,crown*(.22+random()*.04),index+j+k);
+        if(willow)end[1]-=height*(.15+k*.09);
+        branch(tip,end,.022);
+        leaves(...end,crown*(.23+random()*.09),index+j+k,willow?1.65:1);
       }
     }
     for(let j=0;j<(park?4:7);j++) {
       const theta=phase+j*2.4,r=crown*.12;
-      leaves(x+Math.cos(theta)*r,y+height*(.81+random()*.1),z+Math.sin(theta)*r,crown*.24,index+j);
+      leaves(x+Math.cos(theta)*r,y+height*(.81+random()*.1),z+Math.sin(theta)*r,crown*.30,index+j);
     }
-    treeCount++;
+    treePositions.push({x,y,z,height,crown});
   }
   function shrub(x,z,width=1,height=.65,base=.48) {
     const y=ground(x,z)+base;
@@ -3005,7 +3072,7 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
       const theta=i*2.4,r=width*.22;
       const px=x+Math.cos(theta)*r,pz=z+Math.sin(theta)*r;
       branch([x,y,z],[px,y+height*.7,pz],.015);
-      leaves(px,y+height*.58,pz,height*.85,i);
+      leaves(px,y+height*.63,pz,Math.max(height*.84,width*.60),i,.75);
     }
     shrubCount++;
   }
@@ -3023,8 +3090,39 @@ function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize
       mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
       }
     });
-    root.userData={treeCount,shrubCount};scene.add(root);return root;
+    root.userData={treeCount:treePositions.length,shrubCount,treePositions};scene.add(root);return root;
   }};
+}
+
+function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize){
+  const distant=createUrbanBatch(scene,{ground,chunkSize});
+  for(const [i,p] of planting.entries()){
+    distant.part('stem','#665a45',p.x,p.height*.34,p.z,.26,p.height*.68,.26);
+    distant.part('globe','#587445',p.x,p.height*.76,p.z,p.crown*.85,p.height*.31,p.crown*.72,i);
+    distant.part('globe','#748755',p.x+.28,p.height*.83,p.z-.29,p.crown*.62,p.height*.30,p.crown*.66,i+1);
+  }
+  const chunks=new Map();
+  for(const [group,level] of [[nearTrees,'near'],[distant.finish(),'far']])for(const mesh of group.children){
+    const id=mesh.userData.chunkId;
+    if(!chunks.has(id)){
+      const [x,z]=id.split(':').map(Number);
+      chunks.set(id,{x:x*chunkSize,z:z*chunkSize,near:[],far:[],detailed:true});
+    }
+    const chunk=chunks.get(id);chunk[level].push(mesh);
+    if(level==='far'){mesh.visible=false;mesh.castShadow=false;}
+  }
+  return ({x,y,z})=>{
+    let changed=false;
+    for(const chunk of chunks.values()){
+      const dx=Math.max(chunk.x-x,0,x-chunk.x-chunkSize),dz=Math.max(chunk.z-z,0,z-chunk.z-chunkSize);
+      const near=stableDetailVisibility(chunk.detailed,Math.hypot(dx,y,dz),185,240);
+      if(near===chunk.detailed)continue;
+      chunk.detailed=near;changed=true;
+      chunk.near.forEach(mesh=>mesh.visible=near);
+      chunk.far.forEach(mesh=>mesh.visible=!near);
+    }
+    return changed;
+  };
 }
 
 
@@ -4787,6 +4885,7 @@ function neighbourhoodBuildingHit(ring){const candidates=new Set(),xs=ring.map(p
 function* createWestNeighbourhoodSteps(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:100}),{box,glass,part,trees}=s;
  const ground=createSurveySurfaces(s.root,{ground:s.ground}),details={lanes:[],green:[],trees:[],parking:[],furniture:[],shopfronts:[],sidewalks:[]};
+ const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
  const local=p=>[p[0]-survey.origin[0],p[1]-survey.origin[1]],world=(u,v)=>[u+survey.origin[0],v+survey.origin[1]];
  const distant=createUrbanBatch(s.root,{chunkSize:100});
  const treePoints=[],paint='#d4d2bd';let lampCount=0;
@@ -4859,7 +4958,15 @@ function* createWestNeighbourhoodSteps(scene,survey){
      for(let k=0;k<3;k++)at(box,'#bdb49c',x-.5+k*.48,3.15,side*(front+.55),.22,.18,.025);
      if(i%3===0)at(box,colors[(i+1)%4],x,2.74,side*(front+.58),width-.4,.16,1.1);
      at(box,'#aaa99c',x+width*.32,3.95,side*(front+.48),.72,.55,.5);
-     details.shopfronts.push({building:p.id,side,bay:i,estimated:true});
+     let trade=null;
+     if(survey.id==='C04-09'&&p.type==='residential'&&i%3===1){
+      trade=gardenTrades[(index+i)%gardenTrades.length];
+      const v=side*(front+.575),u=b.u+x*c+v*sn,z=b.v-x*sn+v*c;
+      s.sign(trade,u,b.base+3.15,z,width-.45,.51,face,colors[(i+index)%colors.length],'#eee2c9');
+      at(box,'#75827a',x-width*.26,1.12,side*(front+.47),width*.28,.075,.22);
+      for(const j of [-1,0,1])at(box,['#bd9861','#849060','#b27558'][j+1],x-width*.26+j*width*.065,1.26,side*(front+.51),width*.04,.23,.17);
+     }
+     details.shopfronts.push({building:p.id,side,bay:i,trade,estimated:true});
     }
    }
    // Street-side planting follows the observed parallel strips between rows.
@@ -6201,6 +6308,115 @@ function* createSurveyDistrictSteps(scene,config){
 }
 
 
+// The eye hospital has an Amap POI. The other locations and all building
+// dimensions are approximate placements along the mapped Shuguang Street.
+const eyeHospitalPOI=[112.183991,37.190578];
+const sites=[
+ {id:'traffic',name:'平遥交警大队',keywords:'公安 交警 交通警察 曙光路28号',address:'曙光路28号',
+  origin:[-865,1744],angle:.15+Math.PI,w:61,d:49,color:'#d5d6cf',accent:'#254c70',
+  buildings:[['办公楼',0,-9,43,19,4],['门卫',25,12,6,5,1]],parking:'来访停车'},
+ {id:'old-hospital',name:'平遥县旧人民医院',keywords:'旧县医院 老医院 老人民医院 县医院 曙光街61号',address:'曙光街61号',
+  origin:[-452,1565],angle:.15,w:90,d:96,color:'#d5c9b9',accent:'#813b3c',
+  buildings:[['原门诊楼',-8,6,57,23,4],['原住院楼',-8,-31,62,20,5],['附楼',33,-9,13,38,2]],parking:'旧人民医院停车场'},
+ {id:'old-court',name:'平遥旧法院楼',keywords:'旧法院 老法院 平遥县人民法院 审判楼',address:'曙光街中段',
+  origin:[-551,1690],angle:.15+Math.PI,w:70,d:57,color:'#d6c8ab',accent:'#633b33',
+  buildings:[['审判楼',0,-9,51,23,4],['附属用房',27,14,9,9,1]],parking:'院内停车'},
+ {id:'eye-hospital',name:'平遥康明眼科医院',keywords:'康明眼科 康明医院 康明 曙光东街73号',address:'曙光东街73号',
+  origin:geographicToLocal(eyeHospitalPOI,'GCJ-02'),angle:.15,w:65,d:50,color:'#d9ded8',accent:'#207270',
+  buildings:[['门诊楼',0,4,43,20,4],['附楼',-12,-15,20,12,2]],parking:'门诊停车'},
+];
+
+const southLandmarkSites=sites.map(site=>{
+ const {w,d}=site;
+ const boundary=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(p=>siteToWorld(site,...p));
+ return {...site,boundary,approximate:true};
+});
+const queries=southLandmarkSites.map(s=>createRingQuery(s.boundary));
+const isSouthLandmark=(x,z,pad=0)=>queries.some(q=>q.contains(x,z,pad));
+const southLandmarkIntersects=ring=>southLandmarkSites.some(s=>clearancePolygonsOverlap(ring,s.boundary));
+
+const southLandmarkStops=southLandmarkSites.map(site=>{
+ const [x,z]=siteToWorld(site,-17,site.d/2+5),[tx,tz]=siteToWorld(site,0,site.buildings[0][2]);
+ return {id:site.id,name:site.name,keywords:`南城 曙光街 ${site.keywords}`,
+  address:`${site.address} · ${site.id==='eye-hospital'?'高德点位，建筑外观估算':'位置与建筑外观估算'}`,
+  eye:[x,7,z],target:[tx,7,tz]};
+});
+
+
+function addSouthLandmark(scene,site){
+ const s=createModernSite(scene,site,{leafDensity:12,surfaceSegmentLength:12});
+ const {w,d,color,accent}=site,front=d/2;
+ const box=(color,u,y,v,w,h,d)=>s.box(color,u,s.ground(u,v)+y,v,w,h,d);
+ s.surface(site.boundary.map(s.local),'#9d9b91',.15,'asphalt');
+ const buildings=site.buildings.map(([name,u,v,w,d,levels],i)=>s.building({
+  id:i===0?'main':`annex-${i}`,name:`${site.name} · ${name}`,u,v,w,d,levels,color,
+  trimColor:'#e4dfd2',glassColor:'#52686e',pierColor:color,roofColor:'#727775',
+  heightSource:'streetscape-estimate',confidence:.32,footprintEstimated:true
+ },{photoLevels:true}));
+ const main=buildings[0],facade=main.v+main.d/2;
+ const canopyWidth=site.id==='old-court'?15:12;
+ s.box(accent,main.u,main.base+3.7,facade+1.8,canopyWidth,.38,4);
+ for(const side of [-1,1]){
+  s.box(color,main.u+side*(canopyWidth/2-.6),main.base+1.7,facade+3.15,.45,3.4,.45);
+  s.glass('#3b555c',main.u+side*2.5,main.base+1.45,facade+.34,2.3,2.85,.12);
+ }
+ s.sign(site.name,main.u,main.base+4.55,facade+.36,Math.min(27,main.w-2),1.45,0,accent,'#f4f1e8');
+ if(site.id==='old-court'){
+  for(const u of [-7,-4,4,7])s.box('#baa988',main.u+u,main.base+main.h/2,facade+.24,.64,main.h,.55);
+  for(let i=0;i<3;i++)box('#a6a098',main.u,.12+i*.12,facade+3.9-i*.38,12,.22+i*.15,.75);
+ }else{
+  for(let y=6.6;y<main.h-1;y+=3.4)s.box(accent,main.u,main.base+y,facade+.13,main.w,.32,.24);
+ }
+ if(site.id==='old-hospital'){
+  s.box('#dedacc',main.u,main.base+main.h-2,facade+.46,3.4,3.4,.22);
+  s.box(accent,main.u,main.base+main.h-2,facade+.60,2.6,.7,.12);
+  s.box(accent,main.u,main.base+main.h-2,facade+.60,.7,2.6,.12);
+ }
+ if(site.id==='eye-hospital'){
+  const height=main.h-6.5;
+  for(const u of [-15,15]){
+   s.glass('#497a80',u,main.base+5.8+height/2,facade+.35,5,height,.16);
+   for(const offset of [-1.6,0,1.6])s.box('#bccac6',u+offset,main.base+5.8+height/2,facade+.46,.08,height,.09);
+  }
+ }
+ if(site.id==='traffic'){
+  const booth=buildings[1],v=booth.v+booth.d/2;
+  s.sign('门卫',booth.u,booth.base+2.9,v+.18,2.4,.58,0,accent,'#f4f1e8');
+ }
+
+ // An open driveway separates the two entrance walls and continues into the yard.
+ for(const side of [-1,1]){
+  const length=w/2-5,center=side*(w/2+5)/2;
+  s.pad(center,front-2,length,3.6,'#b5b0a4',.22);
+  s.line(color,[side*5,front-1],[side*(w/2-.4),front-1],.38,1.05,.67);
+  box(color,side*5,1.06,front-1,.72,2.1,.72);
+  box(accent,side*5,2.17,front-1,.8,.14,.8);
+ }
+ s.sign(site.parking,-10,s.ground(-10,front-1)+1.32,front-.77,8,.64,0,accent,'#f4f1e8');
+ const parkingDepth=front-7;
+ for(let i=0;i<6;i++){
+  const u=8+i*2.65;
+  s.line('#e9e3cf',[u,parkingDepth-2.4],[u,parkingDepth+2.4],.085,.018,.19);
+  if(i===1||i===4){
+   box(i===1?'#d8d9d4':'#565f66',u+1.3,.66,parkingDepth,1.7,.68,3.65);
+   s.glass('#47595c',u+1.3,s.ground(u+1.3,parkingDepth)+1.15,parkingDepth-.25,1.48,.48,1.95);
+  }
+ }
+ s.line('#e9e3cf',[8,parkingDepth-2.4],[21.25,parkingDepth-2.4],.085,.018,.19);
+ for(const [i,u] of [-w/2+5,-w/2+13].entries()){
+  s.pad(u,front-7,2.8,2.8,'#677759',.23,'soil');
+  s.trees.tree({x:u,z:front-7,height:4.8+i*.7,crown:3.25,base:.23},i);
+ }
+ s.lamp(-w/2+3,front-4,5.6);
+ s.lamp(w/2-3,front-4,5.6);
+ return s.finish();
+}
+
+function addSouthLandmarks(scene){
+ return southLandmarkSites.map(site=>addSouthLandmark(scene,site));
+}
+
+
 // Hand-traced roof rows from four north-up 1280 × 720 Amap views, zoom 17.
 // A row is a visible connected roof, not a surveyed household or cadastral parcel.
 const southCityFrames={liugen:{center:[112.184,37.193]},shuguang:{center:[112.184,37.187]},shuanglin:{center:[112.184,37.181]},outer:{center:[112.184,37.175]}};
@@ -6282,7 +6498,7 @@ function createSouthCityLayout(){
   for(const item of parts){
   item.ring=clearanceRect(item.x,item.z,item.w,item.d,p.angle);
   const envelope=clearanceRect(item.x,item.z,item.w,item.d,p.angle,1.3);
-  const reason=schoolSiteIntersects(envelope)?'detailed-school':!envelope.every(v=>isSouthCityStudy(...v))?'boundary':!southClearance.clear(envelope)?'road':southCityOpenGround.some(g=>clearancePolygonsOverlap(envelope,g.ring))?'open-ground':roofs.some(r=>clearancePolygonsOverlap(envelope,r.ring))?'duplicate':null;
+  const reason=schoolSiteIntersects(envelope)?'detailed-school':southLandmarkIntersects(envelope)?'south-landmark':!envelope.every(v=>isSouthCityStudy(...v))?'boundary':!southClearance.clear(envelope)?'road':southCityOpenGround.some(g=>clearancePolygonsOverlap(envelope,g.ring))?'open-ground':roofs.some(r=>clearancePolygonsOverlap(envelope,r.ring))?'duplicate':null;
   if(reason)omitted.push({id:item.id,reason});else roofs.push(item);
   }
  });
@@ -6296,13 +6512,14 @@ const southCityStops=[
 ];
 
 function addSouthCity(scene){
- return addSurveyDistrict(scene,{name:'南城连续街坊 · 柳根街至南外环',layout:createSouthCityLayout,survey:southCitySurvey,openGround:southCityOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:southCityAlleys,contains:isSouthCityStudy,roadClear:southCityRoadClear,reserved:isSchoolSite,useRaster:false,treeSpacing:44,treeSeparation:18});
+ return addSurveyDistrict(scene,{name:'南城连续街坊 · 柳根街至南外环',layout:createSouthCityLayout,survey:southCitySurvey,openGround:southCityOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:southCityAlleys,contains:isSouthCityStudy,roadClear:southCityRoadClear,reserved:(x,z,pad)=>isSchoolSite(x,z,pad)||isSouthLandmark(x,z,pad),useRaster:false,treeSpacing:44,treeSeparation:18});
 }
 
 
 function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
-  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:8,park:true});
+  const chunkSize=180;
+  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
   surfaces.polygon(yingxunParkBoundary,'#768060',.012,'ground',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#b6b3a2',.055,'paving');
   let pathSegments=0,flowerBeds=0;
@@ -6311,37 +6528,28 @@ function addYingxunGreenery(scene){
     const steps=Math.ceil(line.length/5),dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
     for(let i=0;i<steps;i++){
       const a=sample(line,i/steps),b=sample(line,(i+1)/steps),mid=sample(line,(i+.5)/steps);
-      if(!isYingxunPark(...a)||!isYingxunPark(...b))continue;
+      if(!isYingxunPark(...a)||!isYingxunPark(...b)||isGateApproach(...mid,width/2))continue;
       paths.strip(a,b,width+.38,'#9f977f',.15,'paving');paths.strip(a,b,width,'#d8cfb6',.18,'paving');pathSegments++;
       if(i%8!==2)continue;
       for(const side of [-1,1]){
         const x=mid[0]-dz*side*(width/2+3.4),z=mid[1]+dx*side*(width/2+3.4);
         if(!canPlantYingxun(x,z,1.6))continue;
-        for(let j=0;j<5;j++)batch.part('globe',j%2?'#7b8c57':'#81995c',x+dx*(j-2)*.55,.42,z+dz*(j-2)*.55,.9,.7,.9);
-        for(let j=0;j<8;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-3.5)*.32,.78,z+dz*(j-3.5)*.32,.16,.14,.16);flowerBeds++;
+        for(let j=0;j<3;j++)batch.part('globe',j%2?'#7b8c57':'#81995c',x+dx*(j-1)*.75,.42,z+dz*(j-1)*.75,1.1,.7,1.1);
+        for(let j=0;j<5;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-2)*.45,.78,z+dz*(j-2)*.45,.19,.15,.19);flowerBeds++;
       }
     }
   }
-  const plan=planYingxunPlanting();plan.trees.forEach((p,i)=>{
-    trees.tree(p,i);
-    // Dense crown masses match the park canopy in the public aerial photos;
-    // fine leaves and branches remain at the edges rather than appearing bare.
-    for(let j=0;j<7;j++){
-      const a=j*2.4+i*.37,spread=j===4?0:p.crown*.21;
-      batch.part('globe',['#6b8e4b','#91a563','#50794a','#a5ae66'][(i+j)%4],p.x+Math.cos(a)*spread,p.height*(j===4?.86:.72+(j%2)*.07),p.z+Math.sin(a)*spread,p.crown*.66,p.height*.40,p.crown*.64,a);
-    }
-    // Drooping foliage silhouettes alternate with spreading deciduous crowns.
-    if(i%3===0)for(let j=0;j<8;j++){
-      const aa=j*Math.PI/4+i*.37;batch.part('globe','#789b55',p.x+Math.cos(aa)*p.crown*.27,p.height*.55,p.z+Math.sin(aa)*p.crown*.27,p.crown*.23,p.height*.45,p.crown*.21,aa);
-    }
-  });plan.shrubs.forEach(p=>trees.shrub(p.x,p.z,p.width,p.height,.03));
+  const plan=planYingxunPlanting();
+  plan.trees.forEach((p,i)=>trees.tree({...p,form:i%3===0?'willow':'broadleaf'},i));
+  plan.shrubs.forEach(p=>trees.shrub(p.x,p.z,p.width,p.height,.03));
   // A handful of benches at path nodes. There is no fence across the gate plaza.
   for(const [x,z,angle] of [[-41,849,.16],[-83,855,.16],[-275,883,.2],[-328,865,.2],[62,823,.15],[100,907,.15]]){
     batch.box('#807156',x,.48,z,2.3,.14,.65,angle);
     for(const k of [-.8,.8])batch.box('#696b60',x+k,.23,z,.12,.46,.5,angle);
     batch.box('#807156',x,.85,z-.29,2.3,.65,.1,angle);
   }
-  surfaces.finish();paths.finish();batch.finish();trees.finish();
+  surfaces.finish();paths.finish();batch.finish();
+  const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,westGroundHeight,chunkSize);
   // Satellite imagery shows concentric paving in the eastern round plaza;
   // the 2025 Shanxi Daily aerial caption identifies the park's music fountain.
   // Nozzle count and jet choreography below are illustrative, not surveyed.
@@ -6360,13 +6568,15 @@ function addYingxunGreenery(scene){
   let last=-Infinity;
   root.setNight=value=>{jetMat.emissiveIntensity=value?.8:.08;};
   root.update=(camera,now=0)=>{
+    const changed=updateTrees(camera.position);
     const active=Math.hypot(camera.position.x-center[0],camera.position.z-center[1])<500&&camera.position.y<220;
-    jetMesh.visible=spray.visible=active;if(!active||now-last<40)return;last=now;
+    jetMesh.visible=spray.visible=active;if(!active||now-last<40)return changed;last=now;
     for(const [i,p]of jets.entries()){
       const h=p.h*(.74+.26*Math.sin(now*.0012+p.phase));transform.position.set(p.x,h/2+.08,p.z);transform.scale.set(.095,h,.095);transform.updateMatrix();jetMesh.setMatrixAt(i,transform.matrix);
       for(let j=0;j<3;j++){const t=(now*.00055+j/3+i*.031)%1;transform.position.set(p.x+Math.sin(p.phase+j)*t*.35,.1+h*(1-t*t),p.z+Math.cos(p.phase+j)*t*.35);transform.scale.setScalar(.07+.025*j);transform.updateMatrix();spray.setMatrixAt(i*3+j,transform.matrix);}
     }
     jetMesh.instanceMatrix.needsUpdate=true;spray.instanceMatrix.needsUpdate=true;
+    return changed;
   };
   root.update({position:new T.Vector3(center[0],2,center[1])},0);
   root.userData={approximate:true,survey:'Amap satellite visual interpretation + existing OSM paths/water',treeCount:plan.trees.length,shrubCount:plan.shrubs.length,pathSegments,flowerBeds,fountain:{center,nozzles:jets.length,estimated:true},people:0};
@@ -7215,6 +7425,12 @@ function addWestFrontages(scene,namedBoard) {
       add('#3f4944',u,3.76,front+.26,.07,.3,.42);
       add('#575f57',u,3.83,front+.43,.35,.12,.3);
       add('#d9ccb2',u,3.765,front+.43,.27,.035,.24);
+    }
+    if(!shop&&variant!==2){
+      // A neutral display and shallow shutter show the bay even when its tenant is unknown.
+      add('#a4977c',-width*.18,1.13,front+.29,width*.32,.075,.22);
+      if(variant===4)for(let k=0;k<5;k++)add('#8f9890',-width*.18,2.34-k*.12,front+.25,width*.55,.067,.045);
+      else for(const j of [-1,0,1])add(['#ae8c69','#758674','#aa7758'][j+1],-width*.18+j*width*.08,1.27,front+.32,width*.045,.2,.14);
     }
     if(shop){
       const role=/超市|折扣/.test(shop.name)?'grocer':/面食|面$|川菜|过油肉|美食/.test(shop.name)?'eatery':/油糕/.test(shop.name)?'breakfast':/书店/.test(shop.name)?'bookshop':/冰城|烧仙草|茶百道|咖啡|1点点/.test(shop.name)?'drinks':/点心|烘焙/.test(shop.name)?'bakery':/花艺/.test(shop.name)?'florist':/自行车/.test(shop.name)?'bikes':'retail';
@@ -8126,9 +8342,9 @@ function planRingCommerce(records){
  return shops;
 }
 
-function addRingCommerce(scene,records){
+function addRingCommerce(scene,records,additionalShops=[]){
  const root=new T.Group();root.name='城外主干道沿街店面';scene.add(root);
- const shops=planRingCommerce(records),solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
+ const shops=[...planRingCommerce(records),...additionalShops],solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
  const trades=['面馆','便利店','水果蔬菜','早点铺','五金日杂','家常菜','茶叶','药房','糕点','服装','电动车维修','土特产'];
  const palette=['#8e3c2d','#41695a','#487258','#9b5d35','#50657a','#a04532','#536353','#466958','#976947','#606579','#4e6977','#77533e'];
  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=768;const ctx=canvas.getContext('2d');
@@ -9342,16 +9558,7 @@ function createArchitecture(materials) {
 // Local portal envelopes replace the old 160 m-wide cutting strips. The latter
 // removed unrelated sides of the barbicans and left the ring visibly broken.
 function cityWallPortals(){
- const {gates}=locateGates(mapData);
- return [
-  ...gates.map(g=>({...g,x:g.center[0],z:g.center[1],half:9,depth:6,scale:1,tower:true})),
-  {name:'凤仪门外门',x:-1175,z:82.5,angle:.126,half:7.1,depth:6,scale:.78},
-  {name:'小南门',x:-599.3,z:847,angle:.09,half:9,depth:6,scale:1},
-  {name:'北门瓮城外门',x:-555.1,z:-681.7,angle:.37,half:7.1,depth:6,scale:.78},
-  {name:'上西门瓮城外门',x:-1083.1,z:827.6,angle:1.69,half:7.1,depth:6,scale:.78},
-  {name:'下东门瓮城外门',x:349.2,z:-218.2,angle:1.75,half:7.1,depth:6,scale:.78},
-  {name:'上东门瓮城外门',x:468.8,z:396.1,angle:1.78,half:7.1,depth:6,scale:.78},
- ];
+ return gatePortals;
 }
 function cityWallPortalCut(line,p){
  const c=Math.cos(p.angle),s=Math.sin(p.angle),local=q=>[(q[0]-p.x)*c-(q[1]-p.z)*s,(q[0]-p.x)*s+(q[1]-p.z)*c];
@@ -9362,9 +9569,38 @@ function cityWallPortalCut(line,p){
  }
  return [lo,hi];
 }
+
+// Clip just the masonry footprint in the passage, including a narrow margin
+// at bends. Cutting whole runs through their full depth leaves open side bays.
+function subtractWallFootprint(subject,cutter){
+ const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ const sign=Math.sign(cross(cutter[0],cutter[1],cutter[2])),pieces=[];
+ for(const [i,a] of cutter.entries()){
+  const b=cutter[(i+1)%cutter.length],inside=[],outside=[];
+  for(const [j,p] of subject.entries()){
+   const q=subject[(j+1)%subject.length],pd=sign*cross(a,b,p),qd=sign*cross(a,b,q);
+   (pd>=-1e-6?inside:outside).push(p);
+   if((pd>=-1e-6)!==(qd>=-1e-6)){
+    const f=pd/(pd-qd),hit=[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
+    inside.push(hit);outside.push(hit);
+   }
+  }
+  if(outside.length>=3)pieces.push(outside);
+  if(inside.length<3)break;
+  subject=inside;
+ }
+ return pieces;
+}
 function createPingyaoCityWall(materials) {
  const wallMaterials={...materials,brick:materials.wallBrick,stone:materials.wallCap,wood:materials.gateWood,red:materials.gateWood,paint:materials.gatePaint,tile:materials.gateTile};
  const a=createArchitecture(wallMaterials),{wall}=locateGates(mapData),portals=cityWallPortals();
+ const openings=[
+  ...portals.map(p=>clearanceRect(p.x,p.z,p.half*2,p.depth*2,p.angle)),
+  ...gateApproaches.flatMap(({points,width})=>segments(points).map(line=>{
+   const [x,z]=sample(line,.5),angle=-Math.atan2(line.end[1]-line.start[1],line.end[0]-line.start[0]);
+   return clearanceRect(x,z,line.length+.8,width+.48,angle);
+  })),
+ ];
  const ring=mapData.wall.slice(0,-1),joins=ring.map((p,i)=>{
   const prev=ring[(i+ring.length-1)%ring.length],next=ring[(i+1)%ring.length];
   const la=Math.hypot(p[0]-prev[0],p[1]-prev[1]),lb=Math.hypot(next[0]-p[0],next[1]-p[1]);
@@ -9376,17 +9612,21 @@ function createPingyaoCityWall(materials) {
  for(const [index,line]of wall.entries()){
   const j=(index+1)%ring.length;
   const at=(t,u,y)=>{const p=sample(line,t);return [p[0]+(joins[index][0]*(1-t)+joins[j][0]*t)*u,y,p[1]+(joins[index][1]*(1-t)+joins[j][1]*t)*u];};
-  let from=0;const intervals=portals.map(p=>cityWallPortalCut(line,p)).filter(Boolean).sort((a,b)=>a[0]-b[0]);
-  function section(start,end){
-   if(end<=start+1e-6)return;solidSections.push({start:sample(line,start),end:sample(line,end)});
+  const footprint=[at(0,-4,0),at(1,-4,0),at(1,4,0),at(0,4,0)].map(([x,,z])=>[x,z]);
+  const cutters=openings.filter(p=>clearancePolygonsOverlap(footprint,p));
+  function section(start,end,overPassage){
+   if(end<=start+1e-6)return;
+   if(!overPassage)solidSections.push({start:sample(line,start),end:sample(line,end)});
+   const base=overPassage?7.45:0,baseWidth=4-base/10.5;
    // Shared miter vertices join every straight, curved and projecting wall run.
    for(const side of [-1,1]){
-    const ps=[at(start,side*4,0),at(end,side*4,0),at(end,side*3,10.5),at(start,side*3,10.5)];
+    const ps=[at(start,side*baseWidth,base),at(end,side*baseWidth,base),at(end,side*3,10.5),at(start,side*3,10.5)];
     quad('brick',...(side===1?ps:ps.reverse()));
 
    }
    quad('stone',at(start,-3,10.5),at(end,-3,10.5),at(end,3,10.5),at(start,3,10.5));
-   for(const t of [start,end])quad('brick',at(t,-4,0),at(t,4,0),at(t,3,10.5),at(t,-3,10.5));
+   if(overPassage)quad('brick',at(start,-baseWidth,base),at(end,-baseWidth,base),at(end,baseWidth,base),at(start,baseWidth,base));
+   for(const t of [start,end])quad('brick',at(t,-baseWidth,base),at(t,baseWidth,base),at(t,3,10.5),at(t,-3,10.5));
    const p=sample(line,start),q=sample(line,end),len=line.length*(end-start),angle=-Math.atan2(q[1]-p[1],q[0]-p[0]);
    for(const side of [-1,1]){
     // Parapet faces share the same corner vertices instead of stopping short.
@@ -9396,17 +9636,27 @@ function createPingyaoCityWall(materials) {
     for(let d=.8;d<len;d+=3.1){const t=start+d/line.length,pos=at(t,side*2.9,11.76);a.box('brick',...pos,1.65,.94,.62,angle);a.box('stone',pos[0],12.28,pos[2],1.77,.12,.72,angle,true);}
    }
   }
-  for(const [lo,hi]of intervals){section(from,lo);from=Math.max(from,hi);}section(from,1);
+  section(0,1,cutters.length>0);
+  if(cutters.length){
+   const bases=cutters.reduce((pieces,cut)=>pieces.flatMap(p=>clearancePolygonsOverlap(p,cut)?subtractWallFootprint(p,cut):[p]),[footprint]);
+   for(const base of bases){
+    const area=Math.abs(base.reduce((sum,p,i)=>{const q=base[(i+1)%base.length];return sum+p[0]*q[1]-p[1]*q[0];},0));
+    if(area<.025)continue;
+    const shape=new T.Shape(base.map(([x,z])=>new T.Vector2(x,-z)));
+    const geo=new T.ExtrudeGeometry(shape,{depth:7.45,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+    a.add(geo,'brick',[0,-.015,0]);geo.dispose();
+   }
+  }
  }
  function arch(p){
-  const {x,z,angle,scale=1}=p,r=4.3*scale,w=p.half,top=10.5;
-  const s=new T.Shape();s.moveTo(-w,0);s.lineTo(-r,0);s.lineTo(-r,3*scale);s.absarc(0,3*scale,r,Math.PI,0,true);s.lineTo(r,0);s.lineTo(w,0);s.lineTo(w,top);s.lineTo(-w,top);s.closePath();
+  const {x,z,angle,opening:r,spring,half:w}=p,top=10.5;
+  const s=new T.Shape();s.moveTo(-w,-.35);s.lineTo(-r,-.35);s.lineTo(-r,spring);s.absarc(0,spring,r,Math.PI,0,true);s.lineTo(r,-.35);s.lineTo(w,-.35);s.lineTo(w,top);s.lineTo(-w,top);s.closePath();
   const geo=new T.ExtrudeGeometry(s,{depth:p.depth*2,bevelEnabled:false});geo.translate(0,0,-p.depth);a.add(geo,'brick',[x,0,z],[1,1,1],angle);geo.dispose();
   const world=(u,y,v)=>[x+u*Math.cos(angle)+v*Math.sin(angle),y,z-u*Math.sin(angle)+v*Math.cos(angle)];
   // Radial voussoirs frame a deep vaulted opening on both faces.
   for(const face of [-1,1])for(let i=0;i<19;i++){
    const aa=i*Math.PI/19,bb=(i+1)*Math.PI/19,rr=r+.38,v=face*(p.depth+.015);
-   quad('stone',world(r*Math.cos(aa),3*scale+r*Math.sin(aa),v),world(rr*Math.cos(aa),3*scale+rr*Math.sin(aa),v),world(rr*Math.cos(bb),3*scale+rr*Math.sin(bb),v),world(r*Math.cos(bb),3*scale+r*Math.sin(bb),v));
+   quad('stone',world(r*Math.cos(aa),spring+r*Math.sin(aa),v),world(rr*Math.cos(aa),spring+rr*Math.sin(aa),v),world(rr*Math.cos(bb),spring+rr*Math.sin(bb),v),world(r*Math.cos(bb),spring+r*Math.sin(bb),v));
   }
   a.box('stone',x,10.6,z,w*2,.2,p.depth*2,angle);
   if(!p.tower)for(const face of [-1,1])for(let u=-w+.6;u<w;u+=2.7){const pt=world(u,11.55,face*(p.depth-.3));a.box('brick',...pt,1.4,1.7,.6,angle);}
@@ -9416,13 +9666,20 @@ function createPingyaoCityWall(materials) {
   // Three closely stacked eaves, dark timber galleries and restrained painted
   // brackets, referenced to front / rampart photographs of Pingyao's gates.
   const local=(u,y,v)=>[p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle)];
-  for(const [base,w,d,h]of [[10.8,18.2,10.1,3.1],[14.7,15.3,8.1,2.8],[18,12.9,7,2.7]]){
+  for(const [base,w,d,h]of [[10.8,21,11.2,3.4],[15.0,17.45,9.1,3.0],[18.85,14.4,7.6,2.9]]){
    a.hall({x:p.x,z:p.z,w,d,h,base,hip:true,bays:5,yaw:p.angle,wall:'wood',painted:true});
    for(const side of [-1,1]){
     const left=local(-w/2,0,side*(d/2+.25)),right=local(w/2,0,side*(d/2+.25));a.rail(left[0],left[2],right[0],right[2],base+.1,'wood');
     for(let u=-w/2+.3;u<w/2;u+=1.05)for(let k=0;k<4;k++){const pt=local(u,base+h-.68+k*.18,side*(d/2+.18));a.box(k%2?'wood':'paint',...pt,.3+k*.22,.12,.55+k*.28,p.angle,true);}
    }
   }
+ }
+ // The lower west gate lies in an existing break in the mapped wall. Bridge
+ // each jamb back to its masonry return without filling the open passage.
+ for(const [start,end] of [[[-1157.7,47.8],[-1150.3,51.8]],[[-1152.1,79.6],[-1150.3,73.5]]]){
+  const dx=end[0]-start[0],dz=end[1]-start[1],angle=-Math.atan2(dz,dx),length=Math.hypot(dx,dz)+.65;
+  a.box('brick',(start[0]+end[0])/2,5.1,(start[1]+end[1])/2,length,10.8,6,angle);
+  a.box('stone',(start[0]+end[0])/2,10.6,(start[1]+end[1])/2,length,.22,6.15,angle);
  }
  // Low masonry corner sentries differ from the taller main gatehouses.
  for(const [x,z]of [[-1234,-480],[-1018,999],[476,604],[177,-833]]){
@@ -10761,7 +11018,7 @@ function addSmallSouthBridge(parent,b){
  const root=new T.Group();root.name='小南门石桥';parent.add(root);
  const stone=createCommerceMaterials(root),parts=createUrbanBatch(root),nx=-b.dz,nz=b.dx,yaw=-Math.atan2(b.dz,b.dx);
  const at=(u,y,v)=>{const x=b.x+b.dx*u+nx*v,z=b.z+b.dz*u+nz*v;return [x,westGroundHeight(x,z)+y,z];};
- const deck=u=>.27+.55*Math.max(0,1-(2*u/b.length)**2),under=u=>-.06+.55*Math.max(0,1-(2*u/b.length)**2);
+ const deck=u=>moatBridgeDeckLift+smallSouthBridgeRise*Math.max(0,1-(2*u/b.length)**2),under=u=>deck(u)-.33;
  const span=b.length/2,steps=28;
  for(let i=0;i<steps;i++){
   const a=-span+b.length*i/steps,c=-span+b.length*(i+1)/steps;
@@ -10790,7 +11047,7 @@ function addSmallSouthBridge(parent,b){
  }
  // Low masonry abutments sit on the banks; neither approach has a barrier.
  for(const side of [-1,1])for(const edge of [-1,1])parts.box('#a8ae9b',...at(side*(span-.55),.05,edge*(b.width/2+.1)),1.1,.4,.75,yaw);
- parts.finish();stone.finish();root.userData={...b,deckRise:.55,style:'photo-referenced approximation',people:0};return root;
+ parts.finish();stone.finish();root.userData={...b,deckRise:smallSouthBridgeRise,style:'photo-referenced approximation',people:0};return root;
 }
 
 
@@ -10801,20 +11058,52 @@ function moatTexture(kind){
     for(let i=0;i<160;i++){const x=i*71%256,y=i*37%256;c.strokeStyle=i%3?'#e7eee052':'#526d6135';c.lineWidth=i%4===0?1.5:.6;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+7,y-2,x+15,y+2,x+24,y);c.stroke();}
   }else{
     for(let i=0;i<1800;i++){c.fillStyle=i%2?'#4c4f4316':'#ffffff20';c.fillRect(i*73%256,i*127%256,1,2);}
-    if(kind!=='grass')for(let y=0;y<256;y+=32)for(let x=-64;x<256;x+=64){c.strokeStyle='#656c5c55';c.lineWidth=1.5;c.strokeRect(x+(y%64?32:0),y,64,32);}
+    if(kind!=='grass')for(let y=0;y<256;y+=32)for(let x=-64;x<256;x+=64){
+      const left=x+(y%64?32:0),stone=(x+64)/64+y/32*4;
+      c.fillStyle=['#756b5022','#ffffe629','#87908b32','#675f4835'][stone%4];c.fillRect(left+1,y+1,62,30);
+      c.strokeStyle='#5a5e5366';c.lineWidth=1.4;c.strokeRect(left,y,64,32);
+      c.strokeStyle='#fff6d246';c.beginPath();c.moveTo(left+2,y+2);c.lineTo(left+62,y+2);c.stroke();
+    }
   }
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=4;return texture;
+}
+
+function moatWaterMaterial(time,night){
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.13,side:T.DoubleSide});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.moatTime=time;shader.uniforms.moatNight=night;
+    shader.vertexShader=shader.vertexShader
+      .replace('#include <common>','#include <common>\nvarying vec2 moatPosition;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nmoatPosition = position.xz;');
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <common>','#include <common>\nvarying vec2 moatPosition;\nuniform float moatTime;\nuniform float moatNight;')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        vec2 current = moatPosition;
+        float a = dot(current, vec2(.73, 1.85)) + moatTime * .9 + sin(current.x * .14) * 1.2;
+        float b = dot(current, vec2(-1.07, 3.32)) - moatTime * 1.35;
+        float c = dot(current, vec2(3.45, 6.8)) + moatTime * 1.7;
+        float fine = 1.0 - smoothstep(.45, 2.6, fwidth(c));
+        float broad = 1.0 - smoothstep(.5, 3.6, fwidth(a));
+        float wave = sin(a) * .64 + sin(b) * .36;
+        float sparkle = pow(max(0.0, wave + sin(c) * .12 * fine), 6.0) * broad;
+        diffuseColor.rgb *= 1.0 + .11 * wave * broad;
+        diffuseColor.rgb += mix(vec3(.085,.119,.133), vec3(.019,.031,.051), moatNight) * sparkle;
+      `)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        vec3 ripple = vec3(cos(a) * .048 + cos(b) * .025, 0.0, cos(a) * .078 + cos(c) * .025 * fine);
+        normal = normalize(normal + mat3(viewMatrix) * ripple * broad);
+      `);
+  };
+  return material;
 }
 
 function addMoatLandscape(scene){
   const root=new T.Group();root.name='古城四面护城河与河岸绿化';scene.add(root);
   const ground=westGroundHeight,plan=planMoatLandscape();
-  const surfaces=createSurveySurfaces(root,{ground,textureFactory:kind=>moatTexture(kind),tileScale:kind=>kind==='water'?4:2});
+  const surfaces=createSurveySurfaces(root,{ground,textureFactory:moatTexture,tileScale:()=>2});
   const bank=createUrbanBatch(root,{ground,chunkSize:240}),detail=new T.Group();detail.name='河岸近景设施';root.add(detail);
-  const furniture=createUrbanBatch(detail,{ground,chunkSize:240}),trees=createTreeBatch(root,{ground,leafDensity:10,park:true,chunkSize:240});
-  // Opaque overlapping foliage lobes keep a full crown at middle distance;
-  // small geometry leaves and branching remain visible around its silhouette.
-  const foliage=createUrbanBatch(root,{ground,chunkSize:240});
+  const chunkSize=240;
+  const furniture=createUrbanBatch(detail,{ground,chunkSize}),trees=createTreeBatch(root,{ground,leafDensity:16,park:true,chunkSize});
   const points=[],widths=[];
   for(const reach of moatReaches)for(const [i,p]of reach.points.entries()){
     if(i===0&&points.length)continue;points.push(p);widths.push(reach.width);
@@ -10827,20 +11116,32 @@ function addMoatLandscape(scene){
     const len=Math.hypot(na[0]+nb[0],na[1]+nb[1]),n=len>.01?[(na[0]+nb[0])/len,(na[1]+nb[1])/len]:nb;
     const miter=Math.min(2,1/Math.max(.1,n[0]*nb[0]+n[1]*nb[1]));return n.map(v=>v*miter);
   });
-  const slopePositions=[],slopeUV=[];
-  function slopeQuad(p,q,r,s){for(const v of [p,q,r,p,r,s]){slopePositions.push(...v);slopeUV.push(v[0]/2,(v[1]+v[2])/2);}}
+  const slopePositions=[],slopeUV=[],slopeColors=[],waterPositions=[],waterColors=[];
+  const wetStone=new T.Color('#676c53'),dampStone=new T.Color('#968c72'),dryStone=new T.Color('#c9bea6');
+  const shallowWater=new T.Color('#738977'),deepWater=new T.Color('#486e66');
+  function surfaceQuad(points,colors,positions,tints,uv){
+    for(const i of [0,1,2,0,2,3]){
+      const p=points[i],color=colors[i];positions.push(...p);tints.push(color.r,color.g,color.b);
+      if(uv)uv.push(p[0]/2,(p[1]+p[2])/2);
+    }
+  }
   let bankSections=0;
   for(let i=0;i<points.length;i++){
     const j=(i+1)%points.length,a=points[i],b=points[j],length=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(length/4),half=widths[i]/2;
     const at=(t,offset)=>[a[0]+(b[0]-a[0])*t+(joins[i][0]*(1-t)+joins[j][0]*t)*offset,a[1]+(b[1]-a[1])*t+(joins[i][1]*(1-t)+joins[j][1]*t)*offset];
     const strip=(lo,hi,t0,t1,color,y,kind)=>surfaces.polygon([at(t0,lo),at(t1,lo),at(t1,hi),at(t0,hi)],color,y,kind);
-    // Continuous joined water mesh; both banks use the same mitered path.
-    strip(-half,half,0,1,'#779b8b',moatSection.waterLevel,'water');
     for(let k=0;k<steps;k++){
       const t0=k/steps,t1=(k+1)/steps,mid=(t0+t1)/2;
+      const waterPoint=(t,off)=>{const q=at(t,off);return [q[0],ground(...q)+moatSection.waterLevel,q[1]];};
+      const shore=Math.min(1.45,half*.4);
+      const bands=[[-half,shallowWater],[-half+shore,deepWater],[half-shore,deepWater],[half,shallowWater]];
+      for(let b=0;b<bands.length-1;b++){
+        const [lo,near]=bands[b],[hi,far]=bands[b+1];
+        surfaceQuad([waterPoint(t0,lo),waterPoint(t1,lo),waterPoint(t1,hi),waterPoint(t0,hi)],[near,near,far,far],waterPositions,waterColors);
+      }
       for(const side of [-1,1]){
         const p=at(mid,side*(half+3.5));
-        const crossing=!moatRoadClear(...p,1.4)||plan.bridges.some(q=>Math.hypot(q.x-p[0],q.z-p[1])<q.width/2+1.2);
+        const crossing=isGateApproach(...p,1.35)||!moatRoadClear(...p,1.4)||plan.bridges.some(q=>Math.hypot(q.x-p[0],q.z-p[1])<q.width/2+1.2);
         if(!crossing){
           const u=at(t0,side*(half+3.5)),v=at(t1,side*(half+3.5)),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
           bank.box('#727b68',...[(u[0]+v[0])/2,.22,(u[1]+v[1])/2,len+.025,.34,.58,yaw]);
@@ -10852,30 +11153,39 @@ function addMoatLandscape(scene){
         // Waterline, sloping stone revetment and the upper path occupy
         // different elevations, including below road bridges.
         const xyz=(t,off,y)=>{const q=at(t,side*(half+off));return [q[0],ground(...q)+y,q[1]];};
-        slopeQuad(xyz(t0,0,moatSection.waterLevel-.22),xyz(t1,0,moatSection.waterLevel-.22),xyz(t1,3.15,-.03),xyz(t0,3.15,-.03));
-        slopeQuad(xyz(t0,3.15,-.03),xyz(t1,3.15,-.03),xyz(t1,3.8,.10),xyz(t0,3.8,.10));
+        const levels=[[0,moatSection.waterLevel-.22,wetStone],[.85,moatSection.waterLevel*.76,dampStone],[3.15,-.03,dryStone],[3.8,.10,dryStone]];
+        for(let b=0;b<levels.length-1;b++){
+          const [lo,y,near]=levels[b],[hi,top,far]=levels[b+1];
+          surfaceQuad([xyz(t0,lo,y),xyz(t1,lo,y),xyz(t1,hi,top),xyz(t0,hi,top)],[near,near,far,far],slopePositions,slopeColors,slopeUV);
+        }
         const walk=at(mid,side*(half+5));
-        if(moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+7.4)),.1)){
+        if(!isGateApproach(...walk,2)&&moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+7.4)),.1)){
           strip(side*(half+3.8),side*(half+6.2),t0,t1,'#b6b6a4',.08,'paving');
           const grass=at(mid,side*(half+8));
           if(moatPlantClear(...grass,.8))strip(side*(half+6.35),side*(half+9.6),t0,t1,k%3?'#7c8962':'#87926a',.062,'grass');
         }
         if(!crossing&&k%9===3){
           const p=at(mid,side*(half-.2));
-          for(let reed=0;reed<5;reed++)furniture.box(reed%2?'#6f7850':'#93905b',p[0]+Math.sin(reed*2.4)*.22,moatSection.waterLevel+.26+reed*.027,p[1]+Math.cos(reed*2.4)*.22,.035,.40+reed*.055,.035);
+          for(let reed=0;reed<7;reed++){
+            const x=p[0]+Math.sin(reed*2.4)*.34,z=p[1]+Math.cos(reed*2.4)*.34,height=.34+(reed%4)*.14;
+            furniture.box(reed%2?'#687343':'#97905a',x,moatSection.waterLevel+height/2,z,.025,height,.025);
+            if(reed%3===0)furniture.box('#695237',x,moatSection.waterLevel+height,z,.049,.13,.049);
+          }
         }
       }
     }
   }
-  const slopeGeo=new T.BufferGeometry();slopeGeo.setAttribute('position',new T.Float32BufferAttribute(slopePositions,3));slopeGeo.setAttribute('uv',new T.Float32BufferAttribute(slopeUV,2));slopeGeo.computeVertexNormals();
-  const slopeMap=moatTexture('stone'),slopeMesh=new T.Mesh(slopeGeo,new T.MeshStandardMaterial({color:'#b4aa8d',map:slopeMap,bumpMap:slopeMap,bumpScale:.035,roughness:.9,side:T.DoubleSide}));slopeMesh.name='护城河下沉石岸坡';slopeMesh.receiveShadow=true;root.add(slopeMesh);
+  const slopeGeo=new T.BufferGeometry();slopeGeo.setAttribute('position',new T.Float32BufferAttribute(slopePositions,3));slopeGeo.setAttribute('uv',new T.Float32BufferAttribute(slopeUV,2));slopeGeo.setAttribute('color',new T.Float32BufferAttribute(slopeColors,3));slopeGeo.computeVertexNormals();
+  const slopeMap=moatTexture('stone'),slopeMesh=new T.Mesh(slopeGeo,new T.MeshStandardMaterial({vertexColors:true,map:slopeMap,bumpMap:slopeMap,bumpScale:.04,roughness:.9,side:T.DoubleSide}));slopeMesh.name='护城河下沉石岸坡';slopeMesh.receiveShadow=true;root.add(slopeMesh);
+  const waterGeo=new T.BufferGeometry();waterGeo.setAttribute('position',new T.Float32BufferAttribute(waterPositions,3));waterGeo.setAttribute('color',new T.Float32BufferAttribute(waterColors,3));waterGeo.computeVertexNormals();
+  const waterTime={value:0},waterNight={value:0},water=new T.Mesh(waterGeo,moatWaterMaterial(waterTime,waterNight));water.name='连续护城河水面';water.receiveShadow=true;root.add(water);
   const lenses=[];
   for(const b of plan.bridges){
     const yaw=-Math.atan2(b.dz,b.dx),nx=-b.dz,nz=b.dx;
     const p=(along,side)=>[b.x+b.dx*along+nx*side,b.z+b.dz*along+nz*side];
     // Clear deck with rails on the sides only, no posts across the approaches.
     if(b.smallSouth)addSmallSouthBridge(root,b);
-    else bank.box('#a7a897',b.x,.18,b.z,b.length,.18,b.width,yaw);
+    else bank.box('#a7a897',b.x,moatBridgeDeckLift-.09,b.z,b.length,.18,b.width,yaw);
     for(const side of b.culvert||b.smallSouth?[]:[-1,1]){
       const rail=p(0,side*(b.width/2+.12));
       bank.box('#b2b29e',rail[0],.38,rail[1],b.length,.23,.34,yaw);
@@ -10890,22 +11200,14 @@ function addMoatLandscape(scene){
       }
     }
     for(const side of [-1,1]){
-      const a=p(side*b.length/2,-b.width/2),c=p(side*(b.length/2+1.7),-b.width/2),d=p(side*(b.length/2+1.7),b.width/2),e=p(side*b.length/2,b.width/2);
-      const g=new T.BufferGeometry(),corners=[a,c,d,e];g.setAttribute('position',new T.Float32BufferAttribute(corners.flatMap((q,i)=>[q[0],ground(...q)+(i===0||i===3?.271:.14),q[1]]),3));g.setIndex(side===1?[0,2,1,0,3,2]:[0,1,2,0,2,3]);g.computeVertexNormals();const ramp=new T.Mesh(g,new T.MeshStandardMaterial({color:'#a7a897',roughness:.95,side:T.DoubleSide}));ramp.receiveShadow=true;root.add(ramp);
+      const a=p(side*b.length/2,-b.width/2),c=p(side*(b.length/2+moatBridgeRampRun),-b.width/2),d=p(side*(b.length/2+moatBridgeRampRun),b.width/2),e=p(side*b.length/2,b.width/2);
+      const g=new T.BufferGeometry(),corners=[a,c,d,e];g.setAttribute('position',new T.Float32BufferAttribute(corners.flatMap((q,i)=>[q[0],ground(...q)+(i===0||i===3?moatBridgeDeckLift:moatBridgeLandingLift),q[1]]),3));g.setIndex(side===1?[0,2,1,0,3,2]:[0,1,2,0,2,3]);g.computeVertexNormals();const ramp=new T.Mesh(g,new T.MeshStandardMaterial({color:'#a7a897',roughness:.95,side:T.DoubleSide}));ramp.receiveShadow=true;root.add(ramp);
     }
   }
-  for(const [i,p]of plan.trees.entries()){
-    trees.tree(p);
-    for(let j=0;j<6;j++){
-      const phase=j*2.39996+i*.73,spread=j===5?0:p.crown*.22;
-      foliage.part('globe',['#66764d','#778456','#5e754e','#849160'][(i+j)%4],p.x+Math.cos(phase)*spread,p.height*(j===5?.84:.70+(j%3)*.045),p.z+Math.sin(phase)*spread,p.crown*(j===5?.55:.48),p.height*.29,p.crown*.46,phase);
-    }
-  }
-  for(const [i,p]of plan.shrubs.entries()){
-    trees.shrub(p.x,p.z,p.width,p.height,.08);
-    for(let j=0;j<3;j++)foliage.part('globe',i%2?'#6c8052':'#7c8e5e',p.x+Math.cos(j*2.4)*p.width*.23,.12+p.height*.42,p.z+Math.sin(j*2.4)*p.width*.23,p.width*.65,p.height*.8,p.width*.48,j);
-  }
+  for(const [i,p]of plan.trees.entries())trees.tree({...p,form:i%4===1?'willow':'broadleaf'},i);
+  for(const p of plan.shrubs)trees.shrub(p.x,p.z,p.width,p.height,.08);
   for(const {x,z,angle,dx,dz} of plan.furniture){
+    if(isGateApproach(x,z,3.4))continue;
     const local=(u,v)=>[x+dx*u-dz*v,z+dz*u+dx*v];
     for(let n=0;n<5;n++){const q=local(0,-.26+n*.13);furniture.box('#8f7959',q[0],.51,q[1],2.1,.09,.1,angle);}
     for(const side of [-1,1]){const q=local(side*.78,0);furniture.box('#596357',q[0],.26,q[1],.1,.5,.52,angle);}
@@ -10914,13 +11216,18 @@ function addMoatLandscape(scene){
     lenses.push([lamp[0],ground(...lamp)+1.36,lamp[1]]);
     const bin=local(-2.6,.18);furniture.box('#596b59',bin[0],.48,bin[1],.5,.85,.5,angle);furniture.box('#a7aa95',bin[0],.94,bin[1],.56,.08,.56,angle);
   }
-  const skin=surfaces.finish();for(const m of skin.meshes)if(m.name.endsWith('water')){m.name='连续护城河水面';m.material.roughness=.32;m.material.metalness=.12;m.material.bumpScale=.028;}
-  bank.finish();furniture.finish();trees.finish();foliage.finish();
+  surfaces.finish();bank.finish();furniture.finish();
+  const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,ground,chunkSize);
   const lightMaterial=new T.MeshStandardMaterial({color:'#e8d9b0',emissive:'#ffce83',emissiveIntensity:0}),lightMesh=new T.InstancedMesh(new T.BoxGeometry(.22,.17,.22),lightMaterial,lenses.length),matrix=new T.Matrix4();
   lenses.forEach((p,i)=>{matrix.makeTranslation(...p);lightMesh.setMatrixAt(i,matrix);});lightMesh.name='沿河低位灯';detail.add(lightMesh);
   root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections,section:moatSection};
   let released=false;
-  return {root,setNight(v){lightMaterial.emissiveIntensity=v?1.6:0;},update(camera){const visible=camera.position.y<(detail.visible?180:150);if(visible===detail.visible)return false;detail.visible=visible;return true;},dispose(){
+  return {root,setNight(v){lightMaterial.emissiveIntensity=v?1.6:0;waterNight.value=Number(v);},update(camera,now=0){
+    waterTime.value=now*.001;
+    const visible=camera.position.y<(detail.visible?180:150);
+    const changed=visible!==detail.visible;detail.visible=visible;
+    return updateTrees(camera.position)||changed;
+  },dispose(){
     if(released)return;released=true;root.removeFromParent();const geometries=new Set(),materials=new Set(),textures=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){materials.add(m);if(m.map)textures.add(m.map);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());root.clear();
   }};
 }
@@ -11189,7 +11496,8 @@ function addOldTownStreetDetails(scene){
  }
  // Real jointed paving continues along the mapped polylines; thin gutter channels
  // and intermittent grates replace the former featureless road margins.
- for(const [,width,name,path] of oldTownStreetRoutes)for(const line of segments(path)){
+ for(const [,width,name,path] of oldTownStreetRoutes)for(const original of segments(path))for(const [start,end] of visibleGateRoadRuns(original,width,moatBridgeSurface)){
+  const line={start,end,length:Math.hypot(end[0]-start[0],end[1]-start[1])};
   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length,angle=-Math.atan2(dz,dx);
   pavement.part('paving','#d2cec1',(line.start[0]+line.end[0])/2,.164,(line.start[1]+line.end[1])/2,line.length,.025,width,angle);
   if(oldTownStreetProfiles[name])for(const side of [-1,1]){
@@ -11270,6 +11578,89 @@ function addOldTownStreetDetails(scene){
 }
 
 
+// The northern roads are unnamed in the local map. Iron north is a district label.
+const northRoad=[[-2183.5,-790.9],[-2115.8,-434.4],[-2089.6,-294.1],[-2068.3,-201.1],[-2042.4,-146.2]];
+const northConnection=[[-2042.4,-146.2],[-2051.3,-144.4],[-2072.8,-145.7],[-2240.4,-205.2],[-2252.1,-205],[-2258.3,-194.3],[-2277.4,-14.5],[-2278.2,3.7],[-2281.1,76.3],[-2284.4,107.5],[-2294.2,126.5],[-2344.3,172],[-2413,231.8],[-2420,235.4],[-2438.2,244.5],[-2500.9,258.1],[-2449.5,284.2],[-2418.7,315.7],[-2410.7,325.2],[-2371.8,293],[-2359,285.5],[-2318.9,249.5],[-2211.3,160.7],[-2202.1,172.3],[-2130.1,174.3],[-2114.3,175.7],[-2108.8,182.2],[-2101.4,186.3],[-2093.1,187.7],[-2085.1,186.3]];
+const yongan=[[-2085.1,186.3],[-2006.1,686.6],[-1967.6,930.7]];
+const upperWest=[[-1967.6,930.7],[-2055.5,945.4],[-2144.3,960.3],[-2156.6,962.4],[-2246.9,977.5],[-2310.7,988.2],[-2757.5,1063.1]];
+const gardenConnection=[[-2757.5,1063.1],[-2536.4,1427.9]];
+const liugen=[[-2536.4,1427.9],[-2554.4,1430.1],[-3058.5,1530.3],[-3077.9,1534.7]];
+const gardenApproach=[[-3077.9,1534.7],[-3159.7,1403.6],[-3191.1,1367.1]];
+const westShoppingRoute=[northRoad,northConnection,yongan,upperWest,gardenConnection,liugen,gardenApproach].flatMap((p,i)=>i?p.slice(1):p);
+
+const lowerWest=citySurfaceRoads.find(([, ,name,p])=>name==='下西关街'&&p[0][0]<-2000)[3];
+const frontageStreets=[
+ ['铁北片区',7,northRoad],
+ ['铁北片区',5.5,[[-2115.8,-434.4],[-1893.5,-468.2],[-1876.9,-471.2],[-1780.4,-500],[-1679.7,-526.5],[-1608.5,-583.3]]],
+ ['铁北片区',5.5,northConnection.slice(0,15)],
+ ['下西关街',7,lowerWest],['永安北路',7,yongan],['上西关街',7,upperWest],
+ ['柳根花园连接路',7,gardenConnection],['柳根街',9,liugen],
+];
+
+const westShoppingStops=[
+ {name:'铁北 · 沿街店面',short:'铁北',eye:[-2130,3.2,-509],target:[-2114,2.6,-442]},
+ {name:'下西关街 · 铁北至柳根花园',short:'下西关街',eye:[-2057,3.2,160],target:[-2007,2.6,153]},
+ {name:'永安北路 · 沿街底商',short:'永安北路',eye:[-2042,3.2,454],target:[-2023,2.6,523]},
+ {name:'上西关街 · 西段店面',short:'上西关街',eye:[-2354,3.2,994],target:[-2412,2.6,1006]},
+ {name:'柳根花园 · 社区底商',short:'柳根花园',eye:[-3126,4,1400],target:[-3090,2.6,1367]},
+].map(p=>({...p,keywords:'铁北 下西关街 柳根花园 西城沿街店铺',address:`${p.short} · 沿街店面和用途包含示意`}));
+
+const streetClearance=createRoadClearance([
+ ...regionalClearanceRoads.map(r=>['motorway','motorway_link','trunk','trunk_link','footway','path','pedestrian','cycleway','steps'].includes(r[0])?['service',r[1],r[2],r[3]]:r),
+ ...westLinkAlleys.map(p=>['service',p.width,'街坊巷道',p.points]),
+]);
+
+function planWestShoppingFrontages(occupied){
+ const grid=makeGrid(60),blocks=[],shops=[];
+ function add(ring){
+  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+  grid.add(ring,Math.min(...xs)-18,Math.min(...zs)-18,Math.max(...xs)+18,Math.max(...zs)+18);
+ }
+ for(const ring of [...mapData.areas.map(([,r])=>r),...regionalOpenGround.map(g=>g.ring),...westLinkOpenGround.map(g=>g.ring),...occupied])add(ring);
+ for(const [road,width,path] of frontageStreets)for(const line of segments(path)){
+  const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
+  for(let t=19;t<line.length-15;t+=32)for(const side of [-1,1]){
+   const [cx,cz]=sample(line,t/line.length),nx=-dz*side,nz=dx*side;
+   const w=14+Math.abs(Math.round(cx+cz))%4,d=7.6;
+   const offset=width/2+4.5+d/2;
+   const x=cx+nx*offset,z=cz+nz*offset,angle=Math.atan2(-nx,-nz);
+   const ring=clearanceRect(x,z,w,d,angle),envelope=clearanceRect(x-nx*.65,z-nz*.65,w+.8,d+2.9,angle);
+   if(!streetClearance.clear(envelope)||grid.at(x,z).some(r=>clearancePolygonsOverlap(r,envelope))
+     ||westNeighbourIntersects(envelope)||schoolSiteIntersects(envelope)||westSiteIntersectsRing(envelope)
+     ||envelope.some(p=>isWestInteriorStudy(...p)||isStreetDetailParcel(...p,2)))continue;
+   const height=Math.abs(Math.round(cx*3+cz*2))%3===0?6.9:3.95;
+   const base=Math.max(...ring.map(([a,b])=>westGroundHeight(a,b)))+.06,id=`west-route-shop-${blocks.length+1}`;
+   add(envelope);blocks.push({id,road,x,z,w,d,height,angle,ring,envelope,base,estimated:true});
+   for(let i=0;i<3;i++){
+    const bay=w/3,along=(i-1)*bay,frontX=x-nx*d/2+Math.cos(angle)*along,frontZ=z-nz*d/2-Math.sin(angle)*along;
+    shops.push({x:frontX,z:frontZ,w:bay-.2,angle,base,road,buildingId:id,variant:(blocks.length*5+i*7)%12,estimated:true});
+   }
+  }
+ }
+ return {blocks,shops};
+}
+
+function addWestShoppingBuildings(scene,layout){
+ const batch=createUrbanBatch(scene,{chunkSize:180});
+ for(const p of layout.blocks){
+  const {x,z,w,d,height,angle,base}=p;
+  const box=(color,u,y,v,width,h,depth)=>batch.box(color,x+u*Math.cos(angle)+v*Math.sin(angle),base+y,z-u*Math.sin(angle)+v*Math.cos(angle),width,h,depth,angle);
+  box('#b8ac98',0,height/2,0,w,height,d);
+  box('#807b70',0,height+.08,0,w+.2,.16,d+.2);
+  box('#c5b9a6',0,height+.22,d/2-.08,w,.44,.17);
+  box('#aaa392',0,.065,d/2+.78,w,.13,1.56);
+  if(height>5)for(let i=-2;i<=2;i++){
+   box('#dfd6c5',i*w/5,5.16,d/2+.05,1.72,1.86,.13);
+   box('#60747a',i*w/5,5.16,d/2+.13,1.48,1.65,.05);
+   box('#b5ab98',i*w/5,4.26,d/2+.2,1.79,.09,.32);
+  }
+ }
+ const root=batch.finish();root.name='铁北至柳根花园 · 沿街补建铺房';
+ root.userData.heightRecords=layout.blocks;
+ return root;
+}
+
+
 async function buildCity(scene,{onProgress=()=>{}}={}) {
   const commerceBuildings=[];
   const ordinaryHeightRecords=[];
@@ -11346,6 +11737,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   const [west, north, east, south] = mapData.bounds;
   const withinMap = (x, z) => x > west && x < east && z > north && z < south;
   addMoatTerrain(scene);
+  addGateApproachPaving(scene);
 
   function surface(ring, color, elevation, height = 0) {
     const shape = new T.Shape(ring.map(([x,z]) => new T.Vector2(x,-z)));
@@ -11364,7 +11756,6 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
     mesh.receiveShadow=true;
     scene.add(mesh);return mesh;
   }
-  surface(mapData.wall.slice(0,-1),createPavingMaterial('yard'),-.04);
   for (const [kind, ring] of mapData.areas) {
     if(kind==='water'&&yingxunPonds.includes(ring))continue;
     if(kind==='park'&&ring.some(p=>isMoatCorridor(...p,6))){const land=createSurveySurfaces(scene,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)});land.polygon(ring,'#829468',.025);land.finish();}
@@ -11373,7 +11764,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   for (const [name,height,ring,metadata] of mapData.buildings) {
     if (name==='又见平遥剧场'||name==='又见平遥'||oldTownDetailIntersects(ring)) continue;
     const [cx,cz]=ring.reduce((sum,p)=>[sum[0]+p[0]/ring.length,sum[1]+p[1]/ring.length],[0,0]);
-    if (stationStreetIntersects(ring) || schoolSiteIntersects(ring) || westNeighbourIntersects(ring) || isQixiangBlock(cx,cz) || isRegionalBuilding(cx,cz) || isSouthCityStudy(cx,cz) || westSiteIntersectsRing(ring) || westLinkRingsIntersect(ring,westLinkBoundary) || isLandmarkParcel(cx,cz) || ring.some(([x,z])=>isLandmarkParcel(x,z)) || isPingyaoSchoolParcel(cx,cz)) continue;
+    if (stationStreetIntersects(ring) || schoolSiteIntersects(ring) || westNeighbourIntersects(ring) || isQixiangBlock(cx,cz) || isRegionalBuilding(cx,cz) || isSouthCityStudy(cx,cz) || southLandmarkIntersects(ring) || westSiteIntersectsRing(ring) || westLinkRingsIntersect(ring,westLinkBoundary) || isLandmarkParcel(cx,cz) || ring.some(([x,z])=>isLandmarkParcel(x,z)) || isPingyaoSchoolParcel(cx,cz)) continue;
     const mesh=surface(ring,'#948b7b',.035,height);
     commerceBuildings.push({x:cx,z:cz,ring,height});
     if(cx>=-2110&&cx<=-1190&&cz>=-260&&cz<=850)mesh.userData.buildingRecord={...metadata,name,x:cx,z:cz,height,footprint:ring};
@@ -11397,12 +11788,14 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
       const main=width>=7;
       const color=inside?'ancient-paving':(main?'#747678':'#8c8a82');
       const detailed=['顺城路 × 上西关街','顺城北路','顺城南路','下西关街'].includes(name);
-      if (!detailed) segment(color,line.start,line.end,.065,width,main?.113:.075);
-      indexLine(line,width/2+34);
-      if (main && line.length>7 && !inside && !detailed) {
-        const [ax,az]=sample(line,.11), [bx,bz]=sample(line,.89);
-        segment('#cdbb91',[ax,az],[bx,bz],.022,.19,.161);
+      if (!detailed) for(const [a,b] of visibleGateRoadRuns(line,width,moatBridgeSurface)){
+        segment(color,a,b,.065,width,main?.113:.075);
+        if(main&&!inside&&Math.hypot(b[0]-a[0],b[1]-a[1])>7){
+          const [ax,az]=a.map((v,i)=>v+(b[i]-v)*.11),[bx,bz]=a.map((v,i)=>v+(b[i]-v)*.89);
+          segment('#cdbb91',[ax,az],[bx,bz],.022,.19,.161);
+        }
       }
+      indexLine(line,width/2+34);
       roadLines.push({line,width,type,name,inside});
     }
   }
@@ -11434,7 +11827,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
     return {ring, bounds:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
   });
   function canBuild(x,z,radius) {
-    if(isMoatCorridor(x,z,radius))return false;
+    if(isMoatCorridor(x,z,radius)||isGateApproach(x,z,radius))return false;
     if(isOldTownDetailParcel(x,z,radius))return false;
     if (isWestNeighbourhood(x,z,radius)||!withinMap(x,z)||isRegionalSurveyArea(x,z,radius)||isGuchengStationParcel(x,z,radius)||isSouthCityStudy(x,z,radius)||isStreetDetailParcel(x,z,radius)||isLandmarkParcel(x,z,radius)||isWestInteriorStudy(x,z,radius)||isPingyaoSchoolParcel(x,z,radius)||isWestLinkStudy(x,z,radius)||isYingxunPark(x,z,radius)) return false;
     if (gates.some(({center:[gx,gz],normal:[nx,nz]})=>{
@@ -11550,6 +11943,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   const westLink=addWestLinkDistrict(scene);
   await checkpoint('正在准备南城街坊…');
   const southCity=addSouthCity(scene);
+  const southLandmarks=addSouthLandmarks(scene);
   await checkpoint('正在准备其他片区…');
   const regionalCity=addRegionalDistricts(scene,{progressive:true});
   const guchengStation=addGuchengStation(scene);
@@ -11559,15 +11953,50 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   const yingxunPark=addYingxunGreenery(scene);
   const waterfront=addYingxunWaterfront(scene);
   const moatLandscape=addMoatLandscape(scene);
-  const ringCommerce=addRingCommerce(scene,[...commerceBuildings,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])]);
+  const commerceHosts=[...commerceBuildings,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])];
+  const occupiedFrontages=[...commerceHosts,...createRegionalLayout().roofs].map(p=>p.ring??clearanceRect(p.x,p.z,p.w,p.d,p.angle??0));
+  const westShopping=planWestShoppingFrontages(occupiedFrontages);
+  addWestShoppingBuildings(scene,westShopping);
+  const ringCommerce=addRingCommerce(scene,commerceHosts,westShopping.shops);
   // Progressive regional details have not started yet. Let their courtyard
   // builder preserve clear entrances on the faces selected for street retail.
   for(const g of regionalCity.groups)g.config.retailFrontages=ringCommerce.root.userData.shops;
   addOldTownCourtyards(scene,ancientPlots);
   const oldTownStreets=addOldTownStreetDetails(scene);
-  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
+  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
 }
 
+
+// Representative daylight for the scene. Minutes refer to the selected clock.
+const daylightKeys=[
+ [0,'#132439','#081225','#a8c5ff',.25,.63,37],
+ [270,'#17283f','#0b182d','#a4baf0',.23,.64,28],
+ [315,'#414968','#1d3052','#cab1b6',.46,.96,12],
+ [360,'#e4ab9a','#6381a8','#ffab73',1.45,1.63,3],
+ [480,'#d3e7f9','#569ae0','#ffe5b6',2.7,2.05,25],
+ [720,'#cae9ff','#4596e5','#fff8ed',2.8,2.2,60],
+ [900,'#c5e1f9','#4a91d8','#fff0cb',2.8,2.08,36],
+ [1020,'#f4bd93','#678ab5','#ffc284',2.55,1.75,15],
+ [1080,'#f49b77','#68698f','#ff9d64',2.1,1.40,6],
+ [1110,'#dc907a','#666889','#ff9460',1.45,1.30,2],
+ [1155,'#434768','#182845','#acb9e6',.38,.84,12],
+ [1230,'#182a43','#0a152b','#a5bcf5',.29,.66,29],
+ [1440,'#132439','#081225','#a8c5ff',.25,.63,37],
+];
+
+function sceneClock(minutes){
+  minutes=T.MathUtils.clamp(minutes,daylightKeys[0][0],daylightKeys.at(-1)[0]);
+  const i=Math.max(1,daylightKeys.findIndex(row=>row[0]>=minutes)),a=daylightKeys[i-1],b=daylightKeys[i];
+  const t=(minutes-a[0])/(b[0]-a[0]),mix=(x,y)=>x+(y-x)*t;
+  const color=k=>new T.Color(a[k]).lerp(new T.Color(b[k]),t);
+  const altitude=T.MathUtils.degToRad(mix(a[6],b[6]));
+  const night=minutes<315||minutes>=1140;
+  const azimuth=T.MathUtils.degToRad(night?117+minutes*.035:90+(minutes-360)*.25);
+  const direction=new T.Vector3(Math.sin(azimuth)*Math.cos(altitude),Math.sin(altitude),-Math.cos(azimuth)*Math.cos(altitude));
+  const clock=`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+  const period=night?(minutes<360?'凌晨':'夜晚'):minutes>=1005?'夕阳':minutes<450?'晨光':'日间';
+  return {minutes,direction,clock,period,night,horizon:color(1),zenith:color(2),sunColor:color(3),sunIntensity:mix(a[4],b[4]),ambient:mix(a[5],b[5])};
+}
 
 function createDaySky() {
   const material = new T.ShaderMaterial({
@@ -11579,6 +12008,11 @@ function createDaySky() {
       horizon: {value: new T.Color('#cae9ff')},
       cloudLight: {value: new T.Color('#fffefb')},
       cloudShade: {value: new T.Color('#c7d9eb')},
+      solarDirection: {value: new T.Vector3(0,1,0)},
+      solarColor: {value: new T.Color('#fff5dc')},
+      solarGlow: {value: 1},
+      skyNight: {value: 0},
+      cloudCover: {value: 0},
     },
     vertexShader: `
       varying vec3 skyDirection;
@@ -11593,6 +12027,11 @@ function createDaySky() {
       uniform vec3 horizon;
       uniform vec3 cloudLight;
       uniform vec3 cloudShade;
+      uniform vec3 solarDirection;
+      uniform vec3 solarColor;
+      uniform float solarGlow;
+      uniform float skyNight;
+      uniform float cloudCover;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -11619,9 +12058,15 @@ function createDaySky() {
         // Project a cloud layer above the viewer; flatten its pattern near the horizon.
         vec2 cloudUV = direction.xz * 2.05 / (height + 0.28) + vec2(1.7, -5.6);
         float density = cloudNoise(cloudUV);
-        float outline = smoothstep(0.51, 0.65, density) * smoothstep(0.015, 0.11, height);
+        float outline = smoothstep(0.51 - cloudCover * .23, 0.65 - cloudCover * .13, density) * smoothstep(0.015, 0.11, height);
         vec3 white = mix(cloudShade, cloudLight, smoothstep(0.53, 0.74, density));
-        gl_FragColor = vec4(mix(color, white, outline), 1.0);
+        float sunAngle = max(0.0, dot(direction, solarDirection));
+        float glow = (pow(sunAngle, 18.0) * 0.15 + smoothstep(0.99975, 0.99991, sunAngle) * 1.2) * solarGlow;
+        vec2 stars = direction.xz / max(.15,height + .28) * 240.0;
+        float star = step(.994,hash(floor(stars))) * (1.0-smoothstep(.035,.16,length(fract(stars)-.5)));
+        float moon = smoothstep(.99978,.99990,sunAngle);
+        color += (star * .7 + moon * .9) * skyNight * (1.0-cloudCover) * smoothstep(.04,.16,height);
+        gl_FragColor = vec4(mix(color, white, outline) + solarColor * glow, 1.0);
         #include <colorspace_fragment>
       }
     `,
@@ -11634,25 +12079,451 @@ function createDaySky() {
 }
 
 // Use browser fullscreen so Escape and browser/OS exits remain authoritative.
-function attachFullscreen({button,doc=document,win=window,onExit=()=>{},onError=()=>{},onResize=()=>{}}){
+function attachFullscreen({button,doc=document,win=window,exitOnEscape=true,onEnter=()=>{},onExit=()=>{},onError=()=>{},onResize=()=>{}}){
  const target=doc.documentElement??doc.body;
  const active=()=>!!(doc.fullscreenElement||doc.webkitFullscreenElement);
  let wasActive=active(),busy=false;
- function sync(){const full=active();button.textContent=full?'退出全屏':'全屏';button.setAttribute('aria-pressed',String(full));button.title=full?'退出全屏（Esc）':'占满整个屏幕';if(wasActive&&!full)onExit();wasActive=full;onResize();}
+ function sync(){
+  const full=active(),changed=full!==wasActive;
+  wasActive=full;
+  button.textContent=full?'退出全屏':'全屏';
+  button.setAttribute('aria-pressed',String(full));
+  button.title=full?'退出全屏（Esc）':'占满整个屏幕';
+  if(changed)(full?onEnter:onExit)();
+  onResize();
+ }
  async function exit(){if(!active())return;try{await (doc.exitFullscreen??doc.webkitExitFullscreen)?.call(doc);}catch{onError('暂时无法退出全屏，请按 Esc。');}finally{sync();}}
- async function toggle(){
-  if(busy)return;
-  if(active()){await exit();return;}
+ async function enter(){
+  if(busy||active())return;
   const request=target.requestFullscreen??target.webkitRequestFullscreen;
   if(!request){onError('当前浏览器不支持全屏，请使用 Chrome、Edge 或 Safari 打开。');return;}
   busy=true;button.disabled=true;
   try{await request.call(target);}catch{onError('当前窗口未允许全屏，请在独立浏览器中打开后重试。');}
   finally{busy=false;button.disabled=false;sync();}
  }
- button.addEventListener('click',toggle);
+ button.addEventListener('click',()=>active()?exit():enter());
  doc.addEventListener('fullscreenchange',sync);doc.addEventListener('webkitfullscreenchange',sync);
- win.addEventListener('keydown',event=>{if(event.code==='Escape')void exit();});
- sync();return {exit};
+ if(exitOnEscape)win.addEventListener('keydown',event=>{if(event.code==='Escape')void exit();});
+ sync();return {enter,exit};
+}
+
+
+const sceneWeatherProfiles={
+ clear:{fog:.00017,clouds:0,sun:1,ambient:1},
+ rain:{fog:.0014,clouds:.76,sun:.52,ambient:.96,wet:true,particles:1,tint:'#8d9faf'},
+ snow:{fog:.0020,clouds:.69,sun:.63,ambient:1.08,snow:true,particles:2,tint:'#cbd7df'},
+ fog:{fog:.0054,clouds:.74,sun:.52,ambient:1,tint:'#ccd5d8'},
+ storm:{fog:.0028,clouds:.93,sun:.36,ambient:.84,wet:true,particles:1,tint:'#62748a'},
+};
+
+function createWeatherParticles(){
+ const geometry=new T.BufferGeometry();
+ const count=1900,positions=new Float32Array(count*3);
+ let seed=78221;
+ for(let i=0;i<positions.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  positions[i]=seed/4294967296;
+ }
+ geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+ const material=new T.ShaderMaterial({
+  uniforms:{clock:{value:0},cameraCenter:{value:new T.Vector3()},kind:{value:0},storm:{value:0},dark:{value:0}},
+  transparent:true,depthWrite:false,
+  vertexShader:`
+    uniform float clock,kind,storm;
+    uniform vec3 cameraCenter;
+    varying float particleOpacity;
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    void main(){
+      bool frozen=kind>1.5;
+      float speed=frozen?(.9+position.x*1.9):(19.0+storm*10.0+position.x*13.0);
+      vec3 p=vec3(fract(position.x+clock*(frozen?.033:.018+storm*.10)),
+        fract(position.y-clock*speed/38.0),
+        fract(position.z+clock*(frozen?.012:.019)));
+      p=(p-.5)*vec3(49.0,38.0,49.0)+cameraCenter;
+      if(frozen)p.x+=sin(clock*2.3+position.y*20.0)*1.15;
+      vec4 mv=modelViewMatrix*vec4(p,1.0);
+      gl_Position=projectionMatrix*mv;
+      #include <logdepthbuf_vertex>
+      float distance=max(1.0,-mv.z);
+      gl_PointSize=clamp((frozen?68.0+position.z*70.0:225.0)/distance,1.0,frozen?13.0:25.0);
+      particleOpacity=(1.0-smoothstep(22.0,37.0,distance))*smoothstep(.55,2.5,distance);
+    }`,
+  fragmentShader:`
+    uniform float kind,storm,dark;
+    varying float particleOpacity;
+    #include <logdepthbuf_pars_fragment>
+    void main(){
+      vec2 p=gl_PointCoord-.5;
+      float alpha;
+      if(kind>1.5){
+        alpha=(1.0-smoothstep(.19,.49,length(p)))*.87;
+      }else{
+        float diagonal=p.x+(storm*.43+.19)*p.y;
+        alpha=(1.0-smoothstep(.012,.078,abs(diagonal)))*(1.0-smoothstep(.25,.5,abs(p.y)))*.52;
+      }
+      gl_FragColor=vec4(mix(vec3(.86,.94,1.0),vec3(.50,.65,.82),dark*.56),alpha*particleOpacity);
+      #include <logdepthbuf_fragment>
+      #include <colorspace_fragment>
+    }`,
+ });
+ const particles=new T.Points(geometry,material);
+ particles.name='雨滴与雪花';particles.visible=false;particles.frustumCulled=false;particles.renderOrder=6;
+ return particles;
+}
+
+function createStormBolt(){
+ const points=[[3,42,-4],[-2,29,0],[1,26,0],[-3.5,17,1],[-2,13,1],[-7,2,2]],positions=[];
+ for(let i=1;i<points.length;i++)positions.push(...points[i-1],...points[i]);
+ positions.push(...points[1],-8,24,1,-8,24,1,-10,18,2,...points[3],2,11,1.4);
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ const bolt=new T.LineSegments(geometry,new T.LineBasicMaterial({color:'#e4f0ff',depthTest:false,transparent:true}));
+ bolt.name='雷暴闪电';bolt.visible=false;bolt.renderOrder=5;
+ return bolt;
+}
+
+function weatherShader(shader,uniforms,kind){
+ Object.assign(shader.uniforms,uniforms);
+ shader.vertexShader=shader.vertexShader
+  .replace('#include <common>','#include <common>\nvarying vec3 weatherWorld;')
+  .replace('#include <project_vertex>',`#include <project_vertex>
+    vec4 weatherPoint=vec4(transformed,1.0);
+    #ifdef USE_INSTANCING
+      weatherPoint=instanceMatrix*weatherPoint;
+    #endif
+    weatherWorld=(modelMatrix*weatherPoint).xyz;`);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+   varying vec3 weatherWorld;
+   uniform float weatherPlane,weatherReady,weatherClock;
+   uniform sampler2D weatherReflection;
+   uniform mat4 weatherProjection;
+   float weatherNoise(vec2 p){
+     return sin(p.x*.72+sin(p.y*.82)*1.7)*.48+sin(p.y*.44-p.x*.32)*.52;
+   }`);
+ const coat=kind==='snow'?`
+   float weatherSnowEdge=weatherNoise(weatherWorld.xz*1.65)*.105;
+   float weatherCover=smoothstep(.34+weatherSnowEdge,.70+weatherSnowEdge,weatherUp);
+   float weatherGrain=weatherNoise(weatherWorld.xz*8.0)*.021;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.90,.96)+weatherGrain,weatherCover*.95);
+   roughnessFactor=mix(roughnessFactor,.92,weatherCover);
+ `:`
+   float nearSurface=1.0-smoothstep(.7,2.4,abs(weatherWorld.y-weatherPlane));
+   float horizontal=smoothstep(.68,.95,weatherUp)*nearSurface;
+   float puddle=smoothstep(-.48,.29,weatherNoise(weatherWorld.xz*.41))*horizontal;
+   diffuseColor.rgb*=1.0-horizontal*.32;
+   roughnessFactor=mix(roughnessFactor,.23,horizontal*.77);
+   if(weatherReady>.5&&puddle>.02){
+     vec4 reflected=weatherProjection*vec4(weatherWorld.x,weatherPlane,weatherWorld.z,1.0);
+     vec2 uv=reflected.xy/max(reflected.w,.001)*.5+.5;
+     vec2 ripple=vec2(sin(weatherWorld.x*4.3+weatherClock*6.0),cos(weatherWorld.z*5.1+weatherClock*7.0))*.0017;
+     vec2 edge=smoothstep(vec2(0),vec2(.026),uv)*smoothstep(vec2(0),vec2(.026),1.0-uv);
+     float grazing=1.0-abs(dot(normal,normalize(vViewPosition)));
+     if(reflected.w>0.0)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(weatherReflection,uv+ripple).rgb,
+       puddle*edge.x*edge.y*(.53+grazing*.35));
+   }
+ `;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   float weatherUp=dot(normal,mat3(viewMatrix)*vec3(0.0,1.0,0.0));
+   ${coat}`);
+}
+
+function createCityWeather(scene,renderer,camera){
+ const root=new T.Group();root.name='天气效果';scene.add(root);
+ const particles=createWeatherParticles(),bolt=createStormBolt();root.add(particles,bolt);
+ const weatherUniforms={
+  weatherPlane:{value:0},weatherReady:{value:0},weatherClock:{value:0},
+  weatherReflection:{value:null},weatherProjection:{value:new T.Matrix4()},
+ };
+ const materials=new WeakMap(),mirror=new T.PerspectiveCamera(),viewDir=new T.Vector3();
+ const lookTarget=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0)),clip=new T.Vector4(),q=new T.Vector4();
+ let profile=sceneWeatherProfiles.clear,mode='clear',target,activeCoat='',lastReflection=-Infinity,reflectionKey='';
+ function refresh(force=false){
+  if(!activeCoat&&!force)return;
+  scene.traverse(o=>{
+   if(!o.isMesh||o.name==='连续护城河水面'||o.name.includes('水面'))return;
+   for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+    if(!mat?.isMeshStandardMaterial||mat.transparent)continue;
+    if(!materials.has(mat)){
+     if(!activeCoat)continue;
+     materials.set(mat,{compile:mat.onBeforeCompile,key:mat.customProgramCacheKey,keyValue:mat.customProgramCacheKey(),coat:''});
+    }
+    const saved=materials.get(mat);
+    if(saved.coat===activeCoat)continue;
+    saved.coat=activeCoat;
+    const coat=activeCoat;
+    mat.onBeforeCompile=coat?function(shader,renderer){saved.compile.call(this,shader,renderer);weatherShader(shader,weatherUniforms,coat);}:saved.compile;
+    mat.customProgramCacheKey=coat?()=>`${saved.keyValue}:pingyao-weather:${coat}`:saved.key;
+    mat.needsUpdate=true;
+   }
+  });
+ }
+ function invalidate(){reflectionKey='';}
+ function setMode(value){
+  if(!Object.hasOwn(sceneWeatherProfiles,value)||value===mode)return;
+  mode=value;profile=sceneWeatherProfiles[value];root.userData.mode=value;
+  activeCoat=profile.snow?'snow':profile.wet?'wet':'';
+  weatherUniforms.weatherReady.value=0;
+  particles.material.uniforms.kind.value=profile.particles??0;
+  particles.material.uniforms.storm.value=mode==='storm'?1:0;
+  refresh(true);invalidate();
+ }
+ function reflectWeather(now,ground){
+  if(!renderer.getRenderTarget||camera.position.y-ground>34||camera.position.y-ground<.35){weatherUniforms.weatherReady.value=0;return;}
+  const key=camera.position.toArray().map(n=>n.toFixed(1)).join(',')+'|'+camera.quaternion.toArray().map(n=>n.toFixed(3)).join(',');
+  if(key===reflectionKey||now-lastReflection<145)return;
+  lastReflection=now;reflectionKey=key;
+  target??=new T.WebGLRenderTarget(320,185,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+  weatherUniforms.weatherPlane.value=ground;
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(viewDir);lookTarget.copy(camera.position).add(viewDir);
+  mirror.position.copy(camera.position);mirror.position.y=2*ground-camera.position.y;
+  lookTarget.y=2*ground-lookTarget.y;
+  mirror.up.copy(camera.up).applyQuaternion(camera.quaternion);mirror.up.y*=-1;
+  mirror.lookAt(lookTarget);
+  mirror.near=camera.near;mirror.far=190;mirror.fov=camera.fov;mirror.aspect=camera.aspect;
+  mirror.updateProjectionMatrix();mirror.updateMatrixWorld();
+  weatherUniforms.weatherProjection.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
+  plane.set(new T.Vector3(0,1,0),-ground+.04).applyMatrix4(mirror.matrixWorldInverse);
+  clip.set(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant);
+  const projection=mirror.projectionMatrix.elements;
+  q.set((Math.sign(clip.x)+projection[8])/projection[0],(Math.sign(clip.y)+projection[9])/projection[5],-1,(1+projection[10])/projection[14]);
+  const denominator=clip.dot(q);
+  if(Math.abs(denominator)<1e-5){weatherUniforms.weatherReady.value=0;return;}
+  clip.multiplyScalar(2/denominator);
+  projection[2]=clip.x;projection[6]=clip.y;projection[10]=clip.z+1;projection[14]=clip.w;
+  mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
+  const previous=renderer.getRenderTarget(),shadowUpdate=renderer.shadowMap.needsUpdate,visible=particles.visible,boltVisible=bolt.visible;
+  particles.visible=false;bolt.visible=false;weatherUniforms.weatherReady.value=0;
+  weatherUniforms.weatherReflection.value=null;
+  renderer.shadowMap.needsUpdate=false;
+  try{
+   renderer.setRenderTarget(target);renderer.render(scene,mirror);
+  }finally{
+   renderer.setRenderTarget(previous);
+   renderer.shadowMap.needsUpdate=shadowUpdate;
+   particles.visible=visible;bolt.visible=boltVisible;
+   weatherUniforms.weatherReflection.value=target.texture;
+  }
+  weatherUniforms.weatherReady.value=1;
+ }
+ function flash(now){
+   if(mode!=='storm')return 0;
+   const time=now%9250;
+   return time>=5150&&time<5510?Math.max(0,1-Math.abs(time-5240)/95)*2.2+Math.max(0,1-Math.abs(time-5440)/75)*1.1:0;
+ }
+ root.userData.mode=mode;
+ return {root,setMode,refresh,invalidate,flash,get profile(){return profile;},
+  update(now,night){
+   const ground=landscapeWalkingHeight(camera.position.x,camera.position.z);
+   particles.visible=Boolean(profile.particles)&&camera.position.y-ground<150;
+   if(particles.visible){
+    const uniforms=particles.material.uniforms;
+    uniforms.clock.value=now*.001;uniforms.cameraCenter.value.copy(camera.position);uniforms.dark.value=Number(night);
+   }
+   const pulse=flash(now);bolt.visible=pulse>.1&&camera.position.y-ground<100;
+   if(bolt.visible){
+    camera.getWorldDirection(viewDir);viewDir.y=0;viewDir.normalize();
+    bolt.position.copy(camera.position).addScaledVector(viewDir,115);
+    bolt.position.y=Math.max(ground,camera.position.y-6);
+    bolt.rotation.y=Math.atan2(-viewDir.x,-viewDir.z);
+    bolt.material.opacity=Math.min(1,pulse);
+   }
+   if(profile.wet){
+    weatherUniforms.weatherClock.value=now*.001;
+    // Reflect at street level so a recessed moat bank cannot move nearby paving
+    // outside the wet surface band.
+    reflectWeather(now,westGroundHeight(camera.position.x,camera.position.z)+.18);
+   }
+  },
+ };
+}
+
+
+const festivalColors=['#ff4138','#ffb83b','#54df99','#5ba9ff','#ff74bf','#b78aff'];
+const festivalRoadNames=new Set(['东大街','西大街','北大街','南大街','南街','衙门街','城隍庙街','文庙街','书院街','下西关街','上西关街','永安北路','柳根街']);
+
+function createSpringFestival(scene){
+ const root=new T.Group();root.name='春节装饰';scene.add(root);root.visible=false;
+ const fixtures=createUrbanBatch(root,{ground:landscapeWalkingHeight,chunkSize:175});
+ const lanterns=createUrbanBatch(root,{ground:landscapeWalkingHeight,chunkSize:175});
+ const charms=[],poles=[],glowBatches=new Map(),glowColor=new T.Color();
+ let lanternCount=0,coloredTrees=0,facades=0;
+ function glow(x,y,z,color,kind){
+  const key=`${kind}:${Math.floor(x/200)}:${Math.floor(z/200)}`;
+  if(!glowBatches.has(key))glowBatches.set(key,{kind,positions:[],colors:[]});
+  const b=glowBatches.get(key);glowColor.set(color);
+  b.positions.push(x,y,z);b.colors.push(glowColor.r,glowColor.g,glowColor.b);
+ }
+ function lantern(x,z,y,scale,color=festivalColors[0]){
+  lanternCount++;
+  lanterns.part('globe',color,x,y,z,.86*scale,.64*scale,.86*scale);
+  glow(x,landscapeWalkingHeight(x,z)+y,z,color,'lantern');
+  for(const side of [-1,1])fixtures.part('stem','#ce9a38',x,y+side*.33*scale,z,.34*scale,.055,.34*scale);
+  fixtures.box(color,x,y-.48*scale,z,.075*scale,.28*scale,.075*scale);
+  fixtures.box('#e1a640',x,y-.615*scale,z,.11*scale,.05,.11*scale);
+ }
+ function decorate(path,width,spacing,overhead){
+  let next=spacing*.58;
+  for(const line of segments(path)){
+   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
+   for(;next<line.length;next+=spacing){
+    const [x,z]=sample(line,next/line.length);
+    if(poles.some(p=>Math.hypot(x-p[0],z-p[1])<spacing*.55))continue;
+    poles.push([x,z]);
+    const span=width/2+.90;
+    const sides=[-1,1].filter(side=>buildingRoadClearance.clear(clearanceRect(x-dz*side*span,z+dx*side*span,.45,.45)));
+    const spanLights=overhead&&sides.length===2&&poles.length%2===0,top=spanLights?5.75:4.45;
+    for(const side of sides){
+     const offset=side*span,px=x-dz*offset,pz=z+dx*offset,a=Math.atan2(dx,dz);
+     fixtures.box('#654839',px,top/2,pz,.13,top,.13);
+     fixtures.box('#9b7a4b',px,.1,pz,.31,.2,.31);
+     fixtures.box('#947044',px+dz*side*.36,4.39,pz-dx*side*.36,.76,.077,.085,-Math.atan2(-dx,dz));
+     lantern(px+dz*side*.68,pz-dx*side*.68,3.96,1.17);
+     lantern(px,pz,3.07,.86,poles.length%3===0?festivalColors[1]:festivalColors[0]);
+     if(poles.length%3===1)charms.push({x:px,z:pz,y:2.55,angle:a+Math.PI/2});
+    }
+    if(spanLights){
+     fixtures.box('#594435',x,5.68,z,span*2,.036,.038,-Math.atan2(-dx,dz));
+     for(let i=0;i<7;i++){
+      const t=(i-3)*span*.24,px=x+dz*t,pz=z-dx*t,y=5.24+Math.abs(i-3)*.065;
+      fixtures.box('#8c683c',px,(y+5.68)/2,pz,.022,5.68-y,.022);
+      lantern(px,pz,y,.67,festivalColors[(poles.length+i)%festivalColors.length]);
+     }
+    }
+   }
+   next-=line.length;
+  }
+ }
+ const streetGrid=makeGrid(75);
+ const streets=mapData.roads.filter(([,,name,path])=>festivalRoadNames.has(name)&&path.some(([x,z])=>x>-3400&&x<900&&z>-970&&z<1590));
+ function indexStreet(path,width){
+  for(const line of segments(path)){
+   const [x,z]=line.start,[xx,zz]=line.end,pad=width/2+55;
+   streetGrid.add({line,width},Math.min(x,xx)-pad,Math.min(z,zz)-pad,Math.max(x,xx)+pad,Math.max(z,zz)+pad);
+  }
+ }
+ function nearestStreet(x,z){
+  let best=null;
+  for(const {line,width} of streetGrid.at(x,z)){
+   const p=projectOnSegment([x,z],line);
+   if(!best||p.distance<best.distance)best={...p,line,width};
+  }
+  return best;
+ }
+ for(const [,width,,path] of streets)indexStreet(path,width);
+ for(const [,width,name,path] of streets)decorate(path,width,['柳根街','永安北路','上西关街'].includes(name)?23:14,true);
+ for(const approach of gateApproaches){
+  const points=approach.points;
+  const at=approach.deckSegment;
+  const landing=[points[at+1],points[at+2]];
+  const [x,z]=landing[1],dx=x-landing[0][0],dz=z-landing[0][1],length=Math.hypot(dx,dz);
+  landing.push([x+dx*16/length,z+dz*16/length]);
+  indexStreet(landing,approach.bridge.width);
+  decorate(landing,approach.bridge.width,8,false);
+ }
+
+ // Use the centers and crown sizes from the rendered trees, including rotated
+ // campus groups. LEDs are grouped into instanced-size point batches.
+ scene.updateMatrixWorld(true);
+ const point=new T.Vector3(),treesByCell=new Set();
+ scene.traverse(group=>{
+  for(const tree of group.userData.treePositions??[]){
+   point.set(tree.x,tree.y,tree.z).applyMatrix4(group.matrixWorld);
+   const {x,y,z}=point,road=nearestStreet(x,z),cell=`${Math.round(x/8)}:${Math.round(z/8)}`;
+   if(!road||road.distance>road.width/2+20||treesByCell.has(cell))continue;
+   treesByCell.add(cell);coloredTrees++;
+   for(let i=0;i<36;i++){
+    const t=i/35,a=i*.58+coloredTrees*.73,r=tree.crown*(.31+.13*Math.sin(t*Math.PI));
+    glow(x+Math.cos(a)*r,y+tree.height*(.42+t*.49),z+Math.sin(a)*r,festivalColors[(i+coloredTrees)%festivalColors.length],'tree');
+   }
+   for(let i=0;i<14;i++){
+    const a=i*.92,r=.18+tree.height*.008;
+    glow(x+Math.cos(a)*r,y+.42+i*tree.height*.035,z+Math.sin(a)*r,festivalColors[(i+1)%festivalColors.length],'tree');
+   }
+  }
+ });
+ const facadeCells=new Set();
+ for(const b of [...oldTownFrontages,...collectBuildingRecords(scene)]){
+  const {x,z,w,d,height,angle=0}=b;
+  if(![x,z,w,d,height].every(Number.isFinite)||height<2.8||w<3.5||b.kind==='shed')continue;
+  const street=nearestStreet(x,z),cell=`${Math.round(x/7)}:${Math.round(z/7)}`;
+  if(!street||street.distance>street.width/2+27||facadeCells.has(cell))continue;
+  const [tx,tz]=sample(street.line,street.t),dx=tx-x,dz=tz-z;
+  const q=[0,1,2,3].map(i=>angle+i*Math.PI/2).sort((a,c)=>dx*(Math.sin(c)-Math.sin(a))+dz*(Math.cos(c)-Math.cos(a)))[0];
+  const across=Math.abs(Math.cos(q-angle))<.5,span=across?d:w,depth=across?w:d;
+  const nx=Math.sin(q),nz=Math.cos(q),base=b.base??westGroundHeight(x,z);
+  const rows=height>8?Math.min(3,Math.ceil(height/7)):1;
+  const count=Math.min(9,Math.max(3,Math.round(span/1.6)));
+  facadeCells.add(cell);facades++;
+  for(let row=0;row<rows;row++){
+   const y=base+Math.min(height-.63,3.0+row*3.3)+(height>6&&row===0?.32:0);
+   for(let i=0;i<count;i++){
+    const u=((i+.5)/count-.5)*span*.92,px=x+u*nz+nx*(depth/2+.53),pz=z-u*nx+nz*(depth/2+.53);
+    const localY=y-landscapeWalkingHeight(px,pz);
+    const color=festivalColors[(facades+i+row*2)%festivalColors.length];
+    fixtures.box('#786146',px,localY+.46,pz,.028,.56,.028,q);
+    lantern(px,pz,localY,height>8?.83:.70,color);
+   }
+  }
+ }
+ const frames=fixtures.finish(),light=lanterns.finish(),chunks=new Map();
+ for(const mesh of [...frames.children,...light.children]){
+  mesh.castShadow=false;
+  const id=mesh.userData.chunkId;
+  if(!chunks.has(id)){
+   const [u,v]=id.split(':').map(Number);
+   chunks.set(id,{x:u*175,z:v*175,meshes:[],visible:true});
+  }
+  chunks.get(id).meshes.push(mesh);
+ }
+ const lampMaterial=new T.MeshBasicMaterial({color:'#ffffff',toneMapped:false});
+ const replaced=new Set();
+ light.traverse(o=>{if(!o.isMesh)return;replaced.add(o.material);o.material=lampMaterial;o.castShadow=false;});
+ replaced.forEach(mat=>mat.dispose());
+ const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64;
+ const haloCtx=haloCanvas.getContext('2d'),gradient=haloCtx.createRadialGradient(32,32,0,32,32,32);
+ gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.15,'rgba(255,255,255,.94)');
+ gradient.addColorStop(.36,'rgba(255,255,255,.38)');gradient.addColorStop(1,'rgba(255,255,255,0)');
+ haloCtx.fillStyle=gradient;haloCtx.fillRect(0,0,64,64);
+ const glowMap=new T.CanvasTexture(haloCanvas);
+ const glowMaterials={};
+ for(const [kind,size] of [['tree',.69],['lantern',1.58]])glowMaterials[kind]=new T.PointsMaterial({
+  size,map:glowMap,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.38
+ });
+ for(const {kind,positions,colors} of glowBatches.values()){
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const points=new T.Points(geometry,glowMaterials[kind]);points.name=kind==='tree'?'树上多色彩灯':'多色灯笼光晕';root.add(points);
+ }
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#b62720';ctx.fillRect(0,0,128,128);ctx.strokeStyle='#f3bf5b';ctx.lineWidth=5;ctx.strokeRect(8,8,112,112);
+ ctx.fillStyle='#f4d075';ctx.font='bold 83px KaiTi,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('福',64,64);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ const plaques=new T.InstancedMesh(new T.PlaneGeometry(.36,.36),new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.83}),charms.length),obj=new T.Object3D();
+ charms.forEach((p,i)=>{
+  obj.position.set(p.x,landscapeWalkingHeight(p.x,p.z)+p.y,p.z);
+  obj.rotation.set(0,p.angle,Math.PI/4);obj.updateMatrix();plaques.setMatrixAt(i,obj.matrix);
+ });
+ plaques.computeBoundingSphere();root.add(plaques);
+ root.userData={display:'春节',lanternPairs:poles.length,lanternCount,coloredTrees,facades};
+ return {root,setVisible(value){root.visible=value;},update(camera){
+  if(!root.visible)return;
+  const {x,y,z}=camera.position;
+  for(const chunk of chunks.values()){
+   const dx=Math.max(chunk.x-x,0,x-chunk.x-175),dz=Math.max(chunk.z-z,0,z-chunk.z-175);
+   const visible=Math.hypot(dx,dz,y*1.5)<(chunk.visible?320:270);
+   if(visible===chunk.visible)continue;
+   chunk.visible=visible;
+   for(const mesh of chunk.meshes)mesh.visible=visible;
+  }
+ },setNight(value){
+  lampMaterial.color.setScalar(value?1.4:.82);
+  glowMaterials.tree.opacity=value?1:.51;
+  glowMaterials.lantern.opacity=value?.83:.27;
+ }};
 }
 
 
@@ -11661,7 +12532,9 @@ const world = get('world');
 const renderCanvas=document.createElement('canvas');
 const renderContext=renderCanvas.getContext('webgl2',{antialias:true});
 const renderer = new T.WebGLRenderer({canvas:renderCanvas,context:renderContext,antialias:true,...stableDepthOptions(renderContext)});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8));
+const maximumPixelRatio=Math.min(window.devicePixelRatio||1,1.35);
+renderer.setPixelRatio(maximumPixelRatio);
+const adjustRenderScale=adaptiveRenderScale(maximumPixelRatio,ratio=>renderer.setPixelRatio(ratio));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
@@ -11675,50 +12548,84 @@ camera.rotation.order = 'YXZ';
 const sky = new T.HemisphereLight('#d9ebff','#828275',2.2);
 const daySky = createDaySky();
 const sun = new T.DirectionalLight('#fff8ed',3);
+sun.name='场景太阳光';
 sun.position.set(-210,300,170);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1536,1536);
 Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:1,far:2500});
 sun.shadow.normalBias = .14;
 scene.add(sun,sun.target,sky,daySky);
-const {yingxunPark,lantern,streetLighting,school,westSites,westLink,southCity,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+const {yingxunPark,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
 for(const site of westSites)landmarkManager.registerExternal(site.record,site.root,site.dispose);
-const buildingRecords=collectBuildingRecords(scene).map(record=>({...record,coordinate:localToGeographic([record.x,record.z]),crs:'WGS84'}));
-get('building-data-summary').textContent=`已记录 ${buildingRecords.length} 栋/处建筑的高度、层数、类型和来源；其中 ${buildingRecords.filter(r=>r.estimated).length} 处高度为估算。商铺分户不等同于独立建筑测绘。`;
-get('building-data-export').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify({project:'平遥online',scope:'平遥城区与古城站连接片区；包含卫星判读与估算建筑',records:buildingRecords},null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='平遥建筑数据.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
-
-let isNight = false;
-function lighting() {
-  const horizon = isNight ? '#29374a' : '#cae9ff';
-  daySky.visible = !isNight;
-  scene.background = new T.Color(horizon);
-  scene.fog = new T.FogExp2(horizon,.00017);
-  sky.color.set(isNight ? '#93aed9' : '#d9ebff');
-  sky.intensity = isNight ? 1.2 : 2.2;
-  sun.color.set(isNight ? '#97b7fa' : '#fff8ed');
-  sun.intensity = isNight ? .7 : 2.8;
-  lantern?.emissive.set(isNight ? '#ff982f' : '#000000');
-  if (lantern) lantern.emissiveIntensity = 3.4;
-  streetLighting.setNight(isNight);
-  school.setNight(isNight);
-  westSites.forEach(site=>site.setNight(isNight));
-  westLink.setNight(isNight);
-  southCity.setNight(isNight);
-  regionalCity.setNight(isNight);guchengStation.setNight(isNight);
-  qixiangBlock.setNight(isNight);
-  oldTownStreets.setNight(isNight);
-  landmarkManager.setNight(isNight);
-  moatLandscape.setNight(isNight);
-  ringCommerce.setNight(isNight);waterfront.setNight(isNight);yingxunPark.setNight(isNight);
-  renderer.shadowMap.needsUpdate = true;
+const weather=createCityWeather(scene,renderer,camera);
+let springFestival;
+let lightingRevision=0,pendingClock,currentClock,nightActive,baseSunIntensity=0;
+const sunDirection=new T.Vector3();
+const timeInput=get('scene-time'),timeValue=get('scene-time-value');
+scene.background=new T.Color();
+scene.fog=new T.FogExp2('#cae9ff',.00017);
+function selectSceneTime(minutes){
+  const clock=sceneClock(minutes);
+  timeInput.value=String(clock.minutes);
+  timeInput.setAttribute('aria-valuetext',`${clock.clock} ${clock.period}`);
+  timeValue.textContent=`${clock.clock} · ${clock.period}`;
+  currentClock=clock;
+  pendingClock=clock;
 }
-lighting();
+function lighting(clock) {
+  const profile=weather.profile,tint=profile.tint?new T.Color(profile.tint):clock.horizon;
+  scene.background.copy(clock.horizon).lerp(tint,profile.clouds*.74);
+  scene.fog.color.copy(scene.background);
+  scene.fog.density=profile.fog*(clock.night?.65:1);
+  const uniforms=daySky.material.uniforms;
+  uniforms.horizon.value.copy(scene.background);
+  uniforms.zenith.value.copy(clock.zenith).lerp(tint,profile.clouds*.68);
+  uniforms.cloudLight.value.set(clock.night?'#465871':'#fffefb').lerp(tint,profile.clouds*.89);
+  uniforms.cloudShade.value.copy(clock.horizon).lerp(tint,profile.clouds*.88);
+  uniforms.solarDirection.value.copy(clock.direction);
+  uniforms.solarColor.value.copy(clock.sunColor);
+  uniforms.solarGlow.value=clock.night?0:1-profile.clouds*.96;
+  uniforms.skyNight.value=clock.night?1:0;
+  uniforms.cloudCover.value=profile.clouds;
+  sky.color.set(clock.night?'#9db7eb':'#d9ebff').lerp(tint,.21);
+  sky.intensity=clock.ambient*profile.ambient;
+  sun.color.copy(clock.sunColor);
+  baseSunIntensity=clock.sunIntensity*profile.sun;
+  sunDirection.copy(clock.direction);
+  weather.invalidate();
+  ++lightingRevision;
+  if(nightActive===clock.night)return;
+  nightActive=clock.night;
+  if(lantern){lantern.emissive.set(nightActive?'#ff982f':'#000000');lantern.emissiveIntensity=3.4;}
+  for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,landmarkManager,moatLandscape,ringCommerce,waterfront,yingxunPark])controller.setNight(nightActive);
+  springFestival?.setNight(nightActive);
+}
+const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`).checked);
+weather.setMode(selectedWeather??'clear');
+selectSceneTime(Number(timeInput.value||840));
+lighting(pendingClock);
+pendingClock=null;
+for(const mode of Object.keys(sceneWeatherProfiles)){
+ const option=get(`weather-${mode}`);
+ option.addEventListener('change',()=>{if(option.checked){weather.setMode(mode);pendingClock=currentClock;}});
+}
+const festivalSelect=get('festival-select');
+const updateFestival=()=>{
+  const selected=festivalSelect.value==='spring';
+  if(selected&&!springFestival){
+    springFestival=createSpringFestival(scene);
+    springFestival.setNight(nightActive);
+    weather.refresh();
+  }
+  springFestival?.setVisible(selected);
+  weather.invalidate();
+  renderer.shadowMap.needsUpdate=true;
+};
+festivalSelect.addEventListener('change',updateFestival);
+updateFestival();
 let regionalStatusKey='';
 function updateRegionalStatus(){
   const {ready,total,failed}=regionalCity.status,key=`${ready}:${failed}`;if(key===regionalStatusKey)return;regionalStatusKey=key;
@@ -11730,10 +12637,13 @@ get('region-retry').addEventListener('click',()=>{regionalCity.retryFailed();upd
 updateRegionalStatus();
 
 const motionKeys = new Set(['KeyW','KeyA','KeyS','KeyD','Space','KeyQ','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
 const touch = matchMedia('(pointer:coarse)');
-let flying = false;
+let entered=false,flying=false;
+let escapeArmed=false,manualFullscreenExit=false,lastNativeUnlock=-Infinity,lastEscKey=-Infinity;
 let selectedStreetStop = null;
+let showWestShoppingRoute=false;
 let pitch = 0;
 let yaw = 0;
 function look() {
@@ -11760,19 +12670,15 @@ function aerialView() {
 streetLevelView();
 function setFlying(active) {
   flying = active;
-  if (!active) selectedStreetStop = null;
   document.body.classList.toggle('flying',active);
-  get('intro').hidden = active;
-  get('instruments').hidden = !active;
-  get('touch').hidden = !active || !touch.matches;
-  if (!active) get('street-location').hidden=true;
-  get('start').textContent = '继续体验';
+  get('touch').hidden = !entered || !touch.matches;
   keys.clear();
   get('help').textContent = touch.matches
-    ? (active ? '拖动场景转头 · 按住方向键移动' : '拖动转头 · 使用屏幕方向键')
-    : (active ? '移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 释放鼠标' : '点击场景进入 · WASD 移动 · 空格 / Q 升降 · Esc 释放鼠标');
+    ? '拖动场景转头 · 按住方向键移动'
+    : (active ? '移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 释放鼠标' : 'WASD 移动 · 空格 / Q 升降 · Shift 加速 · 点击画面控制视角');
 }
 function pause() {
+  keys.clear();
   if (!flying) return;
   setFlying(false);
   flightPointer.release();
@@ -11782,22 +12688,71 @@ function turn(x,y) {
   pitch = T.MathUtils.clamp(pitch-y*.003,-1.54,1.54);
   look();
 }
-const fullscreenControl=attachFullscreen({button:get('fullscreen'),onExit:pause,onResize:resize,onError:message=>{get('help').textContent=message;}});
-const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,onStart:()=>setFlying(true),onPause:()=>{setFlying(false);void fullscreenControl.exit();},onTurn:turn,
+const fullscreenButton=get('fullscreen');
+fullscreenButton.addEventListener('click',()=>{manualFullscreenExit=Boolean(document.fullscreenElement||document.webkitFullscreenElement);},{capture:true});
+const fullscreenControl=attachFullscreen({button:fullscreenButton,exitOnEscape:false,onEnter:showExperience,onExit(){
+  pause();
+  if(!manualFullscreenExit&&entered){
+    const now=performance.now();
+    if(escapeArmed&&now-Math.max(lastNativeUnlock,lastEscKey)>200)returnToIntro(false);
+    else armEsc();
+  }
+  manualFullscreenExit=false;
+},onResize:resize,onError:message=>{get('help').textContent=message;}});
+fullscreenButton.addEventListener('click',event=>{if(event.detail>0)fullscreenButton.blur();});
+const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,canStart:()=>entered,escapeReleases:false,
+  onStart:()=>{escapeArmed=false;setFlying(true);},
+  onPause:()=>{lastNativeUnlock=performance.now();setFlying(false);if(entered)armEsc();},onTurn:turn,
   onError(message){get('help').textContent=message;},
   onMode(mode){
     document.body.classList.toggle('mouse-look',mode==='locked');
     get('capture-retry').hidden=mode!=='compatible';
-    if(mode==='pending')get('help').textContent='已进入体验 · 正在请求鼠标锁定 · WASD 移动 · Esc 退出';
-    if(mode==='locked')get('help').textContent='移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 退出体验';
+    if(mode==='pending')get('help').textContent='正在请求鼠标锁定 · WASD 移动 · Esc 取消';
+    if(mode==='locked')get('help').textContent='移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 释放鼠标';
   },
 });
-function startFlying() {flightPointer.start();}
-get('start').addEventListener('click',startFlying);
+function showExperience(){
+  if(entered)return;
+  entered=true;
+  escapeArmed=false;lastNativeUnlock=-Infinity;
+  document.body.classList.toggle('entered',true);
+  get('intro').hidden=true;
+  get('instruments').hidden=false;
+  setFlying(false);
+}
+function armEsc(){
+  escapeArmed=true;
+  get('help').textContent='鼠标已释放 · 再按 Esc 返回初始页 · 点击画面可继续';
+}
+function returnToIntro(exitFullscreen=true){
+  pause();
+  entered=false;escapeArmed=false;
+  document.body.classList.toggle('entered',false);
+  get('intro').hidden=false;
+  get('instruments').hidden=true;
+  get('street-location').hidden=true;
+  setFlying(false);
+  get('help').textContent='选择时间、天气和节日后进入平遥online';
+  if(exitFullscreen)void fullscreenControl.exit();
+}
+get('start').addEventListener('click',()=>{
+  showExperience();
+  void fullscreenControl.enter();
+});
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
-  if (event.code==='Escape') pause();
-  if (!flying || !motionKeys.has(event.code)) return;
+  if(event.code==='Escape'){
+    if(event.repeat||!canMoveCamera())return;
+    const now=performance.now();lastEscKey=now;
+    if(now-lastNativeUnlock<200)return;
+    event.preventDefault();
+    if(flying||!escapeArmed){pause();armEsc();}
+    else returnToIntro();
+    return;
+  }
+  if (!canMoveCamera() || !motionKeys.has(event.code)) return;
+  if(lookKeys.has(event.code)&&(!flying||event.target===timeInput))return;
+  if(event.target?.closest?.('input:not([type=range]), textarea, select, [contenteditable=true]'))return;
   if (event.code==='Space' && event.target.closest?.('button') && event.target!==get('start')) return;
   event.preventDefault();
   keys.add(event.code);
@@ -11812,24 +12767,19 @@ document.querySelectorAll('#touch button').forEach(button => {
   button.addEventListener('lostpointercapture',()=>keys.delete(button.dataset.key));
 });
 
-get('night').addEventListener('click',({currentTarget})=>{
-  isNight = !isNight;
-  currentTarget.textContent = isNight ? '☀ 日景' : '☾ 夜景';
-  currentTarget.setAttribute('aria-pressed',String(isNight));
-  lighting();
-});
+timeInput.addEventListener('input',()=>selectSceneTime(Number(timeInput.value)));
 get('overview').addEventListener('click',()=>{
   pause();
   aerialView();
-  get('start').textContent = '开始体验';
 });
-get('sources').addEventListener('click',pause);
 const streetNameAt = streetAtPosition();
 const streetDialog = get('street-dialog');
+const landmarkDialog = get('landmark-dialog');
+function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.open;}
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[...schoolSiteStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops];
+const allStreetStops=[...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops];
 const searchableRoads = new Map();
 for (const [, , name, points] of citySurfaceRoads) {
   if (!name || allStreetStops.some(stop=>stop.name===name)) continue;
@@ -11842,8 +12792,10 @@ const streetRecords = [...allStreetStops,...searchableRoads.values()];
 function visitStreet(stop) {
   streetDialog.close();
   selectedStreetStop=stop.length ? null : stop;
+  showWestShoppingRoute=westShoppingStops.includes(stop);
+  lastStreetHUD=-Infinity;
   aimFromStreet(stop.eye,stop.target);
-  startFlying();
+  pause();
 }
 function showStreetResults() {
   const term = normalizeStreet(query.value);
@@ -11875,12 +12827,13 @@ function openStreetSearch(initial='') {
   showStreetResults();
   query.focus();
 }
-get('street-open').disabled=false;
-get('street-open').addEventListener('click',()=>openStreetSearch());
+get('minimap-streets').addEventListener('click',()=>openStreetSearch());
 get('qixiang-entry').addEventListener('click',()=>visitStreet(qixiangStops[0]));
 get('qixiang-overview').addEventListener('click',()=>visitStreet(qixiangStops[1]));
 for(const [i,id] of ['vocational','experimental','gutao'].entries())get(`school-${id}`).addEventListener('click',()=>visitStreet(schoolSiteStops[i*2]));
 get('west-neighbourhood').addEventListener('click',()=>visitStreet(westNeighbourStops[0]));
+for(const stop of southLandmarkStops)get(`south-${stop.id}`).addEventListener('click',()=>visitStreet(stop));
+for(const [i,stop] of westShoppingStops.entries())get(`west-shopping-${i}`).addEventListener('click',()=>visitStreet(stop));
 for(const [i,id] of ['hospital','outlets','government','ziyuechen'].entries())get(`civic-${id}`).addEventListener('click',()=>visitStreet(civicSiteStops[i*2]));
 get('shuncheng-guide').addEventListener('click',()=>openStreetSearch('顺城路全线'));
 get('street-search').addEventListener('submit',event=>{
@@ -11888,13 +12841,12 @@ get('street-search').addEventListener('submit',event=>{
   showStreetResults();
 });
 query.addEventListener('input',showStreetResults);
-attachCityPlanUI({pause,visitSchool:index=>visitStreet(schoolSiteStops[index*2+1]),visitSmallSouth:()=>visitStreet(smallSouthGateStop),visitQixiang:()=>visitStreet(qixiangStops[1]),visitCivic:index=>visitStreet(civicSiteStops[index*2+1]),visitNeighbour:index=>visitStreet(westNeighbourStops[index])});
 
 const landmarkUI = attachLandmarkUI({manager:landmarkManager,camera,canvas,world,pause,groundHeight:westGroundHeight,
   visit(record) {
     const [x,z]=record.position,[dx,dy,dz]=record.view;
     aimFromStreet([x+dx,dy,z+dz],[x,record.height*.4,z]);
-    startFlying();
+    pause();
   },
 });
 
@@ -11940,6 +12892,11 @@ background.fillText('北',140,15);
 function updateMap() {
   const [x,z] = mapPoint(camera.position.x,camera.position.z);
   mapContext.drawImage(mapBackground,0,0);
+  if(showWestShoppingRoute){
+    mapContext.beginPath();
+    westShoppingRoute.forEach(([x,z],i)=>mapContext[i?'lineTo':'moveTo'](...mapPoint(x,z)));
+    mapContext.strokeStyle='#ffd379';mapContext.lineWidth=1.8;mapContext.stroke();
+  }
   mapContext.save();
   mapContext.translate(Math.min(154,Math.max(6,x)),Math.min(154,Math.max(6,z)));
   mapContext.rotate(-yaw);
@@ -11956,18 +12913,41 @@ let shadowRegion='';
 function updateStreetShadow(){
   const {x,y,z}=camera.position;
   const close=((x>-2110&&x<-1190&&z>0&&z<230)||isLandmarkParcel(x,z,60)||isPingyaoSchoolParcel(x,z,30)||isWestNeighbourhood(x,z,30)||isWestSiteParcel(x,z,30)||isWestLinkStudy(x,z)||isYingxunPark(x,z)||isSouthCityStudy(x,z)||isRegionalBuilding(x,z,60))&&y-westGroundHeight(x,z)<150;
-  const cx=close?Math.round(x/64)*64:0,cz=close?Math.round(z/64)*64:0,key=`${close}:${cx}:${cz}`;
+  const cx=close?Math.round(x/96)*96:0,cz=close?Math.round(z/96)*96:0,key=`${close}:${cx}:${cz}:${lightingRevision}`;
   if(key===shadowRegion)return;shadowRegion=key;
   const ground=close?westGroundHeight(cx,cz):0,radius=close?260:1300;
-  sun.target.position.set(cx,ground,cz);sun.position.set(cx-210,ground+300,cz+170);
-  Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});sun.shadow.camera.updateProjectionMatrix();
+  sun.target.position.set(cx,ground,cz);sun.position.copy(sun.target.position).addScaledVector(sunDirection,close?540:1420);
+  Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:close?1350:3400});sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;
 }
 let lastFrame = performance.now();
+let lastStreetHUD=-Infinity;
+function updateStreetHUD(now,altitude){
+  if(now-lastStreetHUD<70)return;
+  lastStreetHUD=now;
+  get('altitude').textContent = altitude.toFixed(1);
+  get('compass').textContent = directions[(Math.round(-yaw/(Math.PI/4))%8+8)%8];
+  updateMap();
+  const {x,z}=camera.position;
+  const stopDistance=stop=>Math.hypot(x-stop.eye[0],z-stop.eye[2]);
+  if(selectedStreetStop&&stopDistance(selectedStreetStop)>55)selectedStreetStop=null;
+  const nearby=altitude<85?allStreetStops.filter(stop=>stopDistance(stop)<33):[];
+  const localStop=altitude<85&&(selectedStreetStop||
+    nearby.reduce((closest,stop)=>!closest||stopDistance(stop)<stopDistance(closest)?stop:closest,null));
+  const label=altitude<120&&(localStop?.name||streetNameAt(x,z));
+  get('street-location').hidden=!label;
+  if(label){
+    get('street-name').textContent=label;
+    get('street-note').textContent=localStop?.address||'';
+  }
+}
 function render(now) {
-  const dt = Math.min((now-lastFrame)/1000,.05);
+  if(pendingClock){lighting(pendingClock);pendingClock=null;}
+  const elapsed=now-lastFrame,dt=Math.max(0,Math.min(elapsed/1000,.05));
+  adjustRenderScale(elapsed);
   lastFrame = now;
-  if (flying) {
+  let altitude;
+  if (keys.size&&canMoveCamera()) {
     const axis = (positive,negative) => Number(keys.has(positive))-Number(keys.has(negative));
     turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
     movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
@@ -11979,45 +12959,34 @@ function render(now) {
     camera.position.addScaledVector(movement,speed*dt);
     camera.position.clamp(minBounds,maxBounds);
     const ground=landscapeWalkingHeight(camera.position.x,camera.position.z);
-    const altitude=T.MathUtils.clamp(previousAltitude+movement.y*speed*dt,1.65,maxBounds.y);
+    altitude=T.MathUtils.clamp(previousAltitude+movement.y*speed*dt,1.65,maxBounds.y);
     camera.position.y=ground+altitude;
-    get('altitude').textContent = altitude.toFixed(1);
-    get('compass').textContent = directions[(Math.round(-yaw/(Math.PI/4))%8+8)%8];
-    updateMap();
-    const {x,z}=camera.position;
-    const y=altitude;
-    const stopDistance = stop => Math.hypot(x-stop.eye[0],z-stop.eye[2]);
-    if (selectedStreetStop && stopDistance(selectedStreetStop)>55) selectedStreetStop=null;
-    const nearby = y < 85 ? allStreetStops.filter(stop=>stopDistance(stop)<33) : [];
-    const localStop = y < 85 && (selectedStreetStop ||
-      nearby.reduce((closest,stop)=>!closest||stopDistance(stop)<stopDistance(closest)?stop:closest,null));
-    const label = y < 120 && (localStop?.name || streetNameAt(x,z));
-    get('street-location').hidden = !label;
-    if (label) {
-      get('street-name').textContent = label;
-      get('street-note').textContent = localStop?.address || '';
-    }
   }
+  if(entered&&now-lastStreetHUD>=70)updateStreetHUD(now,altitude??camera.position.y-landscapeWalkingHeight(camera.position.x,camera.position.z));
   daySky.position.copy(camera.position);
   landmarkUI.update(now);
   streetLighting.update(camera,now);
   school.update(camera,now);
   westSites.forEach(site=>site.update(camera,now));
-  if(regionalCity.update(camera,now))renderer.shadowMap.needsUpdate=true;
+  southLandmarks.forEach(site=>site.update(camera));
+  if(regionalCity.update(camera,now)){weather.refresh();renderer.shadowMap.needsUpdate=true;}
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera))renderer.shadowMap.needsUpdate=true;
-  yingxunPark.update(camera,now);
-  if(moatLandscape.update(camera))renderer.shadowMap.needsUpdate=true;
+  if(yingxunPark.update(camera,now))renderer.shadowMap.needsUpdate=true;
+  if(moatLandscape.update(camera,now))renderer.shadowMap.needsUpdate=true;
   if(ringCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
   updateStreetShadow();
+  sun.intensity=baseSunIntensity+weather.flash(now);
+  springFestival?.update(camera);
+  weather.update(now,nightActive);
   renderer.render(scene,camera);
 }
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
 renderer.setAnimationLoop(render);
 get('start').disabled = false;
-get('start').textContent = '开始体验';
+get('start').textContent = '进入平遥online';
 
 }).catch(error => {
   console.error(error);

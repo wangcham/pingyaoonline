@@ -5,6 +5,7 @@ import {pointInRing,segments,projectOnSegment,createRingQuery,makeGrid} from './
 import {mapData} from './map-data.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {isYingxunPark} from './yingxun-park-data.js';
+import {southLandmarkIntersects} from './south-landmark-data.js';
 
 // Hand-traced roof rows from four north-up 1280 × 720 Amap views, zoom 17.
 // A row is a visible connected roof, not a surveyed household or cadastral parcel.
@@ -87,7 +88,7 @@ export function createSouthCityLayout(){
   for(const item of parts){
   item.ring=clearanceRect(item.x,item.z,item.w,item.d,p.angle);
   const envelope=clearanceRect(item.x,item.z,item.w,item.d,p.angle,1.3);
-  const reason=schoolSiteIntersects(envelope)?'detailed-school':!envelope.every(v=>isSouthCityStudy(...v))?'boundary':!southClearance.clear(envelope)?'road':southCityOpenGround.some(g=>clearancePolygonsOverlap(envelope,g.ring))?'open-ground':roofs.some(r=>clearancePolygonsOverlap(envelope,r.ring))?'duplicate':null;
+  const reason=schoolSiteIntersects(envelope)?'detailed-school':southLandmarkIntersects(envelope)?'south-landmark':!envelope.every(v=>isSouthCityStudy(...v))?'boundary':!southClearance.clear(envelope)?'road':southCityOpenGround.some(g=>clearancePolygonsOverlap(envelope,g.ring))?'open-ground':roofs.some(r=>clearancePolygonsOverlap(envelope,r.ring))?'duplicate':null;
   if(reason)omitted.push({id:item.id,reason});else roofs.push(item);
   }
  });

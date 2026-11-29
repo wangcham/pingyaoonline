@@ -296,6 +296,12 @@ export function addWestFrontages(scene,namedBoard) {
       add('#575f57',u,3.83,front+.43,.35,.12,.3);
       add('#d9ccb2',u,3.765,front+.43,.27,.035,.24);
     }
+    if(!shop&&variant!==2){
+      // A neutral display and shallow shutter show the bay even when its tenant is unknown.
+      add('#a4977c',-width*.18,1.13,front+.29,width*.32,.075,.22);
+      if(variant===4)for(let k=0;k<5;k++)add('#8f9890',-width*.18,2.34-k*.12,front+.25,width*.55,.067,.045);
+      else for(const j of [-1,0,1])add(['#ae8c69','#758674','#aa7758'][j+1],-width*.18+j*width*.08,1.27,front+.32,width*.045,.2,.14);
+    }
     if(shop){
       const role=/超市|折扣/.test(shop.name)?'grocer':/面食|面$|川菜|过油肉|美食/.test(shop.name)?'eatery':/油糕/.test(shop.name)?'breakfast':/书店/.test(shop.name)?'bookshop':/冰城|烧仙草|茶百道|咖啡|1点点/.test(shop.name)?'drinks':/点心|烘焙/.test(shop.name)?'bakery':/花艺/.test(shop.name)?'florist':/自行车/.test(shop.name)?'bikes':'retail';
       commerceDetails.push({name:shop.name,role,position:[x,z],estimated:true,doorOffset:width*.30,displayDepth:.8});

@@ -27,8 +27,20 @@ for(const b of plan.bridges)for(const offset of [-.25,0,.25]){
   assert.equal(ray.intersectObject(landscape.root,true).length,0,'bridge route blocked: '+b.road);
 }
 const water=landscape.root.getObjectByName('连续护城河水面');assert.ok(water);assert.equal(water.material.transparent,false);
+const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
+water.material.onBeforeCompile(shader);
+assert.match(shader.fragmentShader,/normal = normalize\(normal \+ mat3\(viewMatrix\) \* ripple/);
+assert.ok(new Set(water.geometry.attributes.color.array).size>=6,'bank and channel depths have distinct colors');
 const p=water.geometry.attributes.position;for(let i=0;i<p.count;i++)assert.equal(pointInRing(p.getX(i),p.getZ(i),mapData.wall),false,'water edge clips into wall');
-const lamps=landscape.root.getObjectByName('沿河低位灯');landscape.setNight(true);assert.ok(lamps.material.emissiveIntensity>0);landscape.setNight(false);assert.equal(lamps.material.emissiveIntensity,0);
-const camera=new T.PerspectiveCamera();camera.position.y=200;landscape.update(camera);assert.equal(lamps.parent.visible,false);camera.position.y=140;landscape.update(camera);assert.equal(lamps.parent.visible,true);
+const lamps=landscape.root.getObjectByName('沿河低位灯');landscape.setNight(true);assert.ok(lamps.material.emissiveIntensity>0);assert.equal(shader.uniforms.moatNight.value,1);landscape.setNight(false);assert.equal(lamps.material.emissiveIntensity,0);
+const camera=new T.PerspectiveCamera();camera.position.y=200;landscape.update(camera,2500);assert.equal(shader.uniforms.moatTime.value,2.5);assert.equal(lamps.parent.visible,false);camera.position.y=140;landscape.update(camera,2750);assert.equal(lamps.parent.visible,true);
+function visibleMoatTriangles(){
+ let count=0;landscape.root.traverseVisible(o=>{if(o.isMesh)count+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);});
+ return count;
+}
+const nearTriangles=visibleMoatTriangles();
+camera.position.set(0,420,0);landscape.update(camera,3000);
+assert.ok(visibleMoatTriangles()<nearTriangles*.75,'use simpler tree silhouettes at aerial distance');
+assert.equal(landscape.update(camera,3020),false,'stationary LOD does not invalidate shadows');
 landscape.dispose();landscape.dispose();assert.equal(scene.children.length,0);
 console.log(JSON.stringify({trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges.filter(b=>!b.culvert).length,culverts:plan.bridges.filter(b=>b.culvert).length,draws,triangles,checks:'river/wall separation, six gate stops, road clearance, open bridges, day/night, LOD and disposal'}));

@@ -13,6 +13,10 @@ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const ids=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
 ids.get('landmark-label-toggle').checked=true;
 const doc=new Element();doc.body=new Element();doc.pointerLockElement=null;doc.getElementById=id=>ids.get(id)??null;doc.createElement=()=>new Element();doc.querySelectorAll=()=>[];doc.querySelector=selector=>ids.get(selector.replace(/^#/,''))??null;
+doc.documentElement=new Element();
+doc.documentElement.requestFullscreen=async()=>{doc.fullscreenElement=doc.documentElement;doc.dispatchEvent(new Event('fullscreenchange'));};
+doc.exitFullscreen=async()=>{doc.fullscreenElement=null;doc.dispatchEvent(new Event('fullscreenchange'));};
+doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event('pointerlockchange'));};
 globalThis.document=doc;globalThis.window=new Element();window.devicePixelRatio=1;
 globalThis.Option=Element;globalThis.matchMedia=()=>({matches:false});globalThis.ResizeObserver=class{observe(){}};
 if(process.argv.includes('--standalone')){
@@ -35,9 +39,40 @@ assert.ok(infillRecords.some(r=>r.floors===1));assert.ok(infillRecords.some(r=>r
 assert.ok(infillRecords.filter(r=>r.rasterHeight===null).every(r=>r.floors<=2),'unverified infill must not invent random tall buildings');
 const firstRow=testRenderer.scene.getObjectByName('下西关街连续商铺').userData.heightRecords.filter(p=>p.id?.startsWith('west-shop-')&&p.x>=-1894);
 assert.ok(firstRow.length>60&&firstRow.every(p=>p.floors===1));
-assert.equal(ids.get('start').disabled,false);assert.equal(ids.get('start').textContent,'开始体验');
-assert.match(ids.get('building-data-summary').textContent,/已记录 \d+/);
-ids.get('start').click();assert.equal(ids.get('intro').hidden,true,'unsupported capture must still enter the scene');assert.equal(ids.get('capture-retry').hidden,false);
+assert.equal(ids.get('start').disabled,false);assert.equal(ids.get('start').textContent,'进入平遥online');
+const bootCanvas=testRenderer.domElement;
+let pointerRequests=0;
+bootCanvas.requestPointerLock=()=>{pointerRequests++;doc.pointerLockElement=bootCanvas;doc.dispatchEvent(new Event('pointerlockchange'));};
+function clickScene(){
+ const event=new Event('pointerdown',{cancelable:true});
+ Object.assign(event,{isPrimary:true,button:0,pointerId:1,clientX:500,clientY:240});
+ bootCanvas.dispatchEvent(event);
+}
+clickScene();assert.equal(pointerRequests,0,'splash must wait for Start');
+ids.get('start').click();
+assert.equal(doc.fullscreenElement,doc.documentElement);
+assert.equal(doc.pointerLockElement,null,'fullscreen entry leaves the cursor free');
+assert.equal(ids.get('intro').hidden,true);
+ids.get('scene-time').value='1050';ids.get('scene-time').dispatchEvent(new Event('input'));
+assert.equal(pointerRequests,0,'slider must not capture the pointer');
+assert.equal(ids.get('intro').hidden,true,'slider must not restore intro');
+const beforeKeyboardMove=testRenderer.camera.position.clone();
+let keyboardCheckTime=performance.now();
+function pressForFrame(...codes){
+ for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
+ testRenderer.frame(keyboardCheckTime+=50);
+ for(const code of codes)window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+}
+pressForFrame('Space');
+const risen=testRenderer.camera.position.y;
+assert.ok(risen>beforeKeyboardMove.y,'Space raises the camera with a free cursor');
+pressForFrame('KeyQ');
+assert.ok(testRenderer.camera.position.y<risen,'Q lowers the camera with a free cursor');
+pressForFrame('KeyW','ShiftLeft');
+assert.ok(Math.hypot(testRenderer.camera.position.x-beforeKeyboardMove.x,testRenderer.camera.position.z-beforeKeyboardMove.z)>3,'Shift+W accelerates without pointer capture');
+assert.equal(pointerRequests,0);
+testRenderer.camera.position.copy(beforeKeyboardMove);
+clickScene();assert.equal(doc.pointerLockElement,bootCanvas);assert.equal(pointerRequests,1);
 testRenderer.frame(performance.now()+16);
 // Standing on a recessed bank must not subtract its height again every frame.
 const {moatSegments:bootMoatSegments}=await import('../dist/moat-data.js');
@@ -53,12 +88,54 @@ testRenderer.camera.position.copy(oldCameraPosition);
 for(const name of ['平遥站','家家利超市','万福隆超市总店']){
   assert.ok(testRenderer.scene.getObjectByName(name)?.userData.buildingRecord,name);
 }
-const escape=new Event('keydown');Object.defineProperty(escape,'code',{value:'Escape'});window.dispatchEvent(escape);assert.equal(ids.get('intro').hidden,false);
-ids.get('night').click();testRenderer.frame(performance.now()+300);assert.match(ids.get('night').textContent,/日景/);
-ids.get('night').click();testRenderer.frame(performance.now()+600);assert.match(ids.get('night').textContent,/夜景/);
-for(const id of ['gate','school-intro','street-intro','shuncheng-intro','school-open','landmark-open'])assert.ok(!ids.has(id));
-ids.get('street-open').click();
+const escape=new Event('keydown');Object.defineProperty(escape,'code',{value:'Escape'});window.dispatchEvent(escape);
+assert.equal(doc.pointerLockElement,null);assert.equal(doc.fullscreenElement,doc.documentElement);
+assert.equal(ids.get('intro').hidden,true,'leaving mouse-look must keep the intro hidden');
+const sceneSun=testRenderer.scene.getObjectByName('场景太阳光'),sceneTime=ids.get('scene-time');
+const changeTime=minutes=>{sceneTime.value=String(minutes);sceneTime.dispatchEvent(new Event('input'));testRenderer.frame(performance.now()+290);};
+changeTime(480);const morningDirection=sceneSun.position.clone().sub(sceneSun.target.position);
+changeTime(720);const noonHeight=sceneSun.position.y-sceneSun.target.position.y;
+changeTime(1050);
+assert.equal(ids.get('scene-time-value').textContent,'17:30 · 夕阳');
+assert.ok(morningDirection.x>0&&sceneSun.position.x<sceneSun.target.position.x,'morning and evening light opposite sides of buildings');
+assert.ok(sceneSun.position.y-sceneSun.target.position.y<noonHeight*.4,'evening sun casts longer shadows');
+assert.ok(sceneSun.color.r>sceneSun.color.b,'sunset light is warm');
+changeTime(1260);assert.equal(sceneTime.value,'1260');assert.equal(ids.get('scene-time-value').textContent,'21:00 · 夜晚');
+changeTime(120);assert.equal(ids.get('scene-time-value').textContent,'02:00 · 凌晨');
+changeTime(350);assert.equal(ids.get('scene-time-value').textContent,'05:50 · 晨光');
+changeTime(840);
+for(const id of ['gate','school-intro','street-intro','shuncheng-intro','school-open','landmark-open','street-open','night','city-plan-open','city-plan-dialog','sources','details'])assert.ok(!ids.has(id),id);
+function openStreetDirectory(){
+ ids.get('minimap-streets').click();
+ assert.ok(ids.get('street-dialog').open);
+}
+openStreetDirectory();
 const streetQuery=ids.get('street-query');
+streetQuery.value='康明眼科';streetQuery.dispatchEvent(new Event('input'));
+assert.ok(ids.get('street-results').children.some(choice=>choice.children[0].textContent==='平遥康明眼科医院'));
+const {southLandmarkStops:bootSouthStops}=await import('../dist/south-landmark-data.js');
+for(const stop of bootSouthStops){
+ assert.ok(testRenderer.scene.getObjectByName(stop.name),stop.name);
+ if(!ids.get('street-dialog').open)openStreetDirectory();
+ ids.get(`south-${stop.id}`).click();
+ assert.equal(ids.get('street-dialog').open,false);
+ assert.ok(Math.hypot(testRenderer.camera.position.x-stop.eye[0],testRenderer.camera.position.z-stop.eye[2])<.01);
+}
+const {westShoppingStops:bootWestShoppingStops}=await import('../dist/west-shopping-route.js');
+const routeShops=testRenderer.scene.getObjectByName('铁北至柳根花园 · 沿街补建铺房').userData.heightRecords;
+for(const name of ['铁北片区','永安北路','上西关街'])assert.ok(routeShops.some(p=>p.road===name),name);
+const routeFronts=testRenderer.scene.getObjectByName('城外主干道沿街店面').userData.shops.filter(p=>p.buildingId?.startsWith('west-route-shop-'));
+assert.equal(routeFronts.length,routeShops.length*3);
+const garden=testRenderer.scene.getObjectByName('柳根花园 · 公共服务街坊');
+assert.ok(garden.userData.neighbourhoodDetails.shopfronts.some(p=>p.trade),'garden retail details');
+for(const [i,stop] of bootWestShoppingStops.entries()){
+ openStreetDirectory();
+ ids.get(`west-shopping-${i}`).click();
+ assert.equal(ids.get('street-dialog').open,false);
+ assert.ok(Math.hypot(testRenderer.camera.position.x-stop.eye[0],testRenderer.camera.position.z-stop.eye[2])<.01);
+}
+console.log(`West shopping route: ${routeShops.length} roadside buildings, ${routeFronts.length} facades, ${bootWestShoppingStops.length} stops.`);
+openStreetDirectory();
 streetQuery.value='平遥中学';streetQuery.dispatchEvent(new Event('input'));
 const schoolResult=ids.get('street-results').children.find(choice=>choice.children[0].textContent==='平遥中学 · 校门广场');
 assert.ok(schoolResult,'school remains searchable');
@@ -72,24 +149,23 @@ const {civicSiteSurveys}=await import('../dist/civic-sites-data.js');
 const {westNeighbourBlocks}=await import('../dist/west-neighbourhood-data.js');
 assert.equal(ids.get('landmark-list').children.length,12+schoolSites.length+civicSiteSurveys.length+westNeighbourBlocks.length,'all registered schools and neighbourhoods appear alongside existing landmarks');
 for(const name of ['平遥城隍庙','清虚观','双林寺','镇国寺']){
- ids.get('street-open').click();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
+ openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(c=>c.children[0].textContent===name+' · 地标近景');assert.ok(result,name+' searchable');result.click();
  const before=testRenderer.camera.position.clone();testRenderer.frame(performance.now()+1000);
  assert.ok(before.distanceTo(testRenderer.camera.position)<.01,name+' visit must not snap back into old city bounds');
  assert.ok(testRenderer.scene.getObjectByName(name));
 }
 schoolResult.click();testRenderer.frame(performance.now()+1100);
-ids.get('night').click();testRenderer.frame(performance.now()+1200);
-const campus=testRenderer.scene.getObjectByName('山西省平遥中学');assert.ok(campus.children.some(o=>o.isPointLight&&o.visible),'campus lamps must follow day/night state');
+const campus=testRenderer.scene.getObjectByName('山西省平遥中学');assert.ok(!campus.children.some(o=>o.isPointLight&&o.visible),'daylight does not turn on campus lights');
 for(const [query,name] of [['田森','田森汇 · 顺城路立面'],['平遥三中','平遥三中 · 东南门'],['新华书店','新华书店 · 田森对面']]){
-  ids.get('street-open').click();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
+  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
   const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,query+' remains searchable');
   result.click();testRenderer.frame(performance.now()+1500);assert.equal(ids.get('intro').hidden,true);
 }
 assert.ok(testRenderer.scene.getObjectByName('田森汇'));assert.ok(testRenderer.scene.getObjectByName('平遥三中'));
 assert.equal(testRenderer.scene.getObjectByName('田森街区人物'),undefined,'people remain removed in the shareable build');
 for(const [query,name]of [['品牌内街','尚特奥特莱斯 · 品牌内街'],['明清街','明清街 · 南大街'],['东大街','东大街 · 木构商铺与院门'],['北大街','北大街 · 院门与生活街景'],['西大街','西大街 · 票号街景'],['城隍庙街','城隍庙街 · 庙前街景'],['文庙街','文庙街 · 花窗与书香院落'],['照壁南街','照壁南街 · 生活院落'],['账房','日昇昌 · 账房与窄院'],['小院近景','照壁南街 · 小院近景']]){
- ids.get('street-open').click();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
+ openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const choice=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(choice,query+' search');choice.click();testRenderer.frame(performance.now()+1700);
 }
 const streetRefinement=testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport;
@@ -113,15 +189,11 @@ for(const b of allRecords){
 }
 assert.ok(!allRecords.some(b=>['yufeng-rear-3','yufeng-rear-4','yufeng-rear-6','yufeng-rear-7'].includes(b.id)));
 for(const [query,name] of [['南城','南城 · 连续街坊全景'],['街坊全景','二中至三中 · 街坊全景'],['内部街巷','永安北路 · 内部街巷'],['柳根街','柳根街 · 南侧街区'],['迎薰门','迎薰门 · 绿化步道']]){
-  ids.get('street-open').click();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
+  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
   const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,query+' search');
   result.click();testRenderer.frame(performance.now()+1800);assert.equal(ids.get('intro').hidden,true);
 }
 assert.ok(testRenderer.scene.getObjectByName('南城连续街坊 · 柳根街至南外环'));assert.ok(testRenderer.scene.getObjectByName('平遥二中至三中街坊'));assert.ok(testRenderer.scene.getObjectByName('迎薰门公园绿化'));
-ids.get('city-plan-open').click();assert.equal(ids.get('city-plan-dialog').open,true);assert.equal(ids.get('city-plan-list').children.length,25);
-ids.get('city-plan-list').children.find(row=>row.children[0].textContent.startsWith('B02')).click();assert.equal(ids.get('city-plan-visit').hidden,false);
-ids.get('city-plan-visit').click();testRenderer.frame(performance.now()+2000);assert.equal(ids.get('city-plan-dialog').open,false);assert.equal(ids.get('intro').hidden,true);
-assert.ok(Math.abs(testRenderer.camera.position.x+603)<.1);
 // Check Jinglin together with all legacy street lights, schools and courtyard fences.
 const JT=await import('three');
 const bookRoot=testRenderer.scene.getObjectByName('新华书店（平遥店）'),bookEntry=bookRoot.userData.streetLife;
@@ -132,7 +204,7 @@ for(const dx of [-.6,.6]){
  const end=bookRoot.localToWorld(new JT.Vector3(u+Math.sin(a)*.65+Math.cos(a)*dx,1.5,v+Math.cos(a)*.65-Math.sin(a)*dx));
  assert.equal(new JT.Raycaster(start,end.clone().sub(start).normalize(),0,start.distanceTo(end)).intersectObject(testRenderer.scene,true).length,0,'bookstore entry must remain open in the complete city');
 }
-ids.get('street-open').click();streetQuery.value='景林';streetQuery.dispatchEvent(new Event('input'));
+openStreetDirectory();streetQuery.value='景林';streetQuery.dispatchEvent(new Event('input'));
 const jinglinChoice=ids.get('street-results').children.find(choice=>choice.children[0].textContent==='景林江米油糕');assert.ok(jinglinChoice);jinglinChoice.click();testRenderer.frame(performance.now()+2400);
 testRenderer.scene.updateMatrixWorld(true);
 const jinglin=testRenderer.scene.getObjectByName('景林江米油糕 · 照片细化门店');
@@ -164,4 +236,34 @@ checkLabelHeight(9,false);checkLabelHeight(7.9,true);
 labelToggle.checked=false;labelToggle.dispatchEvent(new Event('change'));checkLabelHeight(30,true);
 labelToggle.checked=true;labelToggle.dispatchEvent(new Event('change'));assert.equal(landmarkLayer.hidden,false);
 checkLabelHeight(1.8,true);
-console.log('Scene boot, entry without Pointer Lock, Escape, school search/labels, near-ground label visibility, day/night and frame update passed without opening a browser.');
+window.dispatchEvent(escape);
+assert.equal(ids.get('intro').hidden,false,'second Escape returns to setup');
+assert.equal(doc.fullscreenElement,null);
+const weatherRoot=testRenderer.scene.getObjectByName('天气效果');
+let effectsTime=labelTime+100;
+const particles=weatherRoot.getObjectByName('雨滴与雪花');
+const controlsCamera=new JT.Vector3(-105,7,665);
+testRenderer.camera.position.copy(controlsCamera);
+for(const [mode,precipitation,maxFog] of [['rain',1,.0015],['snow',2,.0021],['fog',0,.0055],['storm',1,.0029],['clear',0,.0002]]){
+ const option=ids.get(`weather-${mode}`);option.checked=true;option.dispatchEvent(new Event('change'));
+ testRenderer.frame(effectsTime+=100);
+ assert.equal(weatherRoot.userData.mode,mode);
+ assert.equal(particles.material.uniforms.kind.value,precipitation);
+ assert.ok(testRenderer.scene.fog.density<=maxFog,`${mode} visibility`);
+}
+const festivalOption=ids.get('festival-select');
+festivalOption.value='spring';festivalOption.dispatchEvent(new Event('change'));
+const festival=testRenderer.scene.getObjectByName('春节装饰');
+assert.equal(festival.visible,true);
+assert.ok(festival.userData.lanternPairs>0);
+assert.ok(festival.userData.lanternCount>festival.userData.lanternPairs*4);
+assert.ok(festival.userData.coloredTrees>20&&festival.userData.facades>50,'color both real trees and street-facing buildings');
+const treeLights=festival.getObjectByName('树上多色彩灯');
+assert.ok(new Set(treeLights.geometry.attributes.color.array).size>6,'tree lights use several colors');
+testRenderer.camera.position.y=600;
+testRenderer.frame(effectsTime+=100);
+assert.ok(treeLights.visible,'aerial view preserves colored glows');
+assert.ok(festival.children.filter(group=>group.isGroup).every(group=>group.children.every(mesh=>!mesh.visible)),'aerial view hides detailed lantern bodies and fixtures');
+console.log('Festival coverage:',festival.userData);
+festivalOption.value='ordinary';festivalOption.dispatchEvent(new Event('change'));assert.equal(festival.visible,false);
+console.log('Scene boot, fullscreen entry, keyboard movement, two-stage Escape, full-day clock, weather and festival controls passed.');

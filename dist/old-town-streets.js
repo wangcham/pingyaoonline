@@ -6,6 +6,8 @@ import {createPavingMaterial} from './paving.js';
 import {createArchitecture,createHeritageMaterials} from './landmarks/architecture.js';
 import {landmarkRecords,surveyFrame} from './landmarks/data.js';
 import {segments} from './geography.js';
+import {visibleGateRoadRuns} from './gate-approaches.js';
+import {moatBridgeSurface} from './moat-data.js';
 import {stableDetailVisibility} from './render-stability.js';
 
 export function addOldTownStreetDetails(scene){
@@ -271,7 +273,8 @@ export function addOldTownStreetDetails(scene){
  }
  // Real jointed paving continues along the mapped polylines; thin gutter channels
  // and intermittent grates replace the former featureless road margins.
- for(const [,width,name,path] of oldTownStreetRoutes)for(const line of segments(path)){
+ for(const [,width,name,path] of oldTownStreetRoutes)for(const original of segments(path))for(const [start,end] of visibleGateRoadRuns(original,width,moatBridgeSurface)){
+  const line={start,end,length:Math.hypot(end[0]-start[0],end[1]-start[1])};
   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length,angle=-Math.atan2(dz,dx);
   pavement.part('paving','#d2cec1',(line.start[0]+line.end[0])/2,.164,(line.start[1]+line.end[1])/2,line.length,.025,width,angle);
   if(oldTownStreetProfiles[name])for(const side of [-1,1]){

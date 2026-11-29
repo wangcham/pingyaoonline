@@ -17,6 +17,7 @@ function neighbourhoodBuildingHit(ring){const candidates=new Set(),xs=ring.map(p
 export function* createWestNeighbourhoodSteps(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:100}),{box,glass,part,trees}=s;
  const ground=createSurveySurfaces(s.root,{ground:s.ground}),details={lanes:[],green:[],trees:[],parking:[],furniture:[],shopfronts:[],sidewalks:[]};
+ const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
  const local=p=>[p[0]-survey.origin[0],p[1]-survey.origin[1]],world=(u,v)=>[u+survey.origin[0],v+survey.origin[1]];
  const distant=createUrbanBatch(s.root,{chunkSize:100});
  const treePoints=[],paint='#d4d2bd';let lampCount=0;
@@ -89,7 +90,15 @@ export function* createWestNeighbourhoodSteps(scene,survey){
      for(let k=0;k<3;k++)at(box,'#bdb49c',x-.5+k*.48,3.15,side*(front+.55),.22,.18,.025);
      if(i%3===0)at(box,colors[(i+1)%4],x,2.74,side*(front+.58),width-.4,.16,1.1);
      at(box,'#aaa99c',x+width*.32,3.95,side*(front+.48),.72,.55,.5);
-     details.shopfronts.push({building:p.id,side,bay:i,estimated:true});
+     let trade=null;
+     if(survey.id==='C04-09'&&p.type==='residential'&&i%3===1){
+      trade=gardenTrades[(index+i)%gardenTrades.length];
+      const v=side*(front+.575),u=b.u+x*c+v*sn,z=b.v-x*sn+v*c;
+      s.sign(trade,u,b.base+3.15,z,width-.45,.51,face,colors[(i+index)%colors.length],'#eee2c9');
+      at(box,'#75827a',x-width*.26,1.12,side*(front+.47),width*.28,.075,.22);
+      for(const j of [-1,0,1])at(box,['#bd9861','#849060','#b27558'][j+1],x-width*.26+j*width*.065,1.26,side*(front+.51),width*.04,.23,.17);
+     }
+     details.shopfronts.push({building:p.id,side,bay:i,trade,estimated:true});
     }
    }
    // Street-side planting follows the observed parallel strips between rows.

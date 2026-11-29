@@ -2,12 +2,13 @@ import * as T from 'three';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {westGroundHeight} from './west-terrain.js';
+import {moatBridgeDeckLift,smallSouthBridgeRise} from './moat-data.js';
 
 export function addSmallSouthBridge(parent,b){
  const root=new T.Group();root.name='小南门石桥';parent.add(root);
  const stone=createCommerceMaterials(root),parts=createUrbanBatch(root),nx=-b.dz,nz=b.dx,yaw=-Math.atan2(b.dz,b.dx);
  const at=(u,y,v)=>{const x=b.x+b.dx*u+nx*v,z=b.z+b.dz*u+nz*v;return [x,westGroundHeight(x,z)+y,z];};
- const deck=u=>.27+.55*Math.max(0,1-(2*u/b.length)**2),under=u=>-.06+.55*Math.max(0,1-(2*u/b.length)**2);
+ const deck=u=>moatBridgeDeckLift+smallSouthBridgeRise*Math.max(0,1-(2*u/b.length)**2),under=u=>deck(u)-.33;
  const span=b.length/2,steps=28;
  for(let i=0;i<steps;i++){
   const a=-span+b.length*i/steps,c=-span+b.length*(i+1)/steps;
@@ -36,5 +37,5 @@ export function addSmallSouthBridge(parent,b){
  }
  // Low masonry abutments sit on the banks; neither approach has a barrier.
  for(const side of [-1,1])for(const edge of [-1,1])parts.box('#a8ae9b',...at(side*(span-.55),.05,edge*(b.width/2+.1)),1.1,.4,.75,yaw);
- parts.finish();stone.finish();root.userData={...b,deckRise:.55,style:'photo-referenced approximation',people:0};return root;
+ parts.finish();stone.finish();root.userData={...b,deckRise:smallSouthBridgeRise,style:'photo-referenced approximation',people:0};return root;
 }

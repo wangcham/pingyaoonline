@@ -45,6 +45,21 @@ export function planMoatBridges(){
   }
   return bridges;
 }
+export const moatBridgeRampRun=2.2;
+export const moatBridgeDeckLift=.27;
+export const moatBridgeLandingLift=.18;
+export const smallSouthBridgeRise=.55;
+const bridgeSurfacePlan=planMoatBridges();
+export function moatBridgeSurface(x,z){
+ for(const b of bridgeSurfacePlan){
+  const dx=x-b.x,dz=z-b.z,along=Math.abs(dx*b.dx+dz*b.dz),side=Math.abs(-dx*b.dz+dz*b.dx),span=b.length/2;
+  if(side>b.width/2+.015||along>span+moatBridgeRampRun+.001)continue;
+  const lift=along<=span?moatBridgeDeckLift+(b.smallSouth?smallSouthBridgeRise*(1-(along/span)**2):0):
+   moatBridgeDeckLift+(moatBridgeLandingLift-moatBridgeDeckLift)*Math.min(1,(along-span)/moatBridgeRampRun);
+  return {bridge:b,lift};
+ }
+ return null;
+}
 export function planMoatLandscape(){
   const trees=[],shrubs=[],furniture=[],bridges=planMoatBridges();
   for(const line of moatSegments){

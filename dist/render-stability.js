@@ -9,3 +9,16 @@ export function stableDepthOptions(context) {
 export function stableDetailVisibility(visible,distance,enter,leave) {
   return visible?distance<leave:distance<enter;
 }
+
+export function adaptiveRenderScale(maximum,onChange){
+  const minimum=Math.min(.7,maximum);
+  let ratio=maximum,slow=0,fast=0;
+  return milliseconds=>{
+    if(milliseconds<=0||milliseconds>=1000){slow=0;fast=0;return;}
+    slow=milliseconds>26?slow+1:Math.max(0,slow-1);
+    fast=milliseconds<18?fast+1:0;
+    const next=slow>=12?Math.max(minimum,ratio-.15):fast>=100?Math.min(maximum,ratio+.10):ratio;
+    if(next===ratio)return;
+    ratio=next;slow=0;fast=0;onChange(ratio);
+  };
+}

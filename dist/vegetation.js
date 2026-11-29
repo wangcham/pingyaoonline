@@ -1,6 +1,8 @@
 import * as T from 'three';
+import {createUrbanBatch} from './urban-batch.js';
+import {stableDetailVisibility} from './render-stability.js';
 
-// Geometry leaves, not transparent cards: no alpha sorting or coplanar billboards.
+// Small opaque foliage volumes fill the crown behind individual leaf silhouettes.
 // Every tree shares these meshes; seeded variation remains stable between views.
 export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize=0}={}) {
   let state=47831;
@@ -9,12 +11,26 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
     state=seed;
     const positions=[],colors=[];
     const rotation=new T.Quaternion(),axis=new T.Vector3(),p=new T.Vector3();
-    for(let i=0;i<leafDensity;i++) {
-      const az=random()*Math.PI*2,vertical=random()*2-1,r=.62*Math.cbrt(random());
+    const lobe=new T.IcosahedronGeometry(1,0),lobePosition=lobe.attributes.position;
+    for(const [i,offset] of [-.16,.16].entries()){
+      const color=new T.Color(i?'#617943':'#506939');
+      for(let j=0;j<lobePosition.count;j++){
+        const x=lobePosition.getX(j),y=lobePosition.getY(j),z=lobePosition.getZ(j);
+        const rough=1+Math.sin(x*9+y*14+z*7+seed)*.15;
+        positions.push(x*.34*rough+offset,y*.32*rough+i*.06,z*.34*rough-offset*.46);
+        const tint=(.83+.16*y+.07*Math.sin(x*18+z*11))*rough;
+        colors.push(color.r*tint,color.g*tint,color.b*tint);
+      }
+    }
+    lobe.dispose();
+    // The two core lobes use the same geometry budget as ten layered leaves.
+    const edgeLeaves=Math.max(5,leafDensity-10);
+    for(let i=0;i<edgeLeaves;i++) {
+      const az=random()*Math.PI*2,vertical=random()*2-1,r=.36+.24*Math.sqrt(random());
       const spread=Math.sqrt(1-vertical*vertical);
       const center=new T.Vector3(Math.cos(az)*spread*r,vertical*r*.8,Math.sin(az)*spread*r);
       rotation.setFromEuler(new T.Euler(random()*2.4,random()*6.28,random()*3));
-      const length=.18+random()*.12,width=length*(.36+random()*.13);
+      const length=.15+random()*.10,width=length*(.43+random()*.17);
       const vertices=[[0,0,.018],[-width/2,0,0],[0,length*.55,0],[width/2,0,0],[0,-length*.45,0]];
       const shade=new T.Color().setHSL(.24+random()*.055,.25+random()*.18,.24+random()*.15);
       for(const index of [0,1,2,0,2,3,0,3,4,0,4,1]) {
@@ -25,7 +41,15 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    geometry.computeVertexNormals();return geometry;
+    geometry.computeVertexNormals();
+    const normals=geometry.attributes.normal;
+    // Keep the small crown volumes rounded under directional sunlight.
+    for(const [i,offset] of [-.16,.16].entries())for(let j=0;j<lobePosition.count;j++){
+      const n=i*lobePosition.count+j;
+      p.set(positions[3*n]-offset,positions[3*n+1]-i*.06,positions[3*n+2]+offset*.46).normalize();
+      normals.setXYZ(n,p.x,p.y,p.z);
+    }
+    return geometry;
   }
   const stemGeometry=new T.CylinderGeometry(.62,1,1,9,1);
   const barkColors=[],barkPosition=stemGeometry.attributes.position;
@@ -37,7 +61,8 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
   stemGeometry.setAttribute('color',new T.Float32BufferAttribute(barkColors,3));
   const geometries=[stemGeometry,leafCluster(63391),leafCluster(9127)],items=[[],[],[]];
   const up=new T.Vector3(0,1,0),transform=new T.Object3D();
-  let treeCount=0,shrubCount=0;
+  const treePositions=[];
+  let shrubCount=0;
   function branch(from,to,radius) {
     const a=new T.Vector3(...from),b=new T.Vector3(...to),direction=b.clone().sub(a);
     transform.position.copy(a).add(b).multiplyScalar(.5);
@@ -45,37 +70,40 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
     transform.scale.set(radius,direction.length(),radius);transform.updateMatrix();
     items[0].push({matrix:transform.matrix.clone(),color:'#ffffff'});
   }
-  function leaves(x,y,z,size,variant) {
+  function leaves(x,y,z,size,variant,stretch=1) {
     transform.position.set(x,y,z);transform.rotation.set(random()*.8,random()*Math.PI*2,random()*.7);
-    transform.scale.set(size*(.85+random()*.25),size,size*(.8+random()*.3));transform.updateMatrix();
+    transform.scale.set(size*(.85+random()*.25),size*stretch,size*(.8+random()*.3));transform.updateMatrix();
     items[1+variant%2].push({matrix:transform.matrix.clone(),color:['#e3e8ce','#c8d6be','#f0edcf'][variant%3]});
   }
-  function tree({x,z,height=7,crown=4,base=.42},index=treeCount) {
+  function tree({x,z,height=7,crown=4,base=.42,form='broadleaf'},index=treePositions.length) {
     state=(Math.round(x*97+z*791)+index*2357)>>>0;
     const y=ground(x,z)+base,phase=random()*Math.PI*2;
-    const leanX=(random()-.5)*.23,leanZ=(random()-.5)*.23;
-    const fork=[x+leanX,y+height*.43,z+leanZ];
-    branch([x,y,z],fork,.16+height*.006);
-    branch(fork,[x+leanX*2,y+height*.78,z+leanZ*2],.11);
+    const willow=form==='willow',leanX=(random()-.5)*height*.10,leanZ=(random()-.5)*height*.10;
+    const foot=[x,y+height*.13,z],fork=[x+leanX,y+height*(willow?.35:.43),z+leanZ];
+    branch([x,y,z],foot,.18+height*.008);
+    branch(foot,fork,.137+height*.005);
+    branch(fork,[x+leanX*1.55,y+height*.78,z+leanZ*1.55],.095);
     // A raised, irregular deciduous crown with visible branching and sky gaps.
     for(let j=0;j<(park?6:8);j++) {
       const theta=phase+j*2.39996,reach=crown*(.22+random()*.095);
       const start=[fork[0],y+height*(.39+j*.026),fork[2]];
       const tip=[x+Math.cos(theta)*reach,y+height*(.65+random()*.18),z+Math.sin(theta)*reach];
       const elbow=start.map((v,k)=>v+(tip[k]-v)*.57);
+      if(willow)elbow[1]+=.10*height;
       branch(start,elbow,.085-j*.004);branch(elbow,tip,.046);
       for(let k=0;k<(park?2:3);k++) {
         const spread=theta+(k-1)*.9,offset=crown*(.055+random()*.04);
         const end=[tip[0]+Math.cos(spread)*offset,tip[1]+(random()-.25)*height*.13,tip[2]+Math.sin(spread)*offset];
-        branch(elbow,end,.022);
-        leaves(...end,crown*(.22+random()*.04),index+j+k);
+        if(willow)end[1]-=height*(.15+k*.09);
+        branch(tip,end,.022);
+        leaves(...end,crown*(.23+random()*.09),index+j+k,willow?1.65:1);
       }
     }
     for(let j=0;j<(park?4:7);j++) {
       const theta=phase+j*2.4,r=crown*.12;
-      leaves(x+Math.cos(theta)*r,y+height*(.81+random()*.1),z+Math.sin(theta)*r,crown*.24,index+j);
+      leaves(x+Math.cos(theta)*r,y+height*(.81+random()*.1),z+Math.sin(theta)*r,crown*.30,index+j);
     }
-    treeCount++;
+    treePositions.push({x,y,z,height,crown});
   }
   function shrub(x,z,width=1,height=.65,base=.48) {
     const y=ground(x,z)+base;
@@ -83,7 +111,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       const theta=i*2.4,r=width*.22;
       const px=x+Math.cos(theta)*r,pz=z+Math.sin(theta)*r;
       branch([x,y,z],[px,y+height*.7,pz],.015);
-      leaves(px,y+height*.58,pz,height*.85,i);
+      leaves(px,y+height*.63,pz,Math.max(height*.84,width*.60),i,.75);
     }
     shrubCount++;
   }
@@ -101,6 +129,37 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
       }
     });
-    root.userData={treeCount,shrubCount};scene.add(root);return root;
+    root.userData={treeCount:treePositions.length,shrubCount,treePositions};scene.add(root);return root;
   }};
+}
+
+export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize){
+  const distant=createUrbanBatch(scene,{ground,chunkSize});
+  for(const [i,p] of planting.entries()){
+    distant.part('stem','#665a45',p.x,p.height*.34,p.z,.26,p.height*.68,.26);
+    distant.part('globe','#587445',p.x,p.height*.76,p.z,p.crown*.85,p.height*.31,p.crown*.72,i);
+    distant.part('globe','#748755',p.x+.28,p.height*.83,p.z-.29,p.crown*.62,p.height*.30,p.crown*.66,i+1);
+  }
+  const chunks=new Map();
+  for(const [group,level] of [[nearTrees,'near'],[distant.finish(),'far']])for(const mesh of group.children){
+    const id=mesh.userData.chunkId;
+    if(!chunks.has(id)){
+      const [x,z]=id.split(':').map(Number);
+      chunks.set(id,{x:x*chunkSize,z:z*chunkSize,near:[],far:[],detailed:true});
+    }
+    const chunk=chunks.get(id);chunk[level].push(mesh);
+    if(level==='far'){mesh.visible=false;mesh.castShadow=false;}
+  }
+  return ({x,y,z})=>{
+    let changed=false;
+    for(const chunk of chunks.values()){
+      const dx=Math.max(chunk.x-x,0,x-chunk.x-chunkSize),dz=Math.max(chunk.z-z,0,z-chunk.z-chunkSize);
+      const near=stableDetailVisibility(chunk.detailed,Math.hypot(dx,y,dz),185,240);
+      if(near===chunk.detailed)continue;
+      chunk.detailed=near;changed=true;
+      chunk.near.forEach(mesh=>mesh.visible=near);
+      chunk.far.forEach(mesh=>mesh.visible=!near);
+    }
+    return changed;
+  };
 }

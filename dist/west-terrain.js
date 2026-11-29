@@ -1,4 +1,5 @@
-import {moatGroundOffset,isMoatCorridor} from './moat-data.js';
+import {moatGroundOffset,isMoatCorridor,moatBridgeSurface} from './moat-data.js';
+import {isGateApproach} from './gate-approaches.js';
 import * as T from 'three';
 import {mapData} from './map-data.js';
 import {segments, sample,projectOnSegment} from './geography.js';
@@ -180,7 +181,7 @@ export function addWestRoadSurface(scene) {
         uvs.push(u/repeat,v/repeat);
         colors.push(variation,variation,variation);
       }
-      if(k>0) {
+      if(k>0&&!moatBridgeSurface((frame.x+frames[k-1].x)/2,(frame.z+frames[k-1].z)/2)) {
         const index=first+2*k;
         indices.push(index-2,index-1,index,index-1,index+1,index);
       }
@@ -208,12 +209,12 @@ export function addWestRoadSurface(scene) {
 
   for(let i=2;i<frames.length-2;i+=7) {
     const a=frames[i], b=frames[i+2];
-    if(junctionInfluence(a.x)>.3) continue;
+    if(junctionInfluence(a.x)>.3||moatBridgeSurface(a.x,a.z)||moatBridgeSurface(b.x,b.z)) continue;
     flatDetail([roadPoint(a,-.065,.006),roadPoint(a,.065,.006),roadPoint(b,.065,.006),roadPoint(b,-.065,.006)],'#c8af79');
   }
   for(let i=16;i<frames.length-15;i+=39) {
     const f=frames[i];
-    if(junctionInfluence(f.x)>.15) continue;
+    if(junctionInfluence(f.x)>.15||isGateApproach(f.x,f.z)) continue;
     const offset=(i%2?1:-1)*1.75;
     const [x,y,z]=roadPoint(f,offset,.008);
     const lid=new T.Mesh(new T.CylinderGeometry(.29,.30,.025,20),new T.MeshStandardMaterial({color:'#4b4741',metalness:.66,roughness:.69}));
@@ -222,7 +223,7 @@ export function addWestRoadSurface(scene) {
   }
   for(let i=20;i<frames.length-12;i+=27) {
     const f=frames[i];
-    if(junctionInfluence(f.x)>.15) continue;
+    if(junctionInfluence(f.x)>.15||isGateApproach(f.x,f.z)) continue;
     const side=i%2?1:-1;
     const shifted = d=>({...f,x:f.x+f.nz*d,z:f.z-f.nx*d});
     const from=shifted(-.36),to=shifted(.36);

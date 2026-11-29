@@ -1,31 +1,76 @@
 import * as T from 'three';
-import {moatGroundOffset,isMoatCorridor,planMoatBridges} from './moat-data.js';
+import {moatGroundOffset,isMoatCorridor,moatBridgeSurface,moatBridgeLandingLift} from './moat-data.js';
 import {westGroundHeight} from './west-terrain.js';
+import {gateApproaches,isGateApproach} from './gate-approaches.js';
+import {mapData} from './map-data.js';
+import {pointInRing,segments,sample} from './geography.js';
+import {createPavingMaterial} from './paving.js';
+import {createSurveySurfaces} from './survey-surfaces.js';
 
 export const moatTerrainGroundHeight=(x,z)=>westGroundHeight(x,z)+moatGroundOffset(x,z);
-const terrainBridges=planMoatBridges();
 export function landscapeWalkingHeight(x,z){
- if(terrainBridges.some(b=>{const u=(x-b.x)*b.dx+(z-b.z)*b.dz,v=-(x-b.x)*b.dz+(z-b.z)*b.dx;return Math.abs(u)<b.length/2+2&&Math.abs(v)<b.width/2+.3;}))return westGroundHeight(x,z);
+ const bridge=moatBridgeSurface(x,z);
+ if(bridge)return westGroundHeight(x,z)+bridge.lift;
+ if(isGateApproach(x,z))return westGroundHeight(x,z)+moatBridgeLandingLift;
  return moatTerrainGroundHeight(x,z);
 }
+export function addGateApproachPaving(scene){
+ const root=new T.Group();root.name='城门连续通道路面';scene.add(root);
+ const paving=createSurveySurfaces(root,{ground:westGroundHeight,tileScale:()=>3.2});
+ for(const {name,points,bridge,width,deckSegment} of gateApproaches){
+  const path=segments(points),normals=path.map(line=>[-(line.end[1]-line.start[1])/line.length,(line.end[0]-line.start[0])/line.length]);
+  const joins=points.map((_,i)=>{
+   if(i>=deckSegment-1)return normals[deckSegment];
+   const a=normals[Math.max(0,i-1)],b=normals[Math.min(i,normals.length-1)],sum=[a[0]+b[0],a[1]+b[1]],dot=sum[0]*b[0]+sum[1]*b[1];
+   return dot<.6?b:sum.map(v=>v/dot);
+  });
+  const widthAt=i=>i>=deckSegment-1?bridge.width:width;
+  for(const [i,line] of path.entries()){
+   if(Math.abs(i-deckSegment)<=1)continue;
+   const steps=Math.ceil(line.length/2);
+   function edge(t,side){
+    const p=sample(line,t),span=(widthAt(i)*(1-t)+widthAt(i+1)*t)/2;
+    return p.map((v,j)=>v+(joins[i][j]*(1-t)+joins[i+1][j]*t)*side*span);
+   }
+   for(let j=0;j<steps;j++){
+    const a=j/steps,b=(j+1)/steps;
+    paving.polygon([edge(a,-1),edge(b,-1),edge(b,1),edge(a,1)],name==='小南门'?'#c2bdac':'#b7b1a2',moatBridgeLandingLift,'paving');
+   }
+  }
+ }
+ const {meshes}=paving.finish();for(const mesh of meshes)mesh.name='城门石板与桥头接缝';
+ return root;
+}
 export function addMoatTerrain(scene){
- const positions=[],colors=[],color=new T.Color();
- function patch(x,z,w,d){
+ const root=new T.Group();root.name='护城河下切地形与县城地面';scene.add(root);
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.97});
+ const oldTownMaterial=createPavingMaterial('yard');oldTownMaterial.vertexColors=true;
+ const bankColor=new T.Color('#a29374'),landColor=new T.Color('#aaa388');
+ const tiles=new Map(),tileSize=256;
+ function patch(x,z,w,d,tile,inside=false){
+  if(!tiles.has(tile))tiles.set(tile,{positions:[],colors:[],inside});
+  const {positions,colors}=tiles.get(tile);
   const q=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
   for(const i of [0,2,1,0,3,2]){
    const [px,pz]=q[i],offset=moatGroundOffset(px,pz),y=westGroundHeight(px,pz)+offset-.13;
-   positions.push(px,y,pz);color.set(offset<-.5?'#a29374':'#aaa388');colors.push(color.r,color.g,color.b);
+   const color=offset<-.5?bankColor:landColor;
+   positions.push(px,y,pz);colors.push(color.r,color.g,color.b);
   }
  }
  // A real depression replaces the former solid box at y=-0.1. Coarse land
  // cells are refined to 1 m only near the river, avoiding a full-county DEM mesh.
  const bounds=[-1408,-960,640,1184],step=16;
  for(let z=bounds[1];z<bounds[3];z+=step)for(let x=bounds[0];x<bounds[2];x+=step){
-  const dense=isMoatCorridor(x+8,z+8,18),s=dense?1:step;
-  for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s);
+  const dense=isMoatCorridor(x+8,z+8,4),s=dense?1:step;
+  const inside=pointInRing(x+8,z+8,mapData.wall),tile=`${Math.floor(x/tileSize)}:${Math.floor(z/tileSize)}:${inside}`;
+  for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s,tile,inside);
  }
- patch(-15000,-15000,30000,15000+bounds[1]);patch(-15000,bounds[3],30000,15000-bounds[3]);
- patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1]);patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1]);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
- const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}));mesh.name='护城河下切地形与县城地面';mesh.receiveShadow=true;scene.add(mesh);return mesh;
+ patch(-15000,-15000,30000,15000+bounds[1],'outer-north');patch(-15000,bounds[3],30000,15000-bounds[3],'outer-south');
+ patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1],'outer-west');patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1],'outer-east');
+ for(const {positions,colors,inside} of tiles.values()){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+  if(inside)g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
+  const mesh=new T.Mesh(g,inside?oldTownMaterial:material);mesh.receiveShadow=true;root.add(mesh);
+ }
+ return root;
 }
