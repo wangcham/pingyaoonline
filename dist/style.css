@@ -25,6 +25,7 @@ h1,h2,h3{font-family:"Songti SC",SimSun,serif}
 h1{font-size:clamp(3.5rem,8vw,8rem);letter-spacing:.06em;margin:.12em 0;line-height:1.12}
 .primary{background:#e2bf87;color:#28271d;font-weight:700;padding:.85rem 1.45rem;text-shadow:none;border-color:#f5d7a5}
 .primary:hover{background:#f4d8a6}
+body.character-mode #touch button[data-key="Space"],body.character-mode #touch button[data-key="KeyQ"]{display:none}
 #error{font-size:.9rem;max-width:28rem}
 kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radius:4px;font:inherit}
 .mouse-look #world canvas{cursor:none}

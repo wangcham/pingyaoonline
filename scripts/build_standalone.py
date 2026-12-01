@@ -11,6 +11,9 @@ dist = root / 'dist'
 
 def inline_module(name):
     source = (dist / name).read_text(encoding='utf-8')
+    if name == 'street-character.js':
+        encoded_avatar = base64.b64encode((dist / 'avatar/figure.glb').read_bytes()).decode('ascii')
+        source = source.replace("const embeddedAvatar='';", f"const embeddedAvatar='{encoded_avatar}';")
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
     return source
@@ -60,6 +63,7 @@ modules.insert(modules.index('survey-surfaces.js'),'moat-terrain.js')
 modules[modules.index('south-city-survey.js'):modules.index('south-city-survey.js')] = ['south-landmark-data.js', 'south-landmarks.js']
 modules.insert(modules.index('model.js'), 'west-shopping-route.js')
 modules[modules.index('city.js'):modules.index('city.js')]=['weather.js','spring-festival.js']
+modules.insert(modules.index('city.js'), 'street-character.js')
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable
 # HTML embeds the same modules as data URLs, so file:// needs no CDN or fetch.
@@ -67,12 +71,20 @@ def module_url(source):
     return 'data:text/javascript;base64,' + base64.b64encode(source.encode('utf-8')).decode('ascii')
 core = (dist / 'vendor/three.core.min.js').read_text(encoding='utf-8')
 three = (dist / 'vendor/three.module.min.js').read_text(encoding='utf-8').replace('./three.core.min.js', 'three/core')
-import_map = json.dumps({'imports': {'three': module_url(three), 'three/core': module_url(core)}}, separators=(',', ':'))
+avatar_loader = (dist / 'vendor/loaders/GLTFLoader.js').read_text(encoding='utf-8').replace(
+    '../utils/BufferGeometryUtils.js', 'three/geometry-utils')
+geometry_utils = (dist / 'vendor/utils/BufferGeometryUtils.js').read_text(encoding='utf-8')
+import_map = json.dumps({'imports': {
+    'three': module_url(three),
+    'three/core': module_url(core),
+    'street-avatar-loader': module_url(avatar_loader),
+    'three/geometry-utils': module_url(geometry_utils),
+}}, separators=(',', ':'))
 page = re.sub(r'<script type="importmap">.*?</script>', lambda _: '<script type="importmap">' + import_map + '</script>', page, count=1, flags=re.DOTALL)
 license_text = (dist / 'vendor/THREE-LICENSE.txt').read_text(encoding='utf-8').replace('--', '- -')
 page = page.replace('</head>', '<!-- Bundled Three.js 0.180.0\n' + license_text + '\n-->\n</head>')
 page = page.replace('<link rel="stylesheet" href="./style.css">', '<style>\n' + style + '</style>')
 page = page.replace("import('./city.js')", safe_script(app))
 for code in re.findall(r'<script type="module">(.*?)</script>', page, re.DOTALL):
-    subprocess.run(['node', '--input-type=module', '--check'], input=code, text=True, check=True)
+    subprocess.run(['node', '--input-type=module', '--check'], input=code, encoding='utf-8', check=True)
 (root / '平遥online.html').write_text(page, encoding='utf-8')
