@@ -1,0 +1,182 @@
+{
+  "checked": "2026-12-01",
+  "referenceStandard": "项目内山西省平遥中学的独立门窗、材质、地面设施及昼夜处理",
+  "provider": "Amap Web Service v5/place/text; No.3 verified through v3/place/detail",
+  "crs": "GCJ-02 API -> project WGS84 local coordinates, converted once",
+  "schools": [
+    {
+      "name": "平遥县实验初级中学校",
+      "poi": "B01620NJTM",
+      "coordinate": "112.180627,37.191704",
+      "source": "https://www.amap.com/place/B01620NJTM",
+      "photos": [
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/ca8ab79b832dd1bf0000003776250818?type=pic"
+        },
+        {
+          "title": "",
+          "url": "http://store.is.autonavi.com/showpic/de519789508aabed560fd3b6ac6737ca"
+        },
+        {
+          "title": "",
+          "url": "http://store.is.autonavi.com/showpic/05d8d7a02e9b483684f949662a01d5c6"
+        }
+      ],
+      "observed": "浅色石材门卫室、红色窗框、灰色向上翘起的弧形雨棚、圆柱；楼群为砖红色。"
+    },
+    {
+      "name": "平遥古陶一中",
+      "poi": "B0FFG4ESTC",
+      "coordinate": "112.161997,37.193068",
+      "source": "https://www.amap.com/place/B0FFG4ESTC",
+      "photos": [
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/6e239c169d780e5a4eb866dc5490243b"
+        },
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/905d4e209d52f4789419114bf3a94450"
+        },
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/28b89b435a8beb169573f7aa02cb7892"
+        }
+      ],
+      "observed": "五层砖红楼、白色窗框，中央蓝玻璃分格与竖排乐学楼字样；入口校名景石。景石未逐形复刻，模型用侧置校名墙概括。"
+    },
+    {
+      "name": "平遥古陶二中",
+      "poi": "B0FFH6RJG1",
+      "coordinate": "112.203456,37.215256",
+      "source": "https://www.amap.com/place/B0FFH6RJG1",
+      "photos": [
+        {
+          "title": "",
+          "url": "http://store.is.autonavi.com/showpic/e4a84fc57ad7b7361adc3f28f602fdf8"
+        }
+      ],
+      "observed": "浅黄五层教学楼、顶部白色带、中央橙褐竖向构架及圆钟、黑色金字校名墙。"
+    },
+    {
+      "name": "平遥现代工程技术学校",
+      "poi": "B0FFH6GVWF",
+      "coordinate": "112.182252,37.179053",
+      "source": "https://www.amap.com/place/B0FFH6GVWF",
+      "photos": [
+        {
+          "title": "",
+          "url": "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_41462035.jpg"
+        },
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/278585f05d3d9cccc1160593388924c7"
+        },
+        {
+          "title": "",
+          "url": "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_17755192.jpg"
+        }
+      ],
+      "observed": "灰砖白字校名墙与青绿色英文横条，浅色楼体与水平走廊带；绿化庭院。"
+    },
+    {
+      "name": "平遥二中",
+      "poi": "B016200PO5",
+      "coordinate": "112.167806,37.202716",
+      "source": "https://www.amap.com/place/B016200PO5",
+      "photos": [
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/2b074e908223f4f0652e730b63478ba4"
+        },
+        {
+          "title": "",
+          "url": "https://store.is.autonavi.com/showpic/3b9e074e9000142635650fc58a69eb00"
+        },
+        {
+          "title": "",
+          "url": "http://store.is.autonavi.com/showpic/ebcefabc2ecab0225fd32fc52fc7396d"
+        }
+      ],
+      "observed": "红褐校名墙、金色字、浅色瓷砖与红色竖向门厅。卫星图可见纵向楼翼和南侧横楼。"
+    },
+    {
+      "name": "平遥三中",
+      "poi": "B01620NIOB",
+      "coordinate": "112.165337,37.188991",
+      "source": "https://www.amap.com/place/B01620NIOB",
+      "photos": [
+        {
+          "title": [],
+          "url": "https://aos-comment.amap.com/B01620NIOB/comment/content_media_external_images_media_1000011485_ss__1767786670594_58520773.jpg"
+        },
+        {
+          "title": [],
+          "url": "https://aos-comment.amap.com/B01620NIOB/comment/content_media_external_file_100000436_1770652232360_87588507.jpg"
+        },
+        {
+          "title": [],
+          "url": "https://store.is.autonavi.com/showpic/10f7c75f2306ed1a0000003054032930?type=pic"
+        }
+      ],
+      "observed": "照片1可见浅黄墙面、橙红竖线及院内树木；照片2明确为山西省平遥中学，拒绝用于三中；照片3仅采用三中校门，背景高楼不作为校园教学楼。"
+    }
+  ],
+  "satelliteViews": [
+    {
+      "name": "古陶二中",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "viewport": [
+        1280,
+        720
+      ],
+      "trace": "dist/gutao-second-data.js"
+    },
+    {
+      "name": "平遥二中",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.167806&lat=37.202716&zoom=18&maptype=satellite&platform=pc",
+      "viewport": [
+        1280,
+        720
+      ],
+      "trace": "dist/second-school.js"
+    }
+  ],
+  "limitations": [
+    "其他四校沿用已有卫星判读边界，本轮用地图API核对地点并查看公开照片。",
+    "影像拍摄日期不详，资料非测绘。门窗分格、设备、钟面、植栽、内部设施、楼高和用途部分为近似。",
+    "古陶二中入口相对API导航入口向校园内侧调整，避免模型门柱占用现有道路。",
+    "二中西楼由卫星近似位置向东避让17米，保留用户此前确认的景林侧巷；东部附楼仍沿用原估计位置。",
+    "古陶二中没有测绘校园之外的相邻地块；不把附近另一学校或岳壁二中纳入本校园。",
+    "没有重建教学楼全部室内，不使用实拍照片做贴图，场景无人物。"
+  ],
+  "implementation": [
+    "古陶二中8段楼体，东侧运动场及2块球场、南入口、内部道路与绿化。",
+    "六校新增屋顶设备、雨水管、空调百叶、分格双门；古陶一中细化蓝色玻璃中轴；二中校名墙改为照片参考红褐墙。",
+    "实验中学曲面雨棚、浅石材门卫室；职中灰砖校名墙和英文横条；古陶二中钟面中轴。",
+    "三中增加校园材质立面和完整篮球划线及篮筐；二中调整三段主楼与路径。",
+    "小构件按距离显示，批量网格绘制；不增加人物或新的实时光源。"
+  ],
+  "validation": {
+    "unitTests": 32,
+    "campusTests": [
+      "tests/six-schools.mjs",
+      "tests/school-sites.mjs",
+      "tests/second-school.mjs",
+      "tests/west-sites.mjs"
+    ],
+    "fullCity": "单文件整城启动通过；六校搜索与进入体验通过，景林侧巷通行回归通过。",
+    "visual": "六校组件日景与三中夜景已查看，组件浏览器控制台无错误；不是整城GPU帧率测试。",
+    "screenshots": [
+      "six-schools-second.jpg",
+      "six-schools-vocational.jpg",
+      "six-schools-gutao-second.jpg",
+      "six-schools-experimental.jpg",
+      "six-schools-gutao-second-close.jpg",
+      "six-schools-gutao.jpg",
+      "six-schools-third.jpg",
+      "six-schools-third-night.jpg"
+    ]
+  }
+}

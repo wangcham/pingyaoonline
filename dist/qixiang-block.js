@@ -89,7 +89,7 @@ export function addQixiangBlock(scene){
     const off=(i+.5)*span/n-span/2;if(face===0&&floor===0&&Math.abs(off-owner.gateOffset)<1.35&&p.role==='main')continue;
     const u=off*ca+(depth/2+.045)*sa,v=-off*sa+(depth/2+.045)*ca,ww=Math.min(1.65,span/n*.63),hh=p.role==='annex'?.7:1.32,y=.15+floor*3.05+1.8;
     local(p,'stone','#d0cbbd',u,y,v,ww+.18,hh+.18,.09,a);
-    local(p,(id+i+floor)%4===0?'litglass':'glass','#61737a',u+sa*.06,y,v+ca*.06,ww,hh,.045,a);
+    local(p,(id+i+floor)%5!==0?'litglass':'glass','#61737a',u+sa*.06,y,v+ca*.06,ww,hh,.045,a);
     local(p,'paint','#ccc9bd',u+sa*.09,y,v+ca*.09,.045,hh,.055,a,0,true);
     local(p,'stone','#b0b0a2',u,y-hh/2-.1,v,ww+.24,.12,.25,a);
     if(p.role==='main'&&floor===0)for(const k of [-.5,0,.5])local(p,'metal','#777d74',u+k*ww*ca+sa*.16,y,v-k*ww*sa+ca*.16,.024,hh,.024,a,0,true);
@@ -200,7 +200,7 @@ export function addQixiangBlock(scene){
  Object.values(geo).forEach(g=>g.dispose());surfaces.finish();trees.finish();
  root.userData={survey:qixiangSurvey,heightRecords:qixiangSolids,approximate:true,courtyardRecords:qixiangCourts,wallRecords,gateRecords,detailRecords:details};
  const center=qixiangPoint(440,150);let near=true;
- return {root,setNight(value){nightMaterials.forEach(m=>{m.emissiveIntensity=value?.32:0;});lampMaterial.emissiveIntensity=value?1.7:0;},update(camera){
+ return {root,setNight(value){nightMaterials.forEach(m=>{m.emissiveIntensity=value?.95:0;});lampMaterial.emissiveIntensity=value?1.7:0;},update(camera){
   const distance=Math.hypot(camera.position.x-center[0],camera.position.z-center[1],camera.position.y),visible=near?distance<520:distance<400;
   if(visible!==near){near=visible;smallDetails.visible=near;return true;}return false;
  }};

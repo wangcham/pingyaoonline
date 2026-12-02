@@ -27,6 +27,8 @@ modules = ['map-data.js', 'city-extension-data.js', 'city-extension.js', 'geogra
 modules[modules.index('school-sites.js'):modules.index('school-sites.js')]=['local-commerce-materials.js','school-ground-layout.js','school-ground-details.js']
 modules.insert(modules.index('pingyao-school.js'), 'pingyao-school-details.js')
 modules.insert(modules.index('school-sites-data.js'), 'gutao-shops-data.js')
+modules.insert(modules.index('school-sites-data.js'), 'gutao-second-data.js')
+modules.insert(modules.index('school-sites.js'), 'campus-refinement.js')
 modules.insert(modules.index('school-sites-data.js'), 'moat-data.js')
 modules.insert(modules.index('school-sites-data.js'), 'gate-approaches.js')
 modules.insert(modules.index('west-sites-data.js'), 'tiansen-life-data.js')
@@ -57,9 +59,15 @@ for name in street_data_dependencies:
     modules.remove(name)
 modules[modules.index('street-detail.js'):modules.index('street-detail.js')] = street_data_dependencies
 modules.insert(modules.index('survey-surfaces.js'),'moat-terrain.js')
+modules.insert(modules.index('urban-batch.js'),'building-lighting.js')
 modules[modules.index('south-city-survey.js'):modules.index('south-city-survey.js')] = ['south-landmark-data.js', 'south-landmarks.js']
 modules.insert(modules.index('model.js'), 'west-shopping-route.js')
-modules[modules.index('city.js'):modules.index('city.js')]=['weather.js','spring-festival.js']
+modules[modules.index('city.js'):modules.index('city.js')]=['weather-quality.js','weather.js','spring-festival.js','seasons.js']
+modules.insert(0,'campus-commerce-data.js')
+modules.insert(modules.index('ring-commerce.js'),'campus-commerce.js')
+modules.insert(0,'campus-neighbourhood-data.js')
+modules.insert(1,'campus-neighbourhood-reservations.js')
+modules.insert(modules.index('model.js'),'campus-neighbourhood.js')
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable
 # HTML embeds the same modules as data URLs, so file:// needs no CDN or fetch.

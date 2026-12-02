@@ -24,6 +24,7 @@ export function addRegionalDistricts(scene,{progressive=false}={}){
  }
  function install(g,d){
   const trees=d.root.userData.planting,far=new T.InstancedMesh(farGeometry,farMaterial,trees.length),transform=new T.Object3D();
+  far.userData.seasonFoliage=true;
   trees.forEach((p,i)=>{transform.position.set(p.x,westGroundHeight(p.x,p.z)+(p.base??0)+p.height*.72,p.z);transform.scale.set(p.crown,p.height*.56,p.crown);transform.rotation.set(0,i*2.4,0);transform.updateMatrix();far.setMatrixAt(i,transform.matrix);});far.computeBoundingSphere();far.name='远景树冠';far.visible=false;d.root.add(far);
   if(g.proxy){disposeProxy(g.proxy);g.proxy=null;delete d.root.userData.heightRecords;g.root.add(d.root);}
   Object.assign(g,{detail:d,far,treeRoot:d.treeRoot,near:true,state:'ready',iterator:null,staging:null});d.setNight(night);status.ready++;

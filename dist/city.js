@@ -1,3 +1,5 @@
+import {campusNeighbourhoodStops} from './campus-neighbourhood.js';
+import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
 import {schoolSiteStops} from './school-sites-data.js';
 import {westNeighbourStops,isWestNeighbourhood} from './west-neighbourhood-data.js';
@@ -13,6 +15,7 @@ import {isWestSiteParcel,westSiteSurveys} from './west-sites-data.js';
 import {isWestLinkStudy} from './west-link-survey.js';
 import {isYingxunPark} from './yingxun-park-data.js';
 import * as T from 'three';
+import {setWindowNight} from './building-lighting.js';
 import {isPingyaoSchoolParcel,schoolLandmarkRecord,schoolStops,schoolBoundary} from './pingyao-school-data.js';
 import {buildCity} from './model.js';
 import {mapData} from './map-data.js';
@@ -21,6 +24,7 @@ import {streetAtPosition, streetStops} from './street-detail.js';
 import {sample, segments} from './geography.js';
 import {createDaySky,sceneClock} from './sky.js';
 import {createCityWeather,sceneWeatherProfiles} from './weather.js';
+import {createCitySeasons} from './seasons.js';
 import {createSpringFestival} from './spring-festival.js';
 import {stableDepthOptions,adaptiveRenderScale} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
@@ -33,11 +37,11 @@ const world = get('world');
 const renderCanvas=document.createElement('canvas');
 const renderContext=renderCanvas.getContext('webgl2',{antialias:true});
 const renderer = new T.WebGLRenderer({canvas:renderCanvas,context:renderContext,antialias:true,...stableDepthOptions(renderContext)});
-const maximumPixelRatio=Math.min(window.devicePixelRatio||1,1.35);
+const maximumPixelRatio=Math.min(window.devicePixelRatio||1,1.8);
 renderer.setPixelRatio(maximumPixelRatio);
-const adjustRenderScale=adaptiveRenderScale(maximumPixelRatio,ratio=>renderer.setPixelRatio(ratio));
+const adjustRenderScale=adaptiveRenderScale(maximumPixelRatio,ratio=>{renderer.setPixelRatio(ratio);weather.setQuality(ratio/maximumPixelRatio);},{minimumRatio:1});
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = T.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 world.append(renderer.domElement);
@@ -52,16 +56,24 @@ const sun = new T.DirectionalLight('#fff8ed',3);
 sun.name='场景太阳光';
 sun.position.set(-210,300,170);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1536,1536);
+const shadowResolution=Math.min(3072,renderer.capabilities?.maxTextureSize??3072);
+sun.shadow.mapSize.set(shadowResolution,shadowResolution);
 Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:1,far:2500});
-sun.shadow.normalBias = .14;
-scene.add(sun,sun.target,sky,daySky);
-const {yingxunPark,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+sun.shadow.normalBias = .055;
+sun.shadow.bias = -.00002;
+sun.shadow.radius = 1.8;
+const moon=new T.DirectionalLight('#a9c3ef',0);moon.name='场景月光';
+scene.add(sun,sun.target,moon,moon.target,sky,daySky);
+const {yingxunPark,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
 for(const site of westSites)landmarkManager.registerExternal(site.record,site.root,site.dispose);
+const seasons=createCitySeasons(scene,renderer,camera);
 const weather=createCityWeather(scene,renderer,camera);
+const seasonSelect=get('season-select');
+seasonSelect.addEventListener('change',()=>{seasons.setSeason(seasonSelect.value);weather.refresh();weather.invalidate();});
+seasons.setSeason(seasonSelect.value||'summer');
 let springFestival;
 let lightingRevision=0,pendingClock,currentClock,nightActive,baseSunIntensity=0;
 const sunDirection=new T.Vector3();
@@ -87,21 +99,26 @@ function lighting(clock) {
   uniforms.cloudLight.value.set(clock.night?'#465871':'#fffefb').lerp(tint,profile.clouds*.89);
   uniforms.cloudShade.value.copy(clock.horizon).lerp(tint,profile.clouds*.88);
   uniforms.solarDirection.value.copy(clock.direction);
+  uniforms.lunarDirection.value.copy(clock.moonDirection);
   uniforms.solarColor.value.copy(clock.sunColor);
-  uniforms.solarGlow.value=clock.night?0:1-profile.clouds*.96;
-  uniforms.skyNight.value=clock.night?1:0;
+  uniforms.solarGlow.value=(1-clock.nightBlend)*(1-profile.clouds*.96);
+  uniforms.skyNight.value=clock.nightBlend;
   uniforms.cloudCover.value=profile.clouds;
-  sky.color.set(clock.night?'#9db7eb':'#d9ebff').lerp(tint,.21);
+  sky.color.set('#d9ebff').lerp(clock.horizon,.28).lerp(new T.Color('#9db7eb'),clock.nightBlend).lerp(tint,profile.clouds*.35);
+  sky.groundColor.set('#77715f').lerp(new T.Color('#404c67'),clock.nightBlend);
   sky.intensity=clock.ambient*profile.ambient;
   sun.color.copy(clock.sunColor);
   baseSunIntensity=clock.sunIntensity*profile.sun;
   sunDirection.copy(clock.direction);
+  moon.intensity=clock.moonIntensity*profile.sun;
+  sun.shadow.radius=1.8+profile.clouds*2.4+(1-Math.max(0,clock.direction.y))*.6;
   weather.invalidate();
   ++lightingRevision;
   if(nightActive===clock.night)return;
   nightActive=clock.night;
   if(lantern){lantern.emissive.set(nightActive?'#ff982f':'#000000');lantern.emissiveIntensity=3.4;}
-  for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,landmarkManager,moatLandscape,ringCommerce,waterfront,yingxunPark])controller.setNight(nightActive);
+  for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,landmarkManager,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront,yingxunPark])controller.setNight(nightActive);
+  setWindowNight(scene,nightActive);
   springFestival?.setNight(nightActive);
 }
 const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`).checked);
@@ -233,7 +250,7 @@ function returnToIntro(exitFullscreen=true){
   get('instruments').hidden=true;
   get('street-location').hidden=true;
   setFlying(false);
-  get('help').textContent='选择时间、天气和节日后进入平遥online';
+  get('help').textContent='选择季节、时间、天气和节日后进入平遥online';
   if(exitFullscreen)void fullscreenControl.exit();
 }
 get('start').addEventListener('click',()=>{
@@ -280,7 +297,7 @@ function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.ope
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops];
+const allStreetStops=[...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops];
 const searchableRoads = new Map();
 for (const [, , name, points] of citySurfaceRoads) {
   if (!name || allStreetStops.some(stop=>stop.name===name)) continue;
@@ -331,7 +348,7 @@ function openStreetSearch(initial='') {
 get('minimap-streets').addEventListener('click',()=>openStreetSearch());
 get('qixiang-entry').addEventListener('click',()=>visitStreet(qixiangStops[0]));
 get('qixiang-overview').addEventListener('click',()=>visitStreet(qixiangStops[1]));
-for(const [i,id] of ['vocational','experimental','gutao'].entries())get(`school-${id}`).addEventListener('click',()=>visitStreet(schoolSiteStops[i*2]));
+for(const [i,id] of ['vocational','experimental','gutao','gutao-second'].entries())get(`school-${id}`).addEventListener('click',()=>visitStreet(schoolSiteStops[i*2]));
 get('west-neighbourhood').addEventListener('click',()=>visitStreet(westNeighbourStops[0]));
 for(const stop of southLandmarkStops)get(`south-${stop.id}`).addEventListener('click',()=>visitStreet(stop));
 for(const [i,stop] of westShoppingStops.entries())get(`west-shopping-${i}`).addEventListener('click',()=>visitStreet(stop));
@@ -411,13 +428,23 @@ function updateMap() {
   mapContext.restore();
 }
 let shadowRegion='';
+const shadowRight=new T.Vector3(),shadowUp=new T.Vector3(),shadowCenter=new T.Vector3();
 function updateStreetShadow(){
   const {x,y,z}=camera.position;
-  const close=((x>-2110&&x<-1190&&z>0&&z<230)||isLandmarkParcel(x,z,60)||isPingyaoSchoolParcel(x,z,30)||isWestNeighbourhood(x,z,30)||isWestSiteParcel(x,z,30)||isWestLinkStudy(x,z)||isYingxunPark(x,z)||isSouthCityStudy(x,z)||isRegionalBuilding(x,z,60))&&y-westGroundHeight(x,z)<150;
-  const cx=close?Math.round(x/96)*96:0,cz=close?Math.round(z/96)*96:0,key=`${close}:${cx}:${cz}:${lightingRevision}`;
+  const close=y-westGroundHeight(x,z)<150;
+  const cx=close?Math.round(x/32)*32:x,cz=close?Math.round(z/32)*32:z;
+  const regionX=close?cx:Math.round(cx/256)*256,regionZ=close?cz:Math.round(cz/256)*256,key=`${close}:${regionX}:${regionZ}:${lightingRevision}`;
   if(key===shadowRegion)return;shadowRegion=key;
-  const ground=close?westGroundHeight(cx,cz):0,radius=close?260:1300;
-  sun.target.position.set(cx,ground,cz);sun.position.copy(sun.target.position).addScaledVector(sunDirection,close?540:1420);
+  const ground=westGroundHeight(regionX,regionZ),radius=close?220:1600;
+  shadowCenter.set(regionX,ground,regionZ);
+  // Snap in LIGHT space, not world space, so stationary masonry does not shimmer
+  // when the viewer crosses a shadow-region boundary.
+  shadowRight.crossVectors(T.Object3D.DEFAULT_UP,sunDirection).normalize();
+  shadowUp.crossVectors(sunDirection,shadowRight).normalize();
+  const texel=radius*2/shadowResolution;
+  for(const axis of [shadowRight,shadowUp]){const v=shadowCenter.dot(axis);shadowCenter.addScaledVector(axis,Math.round(v/texel)*texel-v);}
+  sun.target.position.copy(shadowCenter);sun.position.copy(shadowCenter).addScaledVector(sunDirection,close?650:1700);
+  moon.target.position.copy(shadowCenter);moon.position.copy(shadowCenter).addScaledVector(currentClock.moonDirection,900);
   Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:close?1350:3400});sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate=true;
 }
@@ -473,14 +500,18 @@ function render(now) {
   if(regionalCity.update(camera,now)){weather.refresh();renderer.shadowMap.needsUpdate=true;}
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
-  if(oldTownStreets.update(camera))renderer.shadowMap.needsUpdate=true;
+  if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;
   if(yingxunPark.update(camera,now))renderer.shadowMap.needsUpdate=true;
   if(moatLandscape.update(camera,now))renderer.shadowMap.needsUpdate=true;
   if(ringCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
+  if(campusNeighbourhood.update(camera))renderer.shadowMap.needsUpdate=true;
+  if(campusCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
   updateStreetShadow();
   sun.intensity=baseSunIntensity+weather.flash(now);
   springFestival?.update(camera);
+  waterfront.update(now);
+  if(seasons.update(now,nightActive)){weather.refresh();weather.invalidate();renderer.shadowMap.needsUpdate=true;}
   weather.update(now,nightActive);
   renderer.render(scene,camera);
 }

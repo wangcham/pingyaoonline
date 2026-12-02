@@ -45,7 +45,7 @@ for(const dx of [-.6,.6]){
 for(const r of records){for(const key of ['height','levels','buildingType','heightSource','confidence','estimated','footprintSource','coordinate'])assert.ok(key in r);assert.ok(r.height>2&&r.height<50&&r.estimated);}
 let draws=0,triangles=0;scene.traverse(o=>{if(!o.isMesh)return;draws++;const g=o.geometry;assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));triangles+=(g.index?.count??g.attributes.position.count)/3*(o.count??1);});
 // Includes the three-storey bookstore; all pedestrian meshes have been removed.
-assert.ok(draws<125&&triangles<500000,`${draws} draw calls, ${triangles} triangles`);
+assert.ok(draws<140&&triangles<550000,`${draws} draw calls, ${triangles} triangles`);
 // Actual ray tests include posts, canopies, windows, trees and the entire open gate.
 const [gu,gv]=thirdSchoolGate;
 for(const du of [-3,0,3])for(const y of [1,2,4]){

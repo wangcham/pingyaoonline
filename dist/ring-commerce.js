@@ -1,3 +1,5 @@
+import {campusResidentialFaceReserved} from './campus-neighbourhood-reservations.js';
+import {campusCommerceFaceReserved} from './campus-commerce.js';
 import * as T from 'three';
 import {mapData} from './map-data.js';
 import {segments,sample,projectOnSegment,pointInRing,makeGrid} from './geography.js';
@@ -65,7 +67,7 @@ export function planRingCommerce(records){
 
 export function addRingCommerce(scene,records,additionalShops=[]){
  const root=new T.Group();root.name='城外主干道沿街店面';scene.add(root);
- const shops=[...planRingCommerce(records),...additionalShops],solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
+ const shops=[...planRingCommerce(records),...additionalShops].filter(p=>!campusCommerceFaceReserved(p)&&!campusResidentialFaceReserved(p.x,p.z,p.angle,p.w)),solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
  const trades=['面馆','便利店','水果蔬菜','早点铺','五金日杂','家常菜','茶叶','药房','糕点','服装','电动车维修','土特产'];
  const palette=['#8e3c2d','#41695a','#487258','#9b5d35','#50657a','#a04532','#536353','#466958','#976947','#606579','#4e6977','#77533e'];
  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=768;const ctx=canvas.getContext('2d');
@@ -97,7 +99,7 @@ export function addRingCommerce(scene,records,additionalShops=[]){
   if([1,2,3,8,11].includes(v)){
    const u=-w*.32;box('#77614a',u,.48,.63,w*.24,.8,.54);box('#b99c69',u,.9,.64,w*.25,.07,.57);
    for(let j=0;j<5;j++)solid.part('globe',['#b49d41','#ba683d','#67824a'][j%3],...at(u+(j-2)*w*.04,1.02,.66),.18,.19,.2);
-  }else if(v%3===0){box('#797d6b',-w*.34,.36,.62,.48,.62,.48);solid.part('globe','#72845a',...at(-w*.34,.88,.62),.65,.6,.6);}
+  }else if(v%3===0){box('#797d6b',-w*.34,.36,.62,.48,.62,.48);solid.part('foliage','#72845a',...at(-w*.34,.88,.62),.65,.6,.6);}
   skin.box('lamp','#e5d4a0',...at(0,3.68,.35),w*.65,.05,.12,p.angle);
   if(refined){
    // Everything stays inside the validated shop apron, leaving mapped roads,
@@ -143,7 +145,7 @@ export function addRingCommerce(scene,records,additionalShops=[]){
    // Small planters occupy only the outer corners, away from the centre door.
    if(w>4.5&&v%3===1)for(const side of [-1,1]){
     const u=side*(w/2-.39);box('#a99b7b',u,.31,.64,.45,.48,.46);
-    solid.part('globe','#76945f',...at(u,.76,.64),.57,.61,.54,p.angle);
+    solid.part('foliage','#76945f',...at(u,.76,.64),.57,.61,.54,p.angle);
     streetFixtures.push({x:at(u,0,.64)[0],z:at(u,0,.64)[2],w:.57,d:.54,angle:p.angle,road:p.road});
    }
   }

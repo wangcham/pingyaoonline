@@ -32,3 +32,9 @@ test('small movement around LOD threshold does not repeatedly switch details',()
   for(const d of [259,261,284,260]){visible=stableDetailVisibility(visible,d,235,285);assert.equal(visible,true);}
   assert.equal(stableDetailVisibility(visible,286,235,285),false);
 });
+
+test('visual-quality mode never undersamples below native pixel density',()=>{
+ const changes=[],frame=adaptiveRenderScale(1.8,r=>changes.push(r),{minimumRatio:1});
+ for(let i=0;i<300;i++)frame(40);
+ assert.equal(changes.at(-1),1);
+});

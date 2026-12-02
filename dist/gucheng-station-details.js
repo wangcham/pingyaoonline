@@ -21,7 +21,7 @@ export function addGuchengStationDetails(parent){
  function tree(x,z,height=6.5,crown=5,base=.06){
   if(!regionalRoadClear(x,z,crown*.48)||report.trees.some(t=>Math.hypot(x-t.x,z-t.z)<5.7))return;
   const t={x,z,height,crown,base};trees.tree(t,report.trees.length);report.trees.push(t);
-  for(let j=0;j<5;j++){const a=j*2.4+x*.01,spread=j===4?0:crown*.21;batch.part('globe',['#69814e','#80905a','#5e794c','#8a985f'][j%4],x+Math.cos(a)*spread,base+height*(j===4?.84:.72+(j%2)*.06),z+Math.sin(a)*spread,crown*.58,height*.36,crown*.55,a);}
+  for(let j=0;j<5;j++){const a=j*2.4+x*.01,spread=j===4?0:crown*.21;batch.part('foliage',['#69814e','#80905a','#5e794c','#8a985f'][j%4],x+Math.cos(a)*spread,base+height*(j===4?.84:.72+(j%2)*.06),z+Math.sin(a)*spread,crown*.58,height*.36,crown*.55,a);}
  }
  function bench(u,v,angle=p.angle){
   const [x,z]=stationWorld(u,v),c=Math.cos(angle),s=Math.sin(angle);
@@ -48,7 +48,7 @@ export function addGuchengStationDetails(parent){
   skin.quad('ground','#7a8957',[at(u-9.5,.24,-49),at(u+9.5,.24,-49),at(u+9.5,3.87,-39),at(u-9.5,3.87,-39)]);
   for(const side of [-1,1])skin.quad('stone','#b5b09a',[at(u+side*9.5,.08,-49),at(u+side*9.5,.08,-39),at(u+side*9.5,3.87,-39),at(u+side*9.5,.24,-49)]);
   for(const du of [-6,0,6]){const [x,z]=stationWorld(u+du,-41);tree(x,z,4.7,3.8,3.15);}
-  for(let du=-8;du<=8;du+=2.6)batch.part('globe','#77884e',...at(u+du,1.45,-47),2.4,1.05,1.8,p.angle);
+  for(let du=-8;du<=8;du+=2.6)batch.part('foliage','#77884e',...at(u+du,1.45,-47),2.4,1.05,1.8,p.angle);
  }
  // Folded ramps to either side of the stairs. Ends have level landings; rails
  // follow the slope and leave the actual route width unobstructed.

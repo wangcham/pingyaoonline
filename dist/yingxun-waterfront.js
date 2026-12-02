@@ -4,7 +4,7 @@ import {segments,pointInRing,projectOnSegment} from './geography.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {westGroundHeight} from './west-terrain.js';
-import {moatTexture} from './moat.js';
+import {moatTexture,moatWaterMaterial} from './moat.js';
 
 export const waterfrontStops=[
  {name:'迎薰公园 · 音乐喷泉广场',keywords:'迎薰公园 喷泉 音乐喷泉 步道 绿化',address:'东侧圆形广场 · 喷水布局和效果近似',eye:[304,3,803],target:[304,3,758]},
@@ -57,7 +57,11 @@ export function addYingxunWaterfront(scene){
    report.benches.push({x,z,pond:index});
   }
  }
- batch.finish();const surfaces=surface.finish();for(const m of surfaces.meshes)if(m.name.endsWith('water')){m.name='迎薰人工湖水面';m.material.roughness=.25;m.material.metalness=.16;m.material.bumpScale=.025;}
+ const lakeTime={value:0},lakeNight={value:0};
+ batch.finish();const surfaces=surface.finish();for(const m of surfaces.meshes)if(m.name.endsWith('water')){
+   m.name='迎薰人工湖水面';m.material.map?.dispose();m.material.dispose();
+   m.material=moatWaterMaterial(lakeTime,lakeNight);
+ }
  const mat=new T.MeshStandardMaterial({color:'#ebdeb9',emissive:'#f7d492',emissiveIntensity:0}),lights=new T.InstancedMesh(new T.BoxGeometry(.23,.14,.23),mat,lamps.length),transform=new T.Matrix4();lamps.forEach((p,i)=>lights.setMatrixAt(i,transform.makeTranslation(...p)));lights.name='人工湖步道灯';root.add(lights);root.userData=report;
- return {root,setNight(v){mat.emissiveIntensity=v?1.5:0;}};
+ return {root,setNight(v){mat.emissiveIntensity=v?1.5:0;lakeNight.value=Number(v);},update(now){lakeTime.value=now*.001;}};
 }

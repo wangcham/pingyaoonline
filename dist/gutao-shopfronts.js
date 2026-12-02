@@ -41,7 +41,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
    }
    if(section!=='central'&&bays.indexOf(q)%3===1&&w>5){
     const px=x-w/2+.65,pz=front+2.5,y=s.ground(px,pz);
-    box('#9c8c73',px,y+.5,pz,1,.7,.8);for(const dx of [-.3,0,.3])s.part('globe','#697e52',px+dx,y+1.02,pz,.6,.7,.65);
+    box('#9c8c73',px,y+.5,pz,1,.7,.8);for(const dx of [-.3,0,.3])s.part('foliage','#697e52',px+dx,y+1.02,pz,.6,.7,.65);
    }
    for(const off of [-w/2,w/2])at(box,'#8a8272',x+off,.29,2,.055,.03,3);
    at(box,'#595e54',door,.31,.94,Math.min(1.3,w*.3),.035,.5);

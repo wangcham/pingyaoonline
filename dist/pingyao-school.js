@@ -417,6 +417,7 @@ export function addPingyaoSchool(scene){
   for(const {key,mat,items} of parts.values()){
     const m=new T.InstancedMesh(key==='stem'?stemGeometry:key==='crown'?crownGeometry:boxGeometry,materials[mat],items.length);
     m.name='平遥中学实例化构件 · '+mat;
+    if(key==='crown')m.userData.seasonFoliage=true;
     items.forEach((p,i)=>{transform.position.set(p.u,p.y,p.v);transform.rotation.set(0,p.angle,0);transform.scale.set(p.w,p.h,p.d);transform.updateMatrix();m.setMatrixAt(i,transform.matrix);m.setColorAt(i,color.set(p.color));});
     m.castShadow=mat!=='glow';m.receiveShadow=true;m.computeBoundingSphere();root.add(m);
   }

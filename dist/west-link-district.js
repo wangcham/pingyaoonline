@@ -1,5 +1,7 @@
+import {campusResidentialFaceReserved} from './campus-neighbourhood-reservations.js';
 import {isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
 import * as T from 'three';
+import {createWindowMaterial,windowLightLevel,setWindowNight} from './building-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch} from './vegetation.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
@@ -60,6 +62,7 @@ export function* createSurveyDistrictSteps(scene,config){
     // actual walls/sills/entrances. Keeps long apartment rows inexpensive.
     for(let face=0;face<4;face++){
       const a=face*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),span=face%2?d:w,depth=face%2?w:d;
+      if(campusResidentialFaceReserved(x+Math.sin(angle+a)*(depth/2+.14),z+Math.cos(angle+a)*(depth/2+.14),angle+a,span))continue;
       const bay=span/Math.max(1,Math.round(span/(kind==='shed'?7:3.8)));
       for(let floor=0;floor<r.floors;floor++)for(let i=0;i<Math.max(1,Math.round(span/bay));i++){
         const off=(i+.5)*bay-span/2,u=off*ca+(depth/2+.035)*sa,v=-off*sa+(depth/2+.035)*ca;
@@ -78,7 +81,7 @@ export function* createSurveyDistrictSteps(scene,config){
       }
       if(r.floors>1)for(let f=1;f<r.floors;f++)local(box,'#aaa99d',(depth/2+.02)*sa,f*storey,-0+(depth/2+.02)*ca,span,.12,.14,a);
     }
-    if(config.courtyardWalls&&kind==='lowrise'&&r.floors<=2&&!config.retailFrontages?.some(s=>s.buildingId===p.id&&Math.cos(s.angle-angle)>.9)){
+    if(!campusResidentialFaceReserved(x+Math.sin(angle)*(d/2+.14),z+Math.cos(angle)*(d/2+.14),angle,w)&&config.courtyardWalls&&kind==='lowrise'&&r.floors<=2&&!config.retailFrontages?.some(s=>s.buildingId===p.id&&Math.cos(s.angle-angle)>.9)){
       for(let u=-w/2+6;u<w/2-6;u+=12){
         const v=d/2+2.45,wx=x+u*c+v*s,wz=z-u*s+v*c;
         const corners=[[-5.5,-2.1],[5.5,-2.1],[5.5,2.1],[-5.5,2.1]].map(([du,dv])=>[wx+du*c+dv*s,wz-du*s+dv*c]);
@@ -190,11 +193,20 @@ export function* createSurveyDistrictSteps(scene,config){
   ctx.fillStyle='#d2d1c4';ctx.fillRect(0,0,128,96);ctx.fillStyle='#526b74';ctx.fillRect(5,5,118,86);
   ctx.fillStyle='#879b9e';ctx.fillRect(8,8,53,33);ctx.fillRect(68,8,51,33);ctx.fillStyle='#d2d1c4';ctx.fillRect(61,5,5,86);ctx.fillRect(5,41,118,4);
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-  const material=new T.MeshStandardMaterial({map:texture,roughness:.43,metalness:.06,emissive:'#d7b97d',emissiveMap:texture,emissiveIntensity:0});
-  const pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,windows.length),transform=new T.Object3D();
-  windows.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.rotation.set(0,p.angle,0);transform.scale.set(p.w,p.h,1);transform.updateMatrix();pane.setMatrixAt(i,transform.matrix);});pane.computeBoundingSphere();pane.receiveShadow=true;root.add(pane);
+  // A separate light mask keeps the frames dark and the room interiors warm.
+  const glow=document.createElement('canvas');glow.width=128;glow.height=96;const gc=glow.getContext('2d');
+  gc.fillStyle='#000000';gc.fillRect(0,0,128,96);gc.fillStyle='#fff4d9';
+  for(const [x,y,w,h] of [[5,5,56,36],[66,5,57,36],[5,45,56,46],[66,45,57,46]])gc.fillRect(x,y,w,h);
+  const glowMap=new T.CanvasTexture(glow);glowMap.colorSpace=T.SRGBColorSpace;
+  const windowGroups=new Map(),transform=new T.Object3D();
+  for(const p of windows){const level=windowLightLevel(p.x,p.y,p.z);if(!windowGroups.has(level))windowGroups.set(level,[]);windowGroups.get(level).push(p);}
+  for(const [level,panes] of windowGroups){
+    const material=createWindowMaterial({map:texture,roughness:.43,metalness:.06,emissiveMap:glowMap},level);
+    const pane=new T.InstancedMesh(new T.PlaneGeometry(1,1),material,panes.length);pane.name='街坊住宅窗灯';
+    panes.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.rotation.set(0,p.angle,0);transform.scale.set(p.w,p.h,1);transform.updateMatrix();pane.setMatrixAt(i,transform.matrix);});pane.computeBoundingSphere();pane.receiveShadow=true;root.add(pane);
+  }
   const lampMaterial=new T.MeshStandardMaterial({color:'#e4dfbf',emissive:'#f7dba1',emissiveIntensity:0,roughness:.45});
   if(lampHeads.length){const heads=new T.InstancedMesh(new T.BoxGeometry(1,1,1),lampMaterial,lampHeads.length);lampHeads.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.rotation.set(0,p.angle,0);transform.scale.set(.35,.16,.9);transform.updateMatrix();heads.setMatrixAt(i,transform.matrix);});heads.computeBoundingSphere();root.add(heads);}
   root.userData={heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:planting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting,courtyardRecords,lampCount:lampHeads.length};
-  return {root,treeRoot,setNight(value){material.emissiveIntensity=value?.24:0;lampMaterial.emissiveIntensity=value?1.8:0;}};
+  return {root,treeRoot,setNight(value){setWindowNight(root,value);lampMaterial.emissiveIntensity=value?1.8:0;}};
 }

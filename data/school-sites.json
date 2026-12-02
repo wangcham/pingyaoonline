@@ -1,12 +1,12 @@
 {
-  "checked": "2026-11-27",
-  "verification": "CPU geometry/data only; visual acceptance pending",
+  "checked": "2026-12-01",
+  "verification": "CPU geometry/data; visual review and limitations in six-schools-review.json",
   "reports": [
     {
       "id": "vocational",
       "buildings": 30,
-      "meshes": 246,
-      "triangles": 2341544,
+      "meshes": 315,
+      "triangles": 2488834,
       "details": {
         "paths": 950,
         "trees": 264,
@@ -28,16 +28,16 @@
     {
       "id": "experimental",
       "buildings": 17,
-      "meshes": 115,
-      "triangles": 699274,
+      "meshes": 136,
+      "triangles": 714416,
       "details": {
-        "paths": 508,
-        "trees": 42,
-        "furniture": 949,
+        "paths": 509,
+        "trees": 41,
+        "furniture": 947,
         "sports": 5,
         "gates": 1,
         "green": 358,
-        "connections": 17,
+        "connections": 18,
         "enclosures": 597,
         "gardenBeds": 15,
         "planting": 8,
@@ -51,12 +51,12 @@
     {
       "id": "gutao",
       "buildings": 11,
-      "meshes": 121,
-      "triangles": 549464,
+      "meshes": 155,
+      "triangles": 561158,
       "details": {
         "paths": 382,
         "trees": 16,
-        "furniture": 415,
+        "furniture": 414,
         "sports": 2,
         "gates": 1,
         "green": 164,
@@ -69,6 +69,29 @@
         "amenities": 17,
         "parking": 11,
         "sportsFences": 33
+      }
+    },
+    {
+      "id": "gutao-second",
+      "buildings": 8,
+      "meshes": 98,
+      "triangles": 447854,
+      "details": {
+        "paths": 395,
+        "trees": 40,
+        "furniture": 408,
+        "sports": 3,
+        "gates": 1,
+        "green": 590,
+        "connections": 2,
+        "enclosures": 149,
+        "gardenBeds": 5,
+        "planting": 16,
+        "compoundGates": 2,
+        "gatePosts": 0,
+        "amenities": 18,
+        "parking": 12,
+        "sportsFences": 35
       }
     }
   ],
@@ -323,6 +346,38 @@
         "https://www.amap.com/ssr/embed/view?lng=112.161997&lat=37.193068&zoom=18&maptype=satellite&platform=pc"
       ],
       "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。高德照片可见砖红色五层教学楼、白色窗框、中央蓝色竖向立面及校名前景石；西部楼群与东部横向运动场独立建模。其他楼高和内部用途为估算。"
+    },
+    {
+      "id": "school-gutao-second",
+      "name": "古陶二中",
+      "boundary": [
+        [
+          1292.6594287220257,
+          -1272.3807958684001
+        ],
+        [
+          1481.4333386260182,
+          -1289.8783477957923
+        ],
+        [
+          1492.4152136914795,
+          -1095.980860368153
+        ],
+        [
+          1298.4012891899915,
+          -1042.8251017733523
+        ]
+      ],
+      "context": [],
+      "buildings": 8,
+      "checked": "2026-12-01",
+      "survey": "partial",
+      "acceptance": "pending-user-review",
+      "sources": [
+        "https://www.amap.com/place/B0FFH6RJG1",
+        "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc"
+      ],
+      "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。卫星图判读西侧楼群、东侧纵向跑道、南侧广场与入口。地点照片可见浅黄和乳白教学立面、中央竖向构架与圆钟、黑色校名墙。楼层、屋顶用途及设施为估算。"
     }
   ],
   "surveys": [
@@ -2305,6 +2360,7 @@
       "source": "https://www.amap.com/place/B0FFH6GVWF",
       "satelliteSource": "https://www.amap.com/ssr/embed/view?lng=112.182252&lat=37.179053&zoom=17&maptype=satellite&platform=pc",
       "checked": "2026-11-27",
+      "detailChecked": "2026-12-01",
       "imageryDate": null,
       "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。校名墙照片可见灰砖、白色校名；楼群屋顶、轴线花园、西侧住宅与南部运动场按卫星图判读。具体楼层和各楼用途为估算。",
       "contextBoundaries": [
@@ -3764,6 +3820,7 @@
       "source": "https://www.amap.com/place/B01620NJTM",
       "satelliteSource": "https://www.amap.com/ssr/embed/view?lng=112.180627&lat=37.191704&zoom=18&maptype=satellite&platform=pc",
       "checked": "2026-11-27",
+      "detailChecked": "2026-12-01",
       "imageryDate": null,
       "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。地点照片可见浅色石材校门、红色窗框、砖红教学楼；按影像区分西侧教学组团、东北横向跑道和东南球场。层数为估算。",
       "contextBoundaries": [
@@ -4966,6 +5023,7 @@
       "source": "https://www.amap.com/place/B0FFG4ESTC",
       "satelliteSource": "https://www.amap.com/ssr/embed/view?lng=112.161997&lat=37.193068&zoom=18&maptype=satellite&platform=pc",
       "checked": "2026-11-27",
+      "detailChecked": "2026-12-01",
       "imageryDate": null,
       "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。高德照片可见砖红色五层教学楼、白色窗框、中央蓝色竖向立面及校名前景石；西部楼群与东部横向运动场独立建模。其他楼高和内部用途为估算。",
       "contextBoundaries": [
@@ -5247,6 +5305,822 @@
         ]
       ],
       "metresPerPixel": 0.4767958332733635,
+      "rejected": []
+    },
+    {
+      "id": "gutao-second",
+      "name": "古陶二中",
+      "mapName": "平遥古陶二中",
+      "poi": "B0FFH6RJG1",
+      "center": [
+        112.203456,
+        37.215256
+      ],
+      "zoom": 18,
+      "viewport": [
+        1280,
+        720
+      ],
+      "angle": 0.065,
+      "address": "惠济路东侧、通城街北侧",
+      "gate": [
+        -18.83473307829852,
+        120.7300732334836
+      ],
+      "facing": 0,
+      "boundary": [
+        [
+          1292.6594287220257,
+          -1272.3807958684001
+        ],
+        [
+          1481.4333386260182,
+          -1289.8783477957923
+        ],
+        [
+          1492.4152136914795,
+          -1095.980860368153
+        ],
+        [
+          1298.4012891899915,
+          -1042.8251017733523
+        ]
+      ],
+      "context": [],
+      "palette": [
+        "#d4b27e",
+        "#e5ded0",
+        "#ad795a"
+      ],
+      "appearance": "卫星图判读西侧楼群、东侧纵向跑道、南侧广场与入口。地点照片可见浅黄和乳白教学立面、中央竖向构架与圆钟、黑色校名墙。楼层、屋顶用途及设施为估算。",
+      "buildings": [
+        {
+          "id": "b0",
+          "name": "北蓝顶建筑",
+          "u": -39.48546957302373,
+          "v": -68.68500096121923,
+          "x": 1329.8449503826798,
+          "z": -1253.9215012044706,
+          "w": 71.98298975588388,
+          "d": 36.22984914865679,
+          "levels": 1,
+          "type": "shed",
+          "neighbour": false,
+          "ring": [
+            [
+              1291.6899771520448,
+              -1270.593305322699
+            ],
+            [
+              1365.5167328610955,
+              -1275.398814109014
+            ],
+            [
+              1367.9999236133149,
+              -1237.2496970862421
+            ],
+            [
+              1294.1731679042641,
+              -1232.4441882999272
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            1,
+            2
+          ],
+          "pixels": [
+            "北蓝顶建筑",
+            548,
+            221,
+            151,
+            76,
+            1,
+            "shed"
+          ]
+        },
+        {
+          "id": "b1",
+          "name": "西侧楼",
+          "u": -61.27753375645622,
+          "v": -20.05373545488051,
+          "x": 1311.2577125632386,
+          "z": -1203.977446139164,
+          "w": 18.59163311575809,
+          "d": 36.22984914865679,
+          "levels": 3,
+          "type": "public",
+          "neighbour": false,
+          "ring": [
+            [
+              1299.742042885025,
+              -1222.3832477228502
+            ],
+            [
+              1320.2901914892327,
+              -1223.7207615782495
+            ],
+            [
+              1322.773382241452,
+              -1185.5716445554776
+            ],
+            [
+              1302.2252336372444,
+              -1184.2341307000784
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            2,
+            4
+          ],
+          "pixels": [
+            "西侧楼",
+            509,
+            326,
+            39,
+            76,
+            3
+          ]
+        },
+        {
+          "id": "b2",
+          "name": "中部北翼",
+          "u": -27.400283310141205,
+          "v": 17.322538720171853,
+          "x": 1347.4911699510453,
+          "z": -1168.8805725641996,
+          "w": 53.39135664012579,
+          "d": 18.114924574328395,
+          "levels": 4,
+          "type": "public",
+          "neighbour": false,
+          "ring": [
+            [
+              1319.2007033474802,
+              -1177.1178442374355
+            ],
+            [
+              1374.4750869396657,
+              -1180.7157476460209
+            ],
+            [
+              1375.7816365546105,
+              -1160.6433008909637
+            ],
+            [
+              1320.507252962425,
+              -1157.0453974823783
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            3,
+            5
+          ],
+          "pixels": [
+            "中部北翼",
+            585,
+            400,
+            112,
+            38,
+            4
+          ]
+        },
+        {
+          "id": "b3",
+          "name": "中部连接楼",
+          "u": -14.22376076387642,
+          "v": 42.441074259366175,
+          "x": 1362.2714222490256,
+          "z": -1144.6709522438798,
+          "w": 19.068341657187784,
+          "d": 27.64909540292229,
+          "levels": 4,
+          "type": "public",
+          "neighbour": false,
+          "ring": [
+            [
+              1350.7965798103282,
+              -1158.7799550649854
+            ],
+            [
+              1371.8204302636864,
+              -1160.1484331608392
+            ],
+            [
+              1373.746264687723,
+              -1130.5619494227742
+            ],
+            [
+              1352.7224142343648,
+              -1129.1934713269204
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            3,
+            5
+          ],
+          "pixels": [
+            "中部连接楼",
+            616,
+            451,
+            40,
+            58,
+            4
+          ]
+        },
+        {
+          "id": "b4",
+          "name": "南教学主楼",
+          "u": -14.430380126618683,
+          "v": 67.66870076611177,
+          "x": 1363.703880493384,
+          "z": -1119.4831795336324,
+          "w": 61.9721103858603,
+          "d": 20.498467281476866,
+          "levels": 5,
+          "type": "public",
+          "neighbour": false,
+          "ring": [
+            [
+              1331.0546866463287,
+              -1128.631027665653
+            ],
+            [
+              1394.8917035232216,
+              -1132.786287402421
+            ],
+            [
+              1396.3530743404394,
+              -1110.335331401612
+            ],
+            [
+              1332.5160574635465,
+              -1106.1800716648438
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            4,
+            6
+          ],
+          "pixels": [
+            "南教学主楼",
+            619,
+            504,
+            130,
+            43,
+            5
+          ]
+        },
+        {
+          "id": "b5",
+          "name": "东侧北附楼",
+          "u": 67.30709938287633,
+          "v": 22.816121452975406,
+          "x": 1442.3553852141715,
+          "z": -1169.5502368943587,
+          "w": 71.50628121445419,
+          "d": 16.684798950039312,
+          "levels": 2,
+          "type": "shed",
+          "neighbour": false,
+          "ring": [
+            [
+              1405.073029837431,
+              -1176.4856352252316
+            ],
+            [
+              1478.4240836973313,
+              -1181.260179771092
+            ],
+            [
+              1479.637740590912,
+              -1162.6148385634858
+            ],
+            [
+              1406.2866867310117,
+              -1157.8402940176254
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            1,
+            3
+          ],
+          "pixels": [
+            "东侧北附楼",
+            784,
+            399,
+            150,
+            35,
+            2,
+            "shed"
+          ]
+        },
+        {
+          "id": "b6",
+          "name": "东侧中附楼",
+          "u": 68.3602463703626,
+          "v": 43.36074930175198,
+          "x": 1444.740768875903,
+          "z": -1149.1174006544159,
+          "w": 73.41311538017297,
+          "d": 15.254673325750227,
+          "levels": 2,
+          "type": "shed",
+          "neighbour": false,
+          "ring": [
+            [
+              1406.5534561615434,
+              -1155.2773177306537
+            ],
+            [
+              1481.8073174180456,
+              -1160.1757192383327
+            ],
+            [
+              1482.9280815902628,
+              -1142.957483578178
+            ],
+            [
+              1407.6742203337606,
+              -1138.059082070499
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            1,
+            3
+          ],
+          "pixels": [
+            "东侧中附楼",
+            789,
+            442,
+            154,
+            32,
+            2,
+            "shed"
+          ]
+        },
+        {
+          "id": "b7",
+          "name": "东南附楼",
+          "u": 42.03115166817892,
+          "v": 73.60887125331143,
+          "x": 1420.4320185436309,
+          "z": -1117.2229690602296,
+          "w": 20.021758740047172,
+          "d": 41.95035164581312,
+          "levels": 2,
+          "type": "shed",
+          "neighbour": false,
+          "ring": [
+            [
+              1408.017010648964,
+              -1138.4365353781366
+            ],
+            [
+              1429.9922648006227,
+              -1139.8669419548994
+            ],
+            [
+              1432.8470264382977,
+              -1096.0094027423227
+            ],
+            [
+              1410.871772286639,
+              -1094.5789961655598
+            ]
+          ],
+          "angle": 0.065,
+          "estimated": true,
+          "footprintEstimated": true,
+          "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+          "heightSource": "satellite-morphology-estimate",
+          "confidence": 0.3,
+          "levelsEstimateRange": [
+            1,
+            3
+          ],
+          "pixels": [
+            "东南附楼",
+            738,
+            509,
+            42,
+            88,
+            2,
+            "shed"
+          ]
+        }
+      ],
+      "neighbours": [],
+      "lanes": [
+        {
+          "width": 5,
+          "points": [
+            [
+              617,
+              626
+            ],
+            [
+              606,
+              555
+            ],
+            [
+              491,
+              561
+            ],
+            [
+              476,
+              283
+            ]
+          ]
+        },
+        {
+          "width": 4,
+          "points": [
+            [
+              606,
+              555
+            ],
+            [
+              696,
+              536
+            ],
+            [
+              672,
+              166
+            ]
+          ]
+        },
+        {
+          "width": 3,
+          "points": [
+            [
+              535,
+              307
+            ],
+            [
+              644,
+              299
+            ],
+            [
+              650,
+              371
+            ],
+            [
+              533,
+              379
+            ]
+          ]
+        },
+        {
+          "width": 3,
+          "points": [
+            [
+              677,
+              170
+            ],
+            [
+              858,
+              152
+            ],
+            [
+              882,
+              539
+            ]
+          ]
+        },
+        {
+          "width": 3,
+          "points": [
+            [
+              545,
+              426
+            ],
+            [
+              542,
+              467
+            ],
+            [
+              584,
+              469
+            ]
+          ]
+        }
+      ],
+      "green": [
+        [
+          [
+            533,
+            288
+          ],
+          [
+            636,
+            280
+          ],
+          [
+            638,
+            298
+          ],
+          [
+            535,
+            307
+          ]
+        ],
+        [
+          [
+            535,
+            431
+          ],
+          [
+            588,
+            429
+          ],
+          [
+            591,
+            470
+          ],
+          [
+            537,
+            472
+          ]
+        ],
+        [
+          [
+            500,
+            575
+          ],
+          [
+            580,
+            572
+          ],
+          [
+            587,
+            624
+          ],
+          [
+            503,
+            647
+          ]
+        ],
+        [
+          [
+            632,
+            578
+          ],
+          [
+            697,
+            560
+          ],
+          [
+            700,
+            587
+          ],
+          [
+            639,
+            605
+          ]
+        ],
+        [
+          [
+            796,
+            478
+          ],
+          [
+            851,
+            474
+          ],
+          [
+            857,
+            528
+          ],
+          [
+            800,
+            541
+          ]
+        ]
+      ],
+      "track": [
+        777,
+        263,
+        105,
+        208
+      ],
+      "courts": [
+        [
+          848,
+          199,
+          24,
+          56
+        ],
+        [
+          855,
+          327,
+          24,
+          63
+        ]
+      ],
+      "trees": [
+        [
+          537,
+          283
+        ],
+        [
+          563,
+          280
+        ],
+        [
+          593,
+          278
+        ],
+        [
+          627,
+          277
+        ],
+        [
+          647,
+          326
+        ],
+        [
+          650,
+          350
+        ],
+        [
+          535,
+          441
+        ],
+        [
+          560,
+          440
+        ],
+        [
+          578,
+          462
+        ],
+        [
+          506,
+          584
+        ],
+        [
+          526,
+          602
+        ],
+        [
+          545,
+          621
+        ],
+        [
+          564,
+          594
+        ],
+        [
+          650,
+          585
+        ],
+        [
+          677,
+          578
+        ],
+        [
+          808,
+          493
+        ],
+        [
+          839,
+          515
+        ],
+        [
+          682,
+          196
+        ],
+        [
+          687,
+          240
+        ],
+        [
+          691,
+          289
+        ],
+        [
+          702,
+          480
+        ],
+        [
+          489,
+          379
+        ],
+        [
+          490,
+          416
+        ]
+      ],
+      "origin": [
+        1373.7084182222434,
+        -1187.9462948498676
+      ],
+      "source": "https://www.amap.com/place/B0FFH6RJG1",
+      "satelliteSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "checked": "2026-12-01",
+      "detailChecked": "2026-12-01",
+      "imageryDate": null,
+      "accuracy": "高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。卫星图判读西侧楼群、东侧纵向跑道、南侧广场与入口。地点照片可见浅黄和乳白教学立面、中央竖向构架与圆钟、黑色校名墙。楼层、屋顶用途及设施为估算。",
+      "contextBoundaries": [],
+      "protectedRings": [
+        [
+          [
+            1292.6594287220257,
+            -1272.3807958684001
+          ],
+          [
+            1481.4333386260182,
+            -1289.8783477957923
+          ],
+          [
+            1492.4152136914795,
+            -1095.980860368153
+          ],
+          [
+            1298.4012891899915,
+            -1042.8251017733523
+          ]
+        ],
+        [
+          [
+            1290.6271346695387,
+            -1271.5262393275354
+          ],
+          [
+            1366.449666865932,
+            -1276.46165659152
+          ],
+          [
+            1369.062766095821,
+            -1236.3167630814057
+          ],
+          [
+            1293.2402338994277,
+            -1231.381345817421
+          ]
+        ]
+      ],
+      "contextBoundary": [
+        [
+          1292.6594287220257,
+          -1272.3807958684001
+        ],
+        [
+          1481.4333386260182,
+          -1289.8783477957923
+        ],
+        [
+          1492.4152136914795,
+          -1095.980860368153
+        ],
+        [
+          1298.4012891899915,
+          -1042.8251017733523
+        ]
+      ],
+      "metresPerPixel": 0.4767085414296946,
       "rejected": []
     }
   ],
@@ -8667,6 +9541,482 @@
       "buildingType": "commercial",
       "floors": 3,
       "source": "nearby-facade-photo-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b0",
+      "name": "北蓝顶建筑",
+      "u": -39.48546957302373,
+      "v": -68.68500096121923,
+      "x": 1329.8449503826798,
+      "z": -1253.9215012044706,
+      "w": 71.98298975588388,
+      "d": 36.22984914865679,
+      "levels": 1,
+      "type": "shed",
+      "neighbour": false,
+      "ring": [
+        [
+          1291.6899771520448,
+          -1270.593305322699
+        ],
+        [
+          1365.5167328610955,
+          -1275.398814109014
+        ],
+        [
+          1367.9999236133149,
+          -1237.2496970862421
+        ],
+        [
+          1294.1731679042641,
+          -1232.4441882999272
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        1,
+        2
+      ],
+      "pixels": [
+        "北蓝顶建筑",
+        548,
+        221,
+        151,
+        76,
+        1,
+        "shed"
+      ],
+      "color": "#c1c0ae",
+      "trimColor": "#b0aaa0",
+      "roofColor": "#397292",
+      "storeyHeight": 3.6,
+      "height": 3.95,
+      "buildingType": "shed",
+      "floors": 1,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b1",
+      "name": "西侧楼",
+      "u": -61.27753375645622,
+      "v": -20.05373545488051,
+      "x": 1311.2577125632386,
+      "z": -1203.977446139164,
+      "w": 18.59163311575809,
+      "d": 36.22984914865679,
+      "levels": 3,
+      "type": "public",
+      "neighbour": false,
+      "ring": [
+        [
+          1299.742042885025,
+          -1222.3832477228502
+        ],
+        [
+          1320.2901914892327,
+          -1223.7207615782495
+        ],
+        [
+          1322.773382241452,
+          -1185.5716445554776
+        ],
+        [
+          1302.2252336372444,
+          -1184.2341307000784
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        2,
+        4
+      ],
+      "pixels": [
+        "西侧楼",
+        509,
+        326,
+        39,
+        76,
+        3
+      ],
+      "color": "#d0ad79",
+      "trimColor": "#eee7d5",
+      "roofColor": "#7d8175",
+      "storeyHeight": 3.6,
+      "height": 11.15,
+      "buildingType": "public",
+      "floors": 3,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b2",
+      "name": "中部北翼",
+      "u": -27.400283310141205,
+      "v": 17.322538720171853,
+      "x": 1347.4911699510453,
+      "z": -1168.8805725641996,
+      "w": 53.39135664012579,
+      "d": 18.114924574328395,
+      "levels": 4,
+      "type": "public",
+      "neighbour": false,
+      "ring": [
+        [
+          1319.2007033474802,
+          -1177.1178442374355
+        ],
+        [
+          1374.4750869396657,
+          -1180.7157476460209
+        ],
+        [
+          1375.7816365546105,
+          -1160.6433008909637
+        ],
+        [
+          1320.507252962425,
+          -1157.0453974823783
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        3,
+        5
+      ],
+      "pixels": [
+        "中部北翼",
+        585,
+        400,
+        112,
+        38,
+        4
+      ],
+      "color": "#d0ad79",
+      "trimColor": "#eee7d5",
+      "roofColor": "#7d8175",
+      "storeyHeight": 3.6,
+      "height": 14.75,
+      "buildingType": "public",
+      "floors": 4,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b3",
+      "name": "中部连接楼",
+      "u": -14.22376076387642,
+      "v": 42.441074259366175,
+      "x": 1362.2714222490256,
+      "z": -1144.6709522438798,
+      "w": 19.068341657187784,
+      "d": 27.64909540292229,
+      "levels": 4,
+      "type": "public",
+      "neighbour": false,
+      "ring": [
+        [
+          1350.7965798103282,
+          -1158.7799550649854
+        ],
+        [
+          1371.8204302636864,
+          -1160.1484331608392
+        ],
+        [
+          1373.746264687723,
+          -1130.5619494227742
+        ],
+        [
+          1352.7224142343648,
+          -1129.1934713269204
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        3,
+        5
+      ],
+      "pixels": [
+        "中部连接楼",
+        616,
+        451,
+        40,
+        58,
+        4
+      ],
+      "color": "#d0ad79",
+      "trimColor": "#eee7d5",
+      "roofColor": "#7d8175",
+      "storeyHeight": 3.6,
+      "height": 14.75,
+      "buildingType": "public",
+      "floors": 4,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b4",
+      "name": "南教学主楼",
+      "u": -14.430380126618683,
+      "v": 67.66870076611177,
+      "x": 1363.703880493384,
+      "z": -1119.4831795336324,
+      "w": 61.9721103858603,
+      "d": 20.498467281476866,
+      "levels": 5,
+      "type": "public",
+      "neighbour": false,
+      "ring": [
+        [
+          1331.0546866463287,
+          -1128.631027665653
+        ],
+        [
+          1394.8917035232216,
+          -1132.786287402421
+        ],
+        [
+          1396.3530743404394,
+          -1110.335331401612
+        ],
+        [
+          1332.5160574635465,
+          -1106.1800716648438
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        4,
+        6
+      ],
+      "pixels": [
+        "南教学主楼",
+        619,
+        504,
+        130,
+        43,
+        5
+      ],
+      "color": "#d0ad79",
+      "trimColor": "#eee7d5",
+      "roofColor": "#7d8175",
+      "storeyHeight": 3.6,
+      "height": 18.35,
+      "buildingType": "public",
+      "floors": 5,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b5",
+      "name": "东侧北附楼",
+      "u": 67.30709938287633,
+      "v": 22.816121452975406,
+      "x": 1442.3553852141715,
+      "z": -1169.5502368943587,
+      "w": 71.50628121445419,
+      "d": 16.684798950039312,
+      "levels": 2,
+      "type": "shed",
+      "neighbour": false,
+      "ring": [
+        [
+          1405.073029837431,
+          -1176.4856352252316
+        ],
+        [
+          1478.4240836973313,
+          -1181.260179771092
+        ],
+        [
+          1479.637740590912,
+          -1162.6148385634858
+        ],
+        [
+          1406.2866867310117,
+          -1157.8402940176254
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        1,
+        3
+      ],
+      "pixels": [
+        "东侧北附楼",
+        784,
+        399,
+        150,
+        35,
+        2,
+        "shed"
+      ],
+      "color": "#c1c0ae",
+      "trimColor": "#b0aaa0",
+      "roofColor": "#397292",
+      "storeyHeight": 3.6,
+      "height": 7.55,
+      "buildingType": "shed",
+      "floors": 2,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b6",
+      "name": "东侧中附楼",
+      "u": 68.3602463703626,
+      "v": 43.36074930175198,
+      "x": 1444.740768875903,
+      "z": -1149.1174006544159,
+      "w": 73.41311538017297,
+      "d": 15.254673325750227,
+      "levels": 2,
+      "type": "shed",
+      "neighbour": false,
+      "ring": [
+        [
+          1406.5534561615434,
+          -1155.2773177306537
+        ],
+        [
+          1481.8073174180456,
+          -1160.1757192383327
+        ],
+        [
+          1482.9280815902628,
+          -1142.957483578178
+        ],
+        [
+          1407.6742203337606,
+          -1138.059082070499
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        1,
+        3
+      ],
+      "pixels": [
+        "东侧中附楼",
+        789,
+        442,
+        154,
+        32,
+        2,
+        "shed"
+      ],
+      "color": "#c1c0ae",
+      "trimColor": "#b0aaa0",
+      "roofColor": "#397292",
+      "storeyHeight": 3.6,
+      "height": 7.55,
+      "buildingType": "shed",
+      "floors": 2,
+      "source": "satellite-morphology-estimate",
+      "approximate": true,
+      "base": 0.18
+    },
+    {
+      "id": "gutao-second-b7",
+      "name": "东南附楼",
+      "u": 42.03115166817892,
+      "v": 73.60887125331143,
+      "x": 1420.4320185436309,
+      "z": -1117.2229690602296,
+      "w": 20.021758740047172,
+      "d": 41.95035164581312,
+      "levels": 2,
+      "type": "shed",
+      "neighbour": false,
+      "ring": [
+        [
+          1408.017010648964,
+          -1138.4365353781366
+        ],
+        [
+          1429.9922648006227,
+          -1139.8669419548994
+        ],
+        [
+          1432.8470264382977,
+          -1096.0094027423227
+        ],
+        [
+          1410.871772286639,
+          -1094.5789961655598
+        ]
+      ],
+      "angle": 0.065,
+      "estimated": true,
+      "footprintEstimated": true,
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.203456&lat=37.215256&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "confidence": 0.3,
+      "levelsEstimateRange": [
+        1,
+        3
+      ],
+      "pixels": [
+        "东南附楼",
+        738,
+        509,
+        42,
+        88,
+        2,
+        "shed"
+      ],
+      "color": "#c1c0ae",
+      "trimColor": "#b0aaa0",
+      "roofColor": "#397292",
+      "storeyHeight": 3.6,
+      "height": 7.55,
+      "buildingType": "shed",
+      "floors": 2,
+      "source": "satellite-morphology-estimate",
       "approximate": true,
       "base": 0.18
     }

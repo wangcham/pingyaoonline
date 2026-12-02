@@ -32,7 +32,7 @@ export function addOutletsDetail(s,masses,safeRing,records){
    }
    const [pu,pv]=pos(x+w*.42,1.25);if(i%3===0&&reserve('planter',pu,pv,1.7,.75,a)){
     skin.box('stone','#847d6c',pu,s.ground(pu,pv)+.55,pv,1.6,.7,.7,a);
-    for(const dx of [-.5,0,.5])s.part('globe','#647b4e',pu+dx*c,s.ground(pu,pv)+1.0,pv-dx*sn,.65,.65,.65);
+    for(const dx of [-.5,0,.5])s.part('foliage','#647b4e',pu+dx*c,s.ground(pu,pv)+1.0,pv-dx*sn,.65,.65,.65);
    }
   }
   // Window sills, rainwater pipes, roof copings and vented service covers.
@@ -140,7 +140,7 @@ export function addOutletsDetail(s,masses,safeRing,records){
  }
  for(const [i,[u,v]]of records.trees.entries()){
   if(i%4===0&&reserve('directory',u+3.4,v,1.5,.7)){const y=s.ground(u+3.4,v);box('#514d44',u+3.4,y+1.7,v,1.3,3.1,.24);s.sign('品牌导览',u+3.4,y+2.85,v+.14,1.15,.28,0,'#514d44','#f5e9d0');const brands=['MCM · PINKO · I.T','LACOSTE · TOMMY · CK','NIKE · ADIDAS','波司登 · 斯凯奇','Kirakira · 必胜客'];brands.forEach((t,k)=>s.sign(t,u+3.4,y+2.35-k*.32,v+.14,1.16,.19,0,'#514d44','#e9dfcb'));}
-  if(i%2===0&&reserve('shrub-bed',u-3.2,v,2.4,1.3)){const y=s.ground(u-3.2,v);skin.box('stone','#9b9585',u-3.2,y+.35,v,2.3,.45,1.2);for(let j=0;j<5;j++)s.part('globe',j%2?'#738154':'#597152',u-4+j*.4,y+.72,v,.70,.65,.90);}
+  if(i%2===0&&reserve('shrub-bed',u-3.2,v,2.4,1.3)){const y=s.ground(u-3.2,v);skin.box('stone','#9b9585',u-3.2,y+.35,v,2.3,.45,1.2);for(let j=0;j<5;j++)s.part('foliage',j%2?'#738154':'#597152',u-4+j*.4,y+.72,v,.70,.65,.90);}
  }
  // Seats along planted edges and slim litter bins, never in the central lanes.
  for(const [i,p] of records.trees.entries()){

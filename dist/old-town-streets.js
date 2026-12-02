@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {setWindowNight,createLanternLighting} from './building-lighting.js';
 import {oldTownFrontages,oldTownStreetRoutes,wuTemple,oldTownStreetProfiles} from './old-town-streets-data.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createUrbanBatch} from './urban-batch.js';
@@ -10,10 +11,11 @@ import {visibleGateRoadRuns} from './gate-approaches.js';
 import {moatBridgeSurface} from './moat-data.js';
 import {stableDetailVisibility} from './render-stability.js';
 
-export function addOldTownStreetDetails(scene){
+export function addOldTownStreetDetails(scene,{courtyardLanterns=[]}={}){
  const root=new T.Group();root.name='古城实景参考街巷';scene.add(root);
  const shell=createCommerceMaterials(root,{chunkSize:160}),fineRoot=new T.Group();root.add(fineRoot);
- const skin=createCommerceMaterials(fineRoot,{chunkSize:160}),a=createUrbanBatch(fineRoot,{chunkSize:160}),lanternBatch=createUrbanBatch(fineRoot,{chunkSize:160});
+ const skin=createCommerceMaterials(fineRoot,{chunkSize:160}),a=createUrbanBatch(fineRoot,{chunkSize:160}),lanternBatch=createUrbanBatch(root,{chunkSize:160}),windowBatch=createUrbanBatch(root,{chunkSize:160});
+ const lanternPositions=[...courtyardLanterns];
  const pavement=createUrbanBatch(root,{paving:createPavingMaterial(),chunkSize:160});
  const labelRows=[],lampMaterials=[],controllers=[],heritageMaterials=createHeritageMaterials();
  const report={approximate:true,frontages:oldTownFrontages.length,streets:{},refinedStreets:{},courtyardEntrances:[],courtyardDetails:[],characterFronts:{},latticePanels:0,lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
@@ -26,6 +28,7 @@ export function addOldTownStreetDetails(scene){
  }
  function lantern(p,u,y,v,yellow=false){
   const color=yellow?'#dfab32':'#aa3022';
+  lanternPositions.push(new T.Vector3(...at(p,u,y,v)));
   lanternBatch.part('globe',color,...at(p,u,y,v),.53,.71,.53,p.angle);
   for(const dy of [-.34,.34])timber(p,'#c09a4a',u,y+dy,v,.29,.065,.29);
   timber(p,'#604531',u,y+.59,v,.035,.48,.035);timber(p,'#bb7634',u,y-.58,v,.055,.42,.055);
@@ -35,6 +38,7 @@ export function addOldTownStreetDetails(scene){
  }
  function lattice(p,u,y,v,w,h){
   timber(p,'#282922',u,y,v,w,h,.09);
+  windowBatch.window('#c7bfa2',...at(p,u,y,v+.052),w-.09,h-.08,.008,p.angle);
   for(const side of [-1,1]){timber(p,'#775c45',u+side*w/2,y,v+.055,.075,h+.12,.09);timber(p,'#8d7152',u,y+side*h/2,v+.06,w,.075,.1);}
   for(let x=-w/2+.16;x<w/2;x+=p.primary?.23:.38)timber(p,'#775b40',u+x,y,v+.065,.035,h,.05);
   for(let dy=-h/2+.16;dy<h/2;dy+=p.primary?.25:.4)timber(p,'#806448',u,y+dy,v+.07,w,.035,.05);
@@ -131,7 +135,7 @@ export function addOldTownStreetDetails(scene){
   timber(p,'#6b776a',0,h+.72,front,3.8,.14,.22);
   for(const u of [-w/2+.15,w/2-.15]){
    a.part('stem','#927c58',...at(p,u,.36,front+.55),.50,.54,.50);
-   a.part('globe','#77965b',...at(p,u,.86,front+.55),.65,.68,.65);
+   a.part('foliage','#77965b',...at(p,u,.86,front+.55),.65,.68,.65);
   }
   if(profile.character)smallCourtyard(p,profile);
   // Empty decorative lintel, not a fabricated household name or business.
@@ -149,7 +153,7 @@ export function addOldTownStreetDetails(scene){
   block(skin,p,'stone','#b1a58d',u,.27,-1.95,1.36,.24,1.2);
   timber(p,'#776a4c',u,.405,-1.95,1.12,.035,.96);
   a.part('stem','#7b6346',...at(p,u,1.2,-1.95),.14,1.6,.14);
-  for(const [dx,dy,dz] of [[0,2.15,0],[-.3,1.95,.15],[.26,2.03,-.2]])a.part('globe',seed%2?'#879967':'#6f8a58',...at(p,u+dx,dy,-1.95+dz),.82,.93,.82);
+  for(const [dx,dy,dz] of [[0,2.15,0],[-.3,1.95,.15],[.26,2.03,-.2]])a.part('foliage',seed%2?'#879967':'#6f8a58',...at(p,u+dx,dy,-1.95+dz),.82,.93,.82);
   const jarU=-side*(w/2-1.12),jarZ=1.2;
   a.part('globe','#76644f',...at(p,jarU,.65,jarZ),.86,1.0,.86);
   a.part('stem','#af9670',...at(p,jarU,1.12,jarZ),.65,.12,.65);
@@ -170,7 +174,7 @@ export function addOldTownStreetDetails(scene){
   // Paper-backed transoms and interlocking rectangular joinery, without added text.
   for(const side of [-1,1]){
    const u=side*w*.3;
-   timber(p,'#d1c6a7',u,2.12,front+.235,1.44,.86,.035);
+   windowBatch.window('#d1c6a7',...at(p,u,2.12,front+.235),1.44,.86,.035,p.angle);
    for(let j=0;j<4;j++){
     const x=u-.54+j*.36;
     for(const dx of [-.13,.13])timber(p,wood,x+dx,2.12,front+.27,.035,.78,.035);
@@ -213,7 +217,7 @@ export function addOldTownStreetDetails(scene){
    for(let k=0;k<7;k++){const z=-d/2+(k+.5)*d/7;block(shell,p,'stone',profile.roof[seed%3],side*(w/2-.08),h+.29+p.roofRise*(1-Math.abs(z)/(d/2+.65)),z,.20,.24,d/7+.05);}
    if(seed%3===0){
     const u=side*(w/2-.42);a.part('stem','#a38a61',...at(p,u,.35,front+.61),.48,.55,.48);
-    a.part('globe',side===1?'#7d985b':'#839e68',...at(p,u,.88,front+.61),.62,.68,.62);
+    a.part('foliage',side===1?'#7d985b':'#839e68',...at(p,u,.88,front+.61),.62,.68,.62);
    }
   }
   // Panelled frieze and small diamond inserts read clearly at street height.
@@ -343,13 +347,17 @@ export function addOldTownStreetDetails(scene){
  }
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterial);mesh.name='古城木匾文字';fineRoot.add(mesh);}
  controllers.push(shell.finish(),skin.finish());a.finish();pavement.finish();
+ const windows=windowBatch.finish();windows.name='古城花窗与院落透光';
+ windows.traverse(o=>{if(o.material)o.material.emissive.set('#ffca7b');});
+ const lanternLighting=createLanternLighting(root,lanternPositions);
+ report.windowLightPanes=windows.children.reduce((n,m)=>n+m.count,0);report.nearbyLightBudget=4;
  const lanternGroup=lanternBatch.finish();lanternGroup.name='古城发光灯笼';
  for(const mesh of lanternGroup.children){mesh.material.emissive.set('#ff5c27');mesh.material.emissiveIntensity=0;lampMaterials.push(mesh.material);}
  root.userData.streetDetailReport=report;
  const fineMeshes=[];fineRoot.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();fineMeshes.push(o);}});
- const center=new T.Vector3();
- return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));lampMaterials.forEach(m=>m.emissiveIntensity=value?.48:0);},
-  update(camera){let changed=false;for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}const detail=templeRoot.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(templeRoot.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}return changed;},
+ const center=new T.Vector3(),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
+ return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
+  update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}const detail=templeRoot.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(templeRoot.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}return changed;},
   dispose(){const geos=new Set(),mats=new Set(),maps=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});Object.values(heritageMaterials).forEach(m=>mats.add(m));for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])maps.add(m[k]);m.dispose();}maps.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());root.removeFromParent();},
  };
 }

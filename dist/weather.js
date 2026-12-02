@@ -1,62 +1,87 @@
 import * as T from 'three';
+import {weatherQuality,weatherParticleCount} from './weather-quality.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
 import {westGroundHeight} from './west-terrain.js';
 
 export const sceneWeatherProfiles={
  clear:{fog:.00017,clouds:0,sun:1,ambient:1},
- rain:{fog:.0014,clouds:.76,sun:.52,ambient:.96,wet:true,particles:1,tint:'#8d9faf'},
+ rain:{fog:.0014,clouds:.76,sun:.25,ambient:1.02,wet:true,particles:1,tint:'#8d9faf'},
  snow:{fog:.0020,clouds:.69,sun:.63,ambient:1.08,snow:true,particles:2,tint:'#cbd7df'},
  fog:{fog:.0054,clouds:.74,sun:.52,ambient:1,tint:'#ccd5d8'},
- storm:{fog:.0028,clouds:.93,sun:.36,ambient:.84,wet:true,particles:1,tint:'#62748a'},
+ storm:{fog:.0028,clouds:.93,sun:.18,ambient:.88,wet:true,particles:1,tint:'#62748a'},
 };
 
 function createWeatherParticles(){
- const geometry=new T.BufferGeometry();
- const count=1900,positions=new Float32Array(count*3);
+ const geometry=new T.BufferGeometry(),count=3200,positions=new Float32Array(count*3);
  let seed=78221;
  for(let i=0;i<positions.length;i++){
-  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-  positions[i]=seed/4294967296;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;positions[i]=seed/4294967296;
  }
- geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+ geometry.setAttribute('position',new T.BufferAttribute(positions,3));geometry.setDrawRange(0,0);
  const material=new T.ShaderMaterial({
-  uniforms:{clock:{value:0},cameraCenter:{value:new T.Vector3()},kind:{value:0},storm:{value:0},dark:{value:0}},
+  uniforms:{clock:{value:0},cameraCenter:{value:new T.Vector3()},groundHeight:{value:0},viewportHeight:{value:720},kind:{value:0},storm:{value:0},dark:{value:0}},
   transparent:true,depthWrite:false,
   vertexShader:`
-    uniform float clock,kind,storm;
+    uniform float clock,kind,storm,groundHeight,viewportHeight;
     uniform vec3 cameraCenter;
-    varying float particleOpacity;
+    varying float particleOpacity,spriteSize,flakeAngle;
+    varying vec2 rainDirection;
     #include <common>
     #include <logdepthbuf_pars_vertex>
     void main(){
       bool frozen=kind>1.5;
-      float speed=frozen?(.9+position.x*1.9):(19.0+storm*10.0+position.x*13.0);
-      vec3 p=vec3(fract(position.x+clock*(frozen?.033:.018+storm*.10)),
-        fract(position.y-clock*speed/38.0),
-        fract(position.z+clock*(frozen?.012:.019)));
-      p=(p-.5)*vec3(49.0,38.0,49.0)+cameraCenter;
-      if(frozen)p.x+=sin(clock*2.3+position.y*20.0)*1.15;
+      float speed=frozen?(.55+position.x*1.05):(17.0+storm*9.0+position.x*12.0);
+      vec3 velocity=vec3(frozen?.65:2.4+storm*5.5,-speed,frozen?.22:.8);
+      vec3 volume=vec3(42.0,30.0,42.0),center=cameraCenter+vec3(0.0,7.0,0.0);
+      // World-anchored recycling keeps flakes falling in place as the viewer walks.
+      vec3 motion=velocity*clock;
+      if(frozen)motion+=vec3(sin(clock*.85+position.y*31.0)*.8,0.0,cos(clock*.6+position.x*29.0)*.55);
+      vec3 p=mod(position*volume+motion-center+volume*.5,volume)-volume*.5+center;
       vec4 mv=modelViewMatrix*vec4(p,1.0);
       gl_Position=projectionMatrix*mv;
       #include <logdepthbuf_vertex>
-      float distance=max(1.0,-mv.z);
-      gl_PointSize=clamp((frozen?68.0+position.z*70.0:225.0)/distance,1.0,frozen?13.0:25.0);
-      particleOpacity=(1.0-smoothstep(22.0,37.0,distance))*smoothstep(.55,2.5,distance);
+      float distance=max(1.0,-mv.z),focal=viewportHeight*projectionMatrix[1][1]*.5;
+      float diameter=frozen?(.065+position.z*.12):(.25+position.z*.25+storm*.14);
+      spriteSize=clamp(diameter*focal/distance,1.4,frozen?19.0:38.0);
+      gl_PointSize=spriteSize;
+      vec2 fall=(viewMatrix*vec4(velocity,0.0)).xy;
+      rainDirection=length(fall)>.01?normalize(fall):vec2(0.0,-1.0);
+      flakeAngle=position.y*31.4+clock*(position.z-.5)*1.5;
+      particleOpacity=(1.0-smoothstep(17.0,29.0,distance))*smoothstep(.7,2.0,distance)
+        *smoothstep(groundHeight+.04,groundHeight+.45,p.y);
     }`,
   fragmentShader:`
     uniform float kind,storm,dark;
-    varying float particleOpacity;
+    varying float particleOpacity,spriteSize,flakeAngle;
+    varying vec2 rainDirection;
     #include <logdepthbuf_pars_fragment>
+    float segmentDistance(vec2 p,vec2 a,vec2 b){
+      vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.0,1.0));
+    }
     void main(){
-      vec2 p=gl_PointCoord-.5;
+      vec2 p=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);
       float alpha;
       if(kind>1.5){
-        alpha=(1.0-smoothstep(.19,.49,length(p)))*.87;
+        float radius=length(p),soft=1.0-smoothstep(.12,.48,radius);
+        if(spriteSize>4.0){
+          // Six branched arms for nearby flakes; distant flakes remain soft specks.
+          float angle=abs(mod(atan(p.y,p.x)+flakeAngle+.523599,1.047198)-.523599);
+          vec2 folded=vec2(sin(angle),cos(angle))*radius;
+          float shape=min(segmentDistance(folded,vec2(0),vec2(0,.44)),
+            min(segmentDistance(folded,vec2(0,.16),vec2(.105,.28)),segmentDistance(folded,vec2(0,.28),vec2(.085,.39))));
+          float flake=1.0-smoothstep(.018,.018+.8/spriteSize,shape);
+          alpha=mix(soft,flake,smoothstep(4.0,9.0,spriteSize))*.94;
+        }else alpha=soft*.94;
       }else{
-        float diagonal=p.x+(storm*.43+.19)*p.y;
-        alpha=(1.0-smoothstep(.012,.078,abs(diagonal)))*(1.0-smoothstep(.25,.5,abs(p.y)))*.52;
+        float along=dot(p,rainDirection),across=abs(dot(p,vec2(-rainDirection.y,rainDirection.x)));
+        float width=.45/spriteSize;
+        alpha=(1.0-smoothstep(width,width+1.0/spriteSize,across))
+          *(1.0-smoothstep(.28,.49,abs(along)))*(.58+storm*.12);
       }
-      gl_FragColor=vec4(mix(vec3(.86,.94,1.0),vec3(.50,.65,.82),dark*.56),alpha*particleOpacity);
+      alpha*=particleOpacity;if(alpha<.015)discard;
+      vec3 color=kind>1.5?mix(vec3(.98,.99,1.0),vec3(.74,.83,.97),dark*.45)
+        :mix(vec3(.72,.86,.97),vec3(.62,.77,.94),dark*.45);
+      gl_FragColor=vec4(color,alpha);
       #include <logdepthbuf_fragment>
       #include <colorspace_fragment>
     }`,
@@ -77,7 +102,7 @@ function createStormBolt(){
  return bolt;
 }
 
-function weatherShader(shader,uniforms,kind){
+function weatherShader(shader,uniforms,kind,permeable=false){
  Object.assign(shader.uniforms,uniforms);
  shader.vertexShader=shader.vertexShader
   .replace('#include <common>','#include <common>\nvarying vec3 weatherWorld;')
@@ -94,32 +119,70 @@ function weatherShader(shader,uniforms,kind){
    uniform mat4 weatherProjection;
    float weatherNoise(vec2 p){
      return sin(p.x*.72+sin(p.y*.82)*1.7)*.48+sin(p.y*.44-p.x*.32)*.52;
+   }
+   float weatherPuddleMask(vec2 p){
+     // Warp multiple scales so patches have irregular shores, not tiled circles.
+     vec2 q=p*.93+vec2(weatherNoise(p*.37),weatherNoise(p.yx*.29))*.65;
+     float basin=weatherNoise(q)*.8+weatherNoise(p*3.1)*.2;
+     return smoothstep(.46,.66,basin);
+   }
+   vec2 weatherWaterSlope(vec2 p,float time){
+     // Slow wind-driven ripples, plus independently seeded expanding rain rings.
+     vec2 slope=vec2(cos(dot(p,vec2(2.7,1.3))-time*1.1),
+       sin(dot(p,vec2(-1.6,3.1))+time*.83))*.018;
+     vec2 grid=p*1.45,base=floor(grid-.5);
+     for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+       vec2 cell=base+vec2(float(x),float(y));
+       float seed=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
+       vec2 delta=grid-(cell+.5+vec2(sin(seed*63.0),cos(seed*49.0))*.14);
+       float distance=length(delta),age=fract(time*.86+seed);
+       float ring=distance-age*.44;
+       float envelope=exp(-abs(ring)*42.0)*(1.0-age)*(1.0-age)*smoothstep(0.0,.08,age);
+       slope+=delta/max(distance,.015)*cos(ring*85.0)*envelope*.13;
+     }
+     return slope;
    }`);
  const coat=kind==='snow'?`
+   if(weatherUp>.23){
    float weatherSnowEdge=weatherNoise(weatherWorld.xz*1.65)*.105;
    float weatherCover=smoothstep(.34+weatherSnowEdge,.70+weatherSnowEdge,weatherUp);
    float weatherGrain=weatherNoise(weatherWorld.xz*8.0)*.021;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.90,.96)+weatherGrain,weatherCover*.95);
    roughnessFactor=mix(roughnessFactor,.92,weatherCover);
+   }
  `:`
-   float nearSurface=1.0-smoothstep(.7,2.4,abs(weatherWorld.y-weatherPlane));
-   float horizontal=smoothstep(.68,.95,weatherUp)*nearSurface;
-   float puddle=smoothstep(-.48,.29,weatherNoise(weatherWorld.xz*.41))*horizontal;
-   diffuseColor.rgb*=1.0-horizontal*.32;
-   roughnessFactor=mix(roughnessFactor,.23,horizontal*.77);
-   if(weatherReady>.5&&puddle>.02){
-     vec4 reflected=weatherProjection*vec4(weatherWorld.x,weatherPlane,weatherWorld.z,1.0);
-     vec2 uv=reflected.xy/max(reflected.w,.001)*.5+.5;
-     vec2 ripple=vec2(sin(weatherWorld.x*4.3+weatherClock*6.0),cos(weatherWorld.z*5.1+weatherClock*7.0))*.0017;
-     vec2 edge=smoothstep(vec2(0),vec2(.026),uv)*smoothstep(vec2(0),vec2(.026),1.0-uv);
-     float grazing=1.0-abs(dot(normal,normalize(vViewPosition)));
-     if(reflected.w>0.0)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(weatherReflection,uv+ripple).rgb,
-       puddle*edge.x*edge.y*(.53+grazing*.35));
+   float weatherPuddle=0.0;
+   vec2 weatherRipple=vec2(0.0);
+   if(weatherUp>.8&&abs(weatherWorld.y-weatherPlane)<.9){
+   float nearSurface=1.0-smoothstep(.35,.9,abs(weatherWorld.y-weatherPlane));
+   float horizontal=smoothstep(.8,.98,weatherUp)*nearSurface;
+   // Only isolated low patches collect water; most paving stays wet but legible.
+   weatherPuddle=weatherPuddleMask(weatherWorld.xz)*horizontal*${permeable?'0.0':'1.0'};
+   diffuseColor.rgb*=1.0-horizontal*.12-weatherPuddle*.08;
+   roughnessFactor=mix(roughnessFactor,.62,horizontal*.55);
+   roughnessFactor=mix(roughnessFactor,.16,weatherPuddle);
+   if(weatherPuddle>.01){
+     float detail=1.0-smoothstep(18.0,55.0,length(vViewPosition));
+     weatherRipple=weatherWaterSlope(weatherWorld.xz,weatherClock)*detail;
+     normal=normalize(normal+mat3(viewMatrix)*vec3(weatherRipple.x,0.0,weatherRipple.y)*weatherPuddle);
+   }
    }
  `;
  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    float weatherUp=dot(normal,mat3(viewMatrix)*vec3(0.0,1.0,0.0));
    ${coat}`);
+ if(kind==='wet')shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   // Compose reflected radiance after lighting, rather than lighting it twice.
+   if(weatherReady>.5&&weatherPuddle>.02){
+     vec4 reflected=weatherProjection*vec4(weatherWorld.x,weatherPlane,weatherWorld.z,1.0);
+     vec2 uv=reflected.xy/max(reflected.w,.001)*.5+.5;
+     vec2 edge=smoothstep(vec2(0),vec2(.026),uv)*smoothstep(vec2(0),vec2(.026),1.0-uv);
+     float grazing=1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0);
+     float fresnel=.055+.72*pow(grazing,3.0);
+     if(reflected.w>0.0)outgoingLight=mix(outgoingLight,texture2D(weatherReflection,clamp(uv+weatherRipple*.035,vec2(.001),vec2(.999))).rgb,
+       weatherPuddle*edge.x*edge.y*fresnel);
+   }
+   #include <opaque_fragment>`);
 }
 
 export function createCityWeather(scene,renderer,camera){
@@ -131,28 +194,41 @@ export function createCityWeather(scene,renderer,camera){
  };
  const materials=new WeakMap(),mirror=new T.PerspectiveCamera(),viewDir=new T.Vector3();
  const lookTarget=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0)),clip=new T.Vector4(),q=new T.Vector4();
- let profile=sceneWeatherProfiles.clear,mode='clear',target,activeCoat='',lastReflection=-Infinity,reflectionKey='';
+ let profile=sceneWeatherProfiles.clear,mode='clear',target,activeCoat='',lastReflection=-Infinity,reflectionDirty=true;
+ let budget=weatherQuality(),particleClock=0,lastParticleFrame=null;
+ const reflectionPosition=new T.Vector3(Infinity,Infinity,Infinity),reflectionRotation=new T.Quaternion();
+ let reflectionAspect=0,reflectionFov=0;
  function refresh(force=false){
   if(!activeCoat&&!force)return;
+  const visited=new Set();let changed=false;
   scene.traverse(o=>{
    if(!o.isMesh||o.name==='连续护城河水面'||o.name.includes('水面'))return;
    for(const mat of Array.isArray(o.material)?o.material:[o.material]){
-    if(!mat?.isMeshStandardMaterial||mat.transparent)continue;
+    if(!mat?.isMeshStandardMaterial||mat.transparent||mat.userData.windowBrightness!==undefined||visited.has(mat))continue;
+    visited.add(mat);
     if(!materials.has(mat)){
      if(!activeCoat)continue;
      materials.set(mat,{compile:mat.onBeforeCompile,key:mat.customProgramCacheKey,keyValue:mat.customProgramCacheKey(),coat:''});
     }
     const saved=materials.get(mat);
     if(saved.coat===activeCoat)continue;
-    saved.coat=activeCoat;
+    saved.coat=activeCoat;changed=true;
     const coat=activeCoat;
-    mat.onBeforeCompile=coat?function(shader,renderer){saved.compile.call(this,shader,renderer);weatherShader(shader,weatherUniforms,coat);}:saved.compile;
-    mat.customProgramCacheKey=coat?()=>`${saved.keyValue}:pingyao-weather:${coat}`:saved.key;
+    const permeable=mat.userData.weatherPermeable===true;
+    mat.onBeforeCompile=coat?function(shader,renderer){saved.compile.call(this,shader,renderer);weatherShader(shader,weatherUniforms,coat,permeable);}:saved.compile;
+    mat.customProgramCacheKey=coat?()=>`${saved.keyValue}:pingyao-weather:${coat}:${permeable}`:saved.key;
     mat.needsUpdate=true;
    }
   });
+  if(changed)invalidate();
  }
- function invalidate(){reflectionKey='';}
+ function invalidate(){reflectionDirty=true;}
+ function setQuality(scale){
+  const next=weatherQuality(scale);if(next.level===budget.level)return;budget=next;
+  particles.geometry.setDrawRange(0,weatherParticleCount(mode,budget));
+  root.userData.quality=budget.level;root.userData.particleCount=particles.geometry.drawRange.count;
+  weatherUniforms.weatherReady.value=0;invalidate();
+ }
  function setMode(value){
   if(!Object.hasOwn(sceneWeatherProfiles,value)||value===mode)return;
   mode=value;profile=sceneWeatherProfiles[value];root.userData.mode=value;
@@ -160,14 +236,22 @@ export function createCityWeather(scene,renderer,camera){
   weatherUniforms.weatherReady.value=0;
   particles.material.uniforms.kind.value=profile.particles??0;
   particles.material.uniforms.storm.value=mode==='storm'?1:0;
+  particles.geometry.setDrawRange(0,weatherParticleCount(mode,budget));
+  particles.visible=Boolean(profile.particles);
+  root.userData.particleCount=particles.geometry.drawRange.count;
   refresh(true);invalidate();
  }
  function reflectWeather(now,ground){
-  if(!renderer.getRenderTarget||camera.position.y-ground>34||camera.position.y-ground<.35){weatherUniforms.weatherReady.value=0;return;}
-  const key=camera.position.toArray().map(n=>n.toFixed(1)).join(',')+'|'+camera.quaternion.toArray().map(n=>n.toFixed(3)).join(',');
-  if(key===reflectionKey||now-lastReflection<145)return;
-  lastReflection=now;reflectionKey=key;
-  target??=new T.WebGLRenderTarget(320,185,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+  weatherUniforms.weatherPlane.value=ground;
+  if(!budget.reflectionSize||!renderer.getRenderTarget||camera.position.y-ground>24||camera.position.y-ground<.35){weatherUniforms.weatherReady.value=0;reflectionDirty=true;return;}
+  const moved=camera.position.distanceToSquared(reflectionPosition)>.0225
+    ||Math.abs(camera.quaternion.dot(reflectionRotation))<.99998
+    ||camera.aspect!==reflectionAspect||camera.fov!==reflectionFov;
+  if(!reflectionDirty&&(!moved||now-lastReflection<budget.reflectionInterval))return;
+  lastReflection=now;
+  const width=budget.reflectionSize,height=Math.max(96,Math.round(width/camera.aspect));
+  target??=new T.WebGLRenderTarget(width,height,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+  if(target.width!==width||target.height!==height)target.setSize(width,height);
   weatherUniforms.weatherPlane.value=ground;
   camera.updateMatrixWorld();
   camera.getWorldDirection(viewDir);lookTarget.copy(camera.position).add(viewDir);
@@ -175,7 +259,7 @@ export function createCityWeather(scene,renderer,camera){
   lookTarget.y=2*ground-lookTarget.y;
   mirror.up.copy(camera.up).applyQuaternion(camera.quaternion);mirror.up.y*=-1;
   mirror.lookAt(lookTarget);
-  mirror.near=camera.near;mirror.far=190;mirror.fov=camera.fov;mirror.aspect=camera.aspect;
+  mirror.near=camera.near;mirror.far=130;mirror.fov=camera.fov;mirror.aspect=camera.aspect;
   mirror.updateProjectionMatrix();mirror.updateMatrixWorld();
   weatherUniforms.weatherProjection.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
   plane.set(new T.Vector3(0,1,0),-ground+.04).applyMatrix4(mirror.matrixWorldInverse);
@@ -187,8 +271,8 @@ export function createCityWeather(scene,renderer,camera){
   clip.multiplyScalar(2/denominator);
   projection[2]=clip.x;projection[6]=clip.y;projection[10]=clip.z+1;projection[14]=clip.w;
   mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
-  const previous=renderer.getRenderTarget(),shadowUpdate=renderer.shadowMap.needsUpdate,visible=particles.visible,boltVisible=bolt.visible;
-  particles.visible=false;bolt.visible=false;weatherUniforms.weatherReady.value=0;
+  const previous=renderer.getRenderTarget(),shadowUpdate=renderer.shadowMap.needsUpdate,visible=root.visible;
+  root.visible=false;weatherUniforms.weatherReady.value=0;
   weatherUniforms.weatherReflection.value=null;
   renderer.shadowMap.needsUpdate=false;
   try{
@@ -196,24 +280,29 @@ export function createCityWeather(scene,renderer,camera){
   }finally{
    renderer.setRenderTarget(previous);
    renderer.shadowMap.needsUpdate=shadowUpdate;
-   particles.visible=visible;bolt.visible=boltVisible;
+   root.visible=visible;
    weatherUniforms.weatherReflection.value=target.texture;
   }
-  weatherUniforms.weatherReady.value=1;
+  weatherUniforms.weatherReady.value=1;reflectionDirty=false;
+  reflectionPosition.copy(camera.position);reflectionRotation.copy(camera.quaternion);
+  reflectionAspect=camera.aspect;reflectionFov=camera.fov;root.userData.reflectionPasses++;
  }
  function flash(now){
    if(mode!=='storm')return 0;
    const time=now%9250;
    return time>=5150&&time<5510?Math.max(0,1-Math.abs(time-5240)/95)*2.2+Math.max(0,1-Math.abs(time-5440)/75)*1.1:0;
  }
- root.userData.mode=mode;
- return {root,setMode,refresh,invalidate,flash,get profile(){return profile;},
+ Object.assign(root.userData,{mode,quality:budget.level,particleCount:0,reflectionPasses:0});
+ return {root,setMode,setQuality,refresh,invalidate,flash,get profile(){return profile;},
   update(now,night){
+   const dt=lastParticleFrame===null?0:Math.min(.05,Math.max(0,(now-lastParticleFrame)*.001));lastParticleFrame=now;
+   if(!profile.particles){particles.visible=false;bolt.visible=false;return;}
+   particleClock+=dt;
    const ground=landscapeWalkingHeight(camera.position.x,camera.position.z);
    particles.visible=Boolean(profile.particles)&&camera.position.y-ground<150;
    if(particles.visible){
     const uniforms=particles.material.uniforms;
-    uniforms.clock.value=now*.001;uniforms.cameraCenter.value.copy(camera.position);uniforms.dark.value=Number(night);
+    uniforms.clock.value=particleClock;uniforms.groundHeight.value=ground;uniforms.viewportHeight.value=renderer.domElement?.height||720;uniforms.cameraCenter.value.copy(camera.position);uniforms.dark.value=Number(night);
    }
    const pulse=flash(now);bolt.visible=pulse>.1&&camera.position.y-ground<100;
    if(bolt.visible){
@@ -224,7 +313,7 @@ export function createCityWeather(scene,renderer,camera){
     bolt.material.opacity=Math.min(1,pulse);
    }
    if(profile.wet){
-    weatherUniforms.weatherClock.value=now*.001;
+    weatherUniforms.weatherClock.value=particleClock;
     // Reflect at street level so a recessed moat bank cannot move nearby paving
     // outside the wet surface band.
     reflectWeather(now,westGroundHeight(camera.position.x,camera.position.z)+.18);

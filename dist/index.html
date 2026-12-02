@@ -6,7 +6,10 @@
 <main>
 <div id="world" aria-label="平遥县城三维体验地图"></div>
 <header><div class="brand"><span class="seal">平<br>遥</span><span>平遥online<small>PINGYAO · STREET EXPERIENCE</small></span></div><nav><button id="fullscreen" type="button" aria-pressed="false" title="占满整个屏幕">全屏</button><button id="overview">俯瞰县城</button><button id="capture-retry" hidden>重试锁定鼠标</button></nav>
-<div id="scene-settings">
+</header>
+<section id="intro">
+<p class="eyebrow">山西 · 晋中</p><h1>平遥online</h1>
+<div id="scene-settings" aria-label="季节、时间与节日"><div class="season-festival-row"><label for="season-select">季节 <select id="season-select"><option value="spring">春季</option><option value="summer" selected>夏季</option><option value="autumn">秋季</option><option value="winter">冬季</option></select></label><label id="festival-setting" for="festival-select">节日 <select id="festival-select"><option value="ordinary">日常</option><option value="spring">春节</option></select></label></div>
 <div id="scene-clock"><label for="scene-time">时间</label><output id="scene-time-value" for="scene-time">14:00 · 日间</output><input id="scene-time" type="range" min="0" max="1435" step="5" value="840" aria-valuetext="14:00 日间"></div>
 <fieldset id="weather-tabs"><legend>天气</legend>
 <label><input type="radio" name="weather" id="weather-clear" value="clear" checked><span>晴天</span></label>
@@ -14,10 +17,7 @@
 <label><input type="radio" name="weather" id="weather-snow" value="snow"><span>大雪</span></label>
 <label><input type="radio" name="weather" id="weather-fog" value="fog"><span>大雾</span></label>
 <label><input type="radio" name="weather" id="weather-storm" value="storm"><span>雷暴</span></label>
-</fieldset></div></header>
-<section id="intro">
-<p class="eyebrow">山西 · 晋中</p><h1>平遥online</h1>
-<label id="festival-setting" for="festival-select">节日 <select id="festival-select"><option value="ordinary">日常</option><option value="spring">春节</option></select></label>
+</fieldset></div>
 <button id="start" class="primary" disabled>正在载入场景…</button>
 <p id="error" role="status"></p>
 <p id="region-status" role="status" hidden></p><button id="region-retry" type="button" hidden>重试街区细节</button>
@@ -29,7 +29,7 @@
 <dialog id="street-dialog">
 <form method="dialog"><button aria-label="关闭街景搜索">×</button></form>
 <h2>街景与校园</h2>
-<section class="detail-block-card" aria-label="学校与周边"><strong>校园与周边街坊</strong><p>校门、教学楼、操场与邻近住宅街景。</p><button id="school-vocational" type="button">平遥县职业中学</button> <button id="school-experimental" type="button">平遥实验中学</button> <button id="school-gutao" type="button">古陶一中</button></section>
+<section class="detail-block-card" aria-label="学校与周边"><strong>校园与周边街坊</strong><p>校门、教学楼、操场与邻近住宅街景。</p><button id="school-vocational" type="button">平遥县职业中学</button> <button id="school-experimental" type="button">平遥实验中学</button> <button id="school-gutao" type="button">古陶一中</button> <button id="school-gutao-second" type="button">古陶二中</button></section>
 <section class="detail-block-card" aria-label="西城新增街景"><strong>西城 · 医院、奥莱与生活街区</strong><p>查看医院与政务片区、西城新区、柳根花园、兴平路和书林家园的沿街及内部街景。</p><button id="west-neighbourhood" type="button">西城完整街坊</button> <button id="civic-hospital" type="button">人民医院</button> <button id="civic-outlets" type="button">奥特莱斯</button> <button id="civic-government" type="button">政务大厅</button> <button id="civic-ziyuechen" type="button">紫悦宸</button></section>
 <section class="detail-block-card" aria-label="七号巷精细区块"><strong>七号巷北侧</strong><p>主房、附房、小院和内部巷道连成完整街坊。</p><button id="qixiang-entry" type="button">进入街坊</button> <button id="qixiang-overview" type="button">俯瞰整块</button></section>
 <section class="detail-block-card" aria-label="铁北至柳根花园沿街街景"><strong>铁北 · 下西关街 · 柳根花园</strong><p>选一段进入街景，小地图显示串联路线。</p><button id="west-shopping-0" type="button">铁北</button> <button id="west-shopping-1" type="button">下西关街</button> <button id="west-shopping-2" type="button">永安北路</button> <button id="west-shopping-3" type="button">上西关街</button> <button id="west-shopping-4" type="button">柳根花园</button></section>

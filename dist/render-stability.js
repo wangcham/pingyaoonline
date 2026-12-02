@@ -10,8 +10,8 @@ export function stableDetailVisibility(visible,distance,enter,leave) {
   return visible?distance<leave:distance<enter;
 }
 
-export function adaptiveRenderScale(maximum,onChange){
-  const minimum=Math.min(.7,maximum);
+export function adaptiveRenderScale(maximum,onChange,{minimumRatio=.7}={}){
+  const minimum=Math.min(minimumRatio,maximum);
   let ratio=maximum,slow=0,fast=0;
   return milliseconds=>{
     if(milliseconds<=0||milliseconds>=1000){slow=0;fast=0;return;}

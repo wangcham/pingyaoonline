@@ -3,6 +3,7 @@ import {createRingQuery,pointInRing} from './geography.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {citySurfaceRoads} from './city-extension.js';
 import {gutaoRetailExtensions} from './gutao-shops-data.js';
+import {gutaoSecondRaw} from './gutao-second-data.js';
 
 // North-up Amap satellite views. Each frame retains its viewport (default 1280 × 720);
 // elevations, uses, façade and furniture details are estimates, never API facts.
@@ -44,7 +45,7 @@ export const schoolRawSites=[{
  green:[[[129,458],[219,446],[223,467],[132,482]],[[329,426],[618,374],[621,388],[332,441]],[[346,192],[503,166],[506,180],[349,207]]],
  track:[501,335,256,146],courts:[[335,325,29,65]],
  trees:[[144,468],[173,461],[201,458],[277,459],[308,420],[305,385],[301,349],[298,271],[337,432],[376,427],[416,418],[457,412],[499,404],[540,397],[582,389],[354,191],[392,187],[427,180],[462,175],[496,170],[351,503],[389,496],[428,489],[467,480],[507,472],[546,465],[586,456]],
-}
+},gutaoSecondRaw
 ];
 export function schoolImagePoint(s,u,v){const [lon,lat]=s.center,size=256*2**s.zoom,cy=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2;return geographicToLocal([lon+(u-(s.viewport?.[0]??1280)/2)*360/size,Math.atan(Math.sinh(Math.PI*(1-2*(cy+(v-(s.viewport?.[1]??720)/2)/size))))*180/Math.PI],'GCJ-02');}
 export function schoolWorld(s,u,v){const c=Math.cos(s.angle),sn=Math.sin(s.angle);return [s.origin[0]+u*c+v*sn,s.origin[1]-u*sn+v*c];}
@@ -52,7 +53,7 @@ export function schoolLocal(s,p){const [x,z]=schoolImagePoint(s,...p),dx=x-s.ori
 export const schoolRoads=citySurfaceRoads.filter(([t])=>!['footway','path','pedestrian','steps','cycleway','service'].includes(t)).map(r=>['trunk','trunk_link'].includes(r[0])?['primary',...r.slice(1)]:r);
 export const schoolClearance=createRoadClearance(schoolRoads);
 export const schoolSites=schoolRawSites.map(raw=>{
- const s={...raw,origin:schoolImagePoint(raw,(raw.viewport?.[0]??1280)/2,(raw.viewport?.[1]??720)/2),source:`https://www.amap.com/place/${raw.poi}`,satelliteSource:`https://www.amap.com/ssr/embed/view?lng=${raw.center[0]}&lat=${raw.center[1]}&zoom=${raw.zoom}&maptype=satellite&platform=pc`,checked:'2026-11-27',imageryDate:null};
+ const s={...raw,origin:schoolImagePoint(raw,(raw.viewport?.[0]??1280)/2,(raw.viewport?.[1]??720)/2),source:`https://www.amap.com/place/${raw.poi}`,satelliteSource:`https://www.amap.com/ssr/embed/view?lng=${raw.center[0]}&lat=${raw.center[1]}&zoom=${raw.zoom}&maptype=satellite&platform=pc`,checked:raw.id==='gutao-second'?'2026-12-01':'2026-11-27',detailChecked:'2026-12-01',imageryDate:null};
  s.accuracy='高德卫星影像人工判读；影像日期未知，轮廓约有5–15米配准误差。高度、门窗、设施和树位含估算，非实测。'+s.appearance;
  s.boundary=raw.boundary.map(p=>schoolImagePoint(s,...p));s.contextBoundaries=raw.context.map(r=>r.map(p=>schoolImagePoint(s,...p)));s.protectedRings=[s.boundary,...s.contextBoundaries];s.contextBoundary=s.boundary;s.gate=schoolLocal(s,raw.gate);
  const m=Math.hypot(...schoolImagePoint(s,(s.viewport?.[0]??1280)/2+1,(s.viewport?.[1]??720)/2).map((v,i)=>v-s.origin[i]));s.metresPerPixel=m;s.rejected=[];

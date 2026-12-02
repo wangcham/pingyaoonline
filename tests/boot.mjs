@@ -40,6 +40,20 @@ assert.ok(infillRecords.filter(r=>r.rasterHeight===null).every(r=>r.floors<=2),'
 const firstRow=testRenderer.scene.getObjectByName('下西关街连续商铺').userData.heightRecords.filter(p=>p.id?.startsWith('west-shop-')&&p.x>=-1894);
 assert.ok(firstRow.length>60&&firstRow.every(p=>p.floors===1));
 assert.equal(ids.get('start').disabled,false);assert.equal(ids.get('start').textContent,'进入平遥online');
+const seasonInput=ids.get('season-select'),campusFoliage=[];
+testRenderer.scene.getObjectByName('山西省平遥中学').traverse(o=>{if(o.userData.seasonFoliage)campusFoliage.push(o);});
+assert.ok(campusFoliage.length>=3,'campus detailed leaves and simplified crowns are tagged');
+seasonInput.value='winter';seasonInput.dispatchEvent(new Event('change'));testRenderer.frame(performance.now()+32);
+assert.ok(campusFoliage.every(m=>!m.material.visible),'all campus crowns lose leaves in winter');
+seasonInput.value='autumn';seasonInput.dispatchEvent(new Event('change'));
+const autumnCamera=testRenderer.camera.position.clone();
+const {schoolToWorld:seasonSchoolToWorld}=await import('../dist/pingyao-school-data.js');
+const campusTree=seasonSchoolToWorld(151,547);testRenderer.camera.position.set(campusTree[0],2,campusTree[1]);testRenderer.frame(performance.now()+48);
+const autumnLeaves=testRenderer.scene.getObjectByName('绿化附近的秋季落叶');
+assert.ok(autumnLeaves.geometry.drawRange.count>0,'autumn leaves appear inside Pingyao Middle School');
+assert.ok(autumnLeaves.userData.sources.every(p=>Math.hypot(p.x-campusTree[0],p.z-campusTree[1])<48));
+seasonInput.value='summer';seasonInput.dispatchEvent(new Event('change'));testRenderer.camera.position.copy(autumnCamera);
+assert.ok(campusFoliage.every(m=>m.material.visible));assert.equal(autumnLeaves.visible,false);
 const bootCanvas=testRenderer.domElement;
 let pointerRequests=0;
 bootCanvas.requestPointerLock=()=>{pointerRequests++;doc.pointerLockElement=bootCanvas;doc.dispatchEvent(new Event('pointerlockchange'));};
@@ -101,9 +115,20 @@ assert.ok(morningDirection.x>0&&sceneSun.position.x<sceneSun.target.position.x,'
 assert.ok(sceneSun.position.y-sceneSun.target.position.y<noonHeight*.4,'evening sun casts longer shadows');
 assert.ok(sceneSun.color.r>sceneSun.color.b,'sunset light is warm');
 changeTime(1260);assert.equal(sceneTime.value,'1260');assert.equal(ids.get('scene-time-value').textContent,'21:00 · 夜晚');
+const roomWindows=[];
+testRenderer.scene.traverse(o=>{if(o.material?.userData?.windowBrightness!==undefined&&o.material.userData.windowBrightness<=1.08)roomWindows.push(o);});
+assert.ok(roomWindows.length>30,'window lights cover multiple city districts');
+const totalRooms=roomWindows.reduce((n,o)=>n+(o.count??1),0),litRooms=roomWindows.reduce((n,o)=>n+(o.material.emissiveIntensity>0?(o.count??1):0),0);
+assert.ok(litRooms/totalRooms>.72&&litRooms/totalRooms<.88,'most rooms are lit with a minority switched off');
+for(const name of ['普通沿街楼房窗灯','古城内部连续院落（布局示意）','南城连续街坊 · 柳根街至南外环','铁北至柳根花园 · 沿街补建铺房']){
+ let lit=0;testRenderer.scene.getObjectByName(name).traverse(o=>{if(o.material?.userData?.windowBrightness>0&&o.material.emissiveIntensity>0)lit++;});assert.ok(lit>0,name+' has lit windows');
+}
+console.log(`Night windows: ${litRooms}/${totalRooms} rooms lit (${(100*litRooms/totalRooms).toFixed(1)}%).`);
 changeTime(120);assert.equal(ids.get('scene-time-value').textContent,'02:00 · 凌晨');
+assert.ok(roomWindows.some(o=>o.material.emissiveIntensity>.7),'room lights stay on after midnight');
 changeTime(350);assert.equal(ids.get('scene-time-value').textContent,'05:50 · 晨光');
 changeTime(840);
+assert.ok(roomWindows.every(o=>o.material.emissiveIntensity===0),'all added window lights switch off in daylight');
 for(const id of ['gate','school-intro','street-intro','shuncheng-intro','school-open','landmark-open','street-open','night','city-plan-open','city-plan-dialog','sources','details'])assert.ok(!ids.has(id),id);
 function openStreetDirectory(){
  ids.get('minimap-streets').click();
@@ -144,6 +169,30 @@ assert.equal(ids.get('intro').hidden,true,'school search must enter the experien
 const {isPingyaoSchoolParcel}=await import('../dist/pingyao-school-data.js');
 assert.ok(isPingyaoSchoolParcel(testRenderer.camera.position.x,testRenderer.camera.position.z),'school search must reach the eastern campus');
 assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
+for(const [query,name] of [['实验中学','平遥实验中学 · 校门'],['古陶一中','古陶一中 · 校门'],['古陶二中','古陶二中 · 校门'],['职业中学','平遥县职业中学 · 校门'],['平遥二中','平遥二中'],['平遥三中','平遥三中 · 东南门']]){
+ openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
+ const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,query+' campus searchable');result.click();testRenderer.frame(performance.now()+950);
+ assert.equal(ids.get('intro').hidden,true,'school selection enters the experience');
+}
+assert.ok(testRenderer.scene.getObjectByName('古陶二中'),'Gutao No.2 is present in complete city');
+const {campusCommerceShops:bootCampusShops,campusCommerceInfill:bootCampusInfill}=await import('../dist/campus-commerce-data.js');
+const campusShopRoot=testRenderer.scene.getObjectByName('校园周边实名商铺');
+assert.equal(campusShopRoot.userData.shops.length,bootCampusShops.length);
+for(const name of ['喜味斋牛肉','甜屿烘焙','校前便利','熙品铺子便利店','南北小两口麻辣拌·麻辣烫(平遥二中店)','博泰维修复印(闫璧安居小区店)','晨光文具(平中旗舰店)','昶昊烘焙(平遥中学店)']){
+ openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
+ const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,name+' shop searchable');result.click();
+ const shop=bootCampusShops.find(p=>p.name===name);assert.ok(Math.hypot(testRenderer.camera.position.x-shop.x,testRenderer.camera.position.z-shop.z)<20,name+' visit reaches storefront');
+}
+const {collectBuildingRecords:bootCommerceInventory}=await import('../dist/building-heights.js');
+const {clearanceRect:bootCommerceRect,clearancePolygonsOverlap:bootCommerceOverlap}=await import('../dist/road-clearance.js');
+const oldCommerceRecords=bootCommerceInventory(testRenderer.scene).filter(p=>!p.id?.startsWith('campus-retail-'));
+for(const p of [...bootCampusShops,...bootCampusInfill].filter(p=>p.newBuilding))for(const b of oldCommerceRecords){
+ if(Math.hypot(b.x-p.x,b.z-p.z)>Math.max(b.w,b.d)+30)continue;
+ assert.ok(!bootCommerceOverlap(p.ring,b.ring??b.footprint??bootCommerceRect(b.x,b.z,b.w,b.d,b.angle??0)),p.name+' must not overlap existing '+b.name);
+}
+console.log(`Campus shop integration: ${bootCampusShops.length} names, all seven neighbourhoods searchable, existing buildings clear.`);
+
+
 const {schoolSites}=await import('../dist/school-sites-data.js');
 const {civicSiteSurveys}=await import('../dist/civic-sites-data.js');
 const {westNeighbourBlocks}=await import('../dist/west-neighbourhood-data.js');

@@ -1,3 +1,4 @@
+import {createCampusRefinement} from './campus-refinement.js';
 import {addSchoolCourt,schoolTexture,schoolSurfaceScale,schoolGroundMaterial,schoolBuildingStyle,createSchoolFacades} from './school-appearance.js';
 import {createModernSite} from './modern-site.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
@@ -9,7 +10,7 @@ import {addGutaoShopfronts} from './gutao-shopfronts.js';
 
 export function addSchoolSite(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:120,surfaceMaterialFactory:schoolGroundMaterial,surfaceScale:schoolSurfaceScale}),{box,glass,line,pad,sign}=s;
- const facades=createSchoolFacades(s,survey);
+ const facades=createSchoolFacades(s,survey),refinement=createCampusRefinement(s,survey);
  const image=p=>schoolLocal(survey,p),poly=r=>r.map(image),bounds=survey.protectedRings.map(r=>r.map(s.local)),solids=survey.buildings.map(b=>clearanceRect(b.u,b.v,b.w+2,b.d+2));
  const paths=survey.lanes.map(l=>({...l,points:poly(l.points)})),pathRings=paths.flatMap(l=>segments(l.points).map(e=>clearanceRect((e.start[0]+e.end[0])/2,(e.start[1]+e.end[1])/2,e.length,l.width,-Math.atan2(e.end[1]-e.start[1],e.end[0]-e.start[0]))));
  const plannedSports=survey.courts.map(([px,py,pw,pd])=>clearanceRect(...image([px,py]),pw*survey.metresPerPixel,pd*survey.metresPerPixel));
@@ -23,7 +24,7 @@ export function addSchoolSite(scene,survey){
  for(const [index,p] of survey.buildings.entries()){
   const style=schoolBuildingStyle(survey,p);
   const b=s.building({...p,color:style.color,trimColor:style.trim,roofColor:style.roof,storeyHeight:p.neighbour?3.05:3.6},{photoLevels:true,windows:false});
-  facades.building(b,p);
+  facades.building(b,p);refinement.building(b,p);
   if(p.type==='shed'){s.part('roof',p.neighbour?'#74766b':'#567a96',b.u,b.base+b.h+.65,b.v,b.w,1.3,b.d);continue;}
   // Deep stairwell, sill, lintel and rainwater downpipes on each long face.
   for(const side of [-1,1]){
@@ -62,7 +63,12 @@ export function addSchoolSite(scene,survey){
   if(survey.id==='gutao'&&p.name==='南教学主楼'){
    glass('#508c9d',b.u,b.base+b.h/2,b.v+b.d/2+.5,5.6,b.h-.8,.14);
    for(const dx of [-3,3])box('#e3d7c4',b.u+dx,b.base+b.h/2,b.v+b.d/2+.62,.3,b.h,.25);
-   sign('古陶一中',b.u,b.base+b.h-1.6,b.v+b.d/2+.72,5,1,0,'#508c9d','#f0dfb2');
+   for(let x=-2.4;x<=2.4;x+=.8)box('#8bb1b7',b.u+x,b.base+b.h/2,b.v+b.d/2+.61,.045,b.h-.9,.045);
+   for(let y=1;y<b.h-1;y+=1.2)box('#8bb1b7',b.u,b.base+y,b.v+b.d/2+.61,5.4,.045,.045);
+   for(const [i,char] of [...'乐学楼'].entries()){
+    const label=sign(char,b.u,b.base+b.h-5-i*1.65,b.v+b.d/2+.72,.9,1.2,0,'#508c9d','#f0dfb2'),canvas=label.material.map.image;
+    canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#508c9d';ctx.fillRect(0,0,256,256);ctx.fillStyle='#f0dfb2';ctx.font='bold 200px "PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(char,128,134);label.material.map.needsUpdate=true;
+   }
   }
   // Service equipment and varied rooftops remain attached to each authored mass.
   if(p.neighbour&&b.w>25){box('#a7b3b1',b.u+5,b.base+b.h+.8,b.v,2.6,.6,.7);box('#526c79',b.u+5,b.base+b.h+.4,b.v+1.3,2.8,.16,1.5);}
@@ -79,8 +85,8 @@ export function addSchoolSite(scene,survey){
    const fw=horizontal?w-23:w-17,fd=horizontal?d-17:d-23,q=clearanceRect(u,v,fw,fd);for(const e of segments([...q,q[0]]))line('#eee5cf',e.start,e.end,.1,.02,.37);line('#eee5cf',horizontal?[u,v-fd/2]:[u-fw/2,v],horizontal?[u,v+fd/2]:[u+fw/2,v],.1,.02,.37);const circle=Array.from({length:48},(_,i)=>[u+Math.cos(i*Math.PI/24)*7,v+Math.sin(i*Math.PI/24)*7]);for(const e of segments([...circle,circle[0]]))line('#eee5cf',e.start,e.end,.1,.02,.37);for(const side of [-1,1]){for(const dx of [-3,3])at(box,'#d7ddd3',u+(horizontal?side*fw/2:dx),1.6,v+(horizontal?dx:side*fd/2),.08,2.5,.08);at(box,'#d7ddd3',u+(horizontal?side*fw/2:0),2.85,v+(horizontal?0:side*fd/2),horizontal?.08:6.1,.08,horizontal?6.1:.08);}details.sports.push({kind:'track',ring:oval(0)});}
  }
  for(const [px,py,pw,pd] of survey.courts){const [u,v]=image([px,py]),w=pw*survey.metresPerPixel,d=pd*survey.metresPerPixel,r=clearanceRect(u,v,w,d);if(!safeRing(r,false))continue;addSchoolCourt(s,u,v,w,d);details.sports.push({kind:'court',ring:r});}
- const sports=details.sports.map(p=>p.ring),furniture=[];
- function free(u,v,w,d=w){const r=clearanceRect(u,v,w,d);return safeRing(r)&&!sports.some(s=>clearancePolygonsOverlap(s,r))&&!furniture.some(s=>clearancePolygonsOverlap(s,r));}
+ const sports=details.sports.map(p=>p.ring),furniture=[],gatePass=clearanceRect(...survey.gate,11,40,survey.facing);
+ function free(u,v,w,d=w){const r=clearanceRect(u,v,w,d);return safeRing(r)&&!clearancePolygonsOverlap(r,gatePass)&&!sports.some(s=>clearancePolygonsOverlap(s,r))&&!furniture.some(s=>clearancePolygonsOverlap(s,r));}
  function reserve(kind,u,v,w,d=w){const ring=clearanceRect(u,v,w,d);furniture.push(ring);details.furniture.push({kind,u,v,ring});}
  function lamp(u,v){if(!free(u,v,1.5))return;at(box,'#646b61',u,.24,v,.55,.35,.55);at(box,'#535e56',u,3.1,v,.14,6.2,.14);at(box,'#adb4a5',u,.62,v,.22,.48,.22);at(box,'#707b70',u+.4,6.2,v,1,.12,.15);at(glass,'#e3d4a5',u+.8,6.15,v,.55,.1,.3);at(box,'#675c4a',u,2.9,v,.6,1.4,.08);for(const yy of [2.35,3.45])at(box,'#bea989',u,yy,v+.05,.5,.035,.03);reserve('lamp',u,v,1.5);}
  for(const [i,p] of survey.trees.entries()){const [u,v]=image(p);if(!free(u,v,3))continue;pad(u,v,2.1,2.1,'#66764d',.31,'soil');for(const side of [-1,1]){at(box,'#b5ad97',u+side*1.1,.35,v,.16,.25,2.3);at(box,'#b5ad97',u,.35,v+side*1.1,2.3,.25,.16);}s.trees.tree({x:u,z:v,height:5.8+i%3*.6,crown:3.4,base:.3},i);details.trees.push([u,v]);reserve('tree',u,v,3);if(i%3===0)lamp(u+4,v);
@@ -111,12 +117,7 @@ export function addSchoolSite(scene,survey){
  }}
  // Gate posts and sign wall, with the entry centre left traversable.
  const [gu,gv]=survey.gate,a=survey.facing,c=Math.cos(a),sn=Math.sin(a),gatePart=(fn,col,du,y,dv,w,h,d)=>at(fn,col,gu+du*c+dv*sn,y,gv-du*sn+dv*c,w,h,d,a);
- for(const side of [-1,1])gatePart(box,'#9c9b8d',side*8,1.6,0,1.2,3.2,1.2);
- gatePart(box,'#96988d',-16,1.5,0,13,3,.6);
- if(survey.id==='experimental'){for(const side of [-1,1]){gatePart(box,'#dfd9cb',side*8,2.2,0,1.5,4.4,2);gatePart(glass,'#576e72',side*8,2.2,.0,1.1,3.4,2.04);}gatePart(box,'#b06a5b',0,4.6,0,17.5,.6,1.4);}
- const text=survey.id==='vocational'?survey.mapName:survey.name;
- sign(text,gu-16*c+.34*sn,s.ground(gu,gv)+1.8,gv+16*sn+.34*c,12,1,a,'#96988d','#f0eee0');
- for(let dx=5.5;dx<7;dx+=.25)gatePart(box,'#738078',dx,.95,0,.05,1.8,.12);
+ refinement.gate(gu,gv,a);
  // Small gate-side shelter and bicycle racks, only when the full footprint fits.
  const shelter=[gu-18*c-8*sn,gv+18*sn-8*c];
  if(free(...shelter,9,4)){
@@ -127,5 +128,6 @@ export function addSchoolSite(scene,survey){
  }
  details.gates.push({position:[gu,gv],clearWidth:11,facing:a});
  const groundDetails=addSchoolGroundDetails(s,survey,details,surfaces);
- s.root.userData.schoolDetails=details;const facadeController=facades.finish(),ground=surfaces.finish(),controller=s.finish(),dispose=controller.dispose;let released=false;const setNight=controller.setNight;controller.setNight=value=>{setNight(value);groundDetails.setNight(value);};controller.dispose=()=>{if(released)return;released=true;groundDetails.dispose();facadeController.dispose();ground.dispose();dispose();};controller.record=schoolSiteRecords.find(r=>r.id===survey.id);return controller;
+ const refined=refinement.finish();
+ s.root.userData.schoolDetails=details;const facadeController=facades.finish(),ground=surfaces.finish(),controller=s.finish(),dispose=controller.dispose;let released=false;const setNight=controller.setNight;controller.setNight=value=>{setNight(value);groundDetails.setNight(value);};controller.dispose=()=>{if(released)return;released=true;groundDetails.dispose();facadeController.dispose();ground.dispose();dispose();};const update=controller.update;controller.update=camera=>{update(camera);refined.update(camera);};controller.record=schoolSiteRecords.find(r=>r.id===survey.id);return controller;
 }

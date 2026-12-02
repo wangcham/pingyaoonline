@@ -1,0 +1,259 @@
+{
+  "checked": "2026-12-01",
+  "aroundUnique": 636,
+  "allUnique": 640,
+  "selected": 104,
+  "neutralBays": 156,
+  "reviewedFacades": 45,
+  "sources": [
+    {
+      "title": "高德地图：周边检索与公开商户照片",
+      "url": "https://www.amap.com/",
+      "use": "9 个校门/街段中心，400 米半径；每中心最多 4 页、每页 25 条。保留公开 POI ID、GCJ-02 坐标、地址和图片链接，去重后 636 条；不是热度排名或完整商户普查。"
+    },
+    {
+      "title": "Trip.com：景林江米油糕",
+      "url": "https://www.trip.com/restaurant/china/pingyao-county/detail/restaurant-78632570/",
+      "use": "旅游餐饮平台的平遥二中附近门店线索；项目原有精细门店保留。"
+    },
+    {
+      "title": "今日头条：来平遥吃什么，看这篇就够了",
+      "url": "https://www.toutiao.com/article/7446017027325608482/",
+      "use": "搜索摘要提到二中北门旁的景林江米油糕；仅作地方小吃线索，不复制文章或据此判断当前营业。"
+    },
+    {
+      "title": "Trip.com：昶昊烘焙（平遥中学店）",
+      "url": "https://www.trip.com/restaurant/china/pingyao-county/detail/restaurant-127651560/",
+      "use": "搜索摘要出现学府东街 7 号地址；本次高德关键词复核为学府东街 2 号教职工住宅小区门面，模型使用后者 POI，原网页正文未成功获取。"
+    },
+    {
+      "title": "BOSS直聘：三只虎食品销售店",
+      "url": "https://m.zhipin.com/companys/e226a78e53d30eeb03Vy39m1EFU~.html",
+      "use": "公开企业介绍含三中对面闫壁小区 11 号商铺；本次高德同名关键词未命中，因此不据旧登记地址新增店面。"
+    },
+    {
+      "title": "搜狐：平遥古城不得不去尝尝的九大特色面馆（2018）",
+      "url": "https://www.sohu.com/a/234860168_142447",
+      "use": "搜索摘要提供实验中学旁的一锅面历史线索；地图当前同品牌检索返回春蕾路 87/95 号，不能把旧康宁路分店当作已核实店面。"
+    },
+    {
+      "title": "小红书公开搜索",
+      "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%B9%B3%E9%81%A5%E4%B8%AD%E5%AD%A6&type=51",
+      "use": "页面提示登录后查看搜索结果；没有读取或声称读取登录后的笔记。另检索公开网页，未获得足以定位校园门面的笔记。"
+    }
+  ],
+  "bySchool": {
+    "experimental": 14,
+    "gutao": 10,
+    "gutao-second": 6,
+    "vocational": 20,
+    "second-school": 13,
+    "third-school": 11,
+    "pingyao": 30
+  },
+  "notes": [
+    "店名/地址是地图证据；门宽、楼高、室内陈列、雨棚以及共同点位的先后顺序均含估算。",
+    "各点位已统一从 GCJ-02 转换至项目坐标；新铺房及门前设施避让道路、既有楼房、校园和景林侧巷。",
+    "门头参考 45 家已实际查看的外观照片；菜品图、品牌标识图、不一致旧招牌未当作实测立面。",
+    "156 段相邻普通铺面只补连续街墙，不填写未经核实的商户名。",
+    "地图点位与公开照片不能证明实时营业或热度。"
+  ],
+  "deferred": [
+    {
+      "id": "B0H64YH25V",
+      "name": "天天向上古陶二中便利店",
+      "school": "gutao-second",
+      "schoolName": "古陶二中",
+      "address": "东泰矿机公司东南门旁",
+      "coordinate": [
+        112.204127,
+        37.214464
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0H64YH25V",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        1433.3443257670401,
+        -1099.953290054251
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0FFGG20WH",
+      "name": "文渊书店(春蕾路店)",
+      "school": "vocational",
+      "schoolName": "职业中学",
+      "address": "平遥现代工程技术学校西南门北190米",
+      "coordinate": [
+        112.180285,
+        37.179445
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFGG20WH",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -685.409492761187,
+        2800.8157309234616
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0FFIR2TOC",
+      "name": "启点广告",
+      "school": "vocational",
+      "schoolName": "职业中学",
+      "address": "春蕾南路职业中学西校门F4间",
+      "coordinate": [
+        112.180612,
+        37.178359
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFIR2TOC",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -656.3305605380724,
+        2921.567735614065
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0FFKV9HE6",
+      "name": "古城家宴",
+      "school": "vocational",
+      "schoolName": "职业中学",
+      "address": "平遥现代工程技术学校西南门北50米",
+      "coordinate": [
+        112.180578,
+        37.178465
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKV9HE6",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -659.3539853012961,
+        2909.7820682063507
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0JK6BXBEE",
+      "name": "博新图文快印(职教艺墅店)",
+      "school": "vocational",
+      "schoolName": "职业中学",
+      "address": "古陶镇平遥现代工程技术学校东门F9号门面",
+      "coordinate": [
+        112.180539,
+        37.178575
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0JK6BXBEE",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -662.8219118051211,
+        2897.552435351538
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0FFMD10YN",
+      "name": "晓泉吉他",
+      "school": "vocational",
+      "schoolName": "职业中学",
+      "address": "春蕾南路职业学校后校门",
+      "coordinate": [
+        112.180222,
+        37.179708
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFMD10YN",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -691.0124151221858,
+        2771.5694396936387
+      ],
+      "status": "unresolved-frontage",
+      "reason": "32–34 m 范围内缺少不占道路、校园或现有楼房的门面，保留资料待复核"
+    },
+    {
+      "id": "B0HBXRRQLJ",
+      "name": "鲜活香超市",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "address": "平遥二中北门旁",
+      "coordinate": [
+        112.167143,
+        37.203519
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0HBXRRQLJ",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -1853.8629696436544,
+        125.21946301658659
+      ],
+      "status": "existing-model"
+    },
+    {
+      "id": "B0I14H9XLO",
+      "name": "十凤牛肉丸子面(下西关街店)",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "address": "古陶镇人民政府南门旁",
+      "coordinate": [
+        112.167728,
+        37.203614
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0I14H9XLO",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -1801.8648348516379,
+        114.5308299007965
+      ],
+      "status": "existing-model"
+    },
+    {
+      "id": "B01620NCJK",
+      "name": "耿龙超市",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "address": "西关大街162号(古陶镇人民政府南门旁)",
+      "coordinate": [
+        112.168018,
+        37.203589
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B01620NCJK",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -1776.0871153397686,
+        117.25290209225847
+      ],
+      "status": "existing-model"
+    },
+    {
+      "id": "B0FFG65HFH",
+      "name": "晓亮书店(万人商厦西)",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "address": "下西关街与环建巷交叉口东200米",
+      "coordinate": [
+        112.168129,
+        37.203343
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFG65HFH",
+      "checked": "2026-12-01",
+      "poiPosition": [
+        -1766.2179937678707,
+        144.59894909242024
+      ],
+      "status": "existing-model"
+    }
+  ]
+}

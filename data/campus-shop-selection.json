@@ -1,0 +1,2916 @@
+[
+  {
+    "id": "B0LAHAHTEU",
+    "name": "喜味斋牛肉",
+    "address": "康宁路80号",
+    "location": "112.181775,37.191375",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "43",
+    "navi": {
+      "gridcode": "5512612421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/f4f1935e99aaccabd5355acfd7316a04"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6e0657adf7ac1c9a0000008269446959?type=pic"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0FFHYM0T0",
+    "name": "冠云平遥牛肉官方旗舰店(3号店)",
+    "address": "康宁路65号(平遥县实验初级中学校东北门北50米)",
+    "location": "112.181778,37.192169",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "44",
+    "navi": {
+      "entr_location": "112.181966,37.192195",
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/6773b5898cc1483161b242087aee20ba"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFHYM0T0/headerImg/890be2d416efcea574b355e029e33bcf_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c87058ae44b61e9a5ff255396317cb5c"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0JKTXC1I8",
+    "name": "得力文具(康宁路店)",
+    "address": "平遥县实验初级中学校东北门南60米",
+    "location": "112.181828,37.191274",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "54",
+    "navi": {
+      "gridcode": "5512612421"
+    },
+    "photos": null,
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0GKPZW4JA",
+    "name": "晨光文具(康宁路店)",
+    "address": "实验中学",
+    "location": "112.181857,37.191222",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "60",
+    "navi": {
+      "entr_location": "112.182099,37.191273",
+      "gridcode": "5512612421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/3f7dd81aef2ef7dc29666bec50c8e844"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2c59c285925b4ed2aa11c9bba03f76d8"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0JUAKIC7W",
+    "name": "宁化府专卖店0150(平遥古城南门店)",
+    "address": "康宁街实验中学门面校门北三号",
+    "location": "112.181673,37.192317",
+    "type": "购物服务;专卖店;土特产专卖店",
+    "typecode": "061214",
+    "distance": "62",
+    "navi": {
+      "entr_location": "112.181727,37.192489",
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/e50e0a39cdf86fce7e5ea89f50f7a101"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JUAKIC7W/comment/173146269012_1731462706691_97038267.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JUAKIC7W/comment/173146261481_1731462706690_28324374.jpg"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0GRCKCNLL",
+    "name": "华莱士·全鸡汉堡(平遥古城店)",
+    "address": "古陶镇康宁街53号华莱士",
+    "location": "112.181726,37.192916",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "128",
+    "navi": {
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c406ecbf863a7c93518b1bad6a34294e?operate=original"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/da99c39b63744cf93c63a62eeea59ec9"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c3adf3b876b4e9cb1d5d6611f937dafa"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0J32K5M8S",
+    "name": "平遥老铜锅(康宁路店)",
+    "address": "康宁路与昌源西街交叉口南80米",
+    "location": "112.181659,37.193022",
+    "type": "餐饮服务;中餐厅;火锅店",
+    "typecode": "050117",
+    "distance": "140",
+    "navi": {
+      "entr_location": "112.181836,37.193038",
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c41574246e74fc45072b6fa681682a9a"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/5d13eaa8f0c9cc671c0b713ff1bb5b8e"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0HU9C7LGO",
+    "name": "天天见面(格林东方酒店平遥古城游客中心店)",
+    "address": "康宁路与昌源西街交叉口西南80米",
+    "location": "112.181441,37.193104",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "152",
+    "navi": {
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0HU9C7LGO/comment/b1e15a680e3f15d44f3ae2e9ec46f31b_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0HU9C7LGO/comment/cf3da6e4f2f2e8baf84ac5b68ddb9af7_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/18c92bd3342e4f17a7ae7785f45c046a"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0GRT9FZGW",
+    "name": "温记老汤牛肉面",
+    "address": "游客中心停车场对面",
+    "location": "112.181543,37.193505",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "194",
+    "navi": {
+      "entr_location": "112.18156249148687,37.19331869653025",
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7b02c88c95c4ff7c324ce507880267c6"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/8c1b684b35a210c391d9035cfccf8793"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/da5f6fa7b536b6fc61557bb17b7ef833"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0FFF54RZD",
+    "name": "三八超市(康宁街店)",
+    "address": "康宁路与昌源西街交叉口西南50米",
+    "location": "112.181538,37.193584",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "203",
+    "navi": {
+      "navi_poiid": "J49F034034_7079",
+      "entr_location": "112.1814979979739,37.1937549582627",
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/aa0a1062f3cb283862946c1ed217d231"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/e965654e1d238cb8ef709090705844b2"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/4b95fab4fefe19dc0c39a6c8ffb3cf6f"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0G0ZGXJ97",
+    "name": "文亮碗秃",
+    "address": "龧光中街指导站门面",
+    "location": "112.183650,37.190279",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "232",
+    "navi": {
+      "gridcode": "5512612422"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0G0ZGXJ97/comment/content_media_external_images_media_12061_ss__1734437864199_05605233.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0G0ZGXJ97/comment/content_media_external_images_media_1223_1734437864197_80398644.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/7f8b3316addc0f0a0000003113450001?type=pic"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0G3F5L45I",
+    "name": "鑫麦烘焙工坊",
+    "address": "曙光中街与康宁路交叉口西20米",
+    "location": "112.182053,37.189627",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "239",
+    "navi": {
+      "entr_location": "112.182092,37.189722",
+      "gridcode": "5512612421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/13bd3c5dd3d3e9e122f5c6073c620558"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0KRYH0O1A",
+    "name": "大掌柜晋味过油肉",
+    "address": "康宁街瑜璟华府门面一层1号到2号",
+    "location": "112.182692,37.189408",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "273",
+    "navi": {
+      "gridcode": "5512612421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0KRYH0O1A/comment/content_media_external_file_1000017814_ss__1755950292585_80175434.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c6bc1243a0cbcac806c53b148430e9f5"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0KRYH0O1A/comment/content_media_external_file_1000017812_ss__1755950292585_35914596.jpg"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0FFK8IW08",
+    "name": "汾酒竹叶青(出口汾酒总经销)",
+    "address": "康宁路51号",
+    "location": "112.181773,37.192107",
+    "type": "购物服务;专卖店;烟酒专卖店",
+    "typecode": "061210",
+    "distance": "38",
+    "navi": {
+      "gridcode": "5512613401"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/248d9cedd9419147364340d1502d0f42"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/0f487ae21f121b8fd66caaec3bf46aac"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d2704eebd4f0c39e0a4bc46dafca1511"
+      }
+    ],
+    "school": "experimental",
+    "schoolName": "实验中学"
+  },
+  {
+    "id": "B0LK95AMUU",
+    "name": "甜屿烘焙",
+    "address": "兴平路与柳根西街交叉口南120米",
+    "location": "112.159920,37.190620",
+    "type": "餐饮服务;糕饼店;糕饼店",
+    "typecode": "050800",
+    "distance": "227",
+    "navi": {
+      "entr_location": "112.160176,37.190740",
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/82807a089381b59c10d6d300f2af273f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/90ef59edefd676de0000008319196167?type=pic"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0HRV1DPYQ",
+    "name": "隔壁老王剔尖馆(书林家园店)",
+    "address": "书林家园东门西北80米",
+    "location": "112.160162,37.190096",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "262",
+    "navi": {
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0HRV1DPYQ/comment/content_media_external_images_media_1000014403_ss__1731727385578_03514874.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a31742ed61e345342a73ad06f040cb17"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/918120aa9934a1add1a1b1ac5c79a072"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0ID4HOQ8U",
+    "name": "迪咯堡(书林家园店)",
+    "address": "兴平路2号商铺",
+    "location": "112.159140,37.191107",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "248",
+    "navi": {
+      "entr_location": "112.159491,37.19166",
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a5d6ad9f3ec945c7058258459126b281"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0ID4HOQ8U/headerImg/content_media_external_images_media_42393_1658984203643_a24d5ae2.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/e40995c193f0f2d8e613142093d60bc4"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0FFICI6NA",
+    "name": "冠云平遥牛肉官方旗舰店(书林家园店)",
+    "address": "柳根西街书林家园底商6-7号",
+    "location": "112.158742,37.191414",
+    "type": "购物服务;综合市场;农副产品市场",
+    "typecode": "060703",
+    "distance": "267",
+    "navi": {
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d7562c2ceef1a0c9dace0ed2e284d2a2"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/8535cd1755c54e62be47f147776a85c6"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6199cda9cde8e20f1e40557c649c8947"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0FFL1QFO9",
+    "name": "红明超市(书林家园店)",
+    "address": "古陶镇兴平路书林家园36号",
+    "location": "112.160349,37.190131",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "251",
+    "navi": {
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/4433c6868fb2b595ddbbed3f0d17f393"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c0ebebb6de70af0a62fb0cdfabaf2efa"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0JU37B8NJ",
+    "name": "今度烘焙(平遥光大小区店)",
+    "address": "光大住宅小区2号商铺",
+    "location": "112.158439,37.191996",
+    "type": "餐饮服务;糕饼店;糕饼店",
+    "typecode": "050800",
+    "distance": "282",
+    "navi": {
+      "entr_location": "112.158864,37.191672",
+      "gridcode": "5512613202"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JU37B8NJ/comment/176710317808_1767103180014_67786279.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/2db92cbf6fce43176477703cb5af9b7f"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JU37B8NJ/comment/content_media_external_file_100000540_1767103180011_88920576.jpg"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0L31RVNBK",
+    "name": "塔斯汀中国汉堡(平遥光大小区店)",
+    "address": "古陶镇光大住宅小区3号门面",
+    "location": "112.158419,37.191933",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "284",
+    "navi": {
+      "entr_location": "112.158474,37.191676",
+      "gridcode": "5512613202"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/3ef4176dbb60ed550000002240510947?type=pic"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/07f958cb8228f31cc1adfdf25d549c82"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/3144b76716e623310000003687584749?type=pic"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0MU3COY4M",
+    "name": "七秒眼镜",
+    "address": "书林家园门面七秒眼镜兴平路5号",
+    "location": "112.159513,37.191072",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "221",
+    "navi": {
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/e8516f380bc7841e920fae20fcc2b4a7"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0KDSLZEIK",
+    "name": "再见首尔·韩式炸鸡(书林家园店)",
+    "address": "书林家园",
+    "location": "112.159375,37.191475",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "212",
+    "navi": {
+      "entr_location": "112.15927436458946,37.19166596455123",
+      "gridcode": "5512612222"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/dc5cf2811af1fe1220c030e0e273adce"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0H1NXEMSE",
+    "name": "昌顺达超市(柳西花园店)",
+    "address": "古陶镇柳西花园",
+    "location": "112.159016,37.192796",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "241",
+    "navi": {
+      "entr_location": "112.158988,37.192906",
+      "gridcode": "5512613202"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a0d94b9b2fe7853f08a6c682a06da2af"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c576de3c9971df0f01cc83ae01f37934"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/73751dfcb6f5c21a73a572ff0b27ddd1"
+      }
+    ],
+    "school": "gutao",
+    "schoolName": "古陶一中"
+  },
+  {
+    "id": "B0H64YH25V",
+    "name": "天天向上古陶二中便利店",
+    "address": "东泰矿机公司东南门旁",
+    "location": "112.204127,37.214464",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "79",
+    "navi": {
+      "gridcode": "5512615620"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/ce1c7000cefa7878c17b8b3b1f3a1b89"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a4088137f395c3b5fca7b22d777e1287"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/764509d1535c4e3af2c7f65533f8adab"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0I3TG66PI",
+    "name": "学生之家(古陶二中店)",
+    "address": "育才街与学府街交叉口西20米",
+    "location": "112.204635,37.214463",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "120",
+    "navi": {
+      "entr_location": "112.20466314155567,37.21438863397336",
+      "gridcode": "5512615621"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/ef775444e34bcdbd8ec64bf1e37b7a6e"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/737c23f1af861bc511a5f74cebfb445c"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0FFL5FL72",
+    "name": "校前便利",
+    "address": "育才路",
+    "location": "112.205243,37.214445",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "172",
+    "navi": {
+      "gridcode": "5512615621"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7ddfcf1ef85a2264f86bfc6ae3cd2f2a"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/bb88ed7444904acba09aeb6902e794ba"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/dddb83698d41652c1661e6d485dac086"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0L0OBHEYD",
+    "name": "独一味馒头坊",
+    "address": "育才街与学府街交叉口东80米",
+    "location": "112.205775,37.214425",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "218",
+    "navi": {
+      "entr_location": "112.205687,37.214640",
+      "gridcode": "5512615621"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/abb57966e800cb04823f1f6d9970a5d9"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0MG1AS1CY",
+    "name": "郑师傅铜锅涮羊肉",
+    "address": "城东街道东外环路清华苑北古建南楼3号和4号商铺",
+    "location": "112.202259,37.211661",
+    "type": "餐饮服务;中餐厅;火锅店",
+    "typecode": "050117",
+    "distance": "290",
+    "navi": {
+      "entr_location": "112.201864,37.211610",
+      "gridcode": "5512615610"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6bde9696567f4ba2b30e059e64e6189a"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/f52e2356bb295a913189972704fb5caa"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0JA6LHPYD",
+    "name": "陶优陶特惠友折扣二部东城店",
+    "address": "东外环清华苑往北100米",
+    "location": "112.202419,37.211553",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "297",
+    "navi": {
+      "entr_location": "112.201881,37.211465",
+      "gridcode": "5512615610"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/30386a570818103e8d597f99074aab1f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/5cd05bd5590f90ed5ae47d1632b6b73f"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c25fe4bb6a7259e0ebd62f4878267b1f"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0MAUDS2ZX",
+    "name": "华风荟昌禾林",
+    "address": "育才街古陶二中东100米华风荟昌禾林",
+    "location": "112.205503,37.214437",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "194",
+    "navi": {
+      "entr_location": "112.20544572717432,37.214577664464684",
+      "gridcode": "5512615621"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/80fd2a9edb66c447425ec39ca91ae553"
+      }
+    ],
+    "school": "gutao-second",
+    "schoolName": "古陶二中"
+  },
+  {
+    "id": "B0JD4LLW9U",
+    "name": "酥先生烤鱼饭-粗粮渔粉(职中店)",
+    "address": "春蕾路120号",
+    "location": "112.181034,37.181459",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "67",
+    "navi": {
+      "entr_location": "112.181041,37.181424",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6a570e856d323329bbe71637b7afd83f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/d5a6ceb3542194b88a93ef1b62c5040e"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/60a8fe19bba7c5dfb6295d7d586b6639"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0MGT18PFB",
+    "name": "王宁麻辣烫(职中店)",
+    "address": "古陶镇春蕾苑门面118号",
+    "location": "112.180835,37.181496",
+    "type": "餐饮服务;中餐厅;特色/地方风味餐厅",
+    "typecode": "050118",
+    "distance": "79",
+    "navi": {
+      "entr_location": "112.180861,37.181395",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/f8174f1f89cda3f28034275887cdd71b"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFHXN5TV",
+    "name": "文昌苑文具",
+    "address": "艺苑东街与春蕾路交叉口东120米",
+    "location": "112.180949,37.181567",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "81",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/d083c28b768ce71bc55f282f9ecee2ad"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFH6GBNZ",
+    "name": "一三五超市美术用品",
+    "address": "艺苑街120号",
+    "location": "112.180921,37.181565",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "82",
+    "navi": {
+      "navi_poiid": "J49F034034_31925",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/fd49c7041ae81b0ebbad859388e87e10"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/b2a8fe3386a5a0da68a3858257465934"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c99317bde174296a8707cf62a5986742"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0JDPZTMGO",
+    "name": "张亮麻辣烫(晋中平遥职中店)",
+    "address": "艺苑街春蕾苑小区门面121号",
+    "location": "112.181099,37.181631",
+    "type": "餐饮服务;中餐厅;火锅店",
+    "typecode": "050117",
+    "distance": "84",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://img.alicdn.com/imgextra/i2/O1CN013Da1GK1Ex2GzcHFBd_!!6000000000417-49-tps-750-750.webp"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/49c6fd96866f4342001126e2e6f098fc"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JDPZTMGO/comment/%5B2026-01-21-09-05-36%5D2F713448-9A86-42DF-83C4-2D325F5C7E3_1768957537711_04566181.jpg"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0K3JLEDLH",
+    "name": "凯凯碗托",
+    "address": "春蕾路120号",
+    "location": "112.181250,37.181677",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "87",
+    "navi": {
+      "entr_location": "112.181302,37.181466",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/1a20015cc54f3ec3e5763a3f50036ca0"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0GKPHXSBJ",
+    "name": "熙品铺子便利店",
+    "address": "艺苑街与春蕾路交叉口东侧(春蕾苑小区南侧)",
+    "location": "112.180715,37.181531",
+    "type": "购物服务;专卖店;专营店",
+    "typecode": "061200",
+    "distance": "88",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/ae2cc696bfa79cb2e3fb4e596e2a553a"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/f0d543e280bde30c99d66e53d289d784"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/7d2972c030e6d9fbae37c51d1b3da769"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFFTRRKO",
+    "name": "墨瑞建文画材",
+    "address": "现代工程技术学校对面",
+    "location": "112.180585,37.181529",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "96",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/9ae115241f06f6a72686c4e7077f49e3"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/72efbccc28e18442d1e80987988e41fa"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0H3X93IPN",
+    "name": "蜜雪冰城(职业中学店)",
+    "address": "艺苑街春蕾苑小区118号门面",
+    "location": "112.180450,37.181549",
+    "type": "餐饮服务;冷饮店;冷饮店",
+    "typecode": "050700",
+    "distance": "106",
+    "navi": {
+      "entr_location": "112.180612,37.181354",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2ae1aa25fd9869b2c22a20befa0e2809"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/query_pic?id=st2c745913-adf3-4bec-a8ae-2ecccab199fe&user=search&operate=original"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0H3X93IPN/comment/content_media_external_images_media_1309969_1659512592477_38e9dff8.jpg"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0L6PAC4FZ",
+    "name": "醉千代炸鸡腿",
+    "address": "职业技术学院斜对面",
+    "location": "112.180191,37.181403",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "114",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a60798a156bac0b326d3fd355e6e23f7"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/56cd97231bd31d82266a2509b73f604b"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/97914187ac0cd2047651e53b0fa02d64"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0K6BKBDJ5",
+    "name": "她他艺术烘焙",
+    "address": "古陶镇职业中学对面门面113号熙品铺子旁",
+    "location": "112.180063,37.181380",
+    "type": "餐饮服务;糕饼店;糕饼店",
+    "typecode": "050800",
+    "distance": "123",
+    "navi": {
+      "entr_location": "112.180086,37.181270",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/664d3c7b19f156b6a9c2d1e876916970"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0MRFUTFU5",
+    "name": "塔斯汀中国汉堡(晋中平遥春蕾路店)",
+    "address": "古陶镇春蕾路112号门面",
+    "location": "112.179995,37.181371",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "128",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a64867a4cc7f36eb045da754fd422f0b"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0K6RSFP9X",
+    "name": "赵一鸣零食(山西晋中平遥春蕾路店)",
+    "address": "春蕾路120号",
+    "location": "112.179861,37.181389",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "140",
+    "navi": {
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/ab314b745ff117175c20b1a096b90667"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0K6RSFP9X/comment/4BE43E88_1C94_48F6_9EBA_774B1032F7BE_L0_001_1500_200_1767092283909_13513649.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0K6RSFP9X/comment/3B4CB623_5780_4531_8A1E_82861B95FC79_L0_001_1500_200_1767092283871_96148471.jpg"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFGG20WH",
+    "name": "文渊书店(春蕾路店)",
+    "address": "平遥现代工程技术学校西南门北190米",
+    "location": "112.180285,37.179445",
+    "type": "购物服务;专卖店;书店",
+    "typecode": "061205",
+    "distance": "185",
+    "navi": {
+      "navi_poiid": "J49F034034_7741",
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c33cc35f5bd6b9af1f4e835952b11bda"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/616ada12b4bedd2cec9a1eeba1e9e19a"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0G0X51DK9",
+    "name": "锅圈食汇火锅烧烤食材超市(春蕾路店)",
+    "address": "春蕾路118号",
+    "location": "112.179623,37.181907",
+    "type": "购物服务;综合市场;农副产品市场",
+    "typecode": "060703",
+    "distance": "187",
+    "navi": {
+      "entr_location": "112.179423,37.181973",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0G0X51DK9/comment/content_media_external_images_media_1307763_1657898596198_e3106d75.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0G0X51DK9/comment/1657898388045_temp_1657898391238_b8ad1388.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0G0X51DK9/comment/1657898460509_temp_1657898462834_d6376318.jpg"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFFTQVKC",
+    "name": "天天向上文具店(春蕾路店)",
+    "address": "康宁苑小区东北门南120米",
+    "location": "112.179286,37.181570",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "195",
+    "navi": {
+      "navi_poiid": "J49F034034_7760",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/01508f6e8b07b2c439f08da4734fc986"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c2396ac99bc72c246b0d5d9cafc781cf"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/069913d48eaea7dc1dba53a9b117a048"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFIZWKEL",
+    "name": "冠军早点快餐",
+    "address": "康宁苑春蕾路116号(A区门面)",
+    "location": "112.179307,37.181446",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "188",
+    "navi": {
+      "entr_location": "112.179555,37.181429",
+      "gridcode": "5512611421"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFIZWKEL/comment/content_media_external_file_255976_ss__1765426601146_94095021.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/8f06c5345710a7ef44f8db7cb0b763de"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/27a59b20d21f19db0000003040226108?type=pic"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFIR2TOC",
+    "name": "启点广告",
+    "address": "春蕾南路职业中学西校门F4间",
+    "location": "112.180612,37.178359",
+    "type": "生活服务;生活服务场所;生活服务场所",
+    "typecode": "070000",
+    "distance": "20",
+    "navi": {
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a69244886d682dc7c6946fc2caba231d"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/b6510783e536c68dc1204792a9500ea5"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d7b446a5bb22c12e6789613669fa75f9"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFKV9HE6",
+    "name": "古城家宴",
+    "address": "平遥现代工程技术学校西南门北50米",
+    "location": "112.180578,37.178465",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "30",
+    "navi": {
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/25f90c5980b0ee4cf263a44072926a10_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/86C3B375_EF2B_4042_AC6C_EC2B5FBF1A43_L0_001_2000_150_1758191273434_66373347.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/c636ed5c6817ae1abaf3538bbcfa5d07_2048_2048_80.jpg"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0KD4UWV1R",
+    "name": "半亩方塘粗茶淡饭",
+    "address": "春雷南路职中西门旁",
+    "location": "112.180176,37.178433",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "38",
+    "navi": {
+      "entr_location": "112.1801463763007,37.178568599632946",
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2e65f664cd1e6a46842e9c0b68a9b486"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0JK6BXBEE",
+    "name": "博新图文快印(职教艺墅店)",
+    "address": "古陶镇平遥现代工程技术学校东门F9号门面",
+    "location": "112.180539,37.178575",
+    "type": "生活服务;摄影冲印店;摄影冲印",
+    "typecode": "071300",
+    "distance": "41",
+    "navi": {
+      "entr_location": "112.180252,37.178529",
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a4317f872068af8e25c8c10b7c96c84f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/bf4a42367bfdfebf73337090707a6b4f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a6882bef6686266a92475b9d8de35f1c"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B01620NCJG",
+    "name": "佳美批零超市(职教艺墅店)",
+    "address": "职教艺墅东南门旁",
+    "location": "112.180029,37.178273",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "42",
+    "navi": {
+      "navi_poiid": "J49F034034_7699",
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/05320f01dd4a6ddb2d8b33cf80481520"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/ec8e6bf1da3363e910d9f27529cbe1c8"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B01620NCOH",
+    "name": "红亮超市(春蕾路店)",
+    "address": "职教艺墅东南门旁",
+    "location": "112.180048,37.178528",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "54",
+    "navi": {
+      "navi_poiid": "J49F034034_15615",
+      "entr_location": "112.180246,37.178478",
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/9a956c73bbe5a56484e8075d61c3e2db"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/f02814e0fe961cc5c57b05aee8b99873"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFK2KA3L",
+    "name": "四十里铺羊肉面(职教艺墅店)",
+    "address": "春蕾路168号附近",
+    "location": "112.179826,37.179436",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "150",
+    "navi": {
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/477b8176bef9b1387fbab34e3f4fd3ef"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/9f593196e732cd1779ad6518b62588b2"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/3cfdb552b98da251369fb1ad69fea333"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0FFMD10YN",
+    "name": "晓泉吉他",
+    "address": "春蕾南路职业学校后校门",
+    "location": "112.180222,37.179708",
+    "type": "购物服务;专卖店;专营店",
+    "typecode": "061200",
+    "distance": "169",
+    "navi": {
+      "gridcode": "5512611411"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/82dc6066cc7fbf9bcdd17b55399a54a2"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2592ada20e613dafc55348adcec034a4"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d862817172382969499dc5f81fb070b0"
+      }
+    ],
+    "school": "vocational",
+    "schoolName": "职业中学"
+  },
+  {
+    "id": "B0MAFLU24X",
+    "name": "南北小两口麻辣拌·麻辣烫(平遥二中店)",
+    "address": "古陶镇下西关街二中正对面",
+    "location": "112.167065,37.203490",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "11",
+    "navi": {
+      "entr_location": "112.16707645223966,37.20339509682218",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/63904dacb36f09aa532aea9c967095fd"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/d5071be195bf91730000002291108777"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0MDBOI1YY",
+    "name": "亮哥里脊肉饼",
+    "address": "下西关街与环建巷交叉口东100米",
+    "location": "112.167125,37.203475",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "11",
+    "navi": {
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/488de9410d75dc7d533ffa50679f833c"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0HBXRRQLJ",
+    "name": "鲜活香超市",
+    "address": "平遥二中北门旁",
+    "location": "112.167143,37.203519",
+    "type": "购物服务;超级市场;超市",
+    "typecode": "060400",
+    "distance": "16",
+    "navi": {
+      "entr_location": "112.16715720575378,37.20340127890938",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7a9c5365d61a469db082e2b05004eff7"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/0e57fcfabe6743b6a148a9c3e46156e0"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2648301a6499cc42c4af70cd7b5635da"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFLLE6M2",
+    "name": "天津包子铺(平遥二中店)",
+    "address": "古陶镇下西关街聚源市场5号",
+    "location": "112.166946,37.203538",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "18",
+    "navi": {
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7aade236e2dd5ed951ffdaf99ee08eeb"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFLLE6M2/comment/28b164240334b314ea25741efbd2daf6_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/de7ae872c1fca377944944394c6b355d"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0KUFL552L",
+    "name": "李侠鸡蛋灌饼(麻辣拌二中店)",
+    "address": "古陶镇下西门小吃城",
+    "location": "112.166999,37.203599",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "23",
+    "navi": {
+      "entr_location": "112.167100,37.203398",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0KUFL552L/comment/2026-02-23-19-57-29%2BBE27760A-7356-41C8-BAA1-B8B1864AD3F_1771847857690_41372663.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/b34c9ac0def9aa21be7c66c44cf93e06"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0KDG1YXX6",
+    "name": "强强麻辣拌·麻辣烫",
+    "address": "平遥二中北门西北50米",
+    "location": "112.166885,37.203581",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "25",
+    "navi": {
+      "entr_location": "112.166908,37.203384",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/1038f13fbb6a3f243266ff95da48b593"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0KUGUU0Q1",
+    "name": "尚品文创",
+    "address": "平遥二中对面尚品文创",
+    "location": "112.167053,37.203706",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "35",
+    "navi": {
+      "entr_location": "112.167231,37.203499",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/bbdc7aa48861aa96a1d95b2bae235853"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/5e0b082e9aeaaf9c783afe71ba98c6cd"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/2c32fe284c08ecb22f2e1beb1c0458cd"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFGBUFKJ",
+    "name": "晨光文具(平遥二中店)",
+    "address": "平遥二中北门东50米",
+    "location": "112.167523,37.203336",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "42",
+    "navi": {
+      "navi_poiid": "J49F034034_6132",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/1407c8805fb42838e9a0062e8cb3b592"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/cfede4425ad51fa7038e026f3e489d05"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/0780280a40c6926dc6adde402f20ffa3"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFFRK5XX",
+    "name": "新光钟表眼镜(下西关街店)",
+    "address": "平遥二中北门东50米",
+    "location": "112.167563,37.203235",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "48",
+    "navi": {
+      "navi_poiid": "J49F034034_6156",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c76f912033483ecc071165f2966ab469"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/f9a6a95c8c6af4c26d8ba9d6b58ce917"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/859932e8e583150fc7873c1925f0993e"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFH6U4Y3",
+    "name": "鑫君晨光文具(平遥二中店)",
+    "address": "平遥二中北门东60米",
+    "location": "112.167618,37.203240",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "52",
+    "navi": {
+      "navi_poiid": "J49F034034_6157",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/2cc219c7e8ab05ab35c0e1eee3e5d444"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/75987c5187176420b4864dab9064f0b7"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B016200PO7",
+    "name": "忠义眼镜店",
+    "address": "平遥二中北门东60米",
+    "location": "112.167646,37.203242",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "55",
+    "navi": {
+      "navi_poiid": "J49F034034_624",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/e6eec41b9e20369393b62e6843b99311"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/cd5191e36d8a983943ddc8b160b24b2b"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/1ca15dbcf057e122631bfb0bab436995"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFFXSYF9",
+    "name": "聚源餐馆(下西关街店)",
+    "address": "平遥二中对面西关大街101号聚源市场",
+    "location": "112.166620,37.203809",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "60",
+    "navi": {
+      "gridcode": "5512614310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFFXSYF9/comment/content_media_external_file_1000017836_ss__1771653927370_36329689.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/1e944650f10108c581a6e6cab021ebde"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFFXSYF9/comment/0b69ea086d97888af17ef2e186b3d622_2048_2048_80.jpg"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0I14H9XLO",
+    "name": "十凤牛肉丸子面(下西关街店)",
+    "address": "古陶镇人民政府南门旁",
+    "location": "112.167728,37.203614",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "64",
+    "navi": {
+      "entr_location": "112.167752,37.203446",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6931c5abd091e62df46cbf2ca8094815"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c221a1fdae8e620a873801cf54935f5c"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a6281f2d883912efc738a135964fd3be"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0JU6S0JU5",
+    "name": "蜜城之恋(古城店)",
+    "address": "古陶镇西关大街平遥二中门面东8号",
+    "location": "112.167851,37.203399",
+    "type": "餐饮服务;冷饮店;冷饮店",
+    "typecode": "050700",
+    "distance": "70",
+    "navi": {
+      "entr_location": "112.168069,37.203521",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/9fc66bdd3b440444a2115f277c73dc91"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFL7DYXY",
+    "name": "超级拌麻辣二中店",
+    "address": "古陶镇人民政府南门西南50米",
+    "location": "112.167816,37.203282",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "68",
+    "navi": {
+      "entr_location": "112.167768,37.203450",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/8b353f5abc204e745f30057feea909e4"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/7ed20b2730ea025134414e94cdd1a280"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/6ee4e4a8651a3097b9138e60028053f2"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B01620NCJK",
+    "name": "耿龙超市",
+    "address": "西关大街162号(古陶镇人民政府南门旁)",
+    "location": "112.168018,37.203589",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "88",
+    "navi": {
+      "navi_poiid": "J49F034034_6128",
+      "entr_location": "112.1680327197503,37.20346961466158",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/431e72a144039528f0cd78470b2cfe24"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/967ce2f9f8453df49e01c0263e634da5"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/bc7a96f2fb6cec4660bd592bcd0fe057"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFG65HFH",
+    "name": "晓亮书店(万人商厦西)",
+    "address": "下西关街与环建巷交叉口东200米",
+    "location": "112.168129,37.203343",
+    "type": "购物服务;专卖店;书店",
+    "typecode": "061205",
+    "distance": "95",
+    "navi": {
+      "navi_poiid": "J49F034034_6148",
+      "gridcode": "5512614311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/9e47a9bfc433232b8fb09e1dfe1d201b"
+      }
+    ],
+    "school": "second-school",
+    "schoolName": "平遥二中"
+  },
+  {
+    "id": "B0FFH5S2V3",
+    "name": "二平碗秃总店",
+    "address": "曙光西街",
+    "location": "112.165866,37.187456",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "85",
+    "navi": {
+      "navi_poiid": "J49F034034_51227;28442",
+      "entr_location": "112.166139,37.187696",
+      "gridcode": "5512612310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFH5S2V3/comment/14CAFCC6_A1F4_48A6_BDE9_1EBF557E661A_L0_001_1996_199_1763449789677_49411302.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a7b25ce6be6e245c029221e2dac87df7"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/f14d3a458603553be6757ea4c458f687"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0FFLFAQ7K",
+    "name": "兄弟羊杂割(闫璧安居小区店)",
+    "address": "曙光西路闫壁村门面(平遥三中对面)",
+    "location": "112.166280,37.187535",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "87",
+    "navi": {
+      "entr_location": "112.166368,37.187611",
+      "gridcode": "5512612310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/cf74ceb5bb9a4841e08e826b9b8d9734"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/fb04041cf136bb7c5beaf25f935e36a8"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a43c6a5242d10b80a6ecbd86748459b0"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0I2X5ZK72",
+    "name": "荷和果蔬花馍(闫璧安居小区店)",
+    "address": "曙光西街与永安南路交叉口西南120米",
+    "location": "112.166322,37.187487",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "94",
+    "navi": {
+      "entr_location": "112.166283,37.187601",
+      "gridcode": "5512612310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c066308614d9bbf99e369027e5c2c2ae"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d7eb3c99ff6c13902e34534523ed7e6e"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0FFFY4V20",
+    "name": "博泰维修复印(闫璧安居小区店)",
+    "address": "平遥三中正对面",
+    "location": "112.166675,37.187575",
+    "type": "生活服务;生活服务场所;生活服务场所",
+    "typecode": "070000",
+    "distance": "106",
+    "navi": {
+      "navi_poiid": "J49F034034_28596",
+      "entr_location": "112.166832,37.187661",
+      "gridcode": "5512612310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/9b440348e7d50ed54b5abe7e37cfd73c"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/5428bcd92ebbafcf321b797f9fc5a307"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0FFFY4VGL",
+    "name": "三宝碗秃(闫璧安居小区店)",
+    "address": "曙光西路闫壁安居小区门面(三中对面)",
+    "location": "112.166775,37.187592",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "111",
+    "navi": {
+      "navi_poiid": "J49F034034_29272",
+      "entr_location": "112.166913,37.187675",
+      "gridcode": "5512612311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/2ceeaee2898414b472b3b1d0b4bef31f"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/d2aef9fb5283524f6ce2da0452bea591"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/54802835c6cb6767a079c99d460a78df"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0KRAZ4HB1",
+    "name": "小小便利店(曙光西街店)",
+    "address": "闫壁村小区门面11号商铺",
+    "location": "112.166653,37.187614",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "101",
+    "navi": {
+      "gridcode": "5512612310"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/1193f47db746c8ccd7160ba120c784cb"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0FFFY0XLK",
+    "name": "永香斋饭庄(闫璧安居小区店)",
+    "address": "闫璧安居小区东门北100米",
+    "location": "112.167250,37.187361",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "160",
+    "navi": {
+      "navi_poiid": "J49F034034_14169",
+      "entr_location": "112.167321,37.187409",
+      "gridcode": "5512612311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/8535167402330d7e0000003095728001?type=pic"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/420794d4976eb0209d60de6a8b8895dd"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/11fd05e516b2bc520000003095728002?type=pic"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0KRHAT63L",
+    "name": "赵一鸣零食(山西晋中平遥曙光街店)",
+    "address": "曙光西街131号曙光小区",
+    "location": "112.167783,37.188534",
+    "type": "购物服务;购物相关场所;购物相关场所",
+    "typecode": "060000",
+    "distance": "179",
+    "navi": {
+      "entr_location": "112.167460,37.188533",
+      "gridcode": "5512612311"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/908b4a2e7f114b1b9d089efa66bf188a"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/98ed03e6e026018b0000003054070212?type=pic"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/dc41d05326365294c4577ed68b34a403"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0J095WLHO",
+    "name": "雷记羊杂烧烤(曙光小区店)",
+    "address": "曙光西街131号曙光小区",
+    "location": "112.167635,37.188985",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "183",
+    "navi": {
+      "entr_location": "112.16738764554322,37.18895345241672",
+      "gridcode": "5512612321"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0J095WLHO/comment/47f10c0a891a0e07c008e83133b3bfa0_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0J095WLHO/comment/14e25a86f2d7bc81331739e69d5af7e7_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0J095WLHO/comment/039fb96b2ba8f38a82d57da4f4e1664d_2048_2048_80.jpg"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0J6DHENFX",
+    "name": "增增碗秃(曙光小区店)",
+    "address": "永安南路曙光小区西门南侧门面14号",
+    "location": "112.167624,37.189004",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "183",
+    "navi": {
+      "entr_location": "112.1673836477762,37.18897334549682",
+      "gridcode": "5512612321"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/cb61e36c06ad19770000008265888450?type=pic"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/ca0448821fc3dc80e7c16542c3a83ed9"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/0549bb07e0558a3cc753c8a888d78a30"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0JATMOGY5",
+    "name": "喜阅眼镜(金众寓苑店)",
+    "address": "永安南路金众寓苑17号喜阅眼镜",
+    "location": "112.166970,37.189346",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "162",
+    "navi": {
+      "gridcode": "5512612321"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JATMOGY5/comment/2025-06-22-15-11-44%2B6214EE4A-BF08-44B3-AFB6-A11CFDA02D8_1750576309771_21811975.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JATMOGY5/comment/IMG_20250618_110458_tem_1750215917024_51236268.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JATMOGY5/comment/IMG_20250620_100204_tem_1750384946278_76308046.jpg"
+      }
+    ],
+    "school": "third-school",
+    "schoolName": "平遥三中"
+  },
+  {
+    "id": "B0J1UZ6VSD",
+    "name": "拾粹硬折扣超市(平遥一中店)",
+    "address": "平遥中学往东50米",
+    "location": "112.210383,37.203563",
+    "type": "购物服务;超级市场;超市",
+    "typecode": "060400",
+    "distance": "104",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7b38edb803b0a4bbbb6614a9411794dd"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0J1UZ6VSD/comment/375c6e04-7317-46d2-87e8-a956f428279e.png"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFHHB9O6",
+    "name": "爱尚小屋休闲餐厅(平南路店)",
+    "address": "西郭村平南路康宁西街4号(平遥一中对面)",
+    "location": "112.209287,37.203372",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "104",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFHHB9O6/comment/536549c30be590f3e1d4b0fb9491aa40_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFHHB9O6/comment/fc01ed7870972c70857e404cc15470ad_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0FFHHB9O6/headerImg/a19d62f88ebab896381b008c74535189_2048_2048_80.jpg"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFFYZYDF",
+    "name": "晨光文具(平中旗舰店)",
+    "address": "平遥中学南2门东120米",
+    "location": "112.209301,37.203352",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "106",
+    "navi": {
+      "navi_poiid": "J49F034034_6369",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7298417f52b19618b004e73950ec26f8"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFKOIDKU",
+    "name": "南北风味小吃",
+    "address": "平遥中学南2门东120米",
+    "location": "112.209309,37.203335",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "107",
+    "navi": {
+      "entr_location": "112.209579,37.203433",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/513cb0674ec39c0b9aaa4349196fb72d"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/ce8e4131e19de8514111fc547c3f8779"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7faa0ff3ff81fc9fb8f545a29d88d8a6"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0J0XDGR3U",
+    "name": "欧阳配镜视光中心",
+    "address": "平遥中学南2门东170米",
+    "location": "112.209811,37.203308",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "108",
+    "navi": {
+      "entr_location": "112.20980372920351,37.20344263097913",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/9ad045f49afcee093f6e3c9b50be2b7f"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFFYZYJ5",
+    "name": "佳视眼镜(平南路店)",
+    "address": "岳壁乡西郭村平遥中学对面",
+    "location": "112.209709,37.203241",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "115",
+    "navi": {
+      "navi_poiid": "J49F034034_6374",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7c36e38b0c8dc5fd30cbe9c3e111eb0d"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFFYZYHU",
+    "name": "星一文具店",
+    "address": "古陶镇平遥一中对面",
+    "location": "112.209962,37.203268",
+    "type": "购物服务;文化用品店;文化用品店",
+    "typecode": "060800",
+    "distance": "116",
+    "navi": {
+      "navi_poiid": "J49F034034_6373",
+      "entr_location": "112.2099522941105,37.20344772099736",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/a05b59094dd398b10000002855614345"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/2db79487081116e4cd62ab9180144525"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/912fb771f435741d24337977b726a1b5"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B01620NBO5",
+    "name": "五育书店(平遥县红十字博爱医院东)",
+    "address": "平遥中学对面",
+    "location": "112.209791,37.203236",
+    "type": "购物服务;专卖店;书店",
+    "typecode": "061205",
+    "distance": "116",
+    "navi": {
+      "navi_poiid": "J49F034034_6372",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7efe80ea19992099bd421658f2373268"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/81a99cfc85d7dae00ba6d31d30d3d801"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0J0XDF3II",
+    "name": "重庆小吃(西郭村店)",
+    "address": "西郭村平南路正南街3号",
+    "location": "112.209322,37.203248",
+    "type": "餐饮服务;快餐厅;快餐厅",
+    "typecode": "050300",
+    "distance": "117",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/671579c5cc8ec24cf401251bc136814e"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/cbe0f2d524fe7da8fda68b0af025ebaa"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFFYZYAB",
+    "name": "文飞眼镜(平遥县红十字博爱医院东)",
+    "address": "平遥中学南2门东110米",
+    "location": "112.209218,37.203246",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "119",
+    "navi": {
+      "navi_poiid": "J49F034034_6362",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/90c82384f2d969d30000003172158762"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/0a21f4df3a71970f2069d432767c64c0"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFFYUFRG",
+    "name": "环宇超市(平南路店)",
+    "address": "平遥中学斜对面",
+    "location": "112.209249,37.203222",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "121",
+    "navi": {
+      "navi_poiid": "J49F034034_6360",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/0012948fda5a5f4f74bd6f4b8f062b99"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/82699dbe9ec42341084bb161857984c8"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0JDYZ2SP9",
+    "name": "茶主张(平遥一中店)",
+    "address": "平遥中学南2门东90米",
+    "location": "112.209023,37.203275",
+    "type": "餐饮服务;甜品店;甜品店",
+    "typecode": "050900",
+    "distance": "122",
+    "navi": {
+      "entr_location": "112.209039,37.203412",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/383ff1637d1a3a3f880b34e0726f5ef3"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JDYZ2SP9/comment/d15e5ad38785554def10908c6fa33c1e_2048_2048_80.jpg"
+      },
+      {
+        "title": "",
+        "url": "https://aos-comment.amap.com/B0JDYZ2SP9/comment/8cda11d754b1592ed3454067e39f061e_2048_2048_80.jpg"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFH7FNJ5",
+    "name": "万福隆便利店(平南路店)",
+    "address": "鑫犇学生公寓北侧70米",
+    "location": "112.209129,37.203203",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "126",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/d1a71437219f082787b8cfffb8dbe022"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0LU6CNSMP",
+    "name": "蜜雪冰城(平遥中学店)",
+    "address": "岳壁乡西郭村平南路99号门面",
+    "location": "112.208829,37.203264",
+    "type": "餐饮服务;冷饮店;冷饮店",
+    "typecode": "050700",
+    "distance": "132",
+    "navi": {
+      "entr_location": "112.208734931512,37.20325446572119",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/query_pic?id=st2c745913-adf3-4bec-a8ae-2ecccab199fe&user=search&operate=original"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/31007a78e4a666656120497f5d1df596"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B01620NCOV",
+    "name": "望魁楼超市",
+    "address": "平遥中学对面",
+    "location": "112.208908,37.203192",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "135",
+    "navi": {
+      "navi_poiid": "J49F034034_6356",
+      "entr_location": "112.20874751002243,37.203175733563235",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/749d28566134a0653baa52e984ac3521"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0H1TUHRDC",
+    "name": "婷婷小吃",
+    "address": "岳壁乡西郭村平南路正街2号勇勇超市西面",
+    "location": "112.210842,37.203430",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "143",
+    "navi": {
+      "entr_location": "112.210789,37.203484",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c8d956ca38ddb7e7d91296eb2c3c0c8d"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/962513d6f3d9872c5911ad751e356d57"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFJ03M3Y",
+    "name": "勇勇超市",
+    "address": "平南路18街附近",
+    "location": "112.210780,37.203303",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "149",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/b70bcc5c9c5345bcb907443048558b5d"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0I33CWW4F",
+    "name": "二宝碗秃",
+    "address": "岳壁乡西郭村平南路18号",
+    "location": "112.211035,37.203433",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "156",
+    "navi": {
+      "entr_location": "112.211296,37.203502",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/1894ed36a50edfce9c74ebf6f6095b5b"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0LDCZMTXL",
+    "name": "奥视眼镜视光中心",
+    "address": "平南路2号(平遥中学往东100米路北奥视眼镜)",
+    "location": "112.211903,37.203662",
+    "type": "购物服务;专卖店;眼镜店",
+    "typecode": "061204",
+    "distance": "213",
+    "navi": {
+      "entr_location": "112.21177913042634,37.20364035971444",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/28c5ef13334d497ba4c88374552fa998"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/12634aaa5776a2ef8fd62dce02e54aef"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/16c70115e1624e82770b2069db209eb3"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0LRMHXMAL",
+    "name": "张亮麻辣烫(平遥县西郭村店)",
+    "address": "西郭村平南路2号东第二间门面",
+    "location": "112.212225,37.203825",
+    "type": "餐饮服务;中餐厅;火锅店",
+    "typecode": "050117",
+    "distance": "236",
+    "navi": {
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://img.alicdn.com/imgextra/i2/O1CN013Da1GK1Ex2GzcHFBd_!!6000000000417-49-tps-750-750.webp"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/6b5d027927a8185ba2b48eacafc41987"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0M1SUPAVQ",
+    "name": "好想来零食乐园(晋中平遥县平遥中学店)",
+    "address": "岳壁乡西郭村年红路南1号",
+    "location": "112.206825,37.203243",
+    "type": "购物服务;专卖店;专营店",
+    "typecode": "061200",
+    "distance": "272",
+    "navi": {
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/32962db787c0e60c38ce7c7c40b2100b"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0LKVR5RFL",
+    "name": "邵氏九品香酥饼",
+    "address": "平遥刘江涛诊所西侧60米",
+    "location": "112.210925,37.203325",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "156",
+    "navi": {
+      "entr_location": "112.210915,37.203487",
+      "gridcode": "5512614612"
+    },
+    "photos": null,
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0J60ZF0G6",
+    "name": "轩轩早晚餐",
+    "address": "平南路21号",
+    "location": "112.210581,37.203580",
+    "type": "餐饮服务;中餐厅;中餐厅",
+    "typecode": "050100",
+    "distance": "115",
+    "navi": {
+      "entr_location": "112.210995,37.203490",
+      "gridcode": "5512614612"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/8957aebbb754b635c72742bf4ea4e6fb"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/df4e52fa2134f1fa318a59dc53339144"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/9e241f8d69d33c5ff09f4631c6030d27"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0KRB5WLAW",
+    "name": "西郭老韩家牛肉驴肉",
+    "address": "平南路69号平遥一中往西200米路北",
+    "location": "112.206224,37.203409",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "150",
+    "navi": {
+      "entr_location": "112.206228,37.203289",
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/7eef79f690cf395213d3725e93632fd1"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0H14CT354",
+    "name": "佳缘嘉烟酒超市",
+    "address": "红十字博爱医院北门西60米",
+    "location": "112.207487,37.203132",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "37",
+    "navi": {
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/585153c861c5b7019d2bd76aaf1205b0"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B01620NA7S",
+    "name": "昌升源超市",
+    "address": "岳壁乡西郭村年红宾馆对面",
+    "location": "112.205569,37.203366",
+    "type": "购物服务;便民商店/便利店;便民商店/便利店",
+    "typecode": "060200",
+    "distance": "204",
+    "navi": {
+      "navi_poiid": "J49F034034_6318",
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/a241790ed98aa20f031a7227336fe95d"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFKZVZRB",
+    "name": "兄弟烧烤面馆",
+    "address": "年红写字楼西侧120米",
+    "location": "112.205183,37.203097",
+    "type": "餐饮服务;餐饮相关场所;餐饮相关",
+    "typecode": "050000",
+    "distance": "233",
+    "navi": {
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/5d4bcd597f496644396b91976776279f"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0GUBNMITH",
+    "name": "惠婴乳品",
+    "address": "平遥中学南2门西90米",
+    "location": "112.207387,37.203558",
+    "type": "购物服务;专卖店;儿童用品店",
+    "typecode": "061207",
+    "distance": "81",
+    "navi": {
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/3fdf2d0b9831934ae929a5daef31dcba"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFG8LQWI",
+    "name": "增增电脑",
+    "address": "西郭村平南路",
+    "location": "112.206269,37.203419",
+    "type": "购物服务;专卖店;摄影器材店",
+    "typecode": "061212",
+    "distance": "147",
+    "navi": {
+      "gridcode": "5512614611"
+    },
+    "photos": [
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/101f8884799c1312c3a4bd33db96d5d6"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/e8165b5a4656460462455efb2709d0bd"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/c6046ae21d00863ef45ddcb8f0dbe279"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  },
+  {
+    "id": "B0FFKMLYKQ",
+    "name": "昶昊烘焙(平遥中学店)",
+    "location": "112.204237,37.208240",
+    "address": "古陶镇学府东街2号平遥中学教职工住宅小区门面",
+    "photos": [
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/5bddc679b662cba7ab4fa6d3e48d6860"
+      },
+      {
+        "title": "",
+        "url": "https://store.is.autonavi.com/showpic/c7adbe1d073e49f0720e687815dfb832"
+      },
+      {
+        "title": "",
+        "url": "http://store.is.autonavi.com/showpic/8d67f92336110ae72b2a82f154224eec"
+      }
+    ],
+    "school": "pingyao",
+    "schoolName": "平遥中学"
+  }
+]

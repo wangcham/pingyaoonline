@@ -66,7 +66,8 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.set(record.id,{record,object,dispose:release});onChange();
   }
   return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
-    materials.lantern.emissiveIntensity=enabled?1.2:0;materials.sign.emissiveIntensity=enabled?.32:0;
+    materials.lantern.emissiveIntensity=enabled?1.65:0;materials.sign.emissiveIntensity=enabled?.65:0;
+    for(const material of Object.values(materials))if(material.userData.windowBrightness!==undefined)material.emissiveIntensity=enabled?material.userData.windowBrightness:0;
     for(const key of ['wood','paint','gold','green']){materials[key].emissive.set('#aa713b');materials[key].emissiveIntensity=enabled?(key==='gold'?.55:.12):0;}
   },loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
 }
@@ -80,6 +81,7 @@ export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,ground
   const flightInfo=document.createElement('aside');flightInfo.id='flight-landmark-info';flightInfo.hidden=true;world.append(flightInfo);
   document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas)flightInfo.hidden=true;});
   function show(record) {
+    if(document.fullscreenElement||document.webkitFullscreenElement)return;
     if(document.pointerLockElement===canvas){
       flightInfo.textContent=record.name+' · '+record.description+'（近似复原；Esc 退出体验后可查看详细资料）';
       flightInfo.hidden=false;return;
@@ -114,6 +116,7 @@ export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,ground
   canvas.addEventListener('pointerup',event=>{
     if(!down||down.id!==event.pointerId)return;
     const click=down.moved<6&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<6;down=null;if(!click)return;
+    if(document.fullscreenElement||document.webkitFullscreenElement)return;
     const rect=canvas.getBoundingClientRect(),locked=document.pointerLockElement===canvas;
     const ndc=new T.Vector2(locked?0:(event.clientX-rect.left)/rect.width*2-1,locked?0:1-(event.clientY-rect.top)/rect.height*2);
     const record=manager.pick(camera,ndc);if(record)show(record);

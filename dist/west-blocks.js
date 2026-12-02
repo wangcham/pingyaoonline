@@ -1,3 +1,5 @@
+import {campusResidentialFaceReserved,campusNeighbourhoodGroundReserved} from './campus-neighbourhood-reservations.js';
+import {clearanceRect} from './road-clearance.js';
 import * as T from 'three';
 import {resolveBuildingHeight} from './building-heights.js';
 import {createUrbanBatch} from './urban-batch.js';
@@ -18,7 +20,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
     const heights=corners.map(([x,z])=>westGroundHeight(x,z)),base=Math.max(...heights)+.06,low=Math.min(...heights)-.15;
     const local=(x,z)=>westBlockWorld(p.x+x,p.z+z);
     function box(color,x,y,z,w,h,d,rotation=0,kind='box'){
-      const [px,pz]=local(x,z);batch.part(kind,color,px,y+base,pz,w,h,d,p.angle+rotation);
+      const [px,pz]=local(x,z);batch.part(['#53737a','#78878a','#3d535d','#536a73'].includes(color)?'window':kind,color,px,y+base,pz,w,h,d,p.angle+rotation);
     }
     function house(x,z,w,d,floors=1,rotation=0,sheet=false){
       buildings++;
@@ -38,6 +40,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
       if(p.kind==='imagery'){
         for(let face=0;face<4;face++){
           const yaw=face*Math.PI/2,span=face%2?d:w,depth=face%2?w:d;
+          const fullAngle=p.angle+rotation+yaw;if(campusResidentialFaceReserved(px+Math.sin(fullAngle)*(depth/2+.14),pz+Math.cos(fullAngle)*(depth/2+.14),fullAngle,span))continue;
           const commercial=p.floors!=null,mainFace=commercial?face===1:face===0;
           const facade=(color,u,y,ww,hh,dd,offset=0)=>{
             const [px,pz]=at(u*Math.cos(yaw)+(depth/2+offset)*Math.sin(yaw),
@@ -95,6 +98,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
       }
       if(sheet)for(let dx=-w/2+.5;dx<w/2;dx+=.9)detail('#697e86',dx,h+.30,0,.045,.035,d-.4);
       else if(p.variant%3===0&&w>10)detail('#b1b0a4',-w*.22,h+.75,-d*.18,2.4,1.1,1.8);
+      if(campusResidentialFaceReserved(px+Math.sin(p.angle+rotation)*(d/2+.14),pz+Math.cos(p.angle+rotation)*(d/2+.14),p.angle+rotation,w))return;
       for(let floor=0;floor<floors;floor++)for(let off=-w/2+1.5;off<w/2-1;off+=3.1){
         const xx=x+off*c+(d/2+.06)*s,zz=z-off*s+(d/2+.06)*c;
         box('#ddd9c9',xx,1.65+floor*storey,zz,1.65,1.55,.12,rotation);
@@ -126,7 +130,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
       house(0,p.d*.265,p.w-2,p.d*.43,1+(p.variant+1)%2,Math.PI,false);
     }
     for(const side of [-1,1]){
-      box('#a0a196',side*p.w/2,.65,0,.22,1.3,p.d);
+      const count=Math.ceil(p.d/1.5);for(let j=0;j<count;j++){const zz=(j+.5)*p.d/count-p.d/2,[wx,wz]=local(side*p.w/2,zz),ring=clearanceRect(wx,wz,.28,p.d/count+.06,p.angle);if(!campusNeighbourhoodGroundReserved(ring))box('#a0a196',side*p.w/2,.65,zz,.22,1.3,p.d/count);}
     }
     box('#575d53',p.w*.25,.45,p.d*.14,.75,.9,.65);
   }

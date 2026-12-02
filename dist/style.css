@@ -35,6 +35,10 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch{position:absolute;left:18px;bottom:70px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
+/* Fullscreen is a clean scene; restore the existing UI state on exit. */
+body.scene-fullscreen main > :not(#world),
+body.scene-fullscreen #world > :not(canvas),
+body.scene-fullscreen main::after{display:none!important}
 dialog{width:min(700px,calc(100% - 28px));max-height:88svh;background:#242c24;color:#f4ecdb;border:1px solid #bfa784;padding:24px;border-radius:8px}
 dialog::backdrop{background:#111a15c7}
 dialog form{float:right}
@@ -75,7 +79,10 @@ body.mouse-look #minimap-streets{pointer-events:none}
 #landmark-coordinate{overflow-wrap:anywhere}#landmark-sources{display:flex;gap:15px;flex-wrap:wrap}
 .landmark-option{display:flex;align-items:center;gap:8px;font-size:13px}
 header{z-index:3}nav button{white-space:nowrap}
-#scene-settings{position:absolute;top:100%;right:clamp(18px,4vw,64px);width:min(280px,calc(100vw - 36px));display:grid;gap:6px;padding:8px 11px;border:1px solid #f3e7cc56;border-radius:5px;background:#1d2922e8;font-size:.82rem;pointer-events:auto}
+#scene-settings{width:min(400px,100%);display:grid;gap:15px;padding:16px 18px;margin:20px 0;border:1px solid #f3e7cc40;border-radius:8px;background:#1d2922e8;font-size:.86rem;pointer-events:auto;text-shadow:none;box-shadow:0 8px 28px #10191130}
+.season-festival-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.season-festival-row label{display:flex;align-items:center;gap:10px}
+.season-festival-row select{flex:1;min-width:0}
 body.entered #scene-settings{display:none}
 #scene-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
 #weather-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border:0;padding:0;margin:0;min-width:0}
@@ -85,12 +92,14 @@ body.entered #scene-settings{display:none}
 #weather-tabs span{display:block;padding:6px 2px;border:1px solid #f3e7cc42;border-radius:4px;white-space:nowrap}
 #weather-tabs input:checked+span{color:#242619;background:#f0c892;border-color:#f0c892}
 #weather-tabs input:focus-visible+span{outline:2px solid #ffce8a;outline-offset:2px}
-#festival-setting{display:flex;align-items:center;gap:10px;margin:1rem 0;pointer-events:auto;width:max-content}
+#festival-setting{pointer-events:auto;margin:0}
 #scene-time-value{font-variant-numeric:tabular-nums;color:#ffdaa2}
 #scene-time{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:#ffc67d;cursor:pointer;touch-action:pan-y}
 #scene-time:focus-visible{outline:2px solid #ffce8a;outline-offset:2px}
-@media(max-width:640px){#scene-settings{right:14px;width:min(247px,calc(100vw - 28px))}}
-@media(max-height:550px){#intro{top:auto;bottom:65px;transform:none}#intro h1{font-size:clamp(2.5rem,9vh,4rem)}}
+#intro{max-height:calc(100svh - 160px);overflow-y:auto;pointer-events:auto}
+#intro h1{font-size:clamp(3.2rem,6.5vw,6rem)}
+@media(max-width:640px){#scene-settings{padding:12px;gap:10px;margin:14px 0}.season-festival-row{gap:10px}.season-festival-row select{font-size:.86rem;padding:.55rem .3rem}#intro{left:20px;width:calc(100% - 40px)}}
+@media(max-height:550px){#intro{top:82px;bottom:65px;transform:none;max-height:none}#intro h1{font-size:2.5rem}#intro .eyebrow{display:none}#scene-settings{gap:7px;margin:8px 0;padding:10px}}
 @media(max-width:1100px){header{align-items:flex-start}nav{flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:73%}nav button{font-size:.78rem;padding:.5rem}.brand{flex-shrink:0;font-size:1rem}.brand small{display:none}}
 
 #flight-landmark-info{position:absolute;right:24px;top:90px;width:min(330px,70vw);padding:16px;background:#202927e8;color:#eee9dc;border:1px solid #a49c7e70;border-radius:8px;line-height:1.7;pointer-events:none;font-size:13px;z-index:8}

@@ -126,6 +126,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       chunk.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,color.set(p.color));});
       if(chunkSize)mesh.userData.chunkId=chunkId;
       mesh.name=kind?'不透明几何叶簇':'渐细树干与分枝';
+      if(kind)mesh.userData.seasonFoliage=true;
       mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
       }
     });
@@ -137,8 +138,8 @@ export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize)
   const distant=createUrbanBatch(scene,{ground,chunkSize});
   for(const [i,p] of planting.entries()){
     distant.part('stem','#665a45',p.x,p.height*.34,p.z,.26,p.height*.68,.26);
-    distant.part('globe','#587445',p.x,p.height*.76,p.z,p.crown*.85,p.height*.31,p.crown*.72,i);
-    distant.part('globe','#748755',p.x+.28,p.height*.83,p.z-.29,p.crown*.62,p.height*.30,p.crown*.66,i+1);
+    distant.part('foliage','#587445',p.x,p.height*.76,p.z,p.crown*.85,p.height*.31,p.crown*.72,i);
+    distant.part('foliage','#748755',p.x+.28,p.height*.83,p.z-.29,p.crown*.62,p.height*.30,p.crown*.66,i+1);
   }
   const chunks=new Map();
   for(const [group,level] of [[nearTrees,'near'],[distant.finish(),'far']])for(const mesh of group.children){

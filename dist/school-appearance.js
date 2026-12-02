@@ -18,6 +18,9 @@ export function schoolSurfaceScale(kind){return ({paving:1.2,courtyard:1.2,stone
 export function schoolGroundMaterial(color,kind){const map=schoolTexture(kind);return new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='asphalt'?.022:kind==='rubber'?.014:.025,roughness:kind==='rubber'?.86:.95,side:T.DoubleSide});}
 export function schoolBuildingStyle(survey,p){
  if(p.type==='shed')return {color:p.neighbour?'#928b79':'#c1c0ae',wall:'brick',trim:'#b0aaa0',roof:p.neighbour?'#5d615c':'#397292'};
+ if(survey.id==='second-school'&&p.id==='main-south')return {color:'#d8c6a0',wall:'stone',trim:'#e8dfca',roof:'#7a7e70'};
+ if(survey.id==='gutao-second'&&!p.neighbour)return {color:'#d0ad79',wall:'stone',trim:'#eee7d5',roof:'#7d8175'};
+ if(survey.id==='pingyao-third-school'&&!p.neighbour)return {color:'#d9be7d',wall:'stone',trim:'#e3dfc9',roof:'#797f73'};
  if(p.neighbour)return {color:p.type==='commercial'?'#b8b3a3':'#c5b9a4',wall:'stone',trim:'#e3dcd0',roof:'#74756d'};
  if(survey.id==='vocational')return {color:'#c2bfb0',wall:'stone',trim:'#eee5d6',roof:'#6d7778'};
  return {color:survey.id==='gutao'?'#b25145':'#ad5b4e',wall:'brick',trim:'#e9e4d8',roof:'#666d68'};
@@ -28,7 +31,7 @@ export function createSchoolFacades(s,survey){
  function building(b,p){
   const style=schoolBuildingStyle(survey,p),storey=b.h/b.levels;
   for(let face=0;face<4;face++){
-   const a=face*Math.PI/2,c=Math.cos(a),sn=Math.sin(a),span=face%2?b.d:b.w,depth=face%2?b.w:b.d;
+   const a=face*Math.PI/2+(p.rotation??0),c=Math.cos(a),sn=Math.sin(a),span=face%2?b.d:b.w,depth=face%2?b.w:b.d;
    const pos=(x,y,off)=>[b.u+x*c+(depth/2+off)*sn,b.base+y,b.v-x*sn+(depth/2+off)*c];
    const panel=(kind,col,x,y,w,h,off=.021)=>quad(kind,col,[pos(x-w/2,y-h/2,off),pos(x+w/2,y-h/2,off),pos(x+w/2,y+h/2,off),pos(x-w/2,y+h/2,off)],[[0,0],[w/schoolSurfaceScale(kind),0],[w/schoolSurfaceScale(kind),h/schoolSurfaceScale(kind)],[0,h/schoolSurfaceScale(kind)]]);
    const part=(fn,col,x,y,w,h,d,off=.12)=>fn(col,...pos(x,y,off),w,h,d,a);
@@ -60,8 +63,9 @@ export function createSchoolFacades(s,survey){
   }
   if(p.type!=='shed'){
    // Coarse roof weathering, seams, raised service plinth and vent caps.
-   const y=b.base+b.h+.205,w=b.w-.5,d=b.d-.5;
-   quad('roof',style.roof,[[b.u-w/2,y,b.v+d/2],[b.u+w/2,y,b.v+d/2],[b.u+w/2,y,b.v-d/2],[b.u-w/2,y,b.v-d/2]],[[0,0],[w/2,0],[w/2,d/2],[0,d/2]]);
+   const y=b.base+b.h+.24,w=b.w-.5,d=b.d-.5;
+   const rc=Math.cos(p.rotation??0),rs=Math.sin(p.rotation??0),roofPoints=[[-w/2,d/2],[w/2,d/2],[w/2,-d/2],[-w/2,-d/2]].map(([x,z])=>[b.u+x*rc+z*rs,y,b.v-x*rs+z*rc]);
+   quad('roof',style.roof,roofPoints,[[0,0],[w/2,0],[w/2,d/2],[0,d/2]]);
    for(let x=b.u-b.w/2+4;x<b.u+b.w/2-3;x+=12){s.box('#9c9e93',x,b.base+b.h+.55,b.v-b.d*.25,.8,.7,.8);s.box('#d3d1c5',x,b.base+b.h+.95,b.v-b.d*.25,1.1,.12,1.1);}
   }
  }

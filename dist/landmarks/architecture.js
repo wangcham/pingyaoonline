@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createWindowMaterial,windowLightLevel} from '../building-lighting.js';
 import {createPavingMaterial} from '../paving.js';
 
 export const heritagePlaques=['金井古跡','古陶勝境','日昇昌記','匯通天下','平遙縣署','親民堂','二堂','大仙樓','大成殿','大成門','明倫堂','尊經閣','城隍廟','城隍殿','寢殿','財神殿','清虛觀','龍虎殿','三清殿','純陽宮','雙林寺','天王殿','釋迦殿','大雄寶殿','娘娘殿','鎮國寺','萬佛殿','三佛樓','囍','壽'];
@@ -54,6 +55,7 @@ export function createHeritageMaterials() {
   };
   agedWall.customProgramCacheKey=()=> 'pingyao-warm-weathered-wall-v1';
   return {
+    ...Object.fromEntries([0,.72,.9,1.08].map(level=>['window'+level,createWindowMaterial({color:'#d1c6a7',emissive:'#ffca7b'},level)])),
     wallBrick:agedWall,wallCap:material('#b7a487',{side:T.DoubleSide}),wallBase:material('#8d816b',{map:wallTexture,bumpMap:wallTexture,bumpScale:.055}),gateWood:material('#655747'),gatePaint:material('#526b65'),gateTile:material('#748574',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
     brick:material('#aeb0a9',{map:brickTexture,bumpMap:brickTexture,bumpScale:.035}),
     stone:material('#9d9e95'),paving:createPavingMaterial('yard'),wood:material('#594037'),red:material('#713c30'),
@@ -87,7 +89,7 @@ export function createArchitecture(materials) {
     }
     geo.dispose();
   }
-  function box(mat,x,y,z,w,h,d,yaw=0,fine=false){add(boxGeo,mat,[x,y,z],[w,h,d],yaw,fine);}
+  function box(mat,x,y,z,w,h,d,yaw=0,fine=false){if(mat==='window')mat='window'+windowLightLevel(x,y,z);add(boxGeo,mat,[x,y,z],[w,h,d],yaw,fine);}
   function column(x,y,z,height,radius=.22,mat='red',fine=false){add(columnGeo,mat,[x,y+height/2,z],[radius*2,height,radius*2],0,fine);}
   function beam(a,b,width,mat='wood',fine=true) {
     const direction=new T.Vector3(...b).sub(new T.Vector3(...a)),len=direction.length();
@@ -158,7 +160,7 @@ export function createArchitecture(materials) {
       if(through&&i===Math.floor(bays/2))continue;
       const xx=-w/2+(i+.5)*w/bays,ww=w/bays-.55;
       block('wood',xx,base+h*.45,d*.32,ww,h*.7,.14);
-      block('dark',xx,base+h*.59,d*.32+.08,ww-.18,h*.38,.05);
+      block('window',xx,base+h*.59,d*.32+.08,ww-.18,h*.38,.05);
       for(let k=0;k<5;k++)block('wood',xx+(k-2)*(ww-.2)/5,base+h*.59,d*.32+.12,.065,h*.38,.065,true);
       for(let k=0;k<3;k++)block('wood',xx,base+h*.43+k*h*.15,d*.32+.12,ww-.15,.055,.065,true);
     }
@@ -208,6 +210,7 @@ export function createArchitecture(materials) {
     for(const dy of [.35,.88])beam([x1,y+dy,z1],[x2,y+dy,z2],.12,mat,true);
   }
   function tree(x,z,h=7,r=2){
+    (root.userData.seasonTrees??=[]).push({x,y:.35,z,height:h,crown:r*2});
     box('stone',x,.17,z,r*1.5,.3,r*1.5);box('earth',x,.34,z,r*1.5-.25,.06,r*1.5-.25);
     column(x,.35,z,h*.65,.21,'wood');
     for(let i=0;i<4;i++)add(sphereGeo,'leaves',[x+Math.sin(i*2.4)*r*.38,h*.60+i*h*.075,z+Math.cos(i*2.4)*r*.38],[r*(1-i*.13),h*.22,r*(1-i*.13)]);
@@ -246,6 +249,7 @@ export function createArchitecture(materials) {
       g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       g.computeBoundingSphere();
       const mesh=new T.Mesh(g,materials[material]);mesh.castShadow=!['paving','water'].includes(material);mesh.receiveShadow=true;
+      if(material==='leaves')mesh.userData.seasonFoliage=true;
       (fine?detail:root).add(mesh);
     }
     boxGeo.dispose();columnGeo.dispose();sphereGeo.dispose();buckets.clear();

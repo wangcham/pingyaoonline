@@ -78,7 +78,7 @@ export function addWestShoppingBuildings(scene,layout){
  const batch=createUrbanBatch(scene,{chunkSize:180});
  for(const p of layout.blocks){
   const {x,z,w,d,height,angle,base}=p;
-  const box=(color,u,y,v,width,h,depth)=>batch.box(color,x+u*Math.cos(angle)+v*Math.sin(angle),base+y,z-u*Math.sin(angle)+v*Math.cos(angle),width,h,depth,angle);
+  const box=(color,u,y,v,width,h,depth)=>(color==='#60747a'?batch.window:batch.box)(color,x+u*Math.cos(angle)+v*Math.sin(angle),base+y,z-u*Math.sin(angle)+v*Math.cos(angle),width,h,depth,angle);
   box('#b8ac98',0,height/2,0,w,height,d);
   box('#807b70',0,height+.08,0,w+.2,.16,d+.2);
   box('#c5b9a6',0,height+.22,d/2-.08,w,.44,.17);

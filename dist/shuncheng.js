@@ -292,6 +292,8 @@ export function addShuncheng(scene,box,namedBoard) {
       const ball=new T.Mesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:j%2?'#63804d':'#789052',roughness:1}));
       ball.position.set(tx,4.55,tz);
       ball.scale.set(2.25,2.4,2.22);
+      ball.userData.seasonFoliage=true;
+      const source=new T.Group();source.userData.seasonTrees=[{x:tx,y:0,z:tz,height:6,crown:4.5}];scene.add(source);
       scene.add(ball);
     }
   }

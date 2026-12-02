@@ -34,7 +34,7 @@ export function createCommerceMaterials(root,{chunkSize=180}={}){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeVertexNormals();g.computeBoundingSphere();
    const mesh=new T.Mesh(g,materials.get(b.kind));mesh.name=`生活街区材质-${key}`;mesh.castShadow=!['sign','glass','lamp'].includes(b.kind);mesh.receiveShadow=true;root.add(mesh);meshes.push(mesh);
   }
-  return {meshes,setNight(value){for(const [kind,mat] of materials)mat.emissiveIntensity=value?kind==='lamp'?.8:kind==='glass'?.18:kind==='sign'?.25:0:0;},dispose(){meshes.forEach(m=>{m.removeFromParent();m.geometry.dispose();});materials.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());}};
+  return {meshes,setNight(value){for(const [kind,mat] of materials)mat.emissiveIntensity=value?kind==='lamp'?.8:kind==='glass'?.85:kind==='sign'?.25:0:0;},dispose(){meshes.forEach(m=>{m.removeFromParent();m.geometry.dispose();});materials.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());}};
  }
  return {box,quad,finish};
 }

@@ -5,6 +5,19 @@
 直接用浏览器打开「平遥online.html」，或运行 `npm run dev` 后打开 http://127.0.0.1:4173。Three.js 已随项目提供，单文件版直接内嵌，无需访问 jsDelivr 或安装 npm 依赖。主动打开高德地图、Sketchfab 等外部资料仍需联网。
 
 
+
+## 六所校园细化 · 2026-12-01
+
+参照项目内平遥中学的细节制作方式，细化实验中学、古陶一中、职业中学、平遥二中与平遥三中，并新增古陶二中独立校园。使用高德 API 核对六校地点与入口，查看返回的公开照片；古陶二中和平遥二中另按本轮卫星图复核楼群。古陶二中位于惠济路附近，不与下西关街的平遥二中混用。
+
+实验中学补弧形金属雨棚与浅石材门卫室；古陶一中补蓝色玻璃中轴分格和竖排“乐学楼”；古陶二中建立八段楼体、东侧跑道与球场、浅黄教学楼的钟面中轴及黑色校名墙；职中补灰砖白字校名墙、英文横条与浅色水平立面；平遥二中校名墙改为红褐金字，主楼改为纵向楼翼与南侧横楼；三中补浅黄墙面、橙红竖线、完整篮球划线、篮筐和篮网。六校都补充双扇门、窗台、雨水管、空调百叶、屋顶检修与通风构件，并保留围栏、步道、绿化和校园设施。场景无人物，未制作全部室内。
+
+二中西楼为避让此前确认的景林侧巷，相对卫星近似位置向东调整17米；东部附楼保留原估计位置。古陶二中门柱向校园内侧收进以留出道路。照片中的细部比例、未确认楼层、用途、设备与植栽仍是近似；不能称为测绘级复原。三中相册混入的平遥中学校门照片已排除。资料、照片链接及限制记录在 `data/six-schools-review.json`，原始地点候选在 `data/six-schools-pois.json`，新校园像素描绘在 `dist/gutao-second-data.js`。
+
+在全城搜索六校名称可前往；运行 `npm run dev` 后打开 [六校细节预览](http://127.0.0.1:4173/six-schools-preview.html) 可切换全景、校门、教学楼、运动场和昼夜。单文件 `平遥online.html` 同步更新。近景构件以实例批次绘制，远近显隐有滞回区间，不新增实时光源。
+
+验证：32项单元测试、语法检查、六校几何与入口射线、操场及道路避让、昼夜、远近显示和卸载，以及单文件整城启动与六校搜索均通过。整城检查发现并修正二中西楼与景林小巷的冲突。六校组件画面与三中夜景已在浏览器核对，控制台无错误，截图见 `data/six-schools-*.jpg`；组件结果不代表整城显卡帧率。
+
 ## 奥莱店铺与明清街陈列 · 2026-11-28
 
 尚特奥特莱斯在原有楼群内补齐 15 家品牌门面：NIKE、ADIDAS、MCM、PINKO、LACOSTE、TOMMY、CK、波司登、斯凯奇、I.T、AIGLE、雅格狮丹、丹尼爱特、Kirakira Beauty、必胜客。入驻依据为[开业报道](https://outletscn.com/news/outlets-news/pingyaoshangteaolai9-30/)；入口照片可辨的必胜客、MCM 和上层 Kirakira 保留原相对位置，其余铺位按现有商业楼空门面近似安排，并非实测楼层导购。鞋架、挂衣架、包袋展台、美妆货架和餐饮柜台有不同陈列；招牌放到雨棚前方及楼板下方，花箱移到门侧。搜索“品牌内街”可直接查看。
@@ -474,3 +487,24 @@ Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 日昇昌增加青绿旧木窗、套框门板、账册、算盘和院内砖石铺装；城隍庙入口补第二层绿釉檐口、六角窗框及前庭植栽；文庙补前庭石板边框、墙面花格、石凳与树池。搜索街道名或“日昇昌 · 账房与窄院”“照壁南街 · 小院近景”可直达。全场不新增人物、人形模特或人物贴图。普通铺面业态、院落陈设和建筑尺寸为照片参考概括；照壁南街未取得逐户正面照片，沿既有地图道路做风格化补充，不声称逐店复刻。
 
 参考与验证记录见 `data/west-temple-streets-review.json`。几何检查覆盖道路及铺面避让、所有院门中央通行、地标通堂、模型预算和昼夜显隐。截图保存于 `data/*-street-refined.jpg` 及票号院落图片。
+
+
+### 七所校园周边商铺（2026-12-01）
+
+新增 104 家有高德 POI 依据的商铺：实验中学 14、古陶一中 10、古陶二中 6、职中 20、平遥二中 13、平遥三中 11、平遥中学 30。保留既有古陶一中 29 家门面和景林油糕等已制作店铺。相邻 156 段普通铺面不填写未经核实的店名。45 家门头参考已查看的外观照片，其余外观、全部门面分户尺寸/楼层/货品陈列均为近似。
+
+- `dist/campus-commerce-preview.html`：七校商铺近景、日夜切换；周边旧楼只在此独立预览中简化显示。
+- `dist/campus-commerce-research.html`：逐店地图/照片链接、证据范围和未落位原因。小红书搜索要求登录，未读取登录后的笔记。
+- `data/campus-shop-pois.json`：9 个 400 米周边检索中心，636 个去重候选；每中心最多 100 条，不是完整普查或热度排名。
+- `dist/campus-commerce-data.js`、`dist/campus-commerce.js`：离线店名/位置与批量几何、招牌图集、分类陈列、夜景、距离显示控制。
+- `scripts/plan_campus_commerce.mjs /tmp/campus-buildings.json`：在完整场景建筑记录上离线排布；使用 `scripts/three-loader.mjs` 运行。之后执行 `scripts/prepare_campus_commerce.py`、`scripts/write_campus_commerce_report.py` 和 `npm run build`。
+- 验证：`node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/campus-commerce.mjs`；完整单文件启动检查另验证七校店名可搜索、建筑避让及原有校园入口/景林侧巷。
+
+### 七校周边街道与住宅细化（2026-12-01）
+
+- `dist/campus-neighbourhood-preview.html` 展示完整城市场景，支持七校切换、住宅近景、俯瞰、夜景以及新增细节开关；游戏内可搜索“学校名 + 周边街区”或核对后的小区名称。
+- 沿用现有楼体和高程，细化 209 处住宅立面与入口：砖墙/抹灰、窗框窗台、雨棚、门禁、信报箱、空调、雨水管和局部晾晒栏。不会将 POI 中心点当作精确大门。
+- 街道补充 3,625 段合并人行铺装、91 条入口连接和 1,004 段既有巷道铺装，配套花坛、座椅、停车、车棚、自行车架和树池。设施细部含近似；已精细建模的校园附属住宅和西城街坊保留原样。
+- `data/campus-neighbourhood-pois.json` 保留公开地图候选；`dist/campus-neighbourhood-research.html` 为来源、数量与精度说明。88 个名称导航点不代表 88 个小区完整实测复原。
+- `scripts/plan_campus_neighbourhoods.mjs` 使用完整场景建筑清单规划，避让校园、主路/内部通道、现有楼体、实名店铺门前、校门和景林小巷。默认清单 `/tmp/campus-neighbourhood-buildings.json`，也可通过第一个参数指定 JSON。
+- `tests/campus-neighbourhood.mjs` 在完整场景中检查足迹、住宅入口视角、七校覆盖、日夜切换、释放资源和网格预算。运行：`node --no-warnings --experimental-loader ./scripts/three-loader.mjs --experimental-loader ./tests/boot-loader.mjs tests/campus-neighbourhood.mjs --standalone`。

@@ -26,7 +26,7 @@ export function createRishengchang(materials) {
   // Weathered timber / paper-backed fret windows based on the entrance photos.
   for(const z of [-31.57,-11.57,8.43])for(const x of [-10,-7,1,4]){
     a.box('wood',x,2.22,z,2.25,2.85,.12,0,true);
-    a.box('ivory',x,2.55,z-.08,1.96,1.64,.035,0,true);
+    a.box('window',x,2.55,z-.08,1.96,1.64,.035);
     for(let j=0;j<5;j++){
       const xx=x-.78+j*.39;
       for(const dx of [-.13,.13])a.box('paint',xx+dx,2.55,z-.115,.045,1.62,.04,0,true);

@@ -24,7 +24,7 @@ export function moatTexture(kind){
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=4;return texture;
 }
 
-function moatWaterMaterial(time,night){
+export function moatWaterMaterial(time,night){
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.13,side:T.DoubleSide});
   material.onBeforeCompile=shader=>{
     shader.uniforms.moatTime=time;shader.uniforms.moatNight=night;

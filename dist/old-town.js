@@ -1,9 +1,10 @@
+import * as T from 'three';
 import {createOldTownLayout,townWorld} from './old-town-layout.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createPavingMaterial} from './paving.js';
 
 export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
-  const a=createUrbanBatch(scene,{paving:createPavingMaterial('yard')});
+  const a=createUrbanBatch(scene,{paving:createPavingMaterial('yard')}),lanternPositions=[];
   const bricks=['#b8a68b','#c4b697','#a6ae98','#c7bba3'],roofs=['#64716b','#737a6c','#7c796b'];
   for(const p of plots){
     const wall=bricks[p.variant%bricks.length],tile=roofs[p.variant%roofs.length],wood=['#98563b','#884339','#776044','#a16943'][p.variant%4];
@@ -16,6 +17,10 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
       for(const t of [-.3,0,.3]){
         const xx=x+w*t*Math.cos(rotation)+(d/2+.04)*Math.sin(rotation),zz=z-w*t*Math.sin(rotation)+(d/2+.04)*Math.cos(rotation);
         box(wood,xx,h*.46,zz,w*.18,h*.63,.12,rotation);
+        if(t!==0){
+          const [wx,wz]=townWorld(p.x+xx+.085*Math.sin(rotation),p.z+zz+.085*Math.cos(rotation));
+          a.window('#b6b39a',wx,h*.62,wz,w*.14,h*.29,.035,angle);
+        }
         box('#c6ac72',xx,h*.58,zz,w*.18,.07,.17,rotation);
       }
       if(frontage){
@@ -24,7 +29,8 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
         for(const side of [-1,1]){
           box('#477665',x+side*w*.32,h-.8,zz,w*.22,.32,.16);
           const [lx,lz]=townWorld(p.x+x+side*w*.3,p.z+zz+.12);
-          a.part('globe','#b3412c',lx,2.2,lz,.48,.65,.48);
+          a.part('lantern','#b3412c',lx,2.2,lz,.48,.65,.48);
+          lanternPositions.push(new T.Vector3(lx,2.2,lz));
           box('#d1aa5e',x+side*w*.3,1.82,zz+.12,.04,.24,.04);
         }
         box('#665d4d',x,.18,zz,w+.2,.3,.65);
@@ -50,13 +56,13 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
     const gardenX=p.w/2-5.1,gardenZ=2;
     box('#927354',gardenX,.25,gardenZ,1.15,.5,1.15);
     const [gx,gz]=townWorld(p.x+gardenX,p.z+gardenZ);
-    a.part('globe','#64854e',gx,1.08,gz,1.45,1.25,1.4);
-    if(p.variant%2===0){box('#705139',gardenX,1.5,gardenZ,.15,2.5,.15);a.part('globe','#789354',gx,2.75,gz,2.3,2.15,2.2);}
+    a.part('foliage','#64854e',gx,1.08,gz,1.45,1.25,1.4);
+    if(p.variant%2===0){box('#705139',gardenX,1.5,gardenZ,.15,2.5,.15);a.part('foliage','#789354',gx,2.75,gz,2.3,2.15,2.2);}
     if(p.variant%3===0){
       box('#777974',0,.24,0,2,.48,1.2);
       box('#605445',-p.w/2+4,.35,3,1.6,.7,.8);
     }
   }
   const group=a.finish();group.name='古城内部连续院落（布局示意）';group.userData.courtyardCount=plots.length;
-  group.userData.approximate=true;return {group,plots};
+  group.userData.approximate=true;return {group,plots,lanternPositions};
 }

@@ -147,8 +147,19 @@ export function createSpringFestival(scene){
   chunks.get(id).meshes.push(mesh);
  }
  const lampMaterial=new T.MeshBasicMaterial({color:'#ffffff',toneMapped:false});
+ const lanternGeometry=new T.SphereGeometry(.5,12,8);
+ lampMaterial.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lanternLocal;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nlanternLocal=position;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lanternLocal;')
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    float latitude=clamp(1.0-abs(lanternLocal.y)*2.0,0.0,1.0);
+    float rib=pow(abs(sin(atan(lanternLocal.z,lanternLocal.x)*6.0)),.35);
+    diffuseColor.rgb*=mix(.62,1.0,sqrt(latitude))*(.87+.13*rib);
+    diffuseColor.rgb+=vec3(.10,.055,.012)*latitude*latitude;`);
+ };
  const replaced=new Set();
- light.traverse(o=>{if(!o.isMesh)return;replaced.add(o.material);o.material=lampMaterial;o.castShadow=false;});
+ light.traverse(o=>{if(!o.isMesh)return;replaced.add(o.material);o.geometry=lanternGeometry;o.material=lampMaterial;o.castShadow=false;});
  replaced.forEach(mat=>mat.dispose());
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64;
  const haloCtx=haloCanvas.getContext('2d'),gradient=haloCtx.createRadialGradient(32,32,0,32,32,32);

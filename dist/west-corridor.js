@@ -1,3 +1,5 @@
+import {campusCommerceShops} from './campus-commerce-data.js';
+import {createWindowMaterial,windowLightLevel} from './building-lighting.js';
 import {isJinglinContext,jinglinContext,jinglinContextWorld} from './jinglin-context-data.js';
 import * as T from 'three';
 import {addJinglinShop} from './jinglin-shop.js';
@@ -217,7 +219,7 @@ export function addWestFrontages(scene,namedBoard) {
     {wall:'#aa9782',band:'#635040',trim:'#ebd4ab',glass:'#635d4c',metal:'#766857'},
     {wall:'#aaa495',band:'#48544e',trim:'#cac1a5',glass:'#52645a',metal:'#6c7167'},
   ];
-  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null) {
+  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null,refined=false) {
     const c=Math.cos(theta),s=Math.sin(theta);
     const cornerHeights=[-1,1].flatMap(a=>[-1,1].map(b=>westGroundHeight(x+c*a*width/2+s*b*depth/2,z-s*a*width/2+c*b*depth/2)));
     const base=Math.max(...cornerHeights)+.025,low=Math.min(...cornerHeights)-.12;
@@ -243,6 +245,7 @@ export function addWestFrontages(scene,namedBoard) {
     for(const side of [-1,1])masonry.quad(variant===1?'brick':'plaster',p.wall,[point(side*(width/2+.005),0,-depth/2),point(side*(width/2+.005),0,depth/2),point(side*(width/2+.005),roof,depth/2),point(side*(width/2+.005),roof,-depth/2)]);
     add(p.trim,0,roof+.04,0,width+(connected?0:.28),.24,depth+.25);
     add('#a7a090',0,.11,front+.25,width+(connected?0:.3),.21,1.1);
+    if(!refined){
     add(p.band,0,3.18,front+.07,width*.96,.85,.13);
 
     if (variant===4&&!shop) {
@@ -268,6 +271,7 @@ export function addWestFrontages(scene,namedBoard) {
         add(p.trim,-width*.28,1.15,front+.61,width*.27,.12,.76);
         add('#7e6c4e',width*.36,.5,front+.82,.48,.9,.35);
       }
+    }
     }
     for(let level=1;level<levels;level++) {
       const y=storey*level+1.18;
@@ -296,7 +300,7 @@ export function addWestFrontages(scene,namedBoard) {
       add('#575f57',u,3.83,front+.43,.35,.12,.3);
       add('#d9ccb2',u,3.765,front+.43,.27,.035,.24);
     }
-    if(!shop&&variant!==2){
+    if(!shop&&!refined&&variant!==2){
       // A neutral display and shallow shutter show the bay even when its tenant is unknown.
       add('#a4977c',-width*.18,1.13,front+.29,width*.32,.075,.22);
       if(variant===4)for(let k=0;k<5;k++)add('#8f9890',-width*.18,2.34-k*.12,front+.25,width*.55,.067,.045);
@@ -383,7 +387,8 @@ export function addWestFrontages(scene,namedBoard) {
     const record=resolveBuildingHeight({x,z,w:width,d:depth,angle:yaw,levels,fallbackFloors,buildingType:'commercial',
       source:levels?'single-storey-frontage-reference':null});
     if(shop?.food){record.height=4.5;record.heightSource='门头照片比例估算';}
-    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop);
+    const refined=campusCommerceShops.some(p=>p.hostId===`west-shop-${unit.row}-${heightRecords.length}`);
+    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,refined);
     unit.base=base;unit.buildingRecord={id:`west-shop-${unit.row}-${heightRecords.length}`,name:shop?.name||'沿街商铺（未核实名称）',x,z,w:width,d:depth,angle:yaw,...record,footprintSource:'image-reviewed-connected-frontage',footprintEstimated:true};
     heightRecords.push(unit.buildingRecord);
     // Paved apron slopes from the door platform down to the existing sidewalk.
@@ -414,10 +419,14 @@ export function addWestFrontages(scene,namedBoard) {
   const glassColors=new Set(palettes.map(p=>p.glass));
   for (const [color,transforms] of groups) {
     const glass=glassColors.has(color);
-    const mesh = new T.InstancedMesh(unit,new T.MeshStandardMaterial({color,roughness:glass?.26:.88,metalness:glass?.12:0}),transforms.length);
-    transforms.forEach((transform,index)=>mesh.setMatrixAt(index,transform));
-    mesh.receiveShadow=true;mesh.castShadow=true;
-    frontageRoot.add(mesh);
+    const buckets=new Map();
+    for(const transform of transforms){const e=transform.elements,level=glass?windowLightLevel(e[12],e[13],e[14]):-1;if(!buckets.has(level))buckets.set(level,[]);buckets.get(level).push(transform);}
+    for(const [level,items] of buckets){
+      const material=glass?createWindowMaterial({color,roughness:.26,metalness:.12},level):new T.MeshStandardMaterial({color,roughness:.88});
+      const mesh=new T.InstancedMesh(unit,material,items.length);
+      items.forEach((transform,index)=>mesh.setMatrixAt(index,transform));
+      mesh.receiveShadow=true;mesh.castShadow=true;frontageRoot.add(mesh);
+    }
   }
   return {setNight:value=>jinglin?.setNight(value),update:camera=>jinglin?.update(camera),dispose:()=>jinglin?.dispose()};
 }

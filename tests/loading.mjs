@@ -31,7 +31,13 @@ const camera={position:{x:-1875,y:2,z:128.7}};let turns=0,maxSlice=0;
 while(staged.status.ready<staged.status.total&&turns<10000){const start=performance.now();staged.update(camera,turns*16);maxSlice=Math.max(maxSlice,performance.now()-start);turns++;}
 assert.equal(staged.status.failed,0);assert.equal(staged.status.ready,staged.status.total);assert.equal(recordsHash(scene),fullHash,'no duplicate or missing building records after swap');assert.deepEqual(digest(scene),fullGeometry,'progressive loading retains complete geometry');
 assert.ok(staged.groups.every(g=>!g.proxy&&g.detail.root.parent===g.root));
-for(const g of staged.groups){const pane=g.detail.root.children.find(o=>o.isInstancedMesh&&o.material.emissiveMap);assert.equal(pane.material.emissiveIntensity,.24,'night mode survives a delayed load');}
+for(const g of staged.groups){
+ const panes=g.detail.root.children.filter(o=>o.material?.userData?.windowBrightness!==undefined);
+ assert.ok(panes.some(p=>p.material.emissiveIntensity>=.7),'delayed districts have lit rooms');
+ assert.ok(panes.some(p=>p.material.emissiveIntensity===0),'delayed districts retain unlit rooms');
+ for(const pane of panes)assert.equal(pane.material.emissiveIntensity,pane.material.userData.windowBrightness,'night mode survives a delayed load');
+}
+staged.setNight(false);for(const g of staged.groups)g.detail.root.traverse(o=>{if(o.material?.userData?.windowBrightness!==undefined)assert.equal(o.material.emissiveIntensity,0);});
 // A failed detailed build keeps the shell visible and can be retried.
 let failedGroup=staged.groups[0]; // use a separate lightweight shell-only scene
 const retryScene=new T.Scene(),retry=addRegionalDistricts(retryScene,{progressive:true});failedGroup=retry.groups.reduce((a,b)=>Math.hypot(a.center[0]-camera.position.x,a.center[1]-camera.position.z)<Math.hypot(b.center[0]-camera.position.x,b.center[1]-camera.position.z)?a:b);

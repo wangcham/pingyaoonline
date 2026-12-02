@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createWindowMaterial,windowLightLevel} from './building-lighting.js';
 
 // Shared geometries and instanced colors keep thousands of courtyards inexpensive.
 export function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0}={}) {
@@ -7,19 +8,20 @@ export function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0}={}
   const geometries={box:new T.BoxGeometry(1,1,1),roof,globe:new T.IcosahedronGeometry(.5,1),stem:new T.CylinderGeometry(.42,.5,1,7)};
   const batches=new Map();
   function part(kind,color,x,y,z,w,h,d,angle=0){
-    const base=kind==='paving'?'paving':kind,key=chunkSize?`${base}:${Math.floor(x/chunkSize)}:${Math.floor(z/chunkSize)}`:base;
+    const base=kind==='window'?'window'+windowLightLevel(x,y,z):kind,key=chunkSize?`${base}:${Math.floor(x/chunkSize)}:${Math.floor(z/chunkSize)}`:base;
     if(!batches.has(key))batches.set(key,[]);
     batches.get(key).push({color,x,y,z,w,h,d,angle});
   }
   const box=(...args)=>part('box',...args);
-  return {part,box,finish(){
+  return {part,box,window:(...args)=>part('window',...args),finish(){
     const root=new T.Group(),transform=new T.Object3D(),color=new T.Color();root.name='街区实例化建筑';
     const materialCache=new Map();
     for(const [key,items] of batches){
       const kind=key.split(':')[0];
-      if(!materialCache.has(kind))materialCache.set(kind,kind==='paving'?paving:new T.MeshStandardMaterial({color:'#ffffff',roughness:kind==='roof'?.94:.9}));
+      if(!materialCache.has(kind))materialCache.set(kind,kind==='lantern'?createWindowMaterial({color:'#ffffff',emissive:'#ff982f'},1.5):kind.startsWith('window')?createWindowMaterial({color:'#ffffff'},Number(kind.slice(6))):kind==='paving'?paving:new T.MeshStandardMaterial({color:'#ffffff',roughness:kind==='roof'?.94:.9}));
       const mat=materialCache.get(kind);
-      const mesh=new T.InstancedMesh(geometries[kind==='paving'?'box':kind],mat,items.length);
+      const mesh=new T.InstancedMesh(geometries[kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind.startsWith('window')?'box':kind],mat,items.length);
+      if(kind==='foliage')mesh.userData.seasonFoliage=true;
       items.forEach((p,i)=>{
         transform.position.set(p.x,p.y+ground(p.x,p.z),p.z);transform.scale.set(p.w,p.h,p.d);transform.rotation.set(0,p.angle,0);transform.updateMatrix();
         mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(p.color));

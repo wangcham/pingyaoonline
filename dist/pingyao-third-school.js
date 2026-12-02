@@ -1,13 +1,17 @@
+import {clearanceRect} from './road-clearance.js';
+import {createCampusRefinement} from './campus-refinement.js';
+import {createSchoolFacades,schoolGroundMaterial,schoolSurfaceScale,addSchoolCourt} from './school-appearance.js';
 import {createModernSite} from './modern-site.js';
 import {thirdSchoolSurvey,thirdSchoolBuildings,thirdSchoolGate,thirdSchoolImagePoint,westSiteRecords} from './west-sites-data.js';
 
 export function addPingyaoThirdSchool(scene){
-  const s=createModernSite(scene,thirdSchoolSurvey),{box,glass,line,pad,sign,trees}=s;
+  const s=createModernSite(scene,thirdSchoolSurvey,{leafDensity:18,surfaceSegmentLength:6,surfaceMaterialFactory:schoolGroundMaterial,surfaceScale:schoolSurfaceScale}),{box,glass,line,pad,sign,trees}=s;
   const image=(u,v)=>s.local(thirdSchoolImagePoint(u,v));
   const boundary=thirdSchoolSurvey.boundary.map(s.local);
   s.surface(boundary,'#b1afa1',.16);
   // Photos support the palette, not a measured level count for every roof.
-  for(const p of thirdSchoolBuildings)s.building(p);
+  const facades=createSchoolFacades(s,thirdSchoolSurvey),refinement=createCampusRefinement(s,thirdSchoolSurvey);
+  for(const p of thirdSchoolBuildings){const b=s.building({...p,color:'#d9be7d',trimColor:'#e3dfc9'},{windows:false,photoLevels:true});facades.building(b,p);refinement.building(b,p);}
   // North sports area is a small east/west oval, not a full-size 400 m stadium.
   const [tu,tv]=image(882,249),outer=[44,21.5];
   function oval(rx,rz){return Array.from({length:96},(_,i)=>{const a=i/96*Math.PI*2;return [tu+Math.cos(a)*rx,tv+Math.sin(a)*rz];});}
@@ -18,19 +22,7 @@ export function addPingyaoThirdSchool(scene){
     for(let i=0;i<points.length;i++)line('#d6cbb6',points[i],points[(i+1)%points.length],.07,.018,.29);
   }
   // Court lines follow the visible hard-court center; fine markings are inferred.
-  for(const courtU of [tu-15,tu+15]){
-    const w=24,d=14;pad(courtU,tv,w,d,'#74988f',.31,'rubber');
-    const corners=[[courtU-w/2,tv-d/2],[courtU+w/2,tv-d/2],[courtU+w/2,tv+d/2],[courtU-w/2,tv+d/2]];
-    for(let i=0;i<4;i++)line('#e1ded0',corners[i],corners[(i+1)%4],.08,.018,.35);
-    line('#e1ded0',[courtU,tv-d/2],[courtU,tv+d/2],.08,.018,.35);
-    const circle=Array.from({length:32},(_,i)=>[courtU+Math.cos(i*Math.PI/16)*1.8,tv+Math.sin(i*Math.PI/16)*1.8]);
-    for(let i=0;i<32;i++)line('#e1ded0',circle[i],circle[(i+1)%32],.07,.018,.35);
-    for(const side of [-1,1]){
-      box('#58796d',courtU+side*12.8,1.65,tv,.15,3.1,.15);
-      box('#d5d7c7',courtU+side*11.2,3.15,tv,.12,1.05,1.8);
-      box('#7f4d3e',courtU+side*10.8,2.85,tv,.6,.08,.6);
-    }
-  }
+  for(const courtU of [tu-15,tu+15])addSchoolCourt(s,courtU,tv,26,15);
   // School circulation is inside the site. Do not extend a lane across Shuguang Road.
   const [gu,gv]=thirdSchoolGate,base=s.ground(gu,gv);
   const southLane=image(864,466),northLane=image(820,299);
@@ -83,5 +75,8 @@ export function addPingyaoThirdSchool(scene){
   box('#6e8181',gu-34,base+2.63,gv-2,27,.12,4.4);
   for(const p of [[gu-9,gv+5],[gu+20,gv-16],image(818,309),image(970,390)])s.lamp(...p,5);
   s.root.userData.entrance={position:[gu,gv],clearWidth:entranceWidth,coordinate:thirdSchoolSurvey.gateCoordinate,crs:'GCJ-02'};
-  const controller=s.finish();controller.record=westSiteRecords[1];return controller;
+  const occupied=[clearanceRect(tu,tv,90,45),...walkSegments.map(p=>clearanceRect((p.p[0]+p.q[0])/2,(p.p[1]+p.q[1])/2,Math.hypot(p.p[0]-p.q[0],p.p[1]-p.q[1]),p.width,-Math.atan2(p.q[1]-p.p[1],p.q[0]-p.p[0])))];
+  refinement.facilities(boundary,thirdSchoolBuildings,occupied,clearanceRect(gu,gv,18,38));
+  const refined=refinement.finish(),faces=facades.finish(),controller=s.finish(),release=controller.dispose,update=controller.update;
+  controller.update=camera=>{update(camera);refined.update(camera);};let disposed=false;controller.dispose=()=>{if(disposed)return;disposed=true;faces.dispose();release();};controller.record=westSiteRecords[1];return controller;
 }

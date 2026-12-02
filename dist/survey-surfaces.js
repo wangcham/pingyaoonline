@@ -58,6 +58,7 @@ export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:cus
     for(const [kind,b] of buffers){
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.positions,3));g.setAttribute('color',new T.Float32BufferAttribute(b.colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.setIndex(b.indices);g.computeVertexNormals();
       const map=textureFactory?textureFactory(kind):texture(kind),mat=new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:['paving','courtyard'].includes(kind)?.012:.006,roughness:.94,side:T.DoubleSide});materials.push(mat);
+      mat.userData.weatherPermeable=['grass','field','green'].includes(kind);
       const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;mesh.name=`卫星判读地表-${kind}`;root.add(mesh);meshes.push(mesh);
     }
     return {meshes,dispose(){meshes.forEach(m=>{m.removeFromParent();m.geometry.dispose();});materials.forEach(m=>{m.map.dispose();m.dispose();});}};

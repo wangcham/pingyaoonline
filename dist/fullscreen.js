@@ -6,6 +6,8 @@ export function attachFullscreen({button,doc=document,win=window,exitOnEscape=tr
  function sync(){
   const full=active(),changed=full!==wasActive;
   wasActive=full;
+  doc.body?.classList.toggle('scene-fullscreen',full);
+  if(full&&changed)doc.querySelectorAll?.('dialog[open]').forEach(dialog=>dialog.close());
   button.textContent=full?'退出全屏':'全屏';
   button.setAttribute('aria-pressed',String(full));
   button.title=full?'退出全屏（Esc）':'占满整个屏幕';

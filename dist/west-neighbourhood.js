@@ -36,7 +36,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   if(!rect(x,z,3.2)||treePoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<6))return false;
   const [u,v]=local([x,z]);trees.tree({x:u,z:v,height:5.4+(index%4)*.55,crown:3.8+(index%3)*.35,base:.3},index);// Distant trees keep a solid irregular crown; full branches return nearby.
   const base=s.ground(u,v);distant.part('stem','#716855',u,base+2.2,v,.2,4.4,.2);
-  for(const [dx,dy,dz,w,h] of [[-.65,4.8,0,2.9,3.3],[.7,5.2,.45,2.8,3.1],[0,6,-.55,2.6,2.6]])distant.part('globe','#6c805b',u+dx,base+dy,v+dz,w,h,w);
+  for(const [dx,dy,dz,w,h] of [[-.65,4.8,0,2.9,3.3],[.7,5.2,.45,2.8,3.1],[0,6,-.55,2.6,2.6]])distant.part('foliage','#6c805b',u+dx,base+dy,v+dz,w,h,w);
   treePoints.push([x,z]);details.trees.push({x,z,estimated:true});return true;
  }
  function bench(x,z,a=0){if(!rect(x,z,2.4,1.1,a))return;const c=Math.cos(a),sn=Math.sin(a);for(const t of [-.8,.8])block('#4b524a',x+t*c,.51,z-t*sn,.12,.6,.65,a);for(let i=0;i<4;i++)block('#89785d',x+(i*.17-.25)*sn,.8,z+(i*.17-.25)*c,2.1,.09,.13,a);block('#8f7c5f',x-.35*sn,1.04,z-.35*c,2.1,.45,.12,a);details.furniture.push({kind:'bench',x,z});}
@@ -149,7 +149,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   for(let z=t+1.5;z<b;z+=3)for(let x=l+1.5;x<r;x+=3){
    const ring=clearanceRect(x,z,3,3);if(!ring.every(p=>pointInRing(...p,g.ring))||!safe(ring))continue;
    polygon(ring,'#738363',.275,'ground');details.green.push(ring);
-   if(n++%33===0){plant(x,z,n);const [u,v]=local([x+1.4,z]);if(rect(x+1.4,z,1.4))part('globe','#607855',u,s.ground(u,v)+.7,v,1.4,1,1.2);}
+   if(n++%33===0){plant(x,z,n);const [u,v]=local([x+1.4,z]);if(rect(x+1.4,z,1.4))part('foliage','#607855',u,s.ground(u,v)+.7,v,1.4,1,1.2);}
   }
   for(const e of segments([...g.ring,g.ring[0]])){
    const n=Math.ceil(e.length/3);for(let i=0;i<n;i++){const p=[e.start[0]+(e.end[0]-e.start[0])*i/n,e.start[1]+(e.end[1]-e.start[1])*i/n],q=[e.start[0]+(e.end[0]-e.start[0])*(i+1)/n,e.start[1]+(e.end[1]-e.start[1])*(i+1)/n],x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,a=-Math.atan2(q[1]-p[1],q[0]-p[0]);if(rect(x,z,e.length/n,1.5,a))strip(p,q,1.5,'#b8b09b',.3,'paving');if(i%9===0)bench(x,z,a);}

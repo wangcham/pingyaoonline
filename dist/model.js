@@ -1,3 +1,5 @@
+import {addCampusNeighbourhood} from './campus-neighbourhood.js';
+import {addCampusCommerce} from './campus-commerce.js';
 import {addMoatTerrain,addGateApproachPaving,moatTerrainGroundHeight} from './moat-terrain.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {schoolSites,isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
@@ -33,6 +35,7 @@ import {isMoatCorridor,moatBridgeSurface} from './moat-data.js';
 import {isGateApproach,visibleGateRoadRuns} from './gate-approaches.js';
 import {buildingRoadClearance,clearanceRect} from './road-clearance.js';
 import * as T from 'three';
+import {createUrbanBatch} from './urban-batch.js';
 import {isPingyaoSchoolParcel} from './pingyao-school-data.js';
 import {addPingyaoSchool} from './pingyao-school.js';
 import {resolveBuildingHeight} from './building-heights.js';
@@ -51,6 +54,7 @@ import {locateGates, makeGrid, passageCut, pointInRing, projectOnSegment, sample
 
 export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const commerceBuildings=[];
+  const windowBatch=createUrbanBatch(scene,{ground:westGroundHeight,chunkSize:180});
   const ordinaryHeightRecords=[];
   const checkpoint=async label=>{onProgress(label);await new Promise(resolve=>setTimeout(resolve,0));};
   await checkpoint('正在准备道路与地形…');
@@ -100,6 +104,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
       const dx = local*Math.cos(angle)+front*Math.sin(angle);
       const dz = front*Math.cos(angle)-local*Math.sin(angle);
       box(formal?'#d89754':'#8e513b',x+dx,base+h*.48,z+dz,w*.12,h*.58,.09,angle);
+      if(offset!==0)windowBatch.window('#acaa91',x+dx+.065*Math.sin(angle),base+h*.59,z+dz+.065*Math.cos(angle),w*.095,h*.28,.035,angle);
     }
   }
 
@@ -236,13 +241,18 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     for (const side of [-1,1]) {
       const front=(d/2+.05)*side;
       for (let floor=1.75;floor<h-.5;floor+=3.2) {
-        box('#687677',x+front*sin,floor,z+front*cos,w*.8,.82,.11,angle);
+        const count=Math.max(2,Math.round(w/3.4)),bay=w/count;
+        for(let i=0;i<count;i++){
+          const u=(i+.5-count/2)*bay;
+          windowBatch.window('#687677',x+u*cos+front*sin,floor,z-u*sin+front*cos,bay*.68,1.25,.11,angle);
+        }
       }
     }
   }
   function tree(x,z,size) {
     box('#70513b',x,size*.32,z,.34,size*.64,.34);
-    part('globe',pick(['#52634a','#69704b','#778258','#526953']),x,size*.84,z,size*.71,size,size*.71);
+    part('foliage',pick(['#52634a','#69704b','#778258','#526953']),x,size*.84,z,size*.71,size,size*.71);
+    (scene.userData.seasonTrees??=[]).push({x,y:westGroundHeight(x,z),z,height:size,crown:size*.71});
   }
   for (const {line,width,type,inside} of roadLines) {
     if (['steps','path','motorway','trunk'].includes(type)||line.length<8) continue;
@@ -301,12 +311,14 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     }
   }
 
+  windowBatch.finish().name='普通沿街楼房窗灯';
   const transform = new T.Object3D();
   for (const {kind,color,parts} of batches.values()) {
     if (!materials.has(color)) {
       materials.set(color,new T.MeshStandardMaterial({color,roughness:.93}));
     }
-    const mesh = new T.InstancedMesh(geometry[kind],materials.get(color),parts.length);
+    const mesh = new T.InstancedMesh(geometry[kind==='foliage'?'globe':kind],materials.get(color),parts.length);
+    if(kind==='foliage')mesh.userData.seasonFoliage=true;
     parts.forEach(([x,y,z,w,h,d,angle,slope],index) => {
       transform.position.set(x,y+westGroundHeight(x,z),z);
       transform.scale.set(w,h,d);
@@ -346,10 +358,12 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const westShopping=planWestShoppingFrontages(occupiedFrontages);
   addWestShoppingBuildings(scene,westShopping);
   const ringCommerce=addRingCommerce(scene,commerceHosts,westShopping.shops);
+  const campusCommerce=addCampusCommerce(scene);
+  const campusNeighbourhood=addCampusNeighbourhood(scene);
   // Progressive regional details have not started yet. Let their courtyard
   // builder preserve clear entrances on the faces selected for street retail.
-  for(const g of regionalCity.groups)g.config.retailFrontages=ringCommerce.root.userData.shops;
-  addOldTownCourtyards(scene,ancientPlots);
-  const oldTownStreets=addOldTownStreetDetails(scene);
-  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,waterfront};
+  for(const g of regionalCity.groups)g.config.retailFrontages=[...ringCommerce.root.userData.shops,...campusCommerce.root.userData.shops,...campusCommerce.root.userData.infill];
+  const courtyardLighting=addOldTownCourtyards(scene,ancientPlots);
+  const oldTownStreets=addOldTownStreetDetails(scene,{courtyardLanterns:courtyardLighting.lanternPositions});
+  return {yingxunPark,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }

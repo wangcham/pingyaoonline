@@ -13,7 +13,7 @@ export function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
   const chunkSize=180;
   const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
-  surfaces.polygon(yingxunParkBoundary,'#768060',.012,'ground',yingxunPonds);
+  surfaces.polygon(yingxunParkBoundary,'#768060',.012,'grass',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#b6b3a2',.055,'paving');
   let pathSegments=0,flowerBeds=0;
   for(const {line,width,type}of yingxunParkPaths){
@@ -27,7 +27,7 @@ export function addYingxunGreenery(scene){
       for(const side of [-1,1]){
         const x=mid[0]-dz*side*(width/2+3.4),z=mid[1]+dx*side*(width/2+3.4);
         if(!canPlantYingxun(x,z,1.6))continue;
-        for(let j=0;j<3;j++)batch.part('globe',j%2?'#7b8c57':'#81995c',x+dx*(j-1)*.75,.42,z+dz*(j-1)*.75,1.1,.7,1.1);
+        for(let j=0;j<3;j++)batch.part('foliage',j%2?'#7b8c57':'#81995c',x+dx*(j-1)*.75,.42,z+dz*(j-1)*.75,1.1,.7,1.1);
         for(let j=0;j<5;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-2)*.45,.78,z+dz*(j-2)*.45,.19,.15,.19);flowerBeds++;
       }
     }

@@ -1,0 +1,825 @@
+{
+  "checked": "2026-12-01",
+  "crs": "GCJ-02",
+  "provider": "Amap v5/place/text",
+  "results": [
+    {
+      "query": "平遥县实验初级中学校",
+      "pois": [
+        {
+          "id": "B01620NJTM",
+          "name": "平遥县实验初级中学校",
+          "address": "古陶镇曙光路51号",
+          "location": "112.180627,37.191704",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/ca8ab79b832dd1bf0000003776250818?type=pic"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/de519789508aabed560fd3b6ac6737ca"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/05d8d7a02e9b483684f949662a01d5c6"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_7084",
+            "entr_location": "112.181813,37.191767",
+            "gridcode": "5512613401"
+          }
+        },
+        {
+          "id": "B0FFM0YWL7",
+          "name": "洪福驿馆(平遥景区游客中心南门店)",
+          "address": "康宁路66号(平遥县实验初级中学校东北门北80米)",
+          "location": "112.181666,37.192383",
+          "photos": [
+            {
+              "title": "洪福古典土炕房",
+              "url": "http://store.is.autonavi.com/showpic/a0f972895e569ff60e34c409e40323a9"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/52711b2287e2538d6b3ad5500137d2fe"
+            },
+            {
+              "title": "豪华套房",
+              "url": "http://store.is.autonavi.com/showpic/adfededd0fe3ec1f132853ab6f7d5bf8"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_29542",
+            "entr_location": "112.18164699975316,37.19247913709279",
+            "gridcode": "5512613401"
+          }
+        },
+        {
+          "id": "B0FFHYM0T0",
+          "name": "冠云平遥牛肉官方旗舰店(3号店)",
+          "address": "康宁路65号(平遥县实验初级中学校东北门北50米)",
+          "location": "112.181778,37.192169",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/6773b5898cc1483161b242087aee20ba"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFHYM0T0/headerImg/890be2d416efcea574b355e029e33bcf_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c87058ae44b61e9a5ff255396317cb5c"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.181966,37.192195",
+            "gridcode": "5512613401"
+          }
+        },
+        {
+          "id": "B0JKTXC1I8",
+          "name": "得力文具(康宁路店)",
+          "address": "平遥县实验初级中学校东北门南60米",
+          "location": "112.181828,37.191274",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512612421"
+          }
+        },
+        {
+          "id": "B0MBX5YP9G",
+          "name": "山·云酒店",
+          "address": "平遥县实验初级中学校东北门南60米",
+          "location": "112.181864,37.191330",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512612421"
+          }
+        }
+      ]
+    },
+    {
+      "query": "平遥古陶一中",
+      "pois": [
+        {
+          "id": "B0FFG4ESTC",
+          "name": "平遥古陶一中",
+          "address": "柳根西街61号",
+          "location": "112.161997,37.193068",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/6e239c169d780e5a4eb866dc5490243b"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/905d4e209d52f4789419114bf3a94450"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/28b89b435a8beb169573f7aa02cb7892"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_19624",
+            "entr_location": "112.161613,37.192154",
+            "gridcode": "5512613202"
+          }
+        },
+        {
+          "id": "B0FFIP1HOQ",
+          "name": "古陶一中警务室",
+          "address": "古陶一中东南门旁",
+          "location": "112.161238,37.192464",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/757760d2eb1ffafe430f21e2dfd38087"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_52830",
+            "entr_location": "112.161367,37.192117",
+            "gridcode": "5512613202"
+          }
+        },
+        {
+          "id": "BV10831474",
+          "name": "古陶一中(公交站)",
+          "address": "(停运)平遥18路;(停运)平遥19路",
+          "location": "112.163097,37.192319",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512613300"
+          }
+        },
+        {
+          "id": "B0FFIBZRM4",
+          "name": "晨光文具平遥配送中心(古陶一中店)",
+          "address": "古陶一中右侧柳西门面晨光文具",
+          "location": "112.160548,37.192129",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/b81d6cc99c0148363556f029814e37bf"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/e1c41a1bc93b7d4444a2a5ad1376f74e"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/23618b2d781a7cfee4387d293dea6c07"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.160373,37.192057",
+            "gridcode": "5512613202"
+          }
+        },
+        {
+          "id": "B0GD5L4ZF3",
+          "name": "中望教育",
+          "address": "新华街古陶一中东北侧",
+          "location": "112.163295,37.193678",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/9d6d7cf5b74a10883d268db1074acaec"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/76a7089dd2b1f43cbba5ef57f8a27b13"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/86820004b3dc9ba74c778aa438d8e78c"
+            }
+          ],
+          "navi": {
+            "gridcode": "5512613300"
+          }
+        },
+        {
+          "id": "B0FFIBZA7X",
+          "name": "起点教育(古一分校)",
+          "address": "平遥古陶一中东南门东110米",
+          "location": "112.162544,37.192621",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/ff7f1c434d4e424d42b6ef079a1493f1"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/d472996f3a8e013d612212c785068086"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_50678",
+            "gridcode": "5512613300"
+          }
+        },
+        {
+          "id": "B0FFFYZYHU",
+          "name": "星一文具店",
+          "address": "古陶镇平遥一中对面",
+          "location": "112.209962,37.203268",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/a05b59094dd398b10000002855614345"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/2db79487081116e4cd62ab9180144525"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/912fb771f435741d24337977b726a1b5"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_6373",
+            "entr_location": "112.2099522941105,37.20344772099736",
+            "gridcode": "5512614612"
+          }
+        },
+        {
+          "id": "B0I2YZOTTN",
+          "name": "康姿百德(柳根西街店)",
+          "address": "平遥古陶一中东南门东160米",
+          "location": "112.163025,37.192688",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d22f10b4606f6fdc40762787ff69f611"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/97d4c37a05dc1c12b28048b9c65e6001"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.163029,37.192657",
+            "gridcode": "5512613300"
+          }
+        },
+        {
+          "id": "B0JGS7JIYL",
+          "name": "壹加壹造型",
+          "address": "平遥古陶一中东南门东170米",
+          "location": "112.163124,37.192714",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/f384705b776e543c6f9d2cec95fe6317"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/cc69c9504bf1f67861a8d352dd287837"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/b787aa4eeaa1081e7857d115072f61b7"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.163743,37.192710",
+            "gridcode": "5512613300"
+          }
+        },
+        {
+          "id": "B0IBYH60BL",
+          "name": "中国邮政储蓄银行(柳根路支行)",
+          "address": "柳西小区门面(古陶一中西侧)",
+          "location": "112.160449,37.192332",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/4a956dd39bab3c26d2d52866f2b21518"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/2cdaca3bdb0c534ed9ea7cffeace2f80"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/0ac4f8d3f0f8f352e7a6ef404f114c95"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.160574,37.191942",
+            "gridcode": "5512613202"
+          }
+        }
+      ]
+    },
+    {
+      "query": "平遥古陶二中",
+      "pois": [
+        {
+          "id": "B0FFH6RJG1",
+          "name": "平遥古陶二中",
+          "address": "惠济路附近",
+          "location": "112.203456,37.215256",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e4a84fc57ad7b7361adc3f28f602fdf8"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_51957",
+            "entr_location": "112.20334,37.214124",
+            "gridcode": "5512615620"
+          }
+        },
+        {
+          "id": "B0FFIC9PZ5",
+          "name": "平遥古陶二中停车场",
+          "address": "东外环路平遥古陶二中",
+          "location": "112.203077,37.214123",
+          "photos": null,
+          "navi": {
+            "navi_poiid": "J49F034034_50743",
+            "entr_location": "112.203215,37.214040",
+            "gridcode": "5512615620"
+          }
+        },
+        {
+          "id": "BV11222222",
+          "name": "古陶二中(公交站)",
+          "address": "(停运)平遥103路北线;(停运)平遥103路南线;平遥108路南线;平遥17路;平遥17路支线;平遥203路;平遥206路;平遥209路",
+          "location": "112.201639,37.214766",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512615620"
+          }
+        },
+        {
+          "id": "B0FFFEW33P",
+          "name": "平遥县岳壁乡第二初级中学校",
+          "address": "古陶镇东外环路(峰岩秋雨新城2期东北侧约100米)",
+          "location": "112.206128,37.195224",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d23e52c8be16ae2dba95355c4ebb9a7a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/16999a24e33a23aa89d51971cbb284c2"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/7b2a820f894c4755c01140d08fa64afb"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.206494,37.194582",
+            "gridcode": "5512613611"
+          }
+        },
+        {
+          "id": "B0J29SW3YY",
+          "name": "平遥瀚文公寓(古陶二中店)",
+          "address": "东外环路795号",
+          "location": "112.202654,37.211388",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0J29SW3YY/headerImg/8db7f1df2d7b444ad6e321e0102d5240_2048_2048_80.jpg"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.201886,37.211359",
+            "gridcode": "5512615610"
+          }
+        },
+        {
+          "id": "B0L2VM7GWT",
+          "name": "祥和民宿(平遥古城店)",
+          "address": "县城东街道通城街古陶二中南门东300米路北平遥别墅小居南侧西二户",
+          "location": "112.210593,37.216580",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/392b21ca78d6119e8f25610a16570845"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/199c3ffaf1725640a4808decb5f0bfc3"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.21052778110126,37.21648143925123",
+            "gridcode": "5512615622"
+          }
+        }
+      ]
+    },
+    {
+      "query": "平遥现代工程技术学校",
+      "pois": [
+        {
+          "id": "B0FFH6GVWF",
+          "name": "平遥现代工程技术学校",
+          "address": "春蕾路与艺苑东街交叉口东南320米",
+          "location": "112.182252,37.179053",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_41462035.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/278585f05d3d9cccc1160593388924c7"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_17755192.jpg"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_2609;47375",
+            "entr_location": "112.181315,37.180891",
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B01620MUPQ",
+          "name": "平遥现代工程技术学校(西校区)",
+          "address": "艺苑街与春蕾路交叉路口往西南约150米(职教艺墅)",
+          "location": "112.177789,37.180350",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/b7afcd34f85483fe7db0fd3b46e82d02"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_18005",
+            "entr_location": "112.177626,37.180495",
+            "gridcode": "5512611410"
+          }
+        },
+        {
+          "id": "B0G3A67U9U",
+          "name": "中共平遥现代工程技术学校委员会",
+          "address": "艺苑东街与春蕾路交叉口东160米",
+          "location": "112.181553,37.181005",
+          "photos": null,
+          "navi": {
+            "entr_location": "112.181316,37.180892",
+            "gridcode": "5512611421"
+          }
+        },
+        {
+          "id": "B0JK6BXBEE",
+          "name": "博新图文快印(职教艺墅店)",
+          "address": "古陶镇平遥现代工程技术学校东门F9号门面",
+          "location": "112.180539,37.178575",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a4317f872068af8e25c8c10b7c96c84f"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/bf4a42367bfdfebf73337090707a6b4f"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/a6882bef6686266a92475b9d8de35f1c"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.180252,37.178529",
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B0FFLMPYPB",
+          "name": "平遥好视立视光中心(春蕾路店)",
+          "address": "平遥现代工程技术学校西南门北180米",
+          "location": "112.180209,37.179389",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/ed18b7b1083efc89dac58754c65f659a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/361eb7700fd9574bc2c1b6a88c604ff3"
+            }
+          ],
+          "navi": {
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B0GR9OTE8Z",
+          "name": "逸足轩按摩(春蕾路店)",
+          "address": "平遥现代工程技术学校西南门北190米",
+          "location": "112.180274,37.179492",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/fb3122af1334462c8a069841302c2054"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/4b8c1422f31ba85d4e378ba5d15602e3"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/166d2e4b648cbc6b106102a1e9b0ffa6"
+            }
+          ],
+          "navi": {
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B0FFFTSYIY",
+          "name": "新疆大盘鸡(职教艺墅店)",
+          "address": "平遥现代工程技术学校西南门北230米",
+          "location": "112.180217,37.179727",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/b2398e97ce5eafc8972bcdf09ea89fcc"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/263eaff6b77d87da1ae4d86c3ba40578"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_32059",
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B0FFKV9HE6",
+          "name": "古城家宴",
+          "address": "平遥现代工程技术学校西南门北50米",
+          "location": "112.180578,37.178465",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/25f90c5980b0ee4cf263a44072926a10_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/86C3B375_EF2B_4042_AC6C_EC2B5FBF1A43_L0_001_2000_150_1758191273434_66373347.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFKV9HE6/comment/c636ed5c6817ae1abaf3538bbcfa5d07_2048_2048_80.jpg"
+            }
+          ],
+          "navi": {
+            "gridcode": "5512611411"
+          }
+        },
+        {
+          "id": "B0FFIDJVLR",
+          "name": "中和农信(平遥分公司)",
+          "address": "平遥现代工程技术学校西南门西南70米",
+          "location": "112.180378,37.177591",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0FFIDJVLR/headerImg/788283688933fa6d0fbad3bf2b9902da_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/bd35f2e1ff007e110ee9ffcdff0d3873"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/fd798e88a503d7d8f9f3a77559a19ccf"
+            }
+          ],
+          "navi": {
+            "gridcode": "5512611401"
+          }
+        },
+        {
+          "id": "B0FFGG20WH",
+          "name": "文渊书店(春蕾路店)",
+          "address": "平遥现代工程技术学校西南门北190米",
+          "location": "112.180285,37.179445",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/c33cc35f5bd6b9af1f4e835952b11bda"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/616ada12b4bedd2cec9a1eeba1e9e19a"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_7741",
+            "gridcode": "5512611411"
+          }
+        }
+      ]
+    },
+    {
+      "query": "平遥县第二中学校",
+      "pois": [
+        {
+          "id": "B016200PO5",
+          "name": "平遥二中",
+          "address": "下西关街",
+          "location": "112.167806,37.202716",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/2b074e908223f4f0652e730b63478ba4"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/3b9e074e9000142635650fc58a69eb00"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/ebcefabc2ecab0225fd32fc52fc7396d"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_622",
+            "entr_location": "112.167053,37.203391",
+            "gridcode": "5512614311"
+          }
+        },
+        {
+          "id": "B0FFFEW33P",
+          "name": "平遥县岳壁乡第二初级中学校",
+          "address": "古陶镇东外环路(峰岩秋雨新城2期东北侧约100米)",
+          "location": "112.206128,37.195224",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d23e52c8be16ae2dba95355c4ebb9a7a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/16999a24e33a23aa89d51971cbb284c2"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/7b2a820f894c4755c01140d08fa64afb"
+            }
+          ],
+          "navi": {
+            "entr_location": "112.206494,37.194582",
+            "gridcode": "5512613611"
+          }
+        },
+        {
+          "id": "BV09096757",
+          "name": "平遥二中(公交站)",
+          "address": "平遥2路",
+          "location": "112.166211,37.203335",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512614310"
+          }
+        },
+        {
+          "id": "B0L3H7ADZ0",
+          "name": "岳壁第二中学停车场",
+          "address": "东外环路与文明街交叉口东320米",
+          "location": "112.206510,37.194863",
+          "photos": null,
+          "navi": {
+            "entr_location": "112.20646851051449,37.19463551673999",
+            "gridcode": "5512613611"
+          }
+        },
+        {
+          "id": "B0FFH6RJG1",
+          "name": "平遥古陶二中",
+          "address": "惠济路附近",
+          "location": "112.203456,37.215256",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e4a84fc57ad7b7361adc3f28f602fdf8"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_51957",
+            "entr_location": "112.20334,37.214124",
+            "gridcode": "5512615620"
+          }
+        },
+        {
+          "id": "B01620NWOL",
+          "name": "香乐二中",
+          "address": "香乐乡西王智村",
+          "location": "111.993058,37.208790",
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/b36579efa539500af04730f0697607f1"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B01620NWOL/comment/2026-01-12-12-50-07%2B129313D4-13F5-42C7-AEF3-DC75D3641E0_1768193410869_62945806.jpg"
+            }
+          ],
+          "navi": {
+            "entr_location": "111.992765,37.208815",
+            "gridcode": "5511675901"
+          }
+        },
+        {
+          "id": "B0M3YLWATC",
+          "name": "平遥二中教师宿舍",
+          "address": "顺城北路与下西关街交叉口西南300米",
+          "location": "112.169475,37.201175",
+          "photos": null,
+          "navi": {
+            "gridcode": "5512614301"
+          }
+        },
+        {
+          "id": "B0FFH4L8F6",
+          "name": "平遥二中家属院",
+          "address": "下西关街",
+          "location": "112.169438,37.202636",
+          "photos": null,
+          "navi": {
+            "entr_location": "112.169064,37.203355",
+            "gridcode": "5512614301"
+          }
+        },
+        {
+          "id": "B0FFIC9PZ5",
+          "name": "平遥古陶二中停车场",
+          "address": "东外环路平遥古陶二中",
+          "location": "112.203077,37.214123",
+          "photos": null,
+          "navi": {
+            "navi_poiid": "J49F034034_50743",
+            "entr_location": "112.203215,37.214040",
+            "gridcode": "5512615620"
+          }
+        },
+        {
+          "id": "B01620MYDW",
+          "name": "平遥县公安局交通管理大队二中队",
+          "address": "娃留西外环路平遥古城灯艺研究所附近",
+          "location": "112.145978,37.205847",
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/db6668de35a67145da8532569a1d3c3b"
+            }
+          ],
+          "navi": {
+            "navi_poiid": "J49F034034_2407",
+            "entr_location": "112.146580,37.206016",
+            "gridcode": "5512614122"
+          }
+        }
+      ]
+    },
+    {
+      "query": "平遥县第三中学校",
+      "pois": [
+        {
+          "id": "B01620NIOB",
+          "name": "平遥三中",
+          "address": "曙光西街177号",
+          "location": "112.165337,37.188991",
+          "photos": [
+            {
+              "title": [],
+              "url": "https://aos-comment.amap.com/B01620NIOB/comment/content_media_external_images_media_1000011485_ss__1767786670594_58520773.jpg"
+            },
+            {
+              "title": [],
+              "url": "https://aos-comment.amap.com/B01620NIOB/comment/content_media_external_file_100000436_1770652232360_87588507.jpg"
+            },
+            {
+              "title": [],
+              "url": "https://store.is.autonavi.com/showpic/10f7c75f2306ed1a0000003054032930?type=pic"
+            }
+          ],
+          "entr_location": "112.165833,37.188065"
+        }
+      ]
+    }
+  ]
+}

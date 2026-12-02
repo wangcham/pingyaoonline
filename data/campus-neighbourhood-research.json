@@ -1,0 +1,88 @@
+{
+  "checked": "2026-12-01",
+  "provider": "Amap v5 public POIs and photos",
+  "rawCandidates": 163,
+  "uniqueCandidates": 131,
+  "bySchool": [
+    {
+      "id": "experimental",
+      "name": "实验中学",
+      "sidewalks": 603,
+      "facades": 42,
+      "links": 23,
+      "lanes": 295,
+      "details": 186,
+      "places": 15
+    },
+    {
+      "id": "gutao",
+      "name": "古陶一中",
+      "sidewalks": 358,
+      "facades": 22,
+      "links": 13,
+      "lanes": 89,
+      "details": 86,
+      "places": 12
+    },
+    {
+      "id": "gutao-second",
+      "name": "古陶二中",
+      "sidewalks": 382,
+      "facades": 8,
+      "links": 4,
+      "lanes": 17,
+      "details": 93,
+      "places": 1
+    },
+    {
+      "id": "vocational",
+      "name": "职业中学",
+      "sidewalks": 579,
+      "facades": 11,
+      "links": 4,
+      "lanes": 257,
+      "details": 134,
+      "places": 13
+    },
+    {
+      "id": "second-school",
+      "name": "平遥二中",
+      "sidewalks": 526,
+      "facades": 42,
+      "links": 1,
+      "lanes": 22,
+      "details": 217,
+      "places": 20
+    },
+    {
+      "id": "third-school",
+      "name": "平遥三中",
+      "sidewalks": 423,
+      "facades": 42,
+      "links": 31,
+      "lanes": 210,
+      "details": 176,
+      "places": 15
+    },
+    {
+      "id": "pingyao",
+      "name": "平遥中学",
+      "sidewalks": 754,
+      "facades": 42,
+      "links": 15,
+      "lanes": 114,
+      "details": 213,
+      "places": 12
+    }
+  ],
+  "accuracy": "住宅与道路沿用现有地图/卫星判读轮廓；入口分户、设施位置、立面细部为照片参考下的近似。小区 POI 不等于测绘边界。",
+  "notes": [
+    "新增住宅入口与立面 209 处，保留原有楼体及高度；已有精细校园附属住宅和西城小区不重复覆盖。",
+    "POI 仅用于名称核对与搜索导航，不将地图中心点当作小区大门，也不虚构围合边界。",
+    "公开照片用于核对低层砖房、底商公寓、多层住宅的外观类型；未确认照片拍摄日期。",
+    "门窗分格、雨棚、信报箱、停车与绿化设施为近似细化，并非逐户实测。",
+    "地图分类中混有茶社、花店和公寓广告，已过滤明显非住宅名称；88 个导航点并不等于 88 个完整复原小区。",
+    "道路铺装只在已知道路旁补充；新增通道不占校门、实名商铺门前和景林小巷。",
+    "前一轮小红书页面需要登录，未读取其笔记；本轮采用公开地图与现有卫星判读资料。"
+  ]
+}

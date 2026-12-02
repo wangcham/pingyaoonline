@@ -23,6 +23,9 @@ for(const p of shops.filter(p=>p.forecourt))assert.ok(buildingRoadClearance.clea
 for(const p of shops){assert.ok(buildingRoadClearance.clear(p.apron),'shop apron intersects road');assert.equal(pointInRing(p.x,p.z,mapData.wall),false);assert.ok(!yingxunPonds.some(r=>p.apron.some(q=>pointInRing(...q,r))));}
 const lake=addYingxunWaterfront(scene),water=lake.root.getObjectByName('迎薰人工湖水面');
 assert.ok(water);assert.equal(lake.root.userData.ponds,2);assert.ok(lake.root.userData.benches.length>=4);
+const waterShader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};water.material.onBeforeCompile(waterShader);
+lake.update(1000);const firstWaterTime=waterShader.uniforms.moatTime.value;lake.update(2500);
+assert.ok(waterShader.uniforms.moatTime.value>firstWaterTime,'lake ripples advance while the camera is stationary');
 // Triangulation must conserve the actual lake areas, including concave inlets.
 const positions=water.geometry.attributes.position,index=water.geometry.index;let area=0;
 for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);area+=Math.abs((positions.getX(b)-positions.getX(a))*(positions.getZ(c)-positions.getZ(a))-(positions.getZ(b)-positions.getZ(a))*(positions.getX(c)-positions.getX(a)))/2;}

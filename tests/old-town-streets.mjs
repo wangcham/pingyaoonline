@@ -34,7 +34,16 @@ const camera=new T.PerspectiveCamera();camera.position.set(-175,1.8,260);detail.
 let draws=0,triangles=0;const maps=new Set();scene.traverse(o=>{if(!o.isMesh)return;draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));for(const key of ['map','bumpMap','emissiveMap'])if(o.material[key])maps.add(o.material[key]);});
 // All-city detail budget; spatial chunks cull fine geometry outside the current street.
 assert.ok(draws<3000&&triangles<20000000,JSON.stringify({draws,triangles}));
-detail.setNight(true);assert.ok(scene.getObjectByName('古城木匾文字').material.emissiveIntensity>0);detail.setNight(false);
+detail.setNight(true);assert.ok(scene.getObjectByName('古城木匾文字').material.emissiveIntensity>0);
+const windows=scene.getObjectByName('古城花窗与院落透光'),panes=windows.children;
+const totalPanes=panes.reduce((n,m)=>n+m.count,0),litPanes=panes.reduce((n,m)=>n+(m.material.emissiveIntensity>0?m.count:0),0);
+assert.ok(totalPanes>=detail.report.latticePanels&&litPanes/totalPanes>.72&&litPanes/totalPanes<.88,'most traditional lattice windows emit warm room light');
+const street=oldTownFrontages.find(p=>p.street==='南大街');camera.position.set(street.x+Math.sin(street.angle)*(street.d/2+2),2,street.z+Math.cos(street.angle)*(street.d/2+2));detail.update(camera,1000);
+const nearbyLights=detail.root.children.filter(o=>o.isPointLight);
+assert.equal(nearbyLights.length,4);assert.ok(nearbyLights.some(l=>l.visible&&l.intensity>0),'lanterns illuminate the surrounding street');
+assert.ok(nearbyLights.every(l=>!l.castShadow),'lantern lighting keeps a fixed shadow-free budget');
+detail.setNight(false);assert.ok(panes.every(m=>m.material.emissiveIntensity===0));assert.ok(nearbyLights.every(l=>!l.visible&&l.intensity===0));
 camera.position.set(5000,150,5000);detail.update(camera);assert.equal(scene.getObjectByName('古城木匾文字').visible,false);
+assert.ok(windows.visible&&windows.children.every(m=>m.visible),'distant views retain window lights when fine joinery is culled');
 const disposed=new Set();maps.forEach(t=>t.addEventListener('dispose',()=>disposed.add(t)));detail.dispose();assert.equal(detail.root.parent,null);assert.equal(disposed.size,maps.size);
 console.log(JSON.stringify({...detail.report,courtyardEntrances:detail.report.courtyardEntrances.length,mingqingDisplays:detail.report.mingqingDisplays.length,draws,triangles,textures:maps.size,clearance:'passed',lod:'passed',dispose:'passed'}));
