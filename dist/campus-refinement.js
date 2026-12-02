@@ -88,7 +88,7 @@ export function createCampusRefinement(s,survey){
    const canvas=document.createElement('canvas');canvas.width=canvas.height=192;canvas.getContext('2d').drawImage(clock.material.map.image,416,0,192,192,0,0,192,192);clock.material.map.image=canvas;clock.material.map.needsUpdate=true;
    items.features.push({kind:'clock-frontispiece',building:b.id});
   }
-  if(survey.id==='second-school'&&p.id==='main-south'){
+  if(survey.id==='second-school'&&p.pale&&p.id==='central-north'){
    const z=-b.d/2-.31;
    for(const x of [-9,-4.5,0,4.5,9]){
     put('#a85d43',x,h/2,z,1,h,.32);

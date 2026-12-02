@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {schoolBuildings,schoolLocalBoundary,schoolToWorld,schoolAngle,pingyaoSchoolSurvey,schoolEntrance} from './pingyao-school-data.js';
+import {schoolBuildings,schoolLocalBoundary,schoolToWorld,schoolAngle,pingyaoSchoolSurvey,schoolEntrance,schoolNorthEntrance} from './pingyao-school-data.js';
 import {createTreeBatch} from './vegetation.js';
 import {resolveBuildingHeight} from './building-heights.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
@@ -253,6 +253,52 @@ export function addPingyaoSchool(scene){
   }
   root.userData.heightRecords=heightRecords;
 
+  // North entrance has its own forecourt, guard room and open walking route.
+  // Do not relocate it to the similarly named teachers' housing gate.
+  const north=schoolNorthEntrance,[nu,nv]=north.gate;
+  strip(north.approach,8,'road',.205,false,'平遥中学北门连通校道');
+  rect(nu,0,24,26,'paving',.17,'北门步行前区');
+  const [nwu,nwv]=north.wall;
+  skin.box('stone','#81504a',nwu,1.95,nwv,18,3.6,.95);
+  skin.box('stone','#5b5550',nwu,.30,nwv,18.7,.35,1.8);
+  box('#a78269',nwu,3.83,nwv,18.3,.16,1.15);
+  textBoard('山西省平遥中学',nwu,2.28,nwv-.51,16,1.25,{angle:Math.PI,background:null,ink:'#e0c27e',lit:true}).name='北门校名石墙';
+  box('#3b3935',nwu,4.28,nwv,16.7,.73,.30);
+  textBoard('平 遥 中 学',nwu,4.28,nwv-.17,12,.48,{angle:Math.PI,background:'#3b3935',ink:'#c95542',lit:true});
+  // Gate posts stand outside the 12 m clear corridor, leaving wheelchairs and
+  // the street character a continuous step-free route through the gate.
+  for(const side of [-1,1]){
+   skin.box('stone','#8e6b5d',nu+side*6.8,1.55,nv,.65,2.75,.85);
+   box('#b7b5a7',nu+side*6.8,3.01,nv,.85,.18,1.05);
+   box('#bac0b9',nu+side*6.8,1.2,nv-.54,.24,.35,.18);
+   box('#3e5657',nu+side*6.8,1.25,nv-.64,.13,.16,.025);
+  }
+  // Retractable gate is parked beside the driveway, not stretched across it.
+  for(let i=0;i<14;i++){
+   const u=nu-9.1+i*.16;box('#abb5b1',u,1.08,nv,.055,1.65,.60);
+   for(const v of [-.24,.24])part('stem','#4b5752',u,.23,nv+v,.12,.15,.12);
+  }
+  box('#808d87',nu-8.05,1.94,nv,2.55,.08,.63);
+  const [ngu,ngv]=north.guard;
+  skin.box('brick','#a87b6a',ngu,1.85,ngv,5,3.35,5);
+  box('#d4d3c7',ngu,3.62,ngv,5.55,.22,5.5);
+  skin.box('roof','#727c76',ngu,3.76,ngv,5.3,.08,5.3);
+  for(const side of [-1,1]){
+   part('glass','#ffffff',ngu+side*2.54,2.0,ngv,.08,1.55,3.7);
+   for(const v of [-1.3,0,1.3])box('#d7d8ce',ngu+side*2.60,2.0,ngv+v,.06,1.6,.055);
+  }
+  part('glass','#ffffff',ngu,2.0,ngv-2.55,3.8,1.55,.08);
+  for(const u of [-1.35,0,1.35])box('#d6d9d0',ngu+u,2.0,ngv-2.61,.055,1.6,.06);
+  textBoard('门卫',ngu,3.05,ngv-2.62,2.4,.44,{angle:Math.PI,ink:'#484b45'});
+  const [ngx,ngz]=schoolToWorld(ngu,ngv);
+  heightRecords.push({id:'pingyao-north-guard',name:'平遥中学北门门卫室（近似）',x:ngx,z:ngz,w:5,d:5,angle:schoolAngle,height:3.9,base:0,levels:1,floors:1,buildingType:'public',estimated:true,confidence:.25,heightSource:'typology-estimate',footprintSource:'north boundary entrance approximation'});
+  for(const u of [nu-11,nu+11]){
+   part('stem','#64726b',u,2.65,-7,.10,5.1,.10);box('#77867b',u,5.23,-7,1.0,.10,.45);glow(u,5.15,-7,.75,.05,.35);
+   for(const v of [-10,-5]){part('stem','#8c9a93',u,.68,v,.15,1.0,.15);box('#e6ddbd',u,.99,v,.17,.09,.17);}
+  }
+  for(let i=0;i<8;i++)box('#676e65',nu-10+i*.42,.224,-11,.22,.025,.42);
+  root.userData.northEntrance={...north,worldGate:schoolToWorld(...north.gate),guardRecord:'pingyao-north-guard',features:['stone name wall','gold school lettering','guard room','folded sliding gate','access readers','step-free approach','entrance lamps','drain']};
+
   // The 2026-07 campus photo shows ashlar wall panels, a dark plinth and exposed
   // silver ventilation ducts. Apply this construction language to service ends;
   // the photo does not establish the museum's map footprint, so no new named building.
@@ -362,7 +408,7 @@ export function addPingyaoSchool(scene){
 
   // Keep the simplified perimeter only behind the entrance frontage. A mapped
   // land-use boundary must not create an enclosing fence across the public apron.
-  const openings=[[300,0,10],[175,0,10],[214,520,12],[212,580,10],[107,580,8]];
+  const openings=[[300,0,10],[175,0,13],[148,0,10],[188,0,4],[214,520,12],[212,580,10],[107,580,8]];
   for(let i=0;i<schoolLocalBoundary.length-1;i++){
     const a=schoolLocalBoundary[i],b=schoolLocalBoundary[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(len/2.8);
     for(let j=0;j<n;j++){

@@ -50,6 +50,19 @@ export const schoolEntrance={
   reference:'用户提供的校门实景照片及东南门卫星截图（2026-11-25 校正）',
 };
 const schoolEdges=segments(schoolBoundary);
+// North gate, distinct from the staff housing entrance ~360 m further west.
+// Boundary opening / internal north road establish the placement. The public
+// campus photo supplies the red stone / gold-letter construction language only:
+// the photograph does not conclusively identify this entrance or its dimensions.
+export const schoolNorthEntrance={
+ gate:[175,0],clearWidth:12,wall:[148,1],guard:[188,5],
+ approach:[[175,-14],[175,0],[175,15],[163,34],[163,92]],
+ source:'https://www.amap.com/place/B016200A69',
+ referenceBusCoordinate:[112.208215,37.209070],crs:'GCJ-02',
+ photo:'https://aos-comment.amap.com/B016200A69/comment/12F341BD_BB8A_48DC_B257_1DB0E76F5146_L0_001_1080_64_1765333913246_80394386.jpg',
+ estimated:true,appearanceVerified:false,
+ note:'北侧开口与道路对应；石材、校名和门禁设施按公开校园照片及通用构造近似，尚无可确认拍摄方向的北门近照。',
+};
 export function isPingyaoSchoolParcel(x,z,radius=0){
   if(x<1590-radius||x>2040+radius||z< -515-radius||z>150+radius)return false;
   return pointInRing(x,z,schoolBoundary)||schoolEdges.some(e=>projectOnSegment([x,z],e).distance<radius+2);
@@ -94,6 +107,7 @@ export const schoolStops=[
   {name:'平遥中学 · 校门广场',keywords:'山西省平遥中学 平中 学校 校门 教学楼 东南门',address:'东南门外侧前区 · 沿入口通道进入校园 · 布局近似',eye:schoolView(194,2.6,552),target:schoolView(174,3.5,525)},
   {name:'平遥中学 · 校园全景',keywords:'平遥中学 俯瞰 校园 操场',address:'OSM 校园边界 · 卫星图判读的楼群与运动场',eye:schoolView(173,285,600),target:schoolView(156,0,255)},
   {name:'平遥中学 · 运动场',keywords:'平遥中学 田径场 足球 篮球',address:'校园西北侧田径场与相邻球场',eye:schoolView(145,5,251),target:schoolView(69,4,131)},
+  {name:'平遥中学 · 北门',keywords:'平遥中学 平遥一中 一中北门 后校门 学府东街 校门',address:'北门连接学府东街 · 校门细部近似',eye:schoolView(166,3.2,-30),target:schoolView(166,2.2,5)},
 ];
 const schoolLabelPosition=schoolToWorld(...schoolEntrance.wall),schoolEntryEye=schoolStops[0].eye;
 export const schoolLandmarkRecord={

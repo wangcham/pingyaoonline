@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>校园周边街景 · 平遥online</title>
+<style>body{margin:0;background:#dce6e8;color:#243a32;font:14px system-ui;overflow:hidden}canvas{display:block}header{position:fixed;z-index:2;top:14px;left:14px;background:#fffffff0;box-shadow:0 5px 22px #243a3220;border:1px solid #cbd8cb;border-radius:12px;padding:14px;width:290px}h1{font-size:17px;margin:0 0 10px}select{width:100%;margin:3px 0}select,button{font:inherit;background:#fff;border:1px solid #abbfb3;border-radius:6px;padding:7px}button{margin:6px 3px 0 0}p{font-size:12px;color:#5a6c61;line-height:1.6;margin:9px 0 0}a{color:#386955}#status{position:fixed;left:14px;bottom:14px;background:#fffffff0;padding:12px;border-radius:8px;max-width:850px;font-size:13px}label{font-size:12px;display:block;margin-top:6px}</style>
+<header><h1>校园周边街景</h1><label>街区<select id="area" aria-label="选择街区"><option value="north">平遥中学北门 · 学府东街</option><option value="south">平遥中学南门 · 平南路</option><option value="vocational">职业中学 · 艺苑街</option><option value="second-school">平遥二中 · 下西关街</option><option value="third-school">平遥三中 · 曙光西街</option></select></label><label>校门或店铺<select id="place" aria-label="选择校门或店铺"></select></label><button id="street">街景近看</button><button id="along">沿街看</button><button id="overview">俯瞰街区</button><button id="night">切换夜景</button><p>拖动旋转，滚轮缩放。这里使用游戏的完整城市场景。店名和坐标依据地图；已核对照片的门店单独还原门头，尺寸及未拍到的部分含近似。</p><p><a href="./index.html">进入平遥online</a> · <a href="./campus-commerce-research.html">资料与实现清单</a></p></header><div id="status">正在加载完整街区…</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {buildCity} from './model.js';
+import {schoolStreetViews} from './school-street-views.js';
+import {secondSchoolGateStop} from './second-school.js';
+import {westGroundHeight} from './west-terrain.js';
+import {campusCommerceShops} from './campus-commerce-data.js';
+import {schoolStops,schoolToWorld,schoolAngle} from './pingyao-school-data.js';
+const area=document.querySelector('#area'),places=document.querySelector('#place'),status=document.querySelector('#status');
+const scene=new T.Scene();scene.background=new T.Color('#dce6e8');scene.fog=new T.Fog('#dce6e8',1300,4000);
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,logarithmicDepthBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;document.body.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.2,8000),sun=new T.DirectionalLight('#fff0db',2.4),ambient=new T.HemisphereLight('#e4f3f4','#9b967a',2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-85,right:85,top:85,bottom:-85,near:1,far:500});sun.shadow.bias=-.0001;sun.shadow.normalBias=.06;scene.add(sun,sun.target,ambient);sun.position.set(-100,200,100);
+const city=await buildCity(scene,{onProgress:label=>status.textContent=label}),target=new T.Vector3();
+const controllers=[city.school,...city.westSites,city.westLink,city.southCity,...city.southLandmarks,city.regionalCity,city.guchengStation,city.qixiangBlock,city.oldTownStreets,city.moatLandscape,city.ringCommerce,city.campusCommerce,city.campusNeighbourhood,city.waterfront,city.yingxunPark];
+let night=false,mode='street',drag=null,shops=[];
+function view(m=mode){
+ mode=m;
+ const streetView=schoolStreetViews.find(p=>p.id===places.value);
+ if(streetView){
+  const shot=m==='overview'?streetView.overview:m==='along'?streetView.reverse:streetView;
+  target.fromArray(shot.target);camera.position.fromArray(shot.eye);camera.lookAt(target);
+  sun.position.set(target.x-100,210,target.z+150);sun.target.position.copy(target);
+  status.textContent=streetView.name;
+  return;
+ }
+ const gate=places.value==='north-gate',special=places.value.startsWith('second-'),p=gate||special?null:shops.find(p=>p.id===places.value);if(!gate&&!p&&!special)return;
+ if(special){
+  const id=places.value;
+  if(id==='second-gate'){
+   const [x,h,z]=secondSchoolGateStop.eye,[tx,th,tz]=secondSchoolGateStop.target;
+   target.set(tx,th+westGroundHeight(tx,tz),tz);
+   camera.position.set(x+(m==='along'?8:0),westGroundHeight(x,z)+(m==='overview'?20:h),z);
+   status.textContent='平遥二中北门 · 校名石';
+  }else if(id==='second-shops'){target.set(-1890,3,137);camera.position.set(-1927,m==='overview'?42:m==='along'?5:19,m==='overview'?107:137);status.textContent='景林江米油糕与河捞面 · 分居下西关街南北两侧 · 用户确认位置，高德点位复核';}
+  else if(id==='second-main'&&m!=='overview'){
+   if(m==='along'){
+    target.set(-1842,2.9,253);
+    camera.position.set(-1825,2.1+westGroundHeight(-1825,235),235);
+   }else{
+    target.set(-1842,11,267);
+    camera.position.set(-1840,3,207);
+   }
+   status.textContent='平遥二中 · 主楼外台阶与二层平台';
+  }
+  else{target.set(-1802,4,230);camera.position.set(-1980,155,30);status.textContent='平遥二中楼群复核 · 南侧主楼、西楼、中部两楼、东侧运动场 · 2026-12-02地图与照片核对';}
+ }
+ else if(gate){const stop=schoolStops.find(p=>p.name==='平遥中学 · 北门');target.fromArray(stop.target);camera.position.fromArray(stop.eye);if(m!=='street'){const [x,z]=schoolToWorld(175,-70);camera.position.set(x+(m==='overview'?35:20),m==='overview'?100:12,z);}status.textContent='平遥中学北门 · 独立校门入口与学府东街 · 外观细部近似，未确认北门近照';}
+ else{const a=p.angle,base=p.base,dist=m==='overview'?90:m==='along'?26:11,side=m==='overview'?40:m==='along'?14:1;target.set(p.x,base+(m==='overview'?4:2.2),p.z);camera.position.set(p.x+Math.sin(a)*dist+Math.cos(a)*side,base+(m==='overview'?80:m==='along'?5:2.8),p.z+Math.cos(a)*dist-Math.sin(a)*side);status.textContent=p.name+' · '+p.address+' · '+(p.facadePhotoReviewed?'已核对门头照片；尺寸与背面近似':'地图点位已核对；外观近似');}
+ camera.lookAt(target);sun.position.set(target.x-100,210,target.z+150);sun.target.position.copy(target);
+}
+function choose(){shops=campusCommerceShops.filter(p=>area.value==='north'?p.school==='pingyao'&&p.coordinate[1]>37.205:area.value==='south'?p.school==='pingyao'&&p.coordinate[1]<=37.205:p.school===area.value);places.replaceChildren(...schoolStreetViews.filter(p=>p.area===area.value).map(p=>new Option(p.name,p.id)),...(area.value==='north'?[new Option('平遥中学 · 北门入口','north-gate')]:[]),...(area.value==='second-school'?[new Option('二中 · 北门校名石','second-gate'),new Option('二中 · 校园布局复核','second-campus'),new Option('二中 · 六层主楼正面','second-main'),new Option('景林与河捞面 · 街道两侧','second-shops')]:[]),...shops.map(p=>new Option(p.name,p.id)));view('street');}
+area.onchange=choose;places.onchange=()=>view('street');for(const id of ['street','along','overview'])document.getElementById(id).onclick=()=>view(id);
+document.querySelector('#night').onclick=()=>{night=!night;scene.background.set(night?'#182a39':'#dce6e8');scene.fog.color.copy(scene.background);sun.intensity=night?.08:2.4;ambient.intensity=night?.65:2.1;controllers.forEach(c=>c.setNight(night));};
+renderer.domElement.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);};renderer.domElement.onpointerup=()=>drag=null;renderer.domElement.onpointermove=e=>{if(!drag)return;const sp=new T.Spherical().setFromVector3(camera.position.clone().sub(target));sp.theta-=(e.clientX-drag.x)*.006;sp.phi=T.MathUtils.clamp(sp.phi+(e.clientY-drag.y)*.006,.1,1.5);camera.position.copy(target).add(new T.Vector3().setFromSpherical(sp));camera.lookAt(target);drag={x:e.clientX,y:e.clientY};};renderer.domElement.onwheel=e=>{e.preventDefault();const delta=camera.position.clone().sub(target).multiplyScalar(Math.exp(e.deltaY*.001));delta.clampLength(5,380);camera.position.copy(target).add(delta);camera.lookAt(target);};onresize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();};const linkedArea=schoolStreetViews.find(p=>p.id===location.hash.slice(1));if(linkedArea)area.value=linkedArea.area;choose();let last=0;function frame(time){requestAnimationFrame(frame);if(time-last<40)return;last=time;scene.updateMatrixWorld(true);for(const c of controllers)c.update?.(camera);renderer.render(scene,camera);}requestAnimationFrame(frame);
+</script></html>

@@ -15,7 +15,7 @@ for(const unit of planWestFrontages().units)assert.ok(unit.shop?.food||!isJingli
 for(const plot of createWestBlockLayout().plots)assert.ok(!clearancePolygonsOverlap(clearanceRect(...plot.world,plot.w,plot.d,plot.angle),jinglinContextRing),'legacy interior building overlaps tax office/lane');
 for(const du of [-1.4,0,1.4]){
  const from=context.root.localToWorld(new T.Vector3(p.lane.u+du,1.3,5)),dir=new T.Vector3(0,0,-1).transformDirection(context.root.matrixWorld);
- assert.equal(new T.Raycaster(from,dir,0,58).intersectObject(context.root,true).length,0,'lane must be open at walking height');
+ assert.equal(new T.Raycaster(from,dir,0,p.lane.d+1).intersectObject(context.root,true).length,0,'lane must be open at walking height');
 }
 let draws=0,triangles=0;context.root.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));}});assert.ok(draws<30&&triangles<15000);
 context.setNight(true);context.dispose();assert.equal(context.root.parent,null);

@@ -6,7 +6,7 @@ import {southCityAlleys} from '../dist/south-city-survey.js';
 import {westLinkAlleys} from '../dist/west-link-survey.js';
 import {regionalAlleys,regionalClearanceRoads} from '../dist/regional-survey.js';
 import {schoolSites,schoolLocal,schoolWorld} from '../dist/school-sites-data.js';
-import {schoolBoundary} from '../dist/pingyao-school-data.js';
+import {schoolBoundary,schoolNorthEntrance,schoolToWorld,schoolAngle} from '../dist/pingyao-school-data.js';
 import {thirdSchoolSurvey} from '../dist/west-sites-data.js';
 import {mapData} from '../dist/map-data.js';
 import {westNeighbourBlocks} from '../dist/west-neighbourhood-data.js';
@@ -21,7 +21,7 @@ const names={experimental:'实验中学',gutao:'古陶一中','gutao-second':'�
 const zones=Object.entries(names).map(([id,name])=>({id,name,anchors:evidence.results.filter(r=>r.id===id||r.id===id+'-west'||r.id===id+'-south').map(r=>geographicToLocal(r.center,'GCJ-02')),radius:440}));
 zones.find(z=>z.id==='pingyao').anchors.push(geographicToLocal([112.2046,37.207036],'GCJ-02'));
 const nearest=(x,z)=>zones.map(p=>({zone:p,d:Math.min(...p.anchors.map(a=>Math.hypot(x-a[0],z-a[1])))})).sort((a,b)=>a.d-b.d)[0];
-const gateRings=zones.flatMap(z=>z.anchors.map(p=>clearanceRect(...p,34,34)));
+const gateRings=[...zones.flatMap(z=>z.anchors.map(p=>clearanceRect(...p,34,34))),clearanceRect(...schoolToWorld(...schoolNorthEntrance.gate),36,36,schoolAngle)];
 const campus=[schoolBoundary,thirdSchoolSurvey.boundary,mapData.campus,...schoolSites.map(s=>s.boundary)];
 const existingDetailed=[...schoolSites.flatMap(s=>s.contextBoundaries),...westNeighbourBlocks.map(s=>s.boundary)];
 const immutable=[...campus,jinglinContextRing,...gateRings];

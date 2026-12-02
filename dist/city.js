@@ -24,6 +24,7 @@ import {buildCity} from './model.js';
 import {mapData} from './map-data.js';
 import {westGroundHeight} from './west-terrain.js';
 import {streetAtPosition, streetStops} from './street-detail.js';
+import {secondSchoolGateStop} from './second-school.js';
 import {sample, segments} from './geography.js';
 import {createDaySky,sceneClock} from './sky.js';
 import {createCityWeather,sceneWeatherProfiles} from './weather.js';
@@ -176,7 +177,8 @@ for(const record of collectBuildingRecords(scene)){
   characterBuildings.push([footprint,height]);
 }
 const characterBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
-const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,createPavementSampler(scene,landscapeWalkingHeight));
+const characterPavement=createPavementSampler(scene,landscapeWalkingHeight);
+const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement);
 const noCharacterKeys=new Set();
 function setCharacterMode(active){
   streetCharacter.root.visible=active;
@@ -210,7 +212,7 @@ function aimFromStreet(eye,target) {
   aimAt(tx,ty+westGroundHeight(tx,tz),tz);
 }
 function streetLevelView() {
-  aimFromStreet([-1875,1.68,128.7],[-1872,2.55,150]);
+  aimFromStreet([-1875,1.68,128.7],secondSchoolGateStop.target);
 }
 function aerialView() {
   camera.position.set(2050,2680,3180);
@@ -565,8 +567,11 @@ function render(now) {
   if(streetCharacter.root.visible){
     const activeKeys=canMoveCamera()?keys:noCharacterKeys;
     const axis=(positive,negative)=>Number(activeKeys.has(positive))-Number(activeKeys.has(negative));
-    turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
-    streetCharacter.update(dt,activeKeys,camera,minBounds,maxBounds);
+    // Character movement substeps collision and gait together on slow frames.
+    // Discard long pauses (e.g. returning from a background tab).
+    const characterDt=Math.max(0,Math.min(elapsed/1000,.15));
+    turn(axis('ArrowRight','ArrowLeft')*520*characterDt,axis('ArrowDown','ArrowUp')*480*characterDt);
+    streetCharacter.update(characterDt,activeKeys,camera,minBounds,maxBounds);
     yaw=camera.rotation.y;
   } else if (keys.size&&canMoveCamera()) {
     const axis = (positive,negative) => Number(keys.has(positive))-Number(keys.has(negative));
@@ -590,7 +595,7 @@ function render(now) {
   school.update(camera,now);
   westSites.forEach(site=>site.update(camera,now));
   southLandmarks.forEach(site=>site.update(camera));
-  if(regionalCity.update(camera,now)){weather.refresh();renderer.shadowMap.needsUpdate=true;}
+  if(regionalCity.update(camera,now)){characterPavement.invalidate();weather.refresh();renderer.shadowMap.needsUpdate=true;}
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;

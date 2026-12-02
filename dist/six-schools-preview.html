@@ -24,9 +24,9 @@ function view(mode){
   const b=records.find(b=>b.name==='南教学主楼')??records.find(b=>b.id.endsWith('main-south'))??records.find(b=>b.id==='pingyao-third-school-south')??records.find(b=>!b.neighbour&&b.levels>=3)??records[0];
   const side=survey.id==='second-school'?-1:1;look([b.u+14,b.height*.52,b.v+side*(b.d/2+38)],[b.u,b.height*.5,b.v]);
  }else if(mode==='sports'){
-  const p=survey.track?schoolLocal(survey,survey.track):survey.id==='second-school'?[127,94]:[-10,-70];look([p[0]+55,34,p[1]+65],[p[0],0,p[1]]);
+  const p=survey.track?schoolLocal(survey,survey.track):survey.id==='second-school'?[133,94]:[-10,-70];look([p[0]+55,34,p[1]+65],[p[0],0,p[1]]);
  }else{
-  const box=new T.Box3().setFromObject(controller.root),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),scale=Math.max(size.x,size.z);camera.position.set(center.x+scale*.52,scale*.82,center.z+scale*.95);camera.lookAt(center.x,0,center.z);
+  const box=new T.Box3().setFromObject(controller.root),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),scale=Math.max(size.x,size.z);camera.position.set(center.x+scale*.52,scale*.82,center.z+scale*(survey.id==='second-school'?-.95:.95));camera.lookAt(center.x,0,center.z);
  }
  render();
 }

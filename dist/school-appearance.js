@@ -18,7 +18,7 @@ export function schoolSurfaceScale(kind){return ({paving:1.2,courtyard:1.2,stone
 export function schoolGroundMaterial(color,kind){const map=schoolTexture(kind);return new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='asphalt'?.022:kind==='rubber'?.014:.025,roughness:kind==='rubber'?.86:.95,side:T.DoubleSide});}
 export function schoolBuildingStyle(survey,p){
  if(p.type==='shed')return {color:p.neighbour?'#928b79':'#c1c0ae',wall:'brick',trim:'#b0aaa0',roof:p.neighbour?'#5d615c':'#397292'};
- if(survey.id==='second-school'&&p.id==='main-south')return {color:'#d8c6a0',wall:'stone',trim:'#e8dfca',roof:'#7a7e70'};
+ if(survey.id==='second-school')return p.mainTeaching?{color:'#9d5049',wall:'brick',trim:'#e4ded6',roof:'#777c73'}:{color:'#d6c7ac',wall:'stone',trim:'#e8dfca',roof:'#7a7e70'};
  if(survey.id==='gutao-second'&&!p.neighbour)return {color:'#d0ad79',wall:'stone',trim:'#eee7d5',roof:'#7d8175'};
  if(survey.id==='pingyao-third-school'&&!p.neighbour)return {color:'#d9be7d',wall:'stone',trim:'#e3dfc9',roof:'#797f73'};
  if(p.neighbour)return {color:p.type==='commercial'?'#b8b3a3':'#c5b9a4',wall:'stone',trim:'#e3dcd0',roof:'#74756d'};

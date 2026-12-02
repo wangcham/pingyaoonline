@@ -16,7 +16,7 @@ import {schoolStops} from './pingyao-school-data.js';
 import {addWestStreetExperience} from './west-experience.js';
 import {addWestGreenery} from './west-greenery.js';
 import {addWestBlocks} from './west-blocks.js';
-import {addSecondSchool} from './second-school.js';
+import {addSecondSchool,secondSchoolGateStop} from './second-school.js';
 import {westInteriorStops} from './west-block-data.js';
 import {mapData} from './map-data.js';
 import {westGroundHeight} from './west-terrain.js';
@@ -41,7 +41,9 @@ export const streetStops = [
   ...westInteriorStops,
   {name:'下西关街 · 绿化步道',keywords:'绿化 行道树 花坛 景林江米油糕 城门外',address:'下西门外至油糕店一带 · 树木与花坛位置近似',eye:[-1760,2.1,116],target:[-1840,3.2,130]},
   {name:'古城灰石板街景',keywords:'古城 地砖 石板 院落 街坊 西大街',address:'灰石板铺装参考提供照片 · 街区院落为密度示意',eye:[-608,2.1,-46],target:[-540,3,-60]},
-  {name:'平遥二中', keywords:'平遥县第二中学校 二中 西关大街', address:'西关大街162号 · 校园轮廓来自地图', eye:[-1858,4.5,128], target:[-1858,3.8,160]},
+  {name:'平遥二中 · 主教学楼',keywords:'平遥二中 主楼 六层 红楼 北立面',address:'六层主楼正面朝北门 · 校方照片与卫星轮廓复核',eye:[-1842,2.1,219],target:[-1842,10.5,264]},
+  {name:'平遥二中 · 校园布局',keywords:'平遥二中 校园 全景 楼群 操场',address:'北侧视角 · 主楼、西楼、中部教学楼与东侧运动场',eye:[-1990,150,30],target:[-1808,0,233]},
+  secondSchoolGateStop,
   {name:'顺城路 × 上西关街', keywords:'顺城路交叉路口 转盘 田森汇', address:'顺城路与上西关街交叉口 · 转盘来自地图', eye:[-1465,13,909], target:[-1430,2,861]},
   {name:'上西门外 · 永定门', keywords:'上西门外面街道 上西关街 永定门', address:'上西关街东段至上西门', eye:[-1138,5.4,830], target:[-1049,8,809]},
   {name:'今度烘焙', keywords:'今度烘焙平遥上西关店 永安路', address:'上西关街永安路口东南角 · 店址近似', eye:[-1942,3.2,928], target:[-1942,2.8,949]},

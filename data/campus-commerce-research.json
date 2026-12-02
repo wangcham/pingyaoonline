@@ -1,15 +1,15 @@
 {
-  "checked": "2026-12-01",
+  "checked": "2026-12-02",
   "aroundUnique": 636,
-  "allUnique": 640,
-  "selected": 104,
-  "neutralBays": 156,
-  "reviewedFacades": 45,
+  "allUnique": 864,
+  "selected": 520,
+  "neutralBays": 119,
+  "reviewedFacades": 136,
   "sources": [
     {
       "title": "高德地图：周边检索与公开商户照片",
       "url": "https://www.amap.com/",
-      "use": "9 个校门/街段中心，400 米半径；每中心最多 4 页、每页 25 条。保留公开 POI ID、GCJ-02 坐标、地址和图片链接，去重后 636 条；不是热度排名或完整商户普查。"
+      "use": "首轮覆盖七校；12 月 2 日补查二中、三中、平遥中学南门、北门及教职工住宅一带，各中心400米，继续分页到结果结束。公共设施、重复记录及楼内机构单独审核；不是完整商户普查。"
     },
     {
       "title": "Trip.com：景林江米油糕",
@@ -46,16 +46,16 @@
     "experimental": 14,
     "gutao": 10,
     "gutao-second": 6,
-    "vocational": 20,
-    "second-school": 13,
-    "third-school": 11,
-    "pingyao": 30
+    "vocational": 21,
+    "second-school": 168,
+    "third-school": 141,
+    "pingyao": 160
   },
   "notes": [
     "店名/地址是地图证据；门宽、楼高、室内陈列、雨棚以及共同点位的先后顺序均含估算。",
     "各点位已统一从 GCJ-02 转换至项目坐标；新铺房及门前设施避让道路、既有楼房、校园和景林侧巷。",
-    "门头参考 45 家已实际查看的外观照片；菜品图、品牌标识图、不一致旧招牌未当作实测立面。",
-    "156 段相邻普通铺面只补连续街墙，不填写未经核实的商户名。",
+    "门头参考已查看的外观照片；104 条独立外观配置中 103 条采用门面照片，另 1 条仅保留 POI 依据。立面颜色、门窗与遮挡形式逐项记录，菜品图和纯品牌图不作为门头照片。",
+    "相邻无名铺面在证据足够时替换为具名门店，其余继续留空；既有楼体可细分多个门面，不能用一家店占满整栋楼。",
     "地图点位与公开照片不能证明实时营业或热度。"
   ],
   "deferred": [
@@ -182,78 +182,646 @@
     {
       "id": "B0HBXRRQLJ",
       "name": "鲜活香超市",
+      "address": "平遥二中北门旁",
       "school": "second-school",
       "schoolName": "平遥二中",
-      "address": "平遥二中北门旁",
+      "area": "second-school",
       "coordinate": [
         112.167143,
         37.203519
       ],
       "crs": "GCJ-02",
       "source": "https://www.amap.com/place/B0HBXRRQLJ",
-      "checked": "2026-12-01",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
       "poiPosition": [
         -1853.8629696436544,
         125.21946301658659
       ],
-      "status": "existing-model"
+      "status": "existing-model",
+      "hostId": "west-shop-7-105"
+    },
+    {
+      "id": "B0FFFY2Y9H",
+      "name": "景林江米油糕",
+      "address": "平遥二中北门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166761,
+        37.203284
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFFY2Y9H",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1887.815331691946,
+        151.4422019602327
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-10-138"
+    },
+    {
+      "id": "B0LAGZK7Q1",
+      "name": "景上川菜馆",
+      "address": "平遥二中北门西60米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166525,
+        37.203441
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LAGZK7Q1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1908.7942058715164,
+        134.02312185672997
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-6-99"
     },
     {
       "id": "B0I14H9XLO",
       "name": "十凤牛肉丸子面(下西关街店)",
+      "address": "古陶镇人民政府南门旁",
       "school": "second-school",
       "schoolName": "平遥二中",
-      "address": "古陶镇人民政府南门旁",
+      "area": "second-school",
       "coordinate": [
         112.167728,
         37.203614
       ],
       "crs": "GCJ-02",
       "source": "https://www.amap.com/place/B0I14H9XLO",
-      "checked": "2026-12-01",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
       "poiPosition": [
         -1801.8648348516379,
         114.5308299007965
       ],
-      "status": "existing-model"
+      "status": "existing-model",
+      "hostId": "west-shop-8-110"
+    },
+    {
+      "id": "B0FFH6UE7C",
+      "name": "马俊兰州牛肉面",
+      "address": "城西街道西关大街棉麻公司楼房东侧第一间商铺",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167911,
+        37.20355
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFH6UE7C",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1785.5977124984768,
+        121.61374486954259
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-112"
     },
     {
       "id": "B01620NCJK",
       "name": "耿龙超市",
+      "address": "西关大街162号(古陶镇人民政府南门旁)",
       "school": "second-school",
       "schoolName": "平遥二中",
-      "address": "西关大街162号(古陶镇人民政府南门旁)",
+      "area": "second-school",
       "coordinate": [
         112.168018,
         37.203589
       ],
       "crs": "GCJ-02",
       "source": "https://www.amap.com/place/B01620NCJK",
-      "checked": "2026-12-01",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
       "poiPosition": [
         -1776.0871153397686,
         117.25290209225847
       ],
-      "status": "existing-model"
+      "status": "existing-model",
+      "hostId": "west-shop-8-113"
     },
     {
       "id": "B0FFG65HFH",
       "name": "晓亮书店(万人商厦西)",
+      "address": "下西关街与环建巷交叉口东200米",
       "school": "second-school",
       "schoolName": "平遥二中",
-      "address": "下西关街与环建巷交叉口东200米",
+      "area": "second-school",
       "coordinate": [
         112.168129,
         37.203343
       ],
       "crs": "GCJ-02",
       "source": "https://www.amap.com/place/B0FFG65HFH",
-      "checked": "2026-12-01",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
       "poiPosition": [
         -1766.2179937678707,
         144.59894909242024
       ],
-      "status": "existing-model"
+      "status": "existing-model",
+      "hostId": "west-shop-11-150"
+    },
+    {
+      "id": "B0FFK592S1",
+      "name": "成成过油肉",
+      "address": "环建巷与下西关街交叉口西北20米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165748,
+        37.203458
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFK592S1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1977.8588775925011,
+        132.28932390519134
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-4-83"
+    },
+    {
+      "id": "B0LATC1HP4",
+      "name": "遥来香美食广场",
+      "address": "古陶镇西关大街182号",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165636,
+        37.203146
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LATC1HP4",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1987.810822091737,
+        167.02358029558837
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-5-89"
+    },
+    {
+      "id": "B016200PF4",
+      "name": "广聚源面食店",
+      "address": "下西关街古陶镇政府旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168606,
+        37.203592
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B016200PF4",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1723.820898124227,
+        116.79865147440438
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-119"
+    },
+    {
+      "id": "B0FFFXZPSL",
+      "name": "正泰电器(平遥县环卫局店)",
+      "address": "西关大街旧建设局",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165282,
+        37.203368
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFFXZPSL",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2019.278549071297,
+        142.39644907511206
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-4-78"
+    },
+    {
+      "id": "B0FFG871J2",
+      "name": "爱心干洗",
+      "address": "平遥二中北门东210米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168965,
+        37.20346
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFG871J2",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1691.908527590436,
+        131.41062251093842
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-11-159"
+    },
+    {
+      "id": "B0JDBZ89G1",
+      "name": "美利达自行车(晋中市平遥县专卖店)",
+      "address": "永安街种子公司对面",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.16501,
+        37.203376
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0JDBZ89G1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2043.455354928691,
+        141.56125348942396
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-2-73"
+    },
+    {
+      "id": "B0J1P50UPF",
+      "name": "平遥木槿花艺设计店",
+      "address": "下西关街财源巷1号",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.169466,
+        37.203691
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0J1P50UPF",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1647.3775788907556,
+        105.60763458711477
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-9-128"
+    },
+    {
+      "id": "B0L1DCV2YU",
+      "name": "迪咯堡",
+      "address": "古陶镇人民政府南门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167675,
+        37.203575
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0L1DCV2YU",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1806.5754741913847,
+        118.88061176535217
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0LKCU0U06",
+      "name": "小丫生活超市(平遥古城店)",
+      "address": "棉麻公司院内西边库房最后一间",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167078,
+        37.204048
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LKCU0U06",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1859.6461296250513,
+        66.37871419620836
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFIANRYV",
+      "name": "精品寿衣",
+      "address": "平遥二中对面西关大街101号聚源市场",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166788,
+        37.20433
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFIANRYV",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1885.4262650880332,
+        35.063781140155754
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0HBLA9DOH",
+      "name": "平遥碧翠轩翡翠店",
+      "address": "闫壁村安居小区1号楼2单元",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.166711,
+        37.187383
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0HBLA9DOH",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1892.0943978393466,
+        1920.50731405541
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MRFRTJB8",
+      "name": "悦己手作",
+      "address": "中都西街与环建巷交叉口东140米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167425,
+        37.204725
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MRFRTJB8",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1828.809303488043,
+        -9.011846956628915
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MUFLHATX",
+      "name": "川巷雅厨",
+      "address": "文渊巷与永安北路交叉口东180米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166825,
+        37.201625
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MUFLHATX",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1882.109330538504,
+        336.0013069481309
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKMR45T",
+      "name": "OK造型(曙光小区店)",
+      "address": "曙光小区西门南80米",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.167725,
+        37.189125
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKMR45T",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1801.9809373277988,
+        1726.4968049416866
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0K3MLRL21",
+      "name": "鸿强便民超市",
+      "address": "曙光西街印象小镇二期3号楼二单元",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.164039,
+        37.186893
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0K3MLRL21",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2129.5905571941053,
+        1975.5609486916717
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MR372YT2",
+      "name": "闺来儿推馆",
+      "address": "西郭村平南路平遥中学对面",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.207905,
+        37.202466
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MR372YT2",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1769.1770677646184,
+        234.2238934841876
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKG8GW1",
+      "name": "曙光小区孔记烤炉鸡蛋灌饼",
+      "address": "曙光西街曙光小区南门鸡蛋灌饼",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.16839,
+        37.189224
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKG8GW1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1742.8715017812126,
+        1715.3465789282086
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0L66ALP6I",
+      "name": "万盛超市",
+      "address": "平南路114号",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.211579,
+        37.20214
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0L66ALP6I",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        2095.614974724418,
+        269.87580980837663
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0KDALH0JD",
+      "name": "平遥林仙煤焦化验",
+      "address": "西郭村果果幼儿园对面",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.207119,
+        37.202158
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0KDALH0JD",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1699.3398117271388,
+        268.626828917599
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFH5SJ0V",
+      "name": "来儿超市",
+      "address": "鑫犇学生公寓东南侧200米",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.210331,
+        37.200869
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFH5SJ0V",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1984.7472554162443,
+        411.48666508142753
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKKD7HH",
+      "name": "九二茗茶(书林家园店)",
+      "address": "书林家园东1门东南110米",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.161479,
+        37.188615
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKKD7HH",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2357.146326874261,
+        1784.4906679115911
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
     }
   ]
 }

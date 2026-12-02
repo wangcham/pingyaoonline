@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import * as JT from 'three';
 const noop=()=>{};
 const context=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:100})},{get:(target,key)=>target[key]??noop});
 class Element extends EventTarget{
@@ -27,6 +28,8 @@ if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
  const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
  assert.ok(app,'standalone must contain its scene entry point');
+ const avatarBytes=readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url));
+ assert.ok(app.includes(avatarBytes.toString('base64')),'standalone contains the same rig and gait clips as the modular game');
  const previousError=console.error;let bootError;console.error=error=>{bootError=error;};
  try{await import('data:text/javascript,'+encodeURIComponent(app.replace("import('three')","await import('three')")));}finally{console.error=previousError;}
  if(bootError)throw new Error('Standalone initialization failed: '+bootError.message);
@@ -154,7 +157,10 @@ const {westShoppingStops:bootWestShoppingStops}=await import('../dist/west-shopp
 const routeShops=testRenderer.scene.getObjectByName('铁北至柳根花园 · 沿街补建铺房').userData.heightRecords;
 for(const name of ['铁北片区','永安北路','上西关街'])assert.ok(routeShops.some(p=>p.road===name),name);
 const routeFronts=testRenderer.scene.getObjectByName('城外主干道沿街店面').userData.shops.filter(p=>p.buildingId?.startsWith('west-route-shop-'));
-assert.equal(routeFronts.length,routeShops.length*3);
+const {campusCommerceFaceReserved:routeShopReserved}=await import('../dist/campus-commerce.js');
+const {campusResidentialFaceReserved:routeHomeReserved}=await import('../dist/campus-neighbourhood-reservations.js');
+const expectedRouteFronts=routeShops.flatMap(p=>[0,1,2].map(i=>({x:p.x+Math.sin(p.angle)*p.d/2+Math.cos(p.angle)*(i-1)*p.w/3,z:p.z+Math.cos(p.angle)*p.d/2-Math.sin(p.angle)*(i-1)*p.w/3,w:p.w/3-.2,angle:p.angle}))).filter(p=>!routeShopReserved(p)&&!routeHomeReserved(p.x,p.z,p.angle,p.w));
+assert.equal(routeFronts.length,expectedRouteFronts.length,'named shop and residential facades replace generic route bays without duplicate overlays');
 const garden=testRenderer.scene.getObjectByName('柳根花园 · 公共服务街坊');
 assert.ok(garden.userData.neighbourhoodDetails.shopfronts.some(p=>p.trade),'garden retail details');
 for(const [i,stop] of bootWestShoppingStops.entries()){
@@ -173,16 +179,54 @@ assert.equal(ids.get('intro').hidden,true,'school search must enter the experien
 const {isPingyaoSchoolParcel}=await import('../dist/pingyao-school-data.js');
 assert.ok(isPingyaoSchoolParcel(testRenderer.camera.position.x,testRenderer.camera.position.z),'school search must reach the eastern campus');
 assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
-for(const [query,name] of [['实验中学','平遥实验中学 · 校门'],['古陶一中','古陶一中 · 校门'],['古陶二中','古陶二中 · 校门'],['职业中学','平遥县职业中学 · 校门'],['平遥二中','平遥二中'],['平遥三中','平遥三中 · 东南门']]){
+function checkSecondSchoolGate(scene,camera){
+ const campus=scene.getObjectByName('平遥二中');
+ const plaque=campus?.getObjectByName('平遥二中 · 北门校名石');
+ assert.ok(plaque?.isMesh,'the north gate has a visible school-name face');
+ scene.updateMatrixWorld(true);
+ camera.updateMatrixWorld(true);
+ const centre=plaque.getWorldPosition(new JT.Vector3());
+ assert.ok(Math.abs(campus.worldToLocal(centre.clone()).x)<3,'school name sits in the middle of the gate opening');
+ assert.ok(Math.abs(centre.clone().project(camera).x)<.35,'the street-search view frames the school name');
+ const visibleMeshes=[];
+ scene.traverseVisible(object=>{
+  if(object.isMesh&&object.material.visible!==false)visibleMeshes.push(object);
+ });
+ function firstHit(start,end,margin=0){
+  const direction=end.clone().sub(start);
+  return new JT.Raycaster(start,direction.clone().normalize(),0,direction.length()+margin)
+   .intersectObjects(visibleMeshes,false)[0];
+ }
+ function eyeAt(u,v){
+  const p=campus.localToWorld(new JT.Vector3(u,0,v));
+  p.y=bootGround(p.x,p.z)+1.68;
+  return p;
+ }
+ // A high camera could see over the shop that hid the old stone. Model the
+ // actual search viewpoint plus two people looking from the public street.
+ assert.ok(Math.abs(camera.position.y-bootGround(camera.position.x,camera.position.z)-1.68)<.2,'gate search uses pedestrian eye height');
+ const faceWidth=plaque.geometry.parameters.width;
+ for(const [eye,offset] of [[camera.position,0],[eyeAt(-8,-23),-.32],[eyeAt(8,-23),.32]]){
+  const target=plaque.localToWorld(new JT.Vector3(offset*faceWidth,0,0));
+  const foreground=firstHit(eye,target,.05)?.object;
+  assert.ok(foreground===plaque,`street sightline to the school name hit ${foreground?.name||foreground?.parent?.name||'nothing'}`);
+ }
+ for(const u of [-9.5,9.5]){
+  const obstruction=firstHit(eyeAt(u,-20),eyeAt(u,24));
+  assert.ok(!obstruction,`pedestrian passage at ${u} m is blocked by ${obstruction?.object.name}`);
+ }
+}
+for(const [query,name] of [['一中北门','平遥中学 · 北门'],['实验中学','平遥实验中学 · 校门'],['古陶一中','古陶一中 · 校门'],['古陶二中','古陶二中 · 校门'],['职业中学','平遥县职业中学 · 校门'],['平遥二中','平遥二中'],['平遥二中 主楼','平遥二中 · 主教学楼'],['平遥三中','平遥三中 · 东南门']]){
  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,query+' campus searchable');result.click();testRenderer.frame(performance.now()+950);
  assert.equal(ids.get('intro').hidden,true,'school selection enters the experience');
+ if(name==='平遥二中')checkSecondSchoolGate(testRenderer.scene,testRenderer.camera);
 }
 assert.ok(testRenderer.scene.getObjectByName('古陶二中'),'Gutao No.2 is present in complete city');
 const {campusCommerceShops:bootCampusShops,campusCommerceInfill:bootCampusInfill}=await import('../dist/campus-commerce-data.js');
 const campusShopRoot=testRenderer.scene.getObjectByName('校园周边实名商铺');
 assert.equal(campusShopRoot.userData.shops.length,bootCampusShops.length);
-for(const name of ['喜味斋牛肉','甜屿烘焙','校前便利','熙品铺子便利店','南北小两口麻辣拌·麻辣烫(平遥二中店)','博泰维修复印(闫璧安居小区店)','晨光文具(平中旗舰店)','昶昊烘焙(平遥中学店)']){
+for(const name of ['三味文化生活馆(东城新村小区店)','惠达通讯(下西关街店)','兵兵厨卫(闫璧安居小区店)','喜味斋牛肉','甜屿烘焙','校前便利','熙品铺子便利店','南北小两口麻辣拌·麻辣烫(平遥二中店)','博泰维修复印(闫璧安居小区店)','晨光文具(平中旗舰店)','昶昊烘焙(平遥中学店)']){
  openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,name+' shop searchable');result.click();
  const shop=bootCampusShops.find(p=>p.name===name);assert.ok(Math.hypot(testRenderer.camera.position.x-shop.x,testRenderer.camera.position.z-shop.z)<20,name+' visit reaches storefront');
@@ -248,7 +292,6 @@ for(const [query,name] of [['南城','南城 · 连续街坊全景'],['街坊全
 }
 assert.ok(testRenderer.scene.getObjectByName('南城连续街坊 · 柳根街至南外环'));assert.ok(testRenderer.scene.getObjectByName('平遥二中至三中街坊'));assert.ok(testRenderer.scene.getObjectByName('迎薰门公园绿化'));
 // Check Jinglin together with all legacy street lights, schools and courtyard fences.
-const JT=await import('three');
 const bookRoot=testRenderer.scene.getObjectByName('新华书店（平遥店）'),bookEntry=bookRoot.userData.streetLife;
 testRenderer.scene.updateMatrixWorld(true);
 for(const dx of [-.6,.6]){
@@ -271,7 +314,7 @@ for(const offset of [-1.35,-.65,.65,1.35]){
  const hit=new JT.Raycaster(from,direction,0,3).intersectObject(testRenderer.scene,true)[0];
  assert.ok(hit?.object.parent===jinglinBlock&&hit.object.name.startsWith('生活街区材质-glass:'),'Jinglin wall must not cover the adjacent upper window');
 }
-for(const [root,u,v,length] of [[jinglin,0,4.2,3.5],...[-1.4,0,1.4].map(du=>[jinglinBlock,jinglinLayout.lane.u+du,5,58])]){
+for(const [root,u,v,length] of [[jinglin,0,4.2,3.5],...[-1.4,0,1.4].map(du=>[jinglinBlock,jinglinLayout.lane.u+du,5,jinglinLayout.lane.d+1])]){
  const from=root.localToWorld(new JT.Vector3(u,1.3,v)),direction=new JT.Vector3(0,0,-1).transformDirection(root.matrixWorld);
  assert.equal(new JT.Raycaster(from,direction,0,length).intersectObject(testRenderer.scene,true).length,0,'Jinglin entrance and its lane must stay clear in the complete city');
 }
@@ -360,13 +403,15 @@ doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:200,movementY:
 testRenderer.frame(effectsTime+=50);
 assert.ok(testRenderer.camera.position.distanceTo(initialCamera)>1,'mouse orbits around the player');
 assert.deepEqual(player.position.toArray(),[-608,bootGround(-608,-46),-46]);
-function measurePlayerMove(codes){
+function measurePlayerMove(codes,frames=10,frameMs=50){
  const start=player.position.clone();
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
  const positions=playerSkin.geometry.getAttribute('position');
  const point=new JT.Vector3();
- for(let frame=0;frame<10;frame++){
-  testRenderer.frame(effectsTime+=50);
+ const running=codes.includes('ShiftLeft');
+ let touchedRoad=false;
+ for(let frame=0;frame<frames;frame++){
+  testRenderer.frame(effectsTime+=frameMs);
   player.updateMatrixWorld(true);
   let clearance=Infinity;
   for(let i=0;i<positions.count;i++){
@@ -377,8 +422,11 @@ function measurePlayerMove(codes){
    assert.ok(roadHit,'the animated shoe stays above the test road footprint');
    clearance=Math.min(clearance,point.y-roadHit.point.y);
   }
-  assert.ok(Math.abs(clearance)<.001,'the lowest animated sole stays on the pavement');
+  assert.ok(clearance>-.003,'animated soles do not penetrate the sloping road');
+  assert.ok(clearance<(running ? .23 : .015),'walking stays grounded and running clears the road only briefly');
+  if(clearance<.012)touchedRoad=true;
  }
+ assert.ok(touchedRoad,'the stride meets the rendered road');
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
  return player.position.distanceTo(start);
 }
@@ -386,6 +434,8 @@ const walked=measurePlayerMove(['KeyW']);
 assert.ok(walked>.3,'W moves the player');
 const hip=player.getObjectByName('HipL');
 assert.ok(Math.abs(hip.quaternion.x)>.02,'walking plays the model animation');
+const slowFrames=measurePlayerMove(['KeyW'],5,100),regularFrames=measurePlayerMove(['KeyW']);
+assert.ok(Math.abs(slowFrames-regularFrames)<.04,'a slow street render still travels the same distance in half a second');
 assert.ok(measurePlayerMove(['KeyW','ShiftLeft'])>walked*2,'Shift switches to running');
 const lastPlayerPosition=player.position.clone();
 pressP();
@@ -423,5 +473,15 @@ for(const host of avatarHosts){
  const ring=host.ring??host.footprint??bootCommerceRect(host.x,host.z,host.w,host.d,host.angle??0);
  assert.ok(!avatarPointInRing(player.position.x,player.position.z,ring),`avatar must not spawn inside ${host.id}`);
 }
+// Reproduce the actual starting street: the former spawn was inside a tree
+// planter and its camera was squeezed against the shop behind it.
+if(player.visible)pressP();
+testRenderer.camera.position.set(-1875,bootGround(-1875,128.7)+1.68,128.7);
+testRenderer.camera.lookAt(-1872,bootGround(-1872,150)+2.55,150);
+pressP();testRenderer.frame(effectsTime+=50);
+const {createPavementSampler:spawnSampler}=await import('../dist/street-character.js');
+const startingSurface=spawnSampler(testRenderer.scene,bootGround);
+assert.ok(!startingSurface.blocked(player.position.x,player.position.z),'starting character stays outside actual street furniture');
+assert.ok(Math.hypot(testRenderer.camera.position.x-player.position.x,testRenderer.camera.position.z-player.position.z)>3,'initial camera does not crowd the character');
 console.log('Avatar integration: imported model, animation, pavement grounding, roof spawn clearance and camera collision passed.');
 console.log('Scene boot, fullscreen entry, keyboard movement, two-stage Escape, full-day clock, weather and festival controls passed.');

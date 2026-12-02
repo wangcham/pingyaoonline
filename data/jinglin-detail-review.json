@@ -20,7 +20,8 @@
     "taxFootprintAndHeight": true,
     "laneWidthMetres": 3.2,
     "equipmentShape": true,
-    "neighbouringTenantNameVerified": false
+    "neighbouringTenantNameVerified": false,
+    "laneVisibleLengthMetres": 12
   },
   "features": [
     "棕底银白店名",
@@ -57,5 +58,6 @@
   "userRequestedRemovals": [
     "门口右侧白色塑料袋与收纳台",
     "液化气罐"
-  ]
+  ],
+  "correction20261202": "原57米直线延伸与卫星西楼冲突，保留已确认巷口和门面顺序，未确认的深处走向不再直线铺装。"
 }

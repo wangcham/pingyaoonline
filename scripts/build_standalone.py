@@ -71,6 +71,11 @@ modules.insert(modules.index('ring-commerce.js'),'campus-commerce.js')
 modules.insert(0,'campus-neighbourhood-data.js')
 modules.insert(1,'campus-neighbourhood-reservations.js')
 modules.insert(modules.index('model.js'),'campus-neighbourhood.js')
+school_street_modules = [
+    'school-street-layout.js', 'school-street-views.js', 'school-street-approaches.js',
+    'pingnan-street-furniture.js', 'school-street-life.js',
+]
+modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
 modules.insert(modules.index('city.js'), 'street-character.js')
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable

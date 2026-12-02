@@ -6,11 +6,13 @@ import {createSurveySurfaces} from './survey-surfaces.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {westGroundHeight} from './west-terrain.js';
 import {stableDetailVisibility} from './render-stability.js';
+import {addSchoolStreetLife} from './school-street-life.js';
+import {schoolStreetViews} from './school-street-views.js';
 
 export const campusNeighbourhoodStops=campusNeighbourhoodData.zones.map(z=>{
  const p=campusNeighbourhoodData.facades.find(p=>p.school===z.id),x=p?.x??z.anchors[0][0],v=p?.z??z.anchors[0][1],a=p?.angle??0;
  return {id:'school-neighbourhood-'+z.id,name:z.name+'周边街区',keywords:`${z.name} 街道 小区 巷子 住宅 街区`,address:'街道与住宅细节 · 地图及照片参考，细部近似',eye:p?.view??[x+Math.sin(a)*10,3.4,v+Math.cos(a)*10],target:[x,4,v]};
-}).concat(campusNeighbourhoodData.places.map(p=>({id:'neighbourhood-poi-'+p.id,name:p.name+' · 周边街坊',keywords:`${p.name} ${campusNeighbourhoodData.zones.find(z=>z.id===p.school).name} 住宅 小区`,address:p.address+' · 地图位置，边界未测绘',eye:[p.x+40,75,p.z+75],target:[p.x,3,p.z]})));
+}).concat(campusNeighbourhoodData.places.map(p=>({id:'neighbourhood-poi-'+p.id,name:p.name+' · 周边街坊',keywords:`${p.name} ${campusNeighbourhoodData.zones.find(z=>z.id===p.school).name} 住宅 小区`,address:p.address+' · 地图位置，边界未测绘',eye:[p.x+40,75,p.z+75],target:[p.x,3,p.z]})),schoolStreetViews);
 
 export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
  const root=new T.Group();root.name='七校周边街道与住宅细节';scene.add(root);
@@ -114,6 +116,35 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
  for(const surfaces of chunks.values())surfaces.finish();batch.finish();const materials=skin.finish(),meshes=[];
  root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  root.userData={details:data.details,facades:data.facades,sidewalks:data.sidewalks,links:data.links,lanes:data.lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
+ const streetLife=data===campusNeighbourhoodData?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
- return {root,setNight(value){materials.setNight(value);setWindowNight(root,value);},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const show=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,300,380);if(m.visible!==show){m.visible=show;changed=true;}}return changed;},dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
+ return {root,
+   setNight(value){
+     materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);
+   },
+   update(camera){
+     let changed=streetLife?.update(camera)??false;
+     for(const m of meshes){
+       const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;
+       center.copy(sphere.center).applyMatrix4(m.matrixWorld);
+       const show=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,300,380);
+       if(m.visible!==show){m.visible=show;changed=true;}
+     }
+     return changed;
+   },
+   dispose(){
+     if(disposed)return;
+     disposed=true;
+     streetLife?.dispose();
+     const gs=new Set(),ms=new Set(),ts=new Set();
+     for(const mesh of meshes){
+       gs.add(mesh.geometry);
+       for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+         ms.add(material);
+         for(const value of Object.values(material))if(value?.isTexture)ts.add(value);
+       }
+     }
+     gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();
+   },
+ };
 }

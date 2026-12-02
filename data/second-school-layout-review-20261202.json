@@ -1,0 +1,91 @@
+{
+  "checked": "2026-12-02",
+  "subject": "河捞面与平遥二中楼群纠正",
+  "userCorrection": [
+    "河捞面在景林江米油糕对面",
+    "二中全部楼位需复核，主楼偏矮、朝向放反"
+  ],
+  "sources": [
+    {
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.167806&lat=37.202716&zoom=19&maptype=satellite&platform=pc",
+      "kind": "satellite",
+      "centerGCJ02": [
+        112.167806,
+        37.202716
+      ],
+      "zoom": 19,
+      "viewport": [
+        1280,
+        720
+      ],
+      "imageryDate": null,
+      "attribution": "Amap / DigitalGlobe & SpaceView"
+    },
+    {
+      "url": "https://www.sohu.com/a/704906549_121123761",
+      "kind": "school-supplied 2023 registration notice, republished",
+      "mainPhoto": "https://p2.itc.cn/q_70/images03/20230721/f405a80d15d44778aff5814f6288987d.jpeg",
+      "observed": "Six-storey red main block, recessed middle, wings projecting toward the north gate, white open roof beams."
+    },
+    {
+      "url": "https://www.amap.com/place/B0FFHIXR83",
+      "kind": "Helao POI",
+      "photo": "https://store.is.autonavi.com/showpic/c34c1df74c83e0526db2d1c4d92d5bbf",
+      "observed": "North-side facade; beige sign, gold characters, grey shutter and reddish vertical edges."
+    }
+  ],
+  "entrancePhotoReview": {
+    "front": "https://p2.itc.cn/q_70/images03/20230721/f405a80d15d44778aff5814f6288987d.jpeg",
+    "stoneCloseup": "https://store.is.autonavi.com/showpic/2b074e908223f4f0652e730b63478ba4",
+    "oblique": "https://store.is.autonavi.com/showpic/ebcefabc2ecab0225fd32fc52fc7396d",
+    "observed": "正面照中，独立红石金字校牌与后方主楼中央对齐，前置灌木花箱。近照可见深色基座。斜侧照片可见主楼宽梯与浅色栏杆，校方报到须知说明一层入口在楼梯下。",
+    "estimated": "校牌距校门的位置、台阶级数、尺寸与栏杆细节按照片比例估算。"
+  },
+  "satellitePixelAnchors": {
+    "northGate": [
+      368,
+      110
+    ],
+    "mainRoofCenter": [
+      444,
+      557
+    ],
+    "westTeachingRoof": [
+      218,
+      243
+    ],
+    "centralNorthRoof": [
+      599,
+      205
+    ],
+    "centralSouthRoof": [
+      699,
+      310
+    ],
+    "trackCenter": [
+      934,
+      508
+    ]
+  },
+  "corrections": [
+    "河捞面移至景林对面北侧既有门面，固定落位覆盖防止重生成移回。",
+    "主楼由三层浅色楼改为六层红楼，主体居南，两翼向北，建筑轴线旋转约6.2度。",
+    "恢复西楼原位，重排中部两栋教学楼；移除东侧空场的三栋住宅占位楼，补南侧蓝顶及东侧附属用房。",
+    "旧57米直线巷道与西楼冲突；保留用户确认的玻璃门面—巷口—税务所顺序，巷口表达12米，深处走向不再虚构。"
+  ],
+  "validation": {
+    "round1_evidence": "Reviewed north-up satellite map and school-supplied main-building photo; independently projected roof anchors into scene coordinates in tests/second-school.mjs.",
+    "round2_geometry": "Passed second-school, six-schools, campus-commerce and jinglin-context checks: six rendered main floors, north-facing entry/wings, roof positions, building separation, track and gate clearance, opposite storefront orientation and visible lane mouth.",
+    "round3_integration": "Passed syntax check, 32 unit tests, standalone build and complete standalone campus-neighbourhood/boot checks including shop search, avatar grounding, school gates and storefront aprons. Browser inspected complete-city overview, main facade, opposite shops and standalone game street scene; no console errors.",
+    "screenshots": [
+      "data/second-school-layout-corrected.jpg",
+      "data/second-school-main-corrected.jpg",
+      "data/second-school-north-gate.jpg",
+      "data/jinglin-helao-opposite-corrected.jpg"
+    ]
+  },
+  "limitations": [
+    "尺寸、非主楼层数、通道及附属用房用途仍为估算。",
+    "卫星拍摄日期未知；不代表2026年宿舍建设项目已经完工。"
+  ]
+}

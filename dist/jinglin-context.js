@@ -26,14 +26,14 @@ export function addJinglinContext(scene,namedBoard){
  }
  // The lane is open from the public pavement into the block, with a flush mouth.
  const lane=p.lane;
- for(let j=0;j<57;j++){
+ for(let j=0;j<lane.d;j++){
   const v=3.5-j-.5,corners=[[-lane.w/2,.5],[lane.w/2,.5],[lane.w/2,-.5],[-lane.w/2,-.5]].map(([du,dv])=>{
    const [x,z]=jinglinContextWorld(lane.u+du,v+dv),y=v>1?westRoadSurfaceHeight(x,z)+.016:westGroundHeight(x,z)+.025;
    return [lane.u+du,y-base,v+dv];
   });skin.quad('paving',j%11===0?'#9d9e92':'#c2c1b3',corners);
  }
  for(const side of [-1,1]){
-  for(let j=0;j<55;j+=1.2){const v=2-j,[x,z]=jinglinContextWorld(lane.u+side*(lane.w/2+.1),v);box('stone','#8b8f83',lane.u+side*(lane.w/2+.1),westGroundHeight(x,z)-base+.07,v,.14,.13,1.12);}
+  for(let j=0;j<lane.d-2;j+=1.2){const v=2-j,[x,z]=jinglinContextWorld(lane.u+side*(lane.w/2+.1),v);box('stone','#8b8f83',lane.u+side*(lane.w/2+.1),westGroundHeight(x,z)-base+.07,v,.14,.13,1.12);}
  }
  // Slotted drainage crosses the mouth without creating a raised barrier.
  box('stone','#5f685e',lane.u,.027,3.15,lane.w-.2,.025,.34);
@@ -78,11 +78,6 @@ export function addJinglinContext(scene,namedBoard){
  for(const u of [-11,-6,0,6,11])box('stone','#6e7571',b.u+u,13.85,front-.12,.055,1.3,.055);
  // Narrow service sign beside the doorway, matching the modern Amap entrance photo.
  label('城西税务所',b.u+4.4,1.9,front+.26,2.3,.38,0,'#eeecdf');
- // Modest rear boundary and metal fence beside the lane, leaving the lane open.
- const fenceU=lane.u+4;
- for(let v=-17;v>-52;v-=.65)box('stone','#626e68',fenceU,1.12,v,.045,1.9,.045);
- for(const y of [.25,1.9])box('stone','#77847c',fenceU,y,-34.5,.07,.07,35);
- box('stone','#a5a79b',fenceU,.12,-34.5,.26,.24,35);
  const surfaces=skin.finish();
  root.userData={estimated:true,layoutSource:'user-confirmed-order-plus-amap-pois-and-photos',laneWidth:lane.w,heightRecords:[{id:'jinglin-tax-office',name:'平遥县税务局城西税务所（原地税局）',x:jinglinContextWorld(b.u,b.v)[0],z:jinglinContextWorld(b.u,b.v)[1],w:b.w,d:b.d,angle:p.yaw,height:b.h,floors:b.levels,levels:b.levels,buildingType:'government',estimated:true,heightSource:'Amap exterior photo; estimated storey height',footprintEstimated:true}]};
  return {root,setNight:v=>surfaces.setNight(v),dispose(){surfaces.dispose();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});}};

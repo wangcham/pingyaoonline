@@ -1,0 +1,4115 @@
+{
+  "checked": "2026-12-02",
+  "excluded": [
+    {
+      "id": "B0L27CK3PR",
+      "name": "网易有道(平遥二中晓亮书店)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B016200M09",
+      "name": "聚源市场",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0H6FZ2319",
+      "name": "人社社保服务窗口(古陶镇便民中心)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0GUJBM9MX",
+      "name": "西城便民市场步行街",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0H1C72RZ2",
+      "name": "美团外卖(平遥站)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0FFH6MYBS",
+      "name": "平遥货场",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0FFK3JRVG",
+      "name": "小米之家(晋中平遥县顺城路新未专卖店)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0FFG4FWGC",
+      "name": "南城运输机械施工队",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0J10S5BFF",
+      "name": "平遥维博会计服务中心",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0LK47X1VK",
+      "name": "山西显耀律师事务所",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0LUBC3EA4",
+      "name": "平遥九门状元(三中店)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0M6M7VS3Y",
+      "name": "平遥九门状元(一中店)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0KR9HFQHS",
+      "name": "韩木子公寓",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0J0J6Y8LS",
+      "name": "小米之家(平遥帅佳授权店)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0H6FU4I88",
+      "name": "人社社保服务窗口(城东街道办便民中心)",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0K0HSKW4B",
+      "name": "熳游旅行社",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0LUYCTU3H",
+      "name": "公共厕所",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0FFJ06L0J",
+      "name": "平遥劳务市场",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0KBRHJA60",
+      "name": "真灵验起名择日",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0KBRHJA60",
+      "name": "真灵验起名择日",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    },
+    {
+      "id": "B0K0HSKW4B",
+      "name": "熳游旅行社",
+      "reason": "公共设施、楼内机构、市场整体或疑似重复，不能直接作为独立门面"
+    }
+  ],
+  "retained": [
+    {
+      "id": "B0HBXRRQLJ",
+      "name": "鲜活香超市",
+      "address": "平遥二中北门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167143,
+        37.203519
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0HBXRRQLJ",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1853.8629696436544,
+        125.21946301658659
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-7-105"
+    },
+    {
+      "id": "B0FFFY2Y9H",
+      "name": "景林江米油糕",
+      "address": "平遥二中北门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166761,
+        37.203284
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFFY2Y9H",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1887.815331691946,
+        151.4422019602327
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-10-138"
+    },
+    {
+      "id": "B0LAGZK7Q1",
+      "name": "景上川菜馆",
+      "address": "平遥二中北门西60米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166525,
+        37.203441
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LAGZK7Q1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1908.7942058715164,
+        134.02312185672997
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-6-99"
+    },
+    {
+      "id": "B0I14H9XLO",
+      "name": "十凤牛肉丸子面(下西关街店)",
+      "address": "古陶镇人民政府南门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167728,
+        37.203614
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0I14H9XLO",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1801.8648348516379,
+        114.5308299007965
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-110"
+    },
+    {
+      "id": "B0FFH6UE7C",
+      "name": "马俊兰州牛肉面",
+      "address": "城西街道西关大街棉麻公司楼房东侧第一间商铺",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167911,
+        37.20355
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFH6UE7C",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1785.5977124984768,
+        121.61374486954259
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-112"
+    },
+    {
+      "id": "B01620NCJK",
+      "name": "耿龙超市",
+      "address": "西关大街162号(古陶镇人民政府南门旁)",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168018,
+        37.203589
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B01620NCJK",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1776.0871153397686,
+        117.25290209225847
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-113"
+    },
+    {
+      "id": "B0FFG65HFH",
+      "name": "晓亮书店(万人商厦西)",
+      "address": "下西关街与环建巷交叉口东200米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168129,
+        37.203343
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFG65HFH",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1766.2179937678707,
+        144.59894909242024
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-11-150"
+    },
+    {
+      "id": "B0FFK592S1",
+      "name": "成成过油肉",
+      "address": "环建巷与下西关街交叉口西北20米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165748,
+        37.203458
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFK592S1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1977.8588775925011,
+        132.28932390519134
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-4-83"
+    },
+    {
+      "id": "B0LATC1HP4",
+      "name": "遥来香美食广场",
+      "address": "古陶镇西关大街182号",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165636,
+        37.203146
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LATC1HP4",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1987.810822091737,
+        167.02358029558837
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-5-89"
+    },
+    {
+      "id": "B016200PF4",
+      "name": "广聚源面食店",
+      "address": "下西关街古陶镇政府旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168606,
+        37.203592
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B016200PF4",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1723.820898124227,
+        116.79865147440438
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-8-119"
+    },
+    {
+      "id": "B0FFFXZPSL",
+      "name": "正泰电器(平遥县环卫局店)",
+      "address": "西关大街旧建设局",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.165282,
+        37.203368
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFFXZPSL",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2019.278549071297,
+        142.39644907511206
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-4-78"
+    },
+    {
+      "id": "B0FFG871J2",
+      "name": "爱心干洗",
+      "address": "平遥二中北门东210米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.168965,
+        37.20346
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFG871J2",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1691.908527590436,
+        131.41062251093842
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-11-159"
+    },
+    {
+      "id": "B0JDBZ89G1",
+      "name": "美利达自行车(晋中市平遥县专卖店)",
+      "address": "永安街种子公司对面",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.16501,
+        37.203376
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0JDBZ89G1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2043.455354928691,
+        141.56125348942396
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-2-73"
+    },
+    {
+      "id": "B0J1P50UPF",
+      "name": "平遥木槿花艺设计店",
+      "address": "下西关街财源巷1号",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.169466,
+        37.203691
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0J1P50UPF",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1647.3775788907556,
+        105.60763458711477
+      ],
+      "status": "existing-model",
+      "hostId": "west-shop-9-128"
+    }
+  ],
+  "deferred": [
+    {
+      "id": "B0L1DCV2YU",
+      "name": "迪咯堡",
+      "address": "古陶镇人民政府南门旁",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167675,
+        37.203575
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0L1DCV2YU",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1806.5754741913847,
+        118.88061176535217
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0LKCU0U06",
+      "name": "小丫生活超市(平遥古城店)",
+      "address": "棉麻公司院内西边库房最后一间",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167078,
+        37.204048
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0LKCU0U06",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1859.6461296250513,
+        66.37871419620836
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFIANRYV",
+      "name": "精品寿衣",
+      "address": "平遥二中对面西关大街101号聚源市场",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166788,
+        37.20433
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFIANRYV",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1885.4262650880332,
+        35.063781140155754
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0HBLA9DOH",
+      "name": "平遥碧翠轩翡翠店",
+      "address": "闫壁村安居小区1号楼2单元",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.166711,
+        37.187383
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0HBLA9DOH",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1892.0943978393466,
+        1920.50731405541
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MRFRTJB8",
+      "name": "悦己手作",
+      "address": "中都西街与环建巷交叉口东140米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.167425,
+        37.204725
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MRFRTJB8",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1828.809303488043,
+        -9.011846956628915
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MUFLHATX",
+      "name": "川巷雅厨",
+      "address": "文渊巷与永安北路交叉口东180米",
+      "school": "second-school",
+      "schoolName": "平遥二中",
+      "area": "second-school",
+      "coordinate": [
+        112.166825,
+        37.201625
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MUFLHATX",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1882.109330538504,
+        336.0013069481309
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKMR45T",
+      "name": "OK造型(曙光小区店)",
+      "address": "曙光小区西门南80米",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.167725,
+        37.189125
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKMR45T",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1801.9809373277988,
+        1726.4968049416866
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0K3MLRL21",
+      "name": "鸿强便民超市",
+      "address": "曙光西街印象小镇二期3号楼二单元",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.164039,
+        37.186893
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0K3MLRL21",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2129.5905571941053,
+        1975.5609486916717
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0MR372YT2",
+      "name": "闺来儿推馆",
+      "address": "西郭村平南路平遥中学对面",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.207905,
+        37.202466
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0MR372YT2",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1769.1770677646184,
+        234.2238934841876
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKG8GW1",
+      "name": "曙光小区孔记烤炉鸡蛋灌饼",
+      "address": "曙光西街曙光小区南门鸡蛋灌饼",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.16839,
+        37.189224
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKG8GW1",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -1742.8715017812126,
+        1715.3465789282086
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0L66ALP6I",
+      "name": "万盛超市",
+      "address": "平南路114号",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.211579,
+        37.20214
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0L66ALP6I",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        2095.614974724418,
+        269.87580980837663
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0KDALH0JD",
+      "name": "平遥林仙煤焦化验",
+      "address": "西郭村果果幼儿园对面",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.207119,
+        37.202158
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0KDALH0JD",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1699.3398117271388,
+        268.626828917599
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFH5SJ0V",
+      "name": "来儿超市",
+      "address": "鑫犇学生公寓东南侧200米",
+      "school": "pingyao",
+      "schoolName": "平遥中学",
+      "area": "pingyao",
+      "coordinate": [
+        112.210331,
+        37.200869
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFH5SJ0V",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        1984.7472554162443,
+        411.48666508142753
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    },
+    {
+      "id": "B0FFKKD7HH",
+      "name": "九二茗茶(书林家园店)",
+      "address": "书林家园东1门东南110米",
+      "school": "third-school",
+      "schoolName": "平遥三中",
+      "area": "third-school",
+      "coordinate": [
+        112.161479,
+        37.188615
+      ],
+      "crs": "GCJ-02",
+      "source": "https://www.amap.com/place/B0FFKKD7HH",
+      "checked": "2026-12-02",
+      "revision": "three-school-expansion",
+      "placementEstimated": true,
+      "poiPosition": [
+        -2357.146326874261,
+        1784.4906679115911
+      ],
+      "status": "unresolved-frontage",
+      "reason": "地图点位附近34米内没有可用临街门面；不强行移动到别的街道或挤占出入口"
+    }
+  ],
+  "added": [
+    {
+      "id": "B0MU5DSRY4",
+      "name": "东杏清香",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 14.81,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFKMLYKQ-1-1"
+    },
+    {
+      "id": "B0FFH61RLQ",
+      "name": "中国福利彩票(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 12.37,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFKMLYKQ-1-2"
+    },
+    {
+      "id": "B0K6GS0HDO",
+      "name": "雅迪(学府东街店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KRNRFBWV",
+      "name": "菜鸟驿站(晋中平遥二中家属院店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 12.37,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JDHP3V0J",
+      "name": "状元食锅",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HRJHNC41",
+      "name": "雾咖甜品店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.63,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFVW5OY",
+      "name": "惠达通讯(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.3,
+      "newBuilding": false
+    },
+    {
+      "id": "B0M1TLLY6L",
+      "name": "可珂心小吃服务店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGNKLZZQ",
+      "name": "花希鲜花坊",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 4.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KDC1T748",
+      "name": "衣拉人",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFHIXR83",
+      "name": "河捞面",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 22.92,
+      "newBuilding": false
+    },
+    {
+      "id": "B0I3F90WOB",
+      "name": "花艳草语鲜花店",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MD3OH1FK",
+      "name": "才子新疆驼奶粉",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0ID0CM2A8",
+      "name": "邵氏烟酒茶粮油超市(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GR572W1R",
+      "name": "航语超市台球",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFLQ3DBS",
+      "name": "京东家电专(城东店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFY03UV",
+      "name": "鹏鹏床上用品批发(聚源市场店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.25,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MBZOD70T",
+      "name": "武汉黑鸭(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGLDMWI8",
+      "name": "信达二手手机专营店",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFJ02RJP",
+      "name": "临汾一品香牛肉丸子面(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.25,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFJ02RJ0",
+      "name": "古城烧烤(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFVW0AV",
+      "name": "三琴美发",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.97,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JR9SGL4I",
+      "name": "秀阁造型",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 24.86,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFKRYQRC",
+      "name": "红兵装裱字画(十字绣)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 20.18,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG24E34",
+      "name": "晓红水暖",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 20.95,
+      "newBuilding": false
+    },
+    {
+      "id": "B0M61AGDY1",
+      "name": "棉麻澡堂",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 13.98,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L2YUXFPG",
+      "name": "新雨池不针清祛痘(平遥总部东城店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LKKSNGQR",
+      "name": "如画美甲美睫美足(聚源市场店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 19.87,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L2TS3T7M",
+      "name": "武大郎掉渣饼(上西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 9.05,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRAMY87S",
+      "name": "百货土产日杂",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 32.88,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L0X9LMUE",
+      "name": "今生花语鲜花(平遥店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 1.19,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L0NHRTG5",
+      "name": "肉姐果业",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 4.07,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M14X22YW",
+      "name": "床垫沙发垫",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 21.28,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J1DZZPR6",
+      "name": "枫茗茶业(正山堂骏眉中国)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8.82,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFH5S2V3--1-1"
+    },
+    {
+      "id": "B0L14BZJYW",
+      "name": "黄泥叫花鸡",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFVVEGU",
+      "name": "晓东数码科技",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.53,
+      "newBuilding": false
+    },
+    {
+      "id": "B0J0NS9DDL",
+      "name": "智能门锁智能家居体验店",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKKZODH",
+      "name": "天喜熏肉铺(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LDRZ4995",
+      "name": "理享理发工作室",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 7.78,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0I2X5ZK72--1-1"
+    },
+    {
+      "id": "B0K0SZZQ5P",
+      "name": "联智科贸",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.72,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFLFAQ7K-1-1"
+    },
+    {
+      "id": "B0FFH61RAE",
+      "name": "圆通速递(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 7,
+      "newBuilding": true
+    },
+    {
+      "id": "B0ID0CO2OE",
+      "name": "宝聚源小乔便利店",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUHCP455",
+      "name": "蔓食云南麻椒瓦香鸡(山西店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G1PYILV1",
+      "name": "贵贵碗秃(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 5.41,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GK1YV2L3",
+      "name": "钢钢婚庆耗材批发",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 33.02,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFYG9FL",
+      "name": "光宏装饰(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 26.15,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFFY4VGL--1-1"
+    },
+    {
+      "id": "B0FFK8YGSO",
+      "name": "介休担担面(二中店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 9.35,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G0D637EU",
+      "name": "东建装潢材料(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L0DNMD0Y",
+      "name": "便民缝纫",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 5.02,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HKHUBPKC",
+      "name": "柱柱生鲜超市城东店",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFRGB49",
+      "name": "祥隆办公用品",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L1GLC88E",
+      "name": "根日肉店(东城店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 14.48,
+      "newBuilding": true
+    },
+    {
+      "id": "B016200M87",
+      "name": "隆汇地革",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 3.06,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H2N7IPO2",
+      "name": "秘制麻辣拌云南过桥米线",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 4.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HB1LGM22",
+      "name": "小新电动车修配",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.54,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH5S48F",
+      "name": "兵兵厨卫(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 16.17,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFFY4VGL--1-2"
+    },
+    {
+      "id": "B0J0PC50RR",
+      "name": "百味锅府",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.37,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JKPSYILR",
+      "name": "鸿兴养生(印象小镇A区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 20.35,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I2N1P58T",
+      "name": "金典秀养颜会所(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13.86,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KU26VKAO",
+      "name": "理棠形象理发馆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFY22TC",
+      "name": "燕子发屋",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFH61RJ7",
+      "name": "朱坑农家菜馆",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 8.6,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0J1UZ6VSD-1-1"
+    },
+    {
+      "id": "B0M647JUON",
+      "name": "宫酱李老北京炸酱面(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.7,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MRPLK369",
+      "name": "369社区火锅",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFJ06KZW",
+      "name": "平遥中学快递驿站",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 22.73,
+      "newBuilding": true
+    },
+    {
+      "id": "B0ID77QG1S",
+      "name": "中国福利彩票(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK6AZIL",
+      "name": "文轩阁文化用品",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.01,
+      "newBuilding": false
+    },
+    {
+      "id": "B0IUP7WENV",
+      "name": "绿叶超市(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JRP1UHO6",
+      "name": "兔喜快递超市(平南路店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 24.57,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G1RX4DSH",
+      "name": "根茂轩母婴生活馆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKPD3NT",
+      "name": "佳佳窗帘店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 28.31,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G25YRL19",
+      "name": "小王大盘鸡(东关店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0K1N1BCWI",
+      "name": "西门子家电",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 18.62,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L3M1OZQ0",
+      "name": "申向国鸡柳卷饼(平南路店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 9.32,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0J60ZF0G6-1-2"
+    },
+    {
+      "id": "B0GDOZQERJ",
+      "name": "侯丽霞盲人按摩(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MD798MXZ",
+      "name": "中柱家电",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.29,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFJ0NVSG",
+      "name": "朝阳小厨",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG8K4EY",
+      "name": "峰鑫广告",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 19.57,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFHS8LMV",
+      "name": "饼子铺",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 7.64,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GUTAI99S",
+      "name": "苏宁易购(永安南路店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.51,
+      "newBuilding": true
+    },
+    {
+      "id": "B0H0BZ1SAK",
+      "name": "新界青蛙银河水泵",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.64,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFK8DU2T",
+      "name": "百变造型(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G2TH67S1",
+      "name": "修表开锁部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.36,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L3FH63I0",
+      "name": "沐言造型",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.1,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LA6UBBAK",
+      "name": "一烟酒鼎(棋牌室)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.15,
+      "newBuilding": false
+    },
+    {
+      "id": "B0IUP7SV2X",
+      "name": "学府便利(平遥中学教职工住宅小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0IUJCI41V",
+      "name": "早点",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGN5990",
+      "name": "中财管道(平遥运营中心)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8.85,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIX34AQ",
+      "name": "唯艺美业",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 13.33,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFJ03M3Y-1-1"
+    },
+    {
+      "id": "B0LGO93Y1V",
+      "name": "敏梦伊酸奶罐罐",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GD5L5LZ2",
+      "name": "和诚烟酒行",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.4,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFKNTOGJ",
+      "name": "盼盼安全门(闫壁安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 11.85,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KULLH87H",
+      "name": "中国电信(ViVo)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFJDLGJ1",
+      "name": "爱尚造型",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUJDSD4A",
+      "name": "安吧滴炭火烧烤",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LKX4IWCX",
+      "name": "精品窗帘",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.55,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFLCF0RM",
+      "name": "顶剪美业",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 4.19,
+      "newBuilding": true
+    },
+    {
+      "id": "B0K0OO52LR",
+      "name": "卤太太鲜卤熟食",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 7,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFD4M2C",
+      "name": "喷雾器",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KG1HBDI4",
+      "name": "平遥县法狮龙客厅吊顶(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFRGARU",
+      "name": "大北农养猪服务中心(环建巷)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0IGT7MQMT",
+      "name": "平遥品尚造型(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG1PDTC",
+      "name": "万宝商店电焊加工部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L0HMQ6A3",
+      "name": "顺丰速运(永安路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LDDU6WB7",
+      "name": "荣熙宸寄卖行",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.35,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0JATMOGY5-1-1"
+    },
+    {
+      "id": "B0FFMGMZWP",
+      "name": "慧昌种子农药化肥一原种子公司",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LUYKY2UO",
+      "name": "老赵农牧机械",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.99,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KA9CL9DD",
+      "name": "邻家小厨(中都西街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KUHCJEAN",
+      "name": "码上洗鞋平遥店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 6.42,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0JATMOGY5-1-2"
+    },
+    {
+      "id": "B0JK4AOXLC",
+      "name": "中国邮政综合便民服务站(学府东街店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B016200M8A",
+      "name": "建成茗茶",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.96,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H3ACD08K",
+      "name": "烟酒茶",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.65,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HKCS80HH",
+      "name": "三庆肉食品",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JG4MCBLS",
+      "name": "OPPO(X374店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 3.81,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFL71EAL",
+      "name": "平遥县老伍一锅一面餐饮店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.31,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L3AZQWS2",
+      "name": "茹娣科技内衣专卖店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 27.1,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0JATMOGY5--1-1"
+    },
+    {
+      "id": "B0MR6DZP8C",
+      "name": "惠折扣(折扣超市)二中店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.08,
+      "newBuilding": false
+    },
+    {
+      "id": "B0HKVS81CG",
+      "name": "惠利皮具洗护(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 1.29,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JAOCVE97",
+      "name": "XDS喜德盛自行车(平遥专卖店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGZ73LC",
+      "name": "禹王净水设备中心",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.99,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFY8Y6I",
+      "name": "巴迪斯集成吊顶(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.73,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K1D7LFMH",
+      "name": "轻美调肤中心",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 25.56,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0JATMOGY5--1-2"
+    },
+    {
+      "id": "B0GKZZ7NQZ",
+      "name": "祥龙夜市烧烤炒菜(一部)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.2,
+      "newBuilding": false
+    },
+    {
+      "id": "B0M6DM54VO",
+      "name": "养生堂",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I2RDSC86",
+      "name": "福满门·原木定制",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13.91,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MA6LLE63",
+      "name": "六号石锅菜(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG1Z0YV",
+      "name": "捷马自行车(平遥专卖店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.58,
+      "newBuilding": false
+    },
+    {
+      "id": "B0IAKHDPLD",
+      "name": "捷安特自行车(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFM8M3R3",
+      "name": "菜鸟驿站(学府东街店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFM7WKBL",
+      "name": "菜鸟驿站(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.85,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG1XP81",
+      "name": "爱玛电动车(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.57,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFJLRR6K",
+      "name": "明则肉店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0H0R7DLZJ",
+      "name": "派特生物平遥HPV技术中心(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MA11GIS6",
+      "name": "中通快递",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 6.67,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG8LSMX",
+      "name": "洪源茶庄二部",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 17.19,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0LDCZMTXL--1-2"
+    },
+    {
+      "id": "B0FFL35QM4",
+      "name": "学府大众洗浴",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G0P9HEW1",
+      "name": "成成烟酒茶(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 12.28,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LG4L8VJA",
+      "name": "李鲜生·全场景火锅(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.99,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0J6DHENFX--1-1"
+    },
+    {
+      "id": "B0G336RMHF",
+      "name": "百视眼镜(光华东店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 20.57,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0LDCZMTXL--1-1"
+    },
+    {
+      "id": "B0FFFY4V0A",
+      "name": "天天乐餐馆(曙光西街店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.93,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFICI54B",
+      "name": "权明碗秃(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 11.76,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH623XE",
+      "name": "二宝菜店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.4,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MDMCY9PO",
+      "name": "贵州豆豉火锅",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.7,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFVUT2W",
+      "name": "三圪塔碗脱",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.96,
+      "newBuilding": false
+    },
+    {
+      "id": "B016200P6W",
+      "name": "建龙五交化机电批发部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.46,
+      "newBuilding": false
+    },
+    {
+      "id": "B0I25UGZSK",
+      "name": "惠济拉面馆(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 20.27,
+      "newBuilding": false
+    },
+    {
+      "id": "B0HD3CPDHD",
+      "name": "黎明电子秤批发",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JRBYOKIF",
+      "name": "君子缘鲜花礼品馆(海峰店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 13.56,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G1YCSDUD",
+      "name": "北大荒粮油(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J3R5XI81",
+      "name": "鱼头庄湘菜餐厅(闫璧安居小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B01620NAC1",
+      "name": "燕兴机电部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0K2DYCWN6",
+      "name": "鹏鹏家纺沙发垫批发",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 21.52,
+      "newBuilding": false
+    },
+    {
+      "id": "B0GKH14UHF",
+      "name": "中国联通永昌顺合作厅",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MG4OYV0Q",
+      "name": "金流造型",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 18.11,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKMWYER",
+      "name": "文琴源面馆(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFTPW2T",
+      "name": "馨月超市(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 14.94,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K0YSGC3W",
+      "name": "长义五交化工程物资",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.45,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G2O5FE9E",
+      "name": "小龙美发美容(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0H14CTV4O",
+      "name": "阿宇造型",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 15.33,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0LDCZMTXL-1-1"
+    },
+    {
+      "id": "B0FFHDOYC0",
+      "name": "胖胖夜市大排档(中都西街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRC7TEEG",
+      "name": "初一龙虾",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B016200MA6",
+      "name": "农牧木工机械",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFVTRFH",
+      "name": "金彭电动三轮车(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.78,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I04AIDWV",
+      "name": "丽平家纺布匹工厂直营店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 9.71,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH61OUX",
+      "name": "立马电动车(永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.67,
+      "newBuilding": true
+    },
+    {
+      "id": "B0ID7CGGHL",
+      "name": "星火厨具",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 18.29,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KG61WUHS",
+      "name": "康翔门窗总汇",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 12.78,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MRAGY6E5",
+      "name": "万福隆超市",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 23.53,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G0SO3PH1",
+      "name": "君子吴一烟酒商行(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 15.83,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFI72I46",
+      "name": "芝文兴隆油坊",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 1.15,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KB1UBJDC",
+      "name": "友口福东北烧烤(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 10.07,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFI8CU8O",
+      "name": "清香茶行(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 7.01,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGWROYK",
+      "name": "瑞氏大盘鸡(曙光路店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 3,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G304GSRS",
+      "name": "香满堂过桥米线香辣虾(曙光西街店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.83,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFG8KM94",
+      "name": "生资农药化肥种子",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.32,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFKMWY03",
+      "name": "清秀大图复印(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 26.83,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK7XMG7",
+      "name": "昌宜居红木缅花专家(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0H0GHEQER",
+      "name": "谁点的大盘鸡(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGYOBJ7",
+      "name": "小明装潢材料总汇",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 25.84,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G0799AF4",
+      "name": "尚佰整木定制",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.82,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MD6XB3GL",
+      "name": "369地摊火锅",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFXY90A",
+      "name": "海王水产(永安南路店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFIOZUE7",
+      "name": "平遥源庆酒店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 10.16,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0GUBNMITH--1-1"
+    },
+    {
+      "id": "B0KRMD3FYW",
+      "name": "添龙通讯",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 29.48,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JURC7O4Y",
+      "name": "三味居饭店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG4CINF",
+      "name": "聚友阁面食馆",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.3,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H1K16VS5",
+      "name": "娇点皮肤管理中心(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MDOOWZGU",
+      "name": "浏阳烟花",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 3.3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0IU6M6LV3",
+      "name": "婧婧烟酒(海峰家园店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 6.63,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG0MD0U",
+      "name": "艺慧广告图文快印",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.76,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L66UM35T",
+      "name": "强强宠物",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0ID7CGOHA",
+      "name": "虎哥便利",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.62,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MR3D1P2N",
+      "name": "俊日熟肉凉菜",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MBT690J8",
+      "name": "驿收发(永安店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFW0QYT",
+      "name": "青梅广告图文快印",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 11.84,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFVO418",
+      "name": "味道美西饼屋(平遥旗舰店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.93,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JGXLAQMH",
+      "name": "平遥祥宏假日旅行社有限公司",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 24.91,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LK5XU012",
+      "name": "思米日用品店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 22.34,
+      "newBuilding": false
+    },
+    {
+      "id": "B0I25UD8C8",
+      "name": "古楼兰熟肉店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.82,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H0M9N950",
+      "name": "鸿意达综合经销部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 27.71,
+      "newBuilding": false
+    },
+    {
+      "id": "B0G21XDBJ0",
+      "name": "赵氏修脚(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.77,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K6KSXANE",
+      "name": "喜理理发店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MDPULXDW",
+      "name": "塑明星头疗洗脸吧(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGNJS50",
+      "name": "薛二飞擦圪抖快餐",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 4.82,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LRXDYZJQ",
+      "name": "朝天门20元小火锅",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.53,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MAZ7E7VR",
+      "name": "晋南牛肉丸子面",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 17.76,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LBCA9W2D",
+      "name": "雲涛理发店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 9.98,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0LDCZMTXL-1-2"
+    },
+    {
+      "id": "B0G2ZLIU15",
+      "name": "俊宝面食馆",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 6.54,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUM7WBPD",
+      "name": "蛮碗香更营养烤肉拌饭",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 4.67,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFM4DC0I",
+      "name": "军诚经销部",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 28.81,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFJ037SH",
+      "name": "顺利原木门",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 16.65,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIP2A1C",
+      "name": "晨晨酥饼(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 20.03,
+      "newBuilding": false
+    },
+    {
+      "id": "B0J0JZFWH6",
+      "name": "华为合作店(顺城路二店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.7,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JDCA37XZ",
+      "name": "美陶瓷砖&国达陶瓷",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 4.38,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0H14CT354-1-2"
+    },
+    {
+      "id": "B0FFG8LTAC",
+      "name": "庆文电料商店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 7.65,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0GUBNMITH--1-2"
+    },
+    {
+      "id": "B0GR1X11ZN",
+      "name": "宝星早点(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 27.52,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MUJOTAZY",
+      "name": "来几份麻糍铺",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JD0AZL4E",
+      "name": "润日便利店(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 17.59,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGB1VM86",
+      "name": "惠美嘉便利",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 13.29,
+      "newBuilding": false
+    },
+    {
+      "id": "B0M6LH5AF6",
+      "name": "云上科技威东工作室(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.35,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MAT5W8AL",
+      "name": "旺旺东北烧烤",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 7.01,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0LRMHXMAL-1-1"
+    },
+    {
+      "id": "B0FFH624SO",
+      "name": "顺发不锈钢(永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG09JWB",
+      "name": "万福隆便利店(永安街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.69,
+      "newBuilding": false
+    },
+    {
+      "id": "B01620NCQQ",
+      "name": "腾飞超市(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 25.15,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFG1I8FI",
+      "name": "新鑫眼镜行(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M13OQTOV",
+      "name": "夏夏女装工作室",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.19,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LAJOVR25",
+      "name": "老潼关肉夹馍(永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 4.49,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFJ1A74T",
+      "name": "步阳安全门智能锁(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 14.91,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KBFLYIPO",
+      "name": "平遥县志刚定制家纺",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.2,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K1GH02Z9",
+      "name": "半山图文广告",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 23.8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRPKI0O5",
+      "name": "泰山岭矿泉水",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG7HFNF",
+      "name": "平遥梦巴黎",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MBBCWASI",
+      "name": "淳珍100京东生鲜(东城店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG0C3TI",
+      "name": "华悦柔润面食馆(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0K2UHYQUB",
+      "name": "心心制衣",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.9,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KDSSUWOH",
+      "name": "HOUHOU手感甜品店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 17.86,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG4W3BC",
+      "name": "发缘地(永安南路店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 16.12,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M131QT9J",
+      "name": "蕴丝源养发馆(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.26,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGBUPNB",
+      "name": "冠珠陶瓷(永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFH61RLS",
+      "name": "惠普体验店(平遥永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.54,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH5S7UN",
+      "name": "校友书社",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 5.93,
+      "newBuilding": true
+    },
+    {
+      "id": "B01620N98J",
+      "name": "平遥县电业局",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I37RS0G7",
+      "name": "法芙妮皮肤管理中心",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.51,
+      "newBuilding": true
+    },
+    {
+      "id": "B0H24AMTW8",
+      "name": "茗睿轩·茶(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 4.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KAC9MO46",
+      "name": "完美(鑫丞源服务中心)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KAULMRY2",
+      "name": "白姐快餐",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 19.26,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFL925FC",
+      "name": "江洪金丝烙饼",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK0ZIZX",
+      "name": "鹏宇超市(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 20.13,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JDDZQB5L",
+      "name": "小胖烧烤龙虾店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 1.98,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MD1CT41C",
+      "name": "室美伦装饰(金众寓苑店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.61,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JBA9GYCW",
+      "name": "张记卤面皮",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.92,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H0YAI8LP",
+      "name": "7.1秒眼镜",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 15.29,
+      "newBuilding": true
+    },
+    {
+      "id": "B01620NAWK",
+      "name": "三鑫装饰总汇",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 5.54,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L2H1B9MY",
+      "name": "朔州霞霞现压粉条",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 9.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G2590UX5",
+      "name": "高价回收黄金",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 23.15,
+      "newBuilding": false
+    },
+    {
+      "id": "B0J2BHS66N",
+      "name": "灶味儿21分小锅炖(东城店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2.27,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KAGC1AIR",
+      "name": "宝平便民超市",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2.65,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUV1XKO9",
+      "name": "昂!烤肉",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 3.02,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LAJZIISC",
+      "name": "杨记黄焖鸡米饭渔粉(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 20.68,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIL9FXC",
+      "name": "老毛露馅包子(金辉悦府店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFH6TWU6",
+      "name": "国家电网",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 32.64,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFY55DZ",
+      "name": "牵手造型工作室(曙光路一部)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 23.15,
+      "newBuilding": false
+    },
+    {
+      "id": "B0J165X319",
+      "name": "灵萍洗衣生活馆(尊鼎嘉园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.75,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MA45UCZH",
+      "name": "洁希亚国际洗衣(冠云清华苑店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2.68,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LG5PMTTK",
+      "name": "帅佳科技小米销服一体店(中国移动)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 23.12,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFG8LQWI-1-2"
+    },
+    {
+      "id": "B0LBCMBBEF",
+      "name": "二宝宝生鲜惠民综合超市",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GR594KJO",
+      "name": "沐森美发",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.71,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KR61U04C",
+      "name": "板凳生活超市",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 31.39,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUCR2IAN",
+      "name": "家常味面馆",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 10.33,
+      "newBuilding": false
+    },
+    {
+      "id": "B0JRL57MT5",
+      "name": "榴莲满满(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.51,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JAFUCU2Q",
+      "name": "中国体育彩票(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.71,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRPNHANL",
+      "name": "团日鱼火锅",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.58,
+      "newBuilding": false
+    },
+    {
+      "id": "B0M1BCYBAH",
+      "name": "申夫子鸡蛋灌饼(平遥古城店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 12.86,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFVVXXA",
+      "name": "云南过桥米线(顺城北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 6.29,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H1SSJAOJ",
+      "name": "秀丽弹花",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 21.29,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFG8LQWI-1-1"
+    },
+    {
+      "id": "B0JUV6ZN4X",
+      "name": "北营麻辣烫(曙光小区店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 22.87,
+      "newBuilding": false
+    },
+    {
+      "id": "B016200QC0",
+      "name": "冠云平遥牛肉专营店(顺城北路)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.35,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L02AMNIP",
+      "name": "纸包鱼·筋头巴脑",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 1.58,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LUHH7EQU",
+      "name": "万福隆(总店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.96,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFHI20BH",
+      "name": "华为授权体验店(顺城路)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.46,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFLOYDJ6",
+      "name": "礼舍披萨咖啡馆",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 6.71,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFL2K2RK",
+      "name": "兄弟碗脱熏鸡",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKNGGCA",
+      "name": "四福珠宝(陶源丰新天地顺城路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 7.61,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L0AKAT4I",
+      "name": "黎基厂家直销",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.59,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH61OSS",
+      "name": "丽真灯饰(永安街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JKDR90EM",
+      "name": "平遥艾阿琪淘气贝贝",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.01,
+      "newBuilding": false
+    },
+    {
+      "id": "B0LU96A8IS",
+      "name": "京东手机数码",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 25.98,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0M1SUPAVQ-1-2"
+    },
+    {
+      "id": "B0FFG1I8GG",
+      "name": "晓明水暖厨卫",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KAK5SS32",
+      "name": "日森辉平遥牛肉",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LR0OPZDB",
+      "name": "薇薇私房小食",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG65JCH",
+      "name": "玛丁沙龙",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0K047UW8X",
+      "name": "咕咕仙摇滚炒鸡(永安北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 18.24,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIL9H46",
+      "name": "正新鸡排(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LUMCGXSD",
+      "name": "平价特产超市",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 16.39,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFI5T05O",
+      "name": "晋运胡子大盘鸡(二里半店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2.54,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIL99SN",
+      "name": "以纯(顺城北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.12,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFKPMZE4",
+      "name": "昌达建材城(中都西街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRRD0XPX",
+      "name": "锦州烧烤",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGCLFTR6",
+      "name": "五旺家超市",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I3TUFI4I",
+      "name": "慈缘阁",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 8.79,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HKYSRLM9",
+      "name": "茶艺轩(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 15.87,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH29DLM",
+      "name": "运动名品特卖场(暂停营业)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MDJ5JTQI",
+      "name": "好再来男装工厂店平遥店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK9JTZP",
+      "name": "佳人苑",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MG6NGU07",
+      "name": "海明生熟肉店",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LR4KOQ7H",
+      "name": "合意问题性皮肤管理中心",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.21,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRRSZIKK",
+      "name": "品牌男装特卖会",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MR56FW7M",
+      "name": "清颜皮肤管理",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 15.8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LBHRQ0O5",
+      "name": "平遥居之宝家具店(地下家具城)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 26.21,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0KRB5WLAW--1-1"
+    },
+    {
+      "id": "B0I2XA0Y0K",
+      "name": "和好美生活超市(西郭村店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J0LRQ1DY",
+      "name": "山西建行晋中平遥永安街支行爱心驿站",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MDJOLCTM",
+      "name": "家常菜馆",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 18.52,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0M1SUPAVQ-1-1"
+    },
+    {
+      "id": "B0FFJT3A0P",
+      "name": "靓视界眼镜(永安南路店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 12.39,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K10SMZVX",
+      "name": "平遥县阳光家政服务部",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.04,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFJXY7BF",
+      "name": "万福隆便利店(文辉源店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B01620MV5J",
+      "name": "德克士(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.38,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIGAQQI",
+      "name": "渔人杰(平遥古城亚朵酒店店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 14.68,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFIL99SS",
+      "name": "全保面食馆",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 3.57,
+      "newBuilding": false
+    },
+    {
+      "id": "B0L627W5IS",
+      "name": "一烟酒鼎商行",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGTL8OQW",
+      "name": "城西大排档",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.58,
+      "newBuilding": false
+    },
+    {
+      "id": "B0K047S5E6",
+      "name": "鳴鳯書院营销中心",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 7.77,
+      "newBuilding": false
+    },
+    {
+      "id": "B0HBL5B6QO",
+      "name": "周大福(顺城北路店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8.92,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFGAH06A",
+      "name": "恒力源好孩子孕婴童生活馆(下西关街店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L2PRRI1D",
+      "name": "荡古里·小火锅(古陶镇店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13.6,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFGSY8BF",
+      "name": "冠云平遥牛肉老陈醋杏花村散酒(冠云清华苑店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 1.57,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFXTN6V",
+      "name": "江江纯碱发面馍",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 9.69,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFFYZXQ2",
+      "name": "靓洁洗衣(平遥县红十字博爱医院西)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 19.86,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0KRB5WLAW--1-2"
+    },
+    {
+      "id": "B0LKTCWIH8",
+      "name": "永明眼镜(平遥店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 15.16,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KBR5QM2D",
+      "name": "安元粮油(金辉悦府店)",
+      "school": "second-school",
+      "area": "second-school",
+      "offsetMetres": 8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MDUR150X",
+      "name": "小二放羊羊奶专营",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 17.49,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MALZ6QQF",
+      "name": "飞鹤北纬47度好物",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J6MZDZZD",
+      "name": "云锦斋饭庄",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 7.71,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KBOS9KVX",
+      "name": "山西你我他房地产中介服务有限公司",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 7.64,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKFRP1B",
+      "name": "闫壁村快递驿站",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 6.8,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MDK5DJHY",
+      "name": "青青内婆婆地摊火锅",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 3.26,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MROZGUUA",
+      "name": "悦客便利店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFH57YB5",
+      "name": "英英私菜馆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.85,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KDLML854",
+      "name": "婷婷油条豆腐脑",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0IBA7LGVZ",
+      "name": "恒富房地产中介服务有限公司",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 13.37,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKMLYIB",
+      "name": "瑞玲婚庆",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 2.4,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFYTEVQ",
+      "name": "华丰蛋糕店(状元楼店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFHVJ2PR",
+      "name": "麻辣拌(平南路店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFLDUOR8",
+      "name": "靖炜超市(文辉源店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK3205R",
+      "name": "志刚茶业",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MGDPPAV5",
+      "name": "查特熊火锅烧烤食材店(曙光西街店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.29,
+      "newBuilding": true
+    },
+    {
+      "id": "B01620NAIR",
+      "name": "秋梅日窗帘",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MBO1YITS",
+      "name": "横坡农产品超市",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 7.14,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G1Z43GZA",
+      "name": "天意鲜花婚庆",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFMCG80Z",
+      "name": "菜鸟驿站(尊鼎嘉园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 17.86,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFMDBV80",
+      "name": "欧特朗OTL照明",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M6M7VGKP",
+      "name": "冠云牛肉超市",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKNOIMV",
+      "name": "酷享24小时便利店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 19.57,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M67AW8EV",
+      "name": "双汇冷鲜肉",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LKX9OUXX",
+      "name": "石板烧菜",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KDSHTYAK",
+      "name": "西郭村兰州拉面",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 3,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HKCS8HBC",
+      "name": "燕子超市(海峰家园店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 15.54,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFK7UWUJ",
+      "name": "全家便利店(学府东街店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LU2PSMSE",
+      "name": "魔术减",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRHNBVJB",
+      "name": "憨农土菜馆三部",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 10.37,
+      "newBuilding": false
+    },
+    {
+      "id": "B0KADZRJOG",
+      "name": "平遥樊王酒旗舰店",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 7.89,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J2Y6H71M",
+      "name": "一号地摊精品店",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRB5AS5T",
+      "name": "纯碱馒头",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFG0R5RD",
+      "name": "晋和隆酒楼",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KU4AQRCT",
+      "name": "泥碗春秋烧鱼郎口味菜馆(平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.56,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKJPJTA",
+      "name": "旭升墙纸窗帘墙咔软装(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKMLYIA",
+      "name": "影漫造型(海峰家园店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 14.86,
+      "newBuilding": true
+    },
+    {
+      "id": "B0L24AOO61",
+      "name": "顺丰速运(北城商贸店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G16YX79O",
+      "name": "巧姐熟肉店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KAUSIW0Z",
+      "name": "平遥县曙光路印象小镇一期芭芭多芦荟美容",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFFTO16P",
+      "name": "温泉五金电料建材综合商店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 6.13,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B01620NA7S-1-2"
+    },
+    {
+      "id": "B0M6LH61OS",
+      "name": "北城商贸",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 5.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUVOXDJC",
+      "name": "老京味涮肉",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.22,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFHBRIZB",
+      "name": "尊鼎嘉园售楼部",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13.18,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFLB1OPP",
+      "name": "旭升油漆水漆总汇(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M1YAATO9",
+      "name": "未来万家五金机电(平遥二店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0LA6A9XCP",
+      "name": "晋湘源·家常菜湘菜面馆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2.43,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KKR90D01",
+      "name": "平遥县东东译家具总汇",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0HD0ZY06L",
+      "name": "贝婴之家母婴用品生活馆",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 2.99,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JUKH3J0T",
+      "name": "瑷尔博士·皮肤管理(晋中平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFL1AUE8",
+      "name": "三味文化生活馆(东城新村小区店)",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0G1PMJH6A",
+      "name": "赫本皇家女士养生会所(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKJPFG1",
+      "name": "陈丽超市(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MAZCDGK1",
+      "name": "都得利超市",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 24.64,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFH1HTY4",
+      "name": "楼膳美食",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0JRZZYPJM",
+      "name": "晓亮水暖卫浴批发(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 5.49,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFMCMM47",
+      "name": "海尔专卖店(曙光西街店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13.42,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GUSMKANB",
+      "name": "TNTHairSalon烫染接发",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 9.67,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KUMH7R0L",
+      "name": "明明熟食店",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.92,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MAKLNZOO",
+      "name": "小杜土豆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 3.79,
+      "newBuilding": true
+    },
+    {
+      "id": "B0J3ZUXIJB",
+      "name": "明天见美甲工作室(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 10.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0GKCHRTB0",
+      "name": "丁丁五金建材(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 23,
+      "newBuilding": true
+    },
+    {
+      "id": "B0I2NXQ0GI",
+      "name": "万康磁悬浮地漏(曙光西街店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKDWTZW",
+      "name": "卡米亚瓷砖(平遥旗舰店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.63,
+      "newBuilding": false
+    },
+    {
+      "id": "B0H2T5OTRJ",
+      "name": "奥克斯空调(书林家园店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 2,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KRC1H5BG",
+      "name": "海尔冰箱冷柜(文秀家电)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 3.64,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KRO7V37R",
+      "name": "东方雨虹平遥旗舰店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 1.32,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B01620NA7S--1-2"
+    },
+    {
+      "id": "B0FFFYT3C1",
+      "name": "温馨窗帘布艺(平遥县红十字博爱医院西)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 10.57,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B01620NA7S--1-1"
+    },
+    {
+      "id": "B0L3OLZ76R",
+      "name": "强博超市",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8.97,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MROAGDFP",
+      "name": "诗尼曼整家",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 8.11,
+      "newBuilding": false
+    },
+    {
+      "id": "B0MGN9R3C8",
+      "name": "伟星管",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 21.49,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B01620NA7S-1-1"
+    },
+    {
+      "id": "B0L6XLSCET",
+      "name": "天天生活超市",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0FFKK5HGD",
+      "name": "恒洁卫浴(晋中平遥店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 22.94,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MR691I0Y",
+      "name": "拼豆豆艺术商店",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 11.07,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFKZVZRB--1-2"
+    },
+    {
+      "id": "B0JAD5B83P",
+      "name": "金涛碗托二店(印象小镇店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 4.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0KR9AIHEA",
+      "name": "冠动力电池修复",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRHDCMRD",
+      "name": "科泊诗美容美体轻奢养护馆",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 13,
+      "newBuilding": true
+    },
+    {
+      "id": "B0M6FHZ7LJ",
+      "name": "宝聚源牛肉",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 7.69,
+      "newBuilding": false
+    },
+    {
+      "id": "B0FFKMLYI9",
+      "name": "华晟饭庄(海峰家园店)",
+      "school": "pingyao",
+      "area": "pingyao-north-gate",
+      "offsetMetres": 2.64,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MARN3K4G",
+      "name": "中国移动(西郭村荣耀代理店)",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MRDOB7JK",
+      "name": "爱萝卜打印证件照(一心堂平遥永安南路分店)",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 0.5,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MUVDWFD8",
+      "name": "水红包子铺",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 8,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MG5O6XDM",
+      "name": "长寿海燕豆制品蔬菜",
+      "school": "pingyao",
+      "area": "pingyao-north",
+      "offsetMetres": 4.19,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MA16DBYP",
+      "name": "三庆肉食品第五部",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 13,
+      "newBuilding": true
+    },
+    {
+      "id": "B0MD09SW61",
+      "name": "桃子鲜炒大盘鸡",
+      "school": "pingyao",
+      "area": "pingyao",
+      "offsetMetres": 20.73,
+      "newBuilding": true,
+      "replacedNeutralBay": "context-B0FFKZVZRB--1-1"
+    },
+    {
+      "id": "B0MULRWT58",
+      "name": "优舍婚介",
+      "school": "third-school",
+      "area": "third-school",
+      "offsetMetres": 29.32,
+      "newBuilding": true
+    }
+  ]
+}

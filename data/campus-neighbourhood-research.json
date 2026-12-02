@@ -11,7 +11,7 @@
       "facades": 42,
       "links": 23,
       "lanes": 295,
-      "details": 186,
+      "details": 190,
       "places": 15
     },
     {
@@ -21,7 +21,7 @@
       "facades": 22,
       "links": 13,
       "lanes": 89,
-      "details": 86,
+      "details": 87,
       "places": 12
     },
     {
@@ -31,7 +31,7 @@
       "facades": 8,
       "links": 4,
       "lanes": 17,
-      "details": 93,
+      "details": 95,
       "places": 1
     },
     {
@@ -41,17 +41,17 @@
       "facades": 11,
       "links": 4,
       "lanes": 257,
-      "details": 134,
+      "details": 135,
       "places": 13
     },
     {
       "id": "second-school",
       "name": "平遥二中",
-      "sidewalks": 526,
+      "sidewalks": 519,
       "facades": 42,
       "links": 1,
       "lanes": 22,
-      "details": 217,
+      "details": 204,
       "places": 20
     },
     {
@@ -59,19 +59,19 @@
       "name": "平遥三中",
       "sidewalks": 423,
       "facades": 42,
-      "links": 31,
+      "links": 29,
       "lanes": 210,
-      "details": 176,
+      "details": 166,
       "places": 15
     },
     {
       "id": "pingyao",
       "name": "平遥中学",
-      "sidewalks": 754,
+      "sidewalks": 750,
       "facades": 42,
       "links": 15,
       "lanes": 114,
-      "details": 213,
+      "details": 211,
       "places": 12
     }
   ],
