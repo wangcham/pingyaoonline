@@ -1,6 +1,9 @@
 import {campusNeighbourhoodStops} from './campus-neighbourhood.js';
 import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
+import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar} from './street-character.js';
+import {collectBuildingRecords} from './building-heights.js';
+import {clearanceRect} from './road-clearance.js';
 import {schoolSiteStops} from './school-sites-data.js';
 import {westNeighbourStops,isWestNeighbourhood} from './west-neighbourhood-data.js';
 import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
@@ -159,6 +162,34 @@ const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
 const touch = matchMedia('(pointer:coarse)');
 let entered=false,flying=false;
+const streetAvatar=await loadStreetAvatar().catch(error=>{
+  console.warn('角色模型载入失败',error);
+  return null;
+});
+const characterBuildings=mapData.buildings.map(([,height,footprint])=>[footprint,height]);
+// Campus and shop records use rings or oriented dimensions, while ordinary
+// buildings may use footprints. All of them must stop the player and camera.
+for(const record of collectBuildingRecords(scene)){
+  const {x,z,w,d,angle=0,height}=record;
+  const footprint=record.ring??record.footprint??(
+    [x,z,w,d].every(Number.isFinite)?clearanceRect(x,z,w,d,angle):null);
+  characterBuildings.push([footprint,height]);
+}
+const characterBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
+const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,createPavementSampler(scene,landscapeWalkingHeight));
+const noCharacterKeys=new Set();
+function setCharacterMode(active){
+  streetCharacter.root.visible=active;
+  document.body.classList.toggle('character-mode',active);
+}
+function characterHelp(locked){
+  return touch.matches?'拖动场景环绕 · 按住方向键走路'
+    : `${locked?'移动鼠标环绕':'点击画面控制镜头'} · WASD 走路 · Shift 跑步 · P 切回自由视角`;
+}
+function flightHelp(locked){
+  return locked?'移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · Esc 释放鼠标'
+    :'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · 点击画面控制视角';
+}
 let escapeArmed=false,manualFullscreenExit=false,lastNativeUnlock=-Infinity,lastEscKey=-Infinity;
 let selectedStreetStop = null;
 let showWestShoppingRoute=false;
@@ -191,9 +222,13 @@ function setFlying(active) {
   document.body.classList.toggle('flying',active);
   get('touch').hidden = !entered || !touch.matches;
   keys.clear();
+  if(streetCharacter.root.visible){
+    get('help').textContent=characterHelp(active&&document.pointerLockElement===canvas);
+    return;
+  }
   get('help').textContent = touch.matches
     ? '拖动场景转头 · 按住方向键移动'
-    : (active ? '移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 释放鼠标' : 'WASD 移动 · 空格 / Q 升降 · Shift 加速 · 点击画面控制视角');
+    : flightHelp(active&&document.pointerLockElement===canvas);
 }
 function pause() {
   keys.clear();
@@ -202,6 +237,10 @@ function pause() {
   flightPointer.release();
 }
 function turn(x,y) {
+  if(streetCharacter.root.visible){
+    streetCharacter.orbitBy(x,y);
+    return;
+  }
   yaw -= x*.003;
   pitch = T.MathUtils.clamp(pitch-y*.003,-1.54,1.54);
   look();
@@ -221,12 +260,13 @@ fullscreenButton.addEventListener('click',event=>{if(event.detail>0)fullscreenBu
 const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,canStart:()=>entered,escapeReleases:false,
   onStart:()=>{escapeArmed=false;setFlying(true);},
   onPause:()=>{lastNativeUnlock=performance.now();setFlying(false);if(entered)armEsc();},onTurn:turn,
-  onError(message){get('help').textContent=message;},
+  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色。';},
   onMode(mode){
     document.body.classList.toggle('mouse-look',mode==='locked');
     get('capture-retry').hidden=mode!=='compatible';
     if(mode==='pending')get('help').textContent='正在请求鼠标锁定 · WASD 移动 · Esc 取消';
-    if(mode==='locked')get('help').textContent='移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · Esc 释放鼠标';
+    if(mode==='locked')get('help').textContent=streetCharacter.root.visible?characterHelp(true):flightHelp(true);
+    if(mode==='compatible'&&streetCharacter.root.visible)get('help').textContent='拖动场景环绕 · WASD 走路 · Shift 跑步 · P 切回自由视角';
   },
 });
 function showExperience(){
@@ -244,6 +284,8 @@ function armEsc(){
 }
 function returnToIntro(exitFullscreen=true){
   pause();
+  if(streetCharacter.root.visible)streetLevelView();
+  setCharacterMode(false);
   entered=false;escapeArmed=false;
   document.body.classList.toggle('entered',false);
   get('intro').hidden=false;
@@ -257,6 +299,35 @@ get('start').addEventListener('click',()=>{
   showExperience();
   void fullscreenControl.enter();
 });
+function toggleStreetCharacter(){
+  if(!streetAvatar){
+    get('help').textContent='角色模型载入失败，请重新打开页面。';
+    return;
+  }
+  lastStreetHUD=-Infinity;
+  if(streetCharacter.root.visible){
+    const {x,y,z}=streetCharacter.root.position;
+    camera.position.set(x,y+1.68,z);
+    pitch=0;
+    look();
+    setCharacterMode(false);
+  }else{
+    const x=T.MathUtils.clamp(camera.position.x,minBounds.x,maxBounds.x);
+    const z=T.MathUtils.clamp(camera.position.z,minBounds.z,maxBounds.z);
+    if(!streetCharacter.teleport([x,0,z],[x-Math.sin(yaw),0,z-Math.cos(yaw)])){
+      get('help').textContent='附近没有可落脚的位置，请移到街道上方再按 P。';
+      return;
+    }
+    setCharacterMode(true);
+    streetCharacter.update(0,noCharacterKeys,camera,minBounds,maxBounds);
+  }
+  setFlying(flying);
+  if(flightPointer.mode==='compatible'){
+    get('help').textContent=streetCharacter.root.visible
+      ?'拖动场景环绕 · WASD 走路 · Shift 跑步 · P 切回自由视角'
+      :'拖动场景转头 · WASD 移动 · P 召出角色';
+  }
+}
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
   if(event.code==='Escape'){
@@ -264,13 +335,22 @@ window.addEventListener('keydown',event => {
     const now=performance.now();lastEscKey=now;
     if(now-lastNativeUnlock<200)return;
     event.preventDefault();
+    if(streetCharacter.root.visible&&!flying){returnToIntro();return;}
     if(flying||!escapeArmed){pause();armEsc();}
     else returnToIntro();
     return;
   }
-  if (!canMoveCamera() || !motionKeys.has(event.code)) return;
-  if(lookKeys.has(event.code)&&(!flying||event.target===timeInput))return;
+  if (!canMoveCamera()) return;
   if(event.target?.closest?.('input:not([type=range]), textarea, select, [contenteditable=true]'))return;
+  if(event.code==='KeyP'){
+    if(!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey){
+      event.preventDefault();
+      toggleStreetCharacter();
+    }
+    return;
+  }
+  if (!motionKeys.has(event.code)) return;
+  if(lookKeys.has(event.code)&&(!flying||event.target===timeInput))return;
   if (event.code==='Space' && event.target.closest?.('button') && event.target!==get('start')) return;
   event.preventDefault();
   keys.add(event.code);
@@ -288,6 +368,7 @@ document.querySelectorAll('#touch button').forEach(button => {
 timeInput.addEventListener('input',()=>selectSceneTime(Number(timeInput.value)));
 get('overview').addEventListener('click',()=>{
   pause();
+  if(streetCharacter.root.visible){setCharacterMode(false);setFlying(false);}
   aerialView();
 });
 const streetNameAt = streetAtPosition();
@@ -312,6 +393,11 @@ function visitStreet(stop) {
   selectedStreetStop=stop.length ? null : stop;
   showWestShoppingRoute=westShoppingStops.includes(stop);
   lastStreetHUD=-Infinity;
+  if(streetCharacter.root.visible&&stop.eye[1]<6&&streetCharacter.teleport(stop.eye,stop.target)){
+    pause();
+    return;
+  }
+  if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
   aimFromStreet(stop.eye,stop.target);
   pause();
 }
@@ -363,6 +449,7 @@ query.addEventListener('input',showStreetResults);
 const landmarkUI = attachLandmarkUI({manager:landmarkManager,camera,canvas,world,pause,groundHeight:westGroundHeight,
   visit(record) {
     const [x,z]=record.position,[dx,dy,dz]=record.view;
+    if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
     aimFromStreet([x+dx,dy,z+dz],[x,record.height*.4,z]);
     pause();
   },
@@ -475,7 +562,13 @@ function render(now) {
   adjustRenderScale(elapsed);
   lastFrame = now;
   let altitude;
-  if (keys.size&&canMoveCamera()) {
+  if(streetCharacter.root.visible){
+    const activeKeys=canMoveCamera()?keys:noCharacterKeys;
+    const axis=(positive,negative)=>Number(activeKeys.has(positive))-Number(activeKeys.has(negative));
+    turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
+    streetCharacter.update(dt,activeKeys,camera,minBounds,maxBounds);
+    yaw=camera.rotation.y;
+  } else if (keys.size&&canMoveCamera()) {
     const axis = (positive,negative) => Number(keys.has(positive))-Number(keys.has(negative));
     turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
     movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
@@ -516,6 +609,11 @@ function render(now) {
   renderer.render(scene,camera);
 }
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
+if(streetAvatar&&renderer.compileAsync){
+  if(pendingClock){lighting(pendingClock);pendingClock=null;}
+  // Prepare the avatar shaders before P can make the model visible for the first time.
+  await renderer.compileAsync(streetAvatar.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
+}
 renderer.setAnimationLoop(render);
 get('start').disabled = false;
 get('start').textContent = '进入平遥online';

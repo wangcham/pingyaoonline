@@ -19,6 +19,10 @@ doc.exitFullscreen=async()=>{doc.fullscreenElement=null;doc.dispatchEvent(new Ev
 doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event('pointerlockchange'));};
 globalThis.document=doc;globalThis.window=new Element();window.devicePixelRatio=1;
 globalThis.Option=Element;globalThis.matchMedia=()=>({matches:false});globalThis.ResizeObserver=class{observe(){}};
+const originalFetch=globalThis.fetch;
+globalThis.fetch=(url,...options)=>url==='./avatar/figure.glb'
+ ?Promise.resolve(new Response(readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url))))
+ :originalFetch(url,...options);
 if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
  const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
@@ -315,4 +319,109 @@ assert.ok(treeLights.visible,'aerial view preserves colored glows');
 assert.ok(festival.children.filter(group=>group.isGroup).every(group=>group.children.every(mesh=>!mesh.visible)),'aerial view hides detailed lantern bodies and fixtures');
 console.log('Festival coverage:',festival.userData);
 festivalOption.value='ordinary';festivalOption.dispatchEvent(new Event('change'));assert.equal(festival.visible,false);
+const player=testRenderer.scene.getObjectByName('街景玩家角色');
+assert.deepEqual(player.getObjectByName('Head').scale.toArray(),[1,1,1],'the head uses the model’s natural proportions');
+const playerSkins=[];
+player.traverse(object=>{if(object.isSkinnedMesh)playerSkins.push(object);});
+assert.equal(playerSkins.length,1,'the whole avatar uses one skinned mesh');
+const [playerSkin]=playerSkins;
+const weights=playerSkin.geometry.getAttribute('skinWeight');
+const joints=playerSkin.geometry.getAttribute('skinIndex');
+const blendedJoints=new Set();
+for(let vertex=0;vertex<weights.count;vertex++){
+ const weight=weights.getX(vertex);
+ if(weight>.01&&weight<.99)blendedJoints.add(playerSkin.skeleton.bones[joints.getY(vertex)].name);
+}
+for(const joint of ['ElbowL','ElbowR','KneeL','KneeR'])assert.ok(blendedJoints.has(joint),`${joint} blends two joints`);
+const pressP=(options={})=>window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code:'KeyP',...options}));
+assert.equal(ids.has('character-start'),false);
+pressP();
+assert.equal(player.visible,false);
+ids.get('start').click();
+testRenderer.camera.position.set(-608,bootGround(-608,-46)+20,-46);
+// A raised, sloping road tile exercises the same instancing used by city roads.
+// Raycast the rendered tile independently of the player's surface sampler.
+const testRoad=new JT.InstancedMesh(new JT.BoxGeometry(15,.10,15),new JT.MeshStandardMaterial(),1);
+const roadTransform=new JT.Matrix4().makeRotationZ(.012);
+roadTransform.setPosition(-608,bootGround(-608,-46)+.45,-46);
+testRoad.setMatrixAt(0,roadTransform);
+testRenderer.scene.add(testRoad);
+const floorRay=new JT.Raycaster();
+floorRay.ray.direction.set(0,-1,0);
+pressP();
+assert.equal(player.visible,true);
+pressP({repeat:true});
+assert.equal(player.visible,true);
+assert.deepEqual(player.position.toArray(),[-608,bootGround(-608,-46),-46]);
+assert.equal(ids.get('intro').hidden,true);
+const initialCamera=testRenderer.camera.position.clone();
+clickScene();
+doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:200,movementY:60}));
+testRenderer.frame(effectsTime+=50);
+assert.ok(testRenderer.camera.position.distanceTo(initialCamera)>1,'mouse orbits around the player');
+assert.deepEqual(player.position.toArray(),[-608,bootGround(-608,-46),-46]);
+function measurePlayerMove(codes){
+ const start=player.position.clone();
+ for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
+ const positions=playerSkin.geometry.getAttribute('position');
+ const point=new JT.Vector3();
+ for(let frame=0;frame<10;frame++){
+  testRenderer.frame(effectsTime+=50);
+  player.updateMatrixWorld(true);
+  let clearance=Infinity;
+  for(let i=0;i<positions.count;i++){
+   if(positions.getY(i)>=.001)continue;
+   playerSkin.getVertexPosition(i,point).applyMatrix4(playerSkin.matrixWorld);
+   floorRay.ray.origin.set(point.x,point.y+1,point.z);
+   const [roadHit]=floorRay.intersectObject(testRoad,false);
+   assert.ok(roadHit,'the animated shoe stays above the test road footprint');
+   clearance=Math.min(clearance,point.y-roadHit.point.y);
+  }
+  assert.ok(Math.abs(clearance)<.001,'the lowest animated sole stays on the pavement');
+ }
+ for(const code of codes)window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+ return player.position.distanceTo(start);
+}
+const walked=measurePlayerMove(['KeyW']);
+assert.ok(walked>.3,'W moves the player');
+const hip=player.getObjectByName('HipL');
+assert.ok(Math.abs(hip.quaternion.x)>.02,'walking plays the model animation');
+assert.ok(measurePlayerMove(['KeyW','ShiftLeft'])>walked*2,'Shift switches to running');
+const lastPlayerPosition=player.position.clone();
+pressP();
+assert.equal(ids.get('intro').hidden,true);
+assert.equal(player.visible,false);
+assert.equal(testRenderer.camera.position.x,lastPlayerPosition.x);
+assert.equal(testRenderer.camera.position.z,lastPlayerPosition.z);
+pressP();
+assert.equal(player.visible,true);
+const cameraProbe=testRenderer.camera;
+const {createAvatarClearance,createStreetCharacter}=await import('../dist/street-character.js');
+const JTStandstill=new Set();
+const wall=[[-3,-2.5],[3,-2.5],[3,-1.2],[-3,-1.2]];
+const flat=()=>0;
+const fakeAsset={scene:new JT.Group(),animations:['idle','walk','run'].map(name=>new JT.AnimationClip(name,1,[]))};
+const probe=createStreetCharacter(new JT.Scene(),flat,fakeAsset,createAvatarClearance([[wall,5]],flat));
+const probeCamera=cameraProbe.clone();
+assert.equal(probe.teleport([0,4,-2],[0,0,-1]),true);
+assert.ok(Math.abs(probe.root.position.z+2)>=.8,'spawning above a roof moves the player to clear ground');
+probe.teleport([0,1,0],[0,1,1]);
+probe.update(0,JTStandstill,probeCamera,new JT.Vector3(-8,0,-8),new JT.Vector3(8,7,8));
+assert.ok(probeCamera.position.z>-1.2,'follow camera stops before reaching a wall');
+probe.teleport([0,1,0],[0,1,-1]);
+probe.update(0,JTStandstill,probeCamera,new JT.Vector3(-8,0,-8),new JT.Vector3(8,7,8));
+assert.ok(probeCamera.position.z>4,'follow camera pulls back in open space');
+// The merged schools/shops store rings and oriented dimensions rather than
+// the older footprint field. Spawning from their roofs must find clear ground.
+const {pointInRing:avatarPointInRing}=await import('../dist/geography.js');
+const avatarHosts=[bootCommerceInventory(testRenderer.scene).find(p=>p.id?.startsWith('campus-retail-')),oldCommerceRecords.find(p=>p.id?.startsWith('west-interior-')&&p.w<20&&p.d<20)];
+for(const host of avatarHosts){
+ assert.ok(host,'integration fixture has a real building record');
+ if(player.visible)pressP();
+ testRenderer.camera.position.set(host.x,bootGround(host.x,host.z)+host.height+10,host.z);
+ pressP();assert.equal(player.visible,true,'P still enables the merged avatar');
+ const ring=host.ring??host.footprint??bootCommerceRect(host.x,host.z,host.w,host.d,host.angle??0);
+ assert.ok(!avatarPointInRing(player.position.x,player.position.z,ring),`avatar must not spawn inside ${host.id}`);
+}
+console.log('Avatar integration: imported model, animation, pavement grounding, roof spawn clearance and camera collision passed.');
 console.log('Scene boot, fullscreen entry, keyboard movement, two-stage Escape, full-day clock, weather and festival controls passed.');
