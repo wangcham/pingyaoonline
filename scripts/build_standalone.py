@@ -12,7 +12,8 @@ dist = root / 'dist'
 def inline_module(name):
     source = (dist / name).read_text(encoding='utf-8')
     if name == 'street-character.js':
-        for constant, filename in [('embeddedAvatar', 'figure.glb'), ('embeddedNaiwa', 'naiwa.glb')]:
+        for constant, filename in [('embeddedAvatar', 'figure.glb'), ('embeddedNaiwa', 'naiwa.glb'),
+                                   ('embeddedThanos', 'thanos.glb')]:
             encoded = base64.b64encode((dist / 'avatar' / filename).read_bytes()).decode('ascii')
             marker = f"const {constant}='';"
             if marker not in source:

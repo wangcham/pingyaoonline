@@ -12,7 +12,7 @@ export function createAvatarClearance(buildings,ground) {
     y<ground(x,z)+height+.35&&pointInRing(x,z,footprint));
 }
 
-let cachedStreetAvatar,cachedNaiwaAvatar;
+const avatarCache=new Map();
 
 // The terrain function omits raised road slabs, curbs and paving overlays.
 // Keep only upward-facing triangles in the immediate walking area.
@@ -110,20 +110,27 @@ export function createPavementSampler(scene,terrain) {
 
 export function loadStreetAvatar() {
   const embeddedAvatar='';
-  cachedStreetAvatar ??= readStreetAvatar('./avatar/figure.glb',embeddedAvatar).catch(error=>{
-    cachedStreetAvatar=undefined;
-    throw error;
-  });
-  return cachedStreetAvatar;
+  return loadAvatar('./avatar/figure.glb',embeddedAvatar);
 }
 
 export function loadNaiwaAvatar() {
   const embeddedNaiwa='';
-  cachedNaiwaAvatar ??= readStreetAvatar('./avatar/naiwa.glb',embeddedNaiwa).catch(error=>{
-    cachedNaiwaAvatar=undefined;
-    throw error;
-  });
-  return cachedNaiwaAvatar;
+  return loadAvatar('./avatar/naiwa.glb',embeddedNaiwa);
+}
+
+export function loadThanosAvatar() {
+  const embeddedThanos='';
+  return loadAvatar('./avatar/thanos.glb',embeddedThanos);
+}
+
+function loadAvatar(url,embedded) {
+  if(!avatarCache.has(url)){
+    avatarCache.set(url,readStreetAvatar(url,embedded).catch(error=>{
+      avatarCache.delete(url);
+      throw error;
+    }));
+  }
+  return avatarCache.get(url);
 }
 
 async function readStreetAvatar(url,embedded) {
@@ -153,7 +160,8 @@ function cloneStreetAvatar(source) {
   return clone;
 }
 
-function createStreetRig(asset){
+function createStreetRig(asset,id,followRadius,followHeight){
+  if(!asset)return null;
   const avatar=cloneStreetAvatar(asset.scene);
   const avatarMaterials=[];
   avatar.traverse(mesh=>{
@@ -179,19 +187,24 @@ function createStreetRig(asset){
     actions[name].setLoop(T.LoopOnce,1);
     actions[name].clampWhenFinished=true;
   }
-  const {walkSpeed=1.45,runSpeed=4.5}=avatar.getObjectByName('PingyaoTraveller')?.userData.locomotion??{};
-  return {avatar,avatarMaterials,skin,soles,mixer,actions,walkSpeed,runSpeed,
+  const model=avatar.children.find(child=>child.userData.locomotion);
+  const {walkSpeed=1.45,runSpeed=4.5}=model?.userData.locomotion??{};
+  return {id,avatar,avatarMaterials,skin,soles,mixer,actions,walkSpeed,runSpeed,followRadius,followHeight,
     walkDuration:actions.walk.getClip().duration,runDuration:actions.run.getClip().duration};
 }
 
-export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null) {
+export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null,thanosAsset=null) {
   const root=new T.Group();
   root.name='街景玩家角色';
   root.visible=false;
   scene.add(root);
-  if(!asset)return {root,isNaiwa:false,setNaiwa:()=>false,playEmote:()=>false};
-  const traveller=createStreetRig(asset),naiwa=naiwaAsset?createStreetRig(naiwaAsset):null;
-  let rig=traveller;
+  const rigs=[
+    createStreetRig(asset,'traveller',5.6,1.02),
+    createStreetRig(naiwaAsset,'naiwa',4.15,.87),
+    createStreetRig(thanosAsset,'thanos',5.6,1.13),
+  ].filter(Boolean);
+  let rig=rigs[0];
+  if(!rig)return {root,avatarId:null,isNaiwa:false,setAvatar:()=>false,setNaiwa:()=>false,playEmote:()=>false};
   root.add(rig.avatar);
   // A cheap local contact shadow follows each animated foot. It needs no
   // per-frame redraw of the entire city's directional shadow map.
@@ -212,7 +225,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   const input = new T.Vector3();
   const cameraOffset=new T.Vector3();
   const solePoint=new T.Vector3();
-  let followRadius=5.6,followHeight=1.02;
+  let {followRadius,followHeight}=rig;
   let orbit=0,elevation=.24,speed=0,cameraDistance=followRadius;
   let stridePhase=0,gaitWeight=0,runMix=0;
   let onStair=false,airborne=false,verticalSpeed=0,soleHeight=0,airGap=0;
@@ -236,8 +249,8 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     }
     updatePose(0);
   }
-  function setNaiwa(enabled){
-    const next=enabled?naiwa:traveller;
+  function setAvatar(id){
+    const next=rigs.find(candidate=>candidate.id===id);
     if(!next)return false;
     if(next===rig)return true;
     const jumping=rig.actions.jump;
@@ -249,11 +262,11 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     performing=false;emoteWeight=0;
     if(!airborne)jumpWeight=0;
     startRig(phase);
-    plantFeet();
+    if(root.visible)plantFeet();
     return true;
   }
   function playEmote(id){
-    if(rig!==naiwa||airborne||id!=='naiWa'||!rig.actions.naiWa)return false;
+    if(rig.id!=='naiwa'||airborne||id!=='naiWa'||!rig.actions.naiWa)return false;
     if(!performing){
       turnStart=root.rotation.y;
       turnAngle=Math.atan2(Math.sin(orbit-turnStart),Math.cos(orbit-turnStart));
@@ -298,9 +311,9 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     if(airborne&&verticalSpeed<=0&&soleHeight<=floor)airborne=false;
     airGap=airborne?Math.max(0,soleHeight-floor):0;
     if(!airborne)soleHeight=floor;
-    // The traveller's authored run includes a flight phase. The mascot's
-    // crouch and both ballistic jumps are anchored at the lowest animated sole.
-    if(soles.length)avatar.position.y+=rig===naiwa||airborne||jumpWeight>0?lift:Math.max(0,lift);
+    // Preserve the humanoid running flight phase. Anchor crouches and jumps
+    // using the lowest animated sole.
+    if(soles.length)avatar.position.y+=rig.id==='naiwa'||airborne||jumpWeight>0?lift:Math.max(0,lift);
     avatar.position.y+=airGap;
     avatar.updateMatrixWorld(true);
     for(const foot of footShadows){
@@ -318,8 +331,8 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   function teleport(eye, at) {
     const [startX,,startZ]=eye;
     let x=startX,z=startZ;
-    followRadius=rig===naiwa?4.15:5.6;
-    followHeight=rig===naiwa?.87:1.02;
+    followRadius=rig.followRadius;
+    followHeight=rig.followHeight;
     const facing=Math.atan2(at[0]-startX,at[2]-startZ),preferredOrbit=facing+Math.PI;
     let fallback;
     // Prefer nearby clear ground with room behind the shoulders. Search begins
@@ -403,7 +416,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     jumpWeight+=T.MathUtils.clamp(jumpTarget-jumpWeight,-fade,fade);
     emoteWeight+=T.MathUtils.clamp(emoteTarget-emoteWeight,-fade,fade);
     const gaitShare=Math.max(0,1-jumpWeight-emoteWeight);
-    // Drive locomotion with actual accepted displacement on either rig. An
+    // Drive locomotion with actual accepted displacement. An
     // airborne clip or held comic pose takes only its share of this same mixer.
     actions.walk.time=stridePhase*walkDuration;
     actions.run.time=stridePhase*runDuration;
@@ -439,8 +452,8 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     updatePose(dt);
     plantFeet();
     target.copy(root.position);
-    followRadius=T.MathUtils.damp(followRadius,rig===naiwa?4.15:5.6,7,dt);
-    followHeight=T.MathUtils.damp(followHeight,rig===naiwa?.87:1.02,7,dt);
+    followRadius=T.MathUtils.damp(followRadius,rig.followRadius,7,dt);
+    followHeight=T.MathUtils.damp(followHeight,rig.followHeight,7,dt);
     target.y=pavement(root.position.x,root.position.z,root.position.y)+followHeight+.45*airGap;
     const radius=followRadius;
     const length=radius*Math.cos(elevation);
@@ -471,5 +484,6 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     camera.lookAt(target);
   }
   startRig();
-  return {root,teleport,orbitBy,update,jump,playEmote,setNaiwa,get isNaiwa(){return rig===naiwa;}};
+  return {root,teleport,orbitBy,update,jump,playEmote,setAvatar,get avatarId(){return rig.id;},
+    setNaiwa(enabled){return setAvatar(enabled?'naiwa':'traveller');},get isNaiwa(){return rig.id==='naiwa';}};
 }

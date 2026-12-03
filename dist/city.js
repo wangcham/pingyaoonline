@@ -1,7 +1,7 @@
 import {campusNeighbourhoodStops} from './campus-neighbourhood.js';
 import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
-import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar,loadNaiwaAvatar} from './street-character.js';
+import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar,loadNaiwaAvatar,loadThanosAvatar} from './street-character.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
 import {schoolSiteStops} from './school-sites-data.js';
@@ -163,9 +163,10 @@ const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
 const touch = matchMedia('(pointer:coarse)');
 let entered=false,flying=false;
-const [streetAvatar,naiwaAvatar]=await Promise.all([
+const [streetAvatar,naiwaAvatar,thanosAvatar]=await Promise.all([
   loadStreetAvatar().catch(error=>{console.warn('角色模型载入失败',error);return null;}),
   loadNaiwaAvatar().catch(error=>{console.warn('奶娃模型载入失败',error);return null;}),
+  loadThanosAvatar().catch(error=>{console.warn('灭霸模型载入失败',error);return null;}),
 ]);
 const characterBuildings=mapData.buildings.map(([,height,footprint])=>[footprint,height]);
 // Campus and shop records use rings or oriented dimensions, while ordinary
@@ -178,30 +179,41 @@ for(const record of collectBuildingRecords(scene)){
 }
 const characterBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
 const characterPavement=createPavementSampler(scene,landscapeWalkingHeight);
-const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement,naiwaAvatar);
+const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement,naiwaAvatar,thanosAvatar);
 const noCharacterKeys=new Set();
-function updateNaiwaButtons(){
-  const selected=streetCharacter.root.visible&&streetCharacter.isNaiwa;
-  get('naiwa-toggle').hidden=!entered||!touch.matches||!naiwaAvatar;
-  get('naiwa-toggle').setAttribute('aria-pressed',String(selected));
-  get('naiwa-action').hidden=get('naiwa-toggle').hidden||!selected;
+const characterShortcuts=[
+  {id:'naiwa',name:'奶娃',key:'O',asset:naiwaAvatar},
+  {id:'thanos',name:'灭霸',key:'T',asset:thanosAvatar},
+];
+function updateCharacterButtons(){
+  for(const {id,asset} of characterShortcuts){
+    const button=get(id+'-toggle');
+    button.hidden=!entered||!touch.matches||!asset;
+    button.setAttribute('aria-pressed',String(streetCharacter.root.visible&&streetCharacter.avatarId===id));
+  }
+  get('naiwa-action').hidden=get('naiwa-toggle').hidden||!streetCharacter.root.visible||!streetCharacter.isNaiwa;
 }
 function setCharacterMode(active){
-  if(!active)streetCharacter.setNaiwa(false);
   streetCharacter.root.visible=active;
+  if(!active)streetCharacter.setAvatar('traveller');
   document.body.classList.toggle('character-mode',active);
   get('touch-space').textContent=active?'跳':'＋';
   get('touch-space').setAttribute('aria-label',active?'跳跃':'上升');
-  updateNaiwaButtons();
+  updateCharacterButtons();
+}
+function characterShortcutHelp(selectedId){
+  return characterShortcuts.filter(choice=>choice.asset).map(({id,name,key})=>
+    ' · '+key+' '+(id===selectedId?'换回原角色':name)).join('');
 }
 function characterHelp(locked){
-  const emoteHelp=streetCharacter.isNaiwa?' · 1 捧腹大笑 · O 换回原角色':' · O 换成奶娃';
+  const shortcuts=characterShortcutHelp(streetCharacter.avatarId);
+  const emoteHelp=streetCharacter.isNaiwa?' · 1 捧腹大笑':'';
   return touch.matches?'拖动场景环绕 · 按住方向键走路 · 点「跳」跳跃'
-    : `${locked?'移动鼠标环绕':'拖动场景环绕'} · WASD 走路 · Shift 跑步 · 空格跳跃${emoteHelp} · P 自由视角`;
+    : `${locked?'移动鼠标环绕':'拖动场景环绕'} · WASD 走路 · Shift 跑步 · 空格跳跃${shortcuts}${emoteHelp} · P 自由视角`;
 }
 function flightHelp(locked){
-  return locked?'移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · O 奶娃 · Esc 释放鼠标'
-    :'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · O 奶娃 · 点击画面控制视角';
+  return (locked?'移动鼠标转头 · ':'')+'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色'+characterShortcutHelp()
+    +(locked?' · Esc 释放鼠标':' · 点击画面控制视角');
 }
 let escapeArmed=false,manualFullscreenExit=false,lastNativeUnlock=-Infinity,lastEscKey=-Infinity;
 let selectedStreetStop = null;
@@ -234,7 +246,7 @@ function setFlying(active) {
   flying = active;
   document.body.classList.toggle('flying',active);
   get('touch').hidden = !entered || !touch.matches;
-  updateNaiwaButtons();
+  updateCharacterButtons();
   keys.clear();
   if(streetCharacter.root.visible){
     get('help').textContent=characterHelp(active&&document.pointerLockElement===canvas);
@@ -274,7 +286,7 @@ fullscreenButton.addEventListener('click',event=>{if(event.detail>0)fullscreenBu
 const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,canStart:()=>entered,escapeReleases:false,
   onStart:()=>{escapeArmed=false;setFlying(true);},
   onPause:()=>{lastNativeUnlock=performance.now();setFlying(false);if(entered)armEsc();},onTurn:turn,
-  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色，按 O 切换奶娃。';},
+  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色'+characterShortcutHelp();},
   onMode(mode){
     document.body.classList.toggle('mouse-look',mode==='locked');
     get('capture-retry').hidden=mode!=='compatible';
@@ -313,11 +325,7 @@ get('start').addEventListener('click',()=>{
   showExperience();
   void fullscreenControl.enter();
 });
-function toggleStreetCharacter(){
-  if(!streetAvatar){
-    get('help').textContent='角色模型载入失败，请重新打开页面。';
-    return;
-  }
+function toggleStreetCharacter(avatarId='traveller'){
   lastStreetHUD=-Infinity;
   if(streetCharacter.root.visible){
     const {x,y,z}=streetCharacter.root.position;
@@ -326,6 +334,10 @@ function toggleStreetCharacter(){
     look();
     setCharacterMode(false);
   }else{
+    if(!streetCharacter.setAvatar(avatarId)){
+      get('help').textContent='角色模型载入失败，请重新打开页面。';
+      return;
+    }
     const x=T.MathUtils.clamp(camera.position.x,minBounds.x,maxBounds.x);
     const z=T.MathUtils.clamp(camera.position.z,minBounds.z,maxBounds.z);
     if(!streetCharacter.teleport([x,0,z],[x-Math.sin(yaw),0,z-Math.cos(yaw)])){
@@ -339,23 +351,26 @@ function toggleStreetCharacter(){
   if(flightPointer.mode==='compatible'){
     get('help').textContent=streetCharacter.root.visible
       ?characterHelp(false)
-      :'拖动场景转头 · WASD 移动 · P 召出角色 · O 奶娃';
+      :'拖动场景转头 · WASD 移动 · P 召出角色'+characterShortcutHelp();
   }
 }
-function toggleNaiwa(){
+function toggleAvatar(choice){
   if(!canMoveCamera())return;
-  if(!naiwaAvatar){get('help').textContent='奶娃模型载入失败，请重新打开页面。';return;}
-  if(!streetCharacter.root.visible)toggleStreetCharacter();
-  if(!streetCharacter.root.visible)return;
-  streetCharacter.setNaiwa(!streetCharacter.isNaiwa);
-  updateNaiwaButtons();
+  if(!choice.asset){get('help').textContent=choice.name+'模型载入失败，请重新打开页面。';return;}
+  if(!streetCharacter.root.visible){
+    toggleStreetCharacter(choice.id);
+    return;
+  }
+  const next=streetCharacter.avatarId===choice.id?'traveller':choice.id;
+  if(!streetCharacter.setAvatar(next)){get('help').textContent='原角色模型载入失败，请重新打开页面。';return;}
+  updateCharacterButtons();
   get('help').textContent=characterHelp(document.pointerLockElement===canvas);
 }
 function playNaiwaLaugh(){
   if(canMoveCamera()&&streetCharacter.root.visible&&streetCharacter.isNaiwa)
     streetCharacter.playEmote('naiWa');
 }
-get('naiwa-toggle').addEventListener('click',toggleNaiwa);
+for(const choice of characterShortcuts)get(choice.id+'-toggle').addEventListener('click',()=>toggleAvatar(choice));
 get('naiwa-action').addEventListener('click',playNaiwaLaugh);
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
@@ -370,12 +385,13 @@ window.addEventListener('keydown',event => {
     return;
   }
   if (!canMoveCamera()) return;
-  if(event.target?.closest?.('input:not([type=range]), textarea, select, [contenteditable=true]'))return;
-  if(event.code==='KeyO'||event.code==='Digit1'||event.code==='Numpad1'){
+  if(event.target?.closest?.('dialog[open], input:not([type=range]), textarea, select, [contenteditable=true]'))return;
+  const characterChoice=characterShortcuts.find(choice=>event.code==='Key'+choice.key);
+  if(characterChoice||event.code==='Digit1'||event.code==='Numpad1'){
     if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||event.isComposing)return;
-    if(event.code!=='KeyO'&&!(streetCharacter.root.visible&&streetCharacter.isNaiwa))return;
+    if(!characterChoice&&!(streetCharacter.root.visible&&streetCharacter.isNaiwa))return;
     event.preventDefault();
-    if(event.code==='KeyO')toggleNaiwa();
+    if(characterChoice)toggleAvatar(characterChoice);
     else playNaiwaLaugh();
     return;
   }
@@ -651,9 +667,9 @@ function render(now) {
   renderer.render(scene,camera);
 }
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
-if(streetAvatar&&renderer.compileAsync){
+if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  for(const asset of [streetAvatar,naiwaAvatar]){
+  for(const asset of [streetAvatar,naiwaAvatar,thanosAvatar]){
     if(asset)await renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
   }
 }

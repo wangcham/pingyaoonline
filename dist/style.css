@@ -37,9 +37,15 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :not(#world),
+body.scene-fullscreen main > :where(:not(#world)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
+@media(pointer:coarse){
+  body.scene-fullscreen.entered main > header{display:flex!important}
+  body.scene-fullscreen.entered main > #touch:not([hidden]){display:grid!important}
+  body.scene-fullscreen.entered header nav > :not(#thanos-toggle,#naiwa-toggle,#naiwa-action,#fullscreen){display:none}
+  body.entered header nav{max-width:100%}
+}
 dialog{width:min(700px,calc(100% - 28px));max-height:88svh;background:#242c24;color:#f4ecdb;border:1px solid #bfa784;padding:24px;border-radius:8px}
 dialog::backdrop{background:#111a15c7}
 dialog form{float:right}

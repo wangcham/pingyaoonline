@@ -19,19 +19,23 @@ doc.documentElement.requestFullscreen=async()=>{doc.fullscreenElement=doc.docume
 doc.exitFullscreen=async()=>{doc.fullscreenElement=null;doc.dispatchEvent(new Event('fullscreenchange'));};
 doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event('pointerlockchange'));};
 globalThis.document=doc;globalThis.window=new Element();window.devicePixelRatio=1;
-globalThis.Option=Element;globalThis.matchMedia=()=>({matches:false});globalThis.ResizeObserver=class{observe(){}};
+const coarsePointer={matches:false};
+globalThis.Option=Element;globalThis.matchMedia=query=>query==='(pointer:coarse)'?coarsePointer:{matches:false};globalThis.ResizeObserver=class{observe(){}};
+const avatarFiles=['figure.glb','naiwa.glb','thanos.glb'];
 const originalFetch=globalThis.fetch;
 globalThis.fetch=(url,...options)=>{
- if(url!=='./avatar/figure.glb'&&url!=='./avatar/naiwa.glb')return originalFetch(url,...options);
- assert.ok(!process.argv.includes('--standalone'),'the shareable HTML embeds both character models');
+ if(!avatarFiles.some(file=>url==='./avatar/'+file))return originalFetch(url,...options);
+ assert.ok(!process.argv.includes('--standalone'),'the shareable HTML embeds every character model');
  return Promise.resolve(new Response(readFileSync(new URL('../dist/'+url,import.meta.url))));
 };
 if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
  const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
  assert.ok(app,'standalone must contain its scene entry point');
- const avatarBytes=readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url));
- assert.ok(app.includes(avatarBytes.toString('base64')),'standalone contains the same rig and gait clips as the modular game');
+ for(const file of avatarFiles){
+  const avatarBytes=readFileSync(new URL('../dist/avatar/'+file,import.meta.url));
+  assert.ok(app.includes(avatarBytes.toString('base64')),file+' matches the model in the modular game');
+ }
  const previousError=console.error;let bootError;console.error=error=>{bootError=error;};
  try{await import('data:text/javascript,'+encodeURIComponent(app.replace("import('three')","await import('three')")));}finally{console.error=previousError;}
  if(bootError)throw new Error('Standalone initialization failed: '+bootError.message);
@@ -383,6 +387,7 @@ const pressCharacterKey=(code,options={})=>window.dispatchEvent(Object.assign(ne
 assert.equal(ids.has('character-start'),false);
 pressP();
 pressCharacterKey('KeyO');
+pressCharacterKey('KeyT');
 assert.equal(player.visible,false);
 ids.get('start').click();
 testRenderer.camera.position.set(-608,bootGround(-608,-46)+20,-46);
@@ -395,6 +400,43 @@ testRoad.setMatrixAt(0,roadTransform);
 testRenderer.scene.add(testRoad);
 const floorRay=new JT.Raycaster();
 floorRay.ray.direction.set(0,-1,0);
+openStreetDirectory();
+pressCharacterKey('KeyT');
+assert.equal(player.visible,false,'typing T in street search leaves the view alone');
+ids.get('street-dialog').close();
+for(const options of [{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},{repeat:true}]){
+ pressCharacterKey('KeyT',options);
+ assert.equal(player.visible,false,'modifier keys, composition and key repeat do not summon Thanos');
+}
+const originalSpawn=testRenderer.camera.position.clone();
+pressCharacterKey('KeyT');
+const thanosSkin=player.getObjectByName('ThanosAvatar');
+assert.ok(player.visible&&thanosSkin?.isSkinnedMesh,'T enters street view as Thanos');
+assert.equal(pressCharacterKey('Digit1'),true,'the Naiwa laugh shortcut stays inactive on Thanos');
+pressCharacterKey('KeyT',{repeat:true});
+assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin,'holding T keeps the selected character');
+const standingHeight=skin=>new JT.Box3().setFromObject(skin,true).getSize(new JT.Vector3()).y;
+const thanosHeight=standingHeight(thanosSkin);
+assert.ok(Math.abs(shoeClearance(thanosSkin))<.015,'Thanos stands on the rendered sloping road');
+const thanosWalk=measurePlayerMove(['KeyW'],10,50,thanosSkin);
+assert.ok(thanosWalk>.3&&measurePlayerMove(['KeyW','ShiftLeft'],10,50,thanosSkin)>thanosWalk*2,'Thanos walks and runs');
+pressCharacterKey('Space');
+const jumpClearances=[];
+for(let i=0;i<20;i++){
+ testRenderer.frame(effectsTime+=50);
+ jumpClearances.push(shoeClearance(thanosSkin));
+}
+assert.ok(Math.max(...jumpClearances)>.55&&jumpClearances.at(-1)<.015,'Thanos jumps and lands on the pavement');
+window.dispatchEvent(Object.assign(new Event('keyup'),{code:'Space'}));
+const thanosPosition=player.position.clone();
+pressCharacterKey('KeyT');
+assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'pressing T again restores the traveller');
+assert.ok(player.position.distanceTo(thanosPosition)<.001,'switching models preserves the street position');
+const travellerHeight=standingHeight(playerSkin),heightRatio=thanosHeight/travellerHeight;
+assert.ok(heightRatio>1.08&&heightRatio<1.16,`Thanos is modestly taller than the traveller (${heightRatio.toFixed(3)}×)`);
+console.log(`Street character heights: Thanos ${thanosHeight.toFixed(2)} m, traveller ${travellerHeight.toFixed(2)} m.`);
+pressP();
+testRenderer.camera.position.copy(originalSpawn);
 pressP();
 assert.equal(player.visible,true);
 pressP({repeat:true});
@@ -422,14 +464,14 @@ function shoeClearance(skin=playerSkin){
  }
  return clearance;
 }
-function measurePlayerMove(codes,frames=10,frameMs=50){
+function measurePlayerMove(codes,frames=10,frameMs=50,skin=playerSkin){
  const start=player.position.clone();
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
  const running=codes.includes('ShiftLeft');
  let touchedRoad=false;
  for(let frame=0;frame<frames;frame++){
   testRenderer.frame(effectsTime+=frameMs);
-  const clearance=shoeClearance();
+  const clearance=shoeClearance(skin);
   assert.ok(clearance>-.003,'animated soles do not penetrate the sloping road');
   assert.ok(clearance<(running ? .23 : .015),'walking stays grounded and running clears the road only briefly');
   if(clearance<.012)touchedRoad=true;
@@ -579,6 +621,21 @@ const cameraBeforeSwap=testRenderer.camera.position.clone();
 pressCharacterKey('KeyO');
 assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'O restores the original character');
 assert.ok(beforeSwap.distanceTo(player.position)<.001&&cameraBeforeSwap.distanceTo(testRenderer.camera.position)<.001);
+coarsePointer.matches=true;
+pressCharacterKey('KeyO');
+const thanosButton=ids.get('thanos-toggle');
+assert.equal(thanosButton.hidden,false,'touch players can switch to Thanos from Naiwa');
+thanosButton.click();
+assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin);
+assert.equal(ids.get('naiwa-action').hidden,true);
+pressCharacterKey('KeyO');
+assert.equal(player.getObjectByName('NaiWaAvatar'),naiwaSkin,'O selects Naiwa from Thanos');
+assert.equal(ids.get('naiwa-action').hidden,false);
+pressCharacterKey('KeyT');
+assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin,'T selects Thanos from Naiwa');
+thanosButton.click();
+assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'the touch toggle restores the traveller');
+coarsePointer.matches=false;
 const cameraProbe=testRenderer.camera;
 const {createAvatarClearance,createStreetCharacter}=await import('../dist/street-character.js');
 const JTStandstill=new Set();
