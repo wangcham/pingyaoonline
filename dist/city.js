@@ -1,7 +1,7 @@
 import {campusNeighbourhoodStops} from './campus-neighbourhood.js';
 import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
-import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar} from './street-character.js';
+import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar,loadNaiwaAvatar} from './street-character.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
 import {schoolSiteStops} from './school-sites-data.js';
@@ -163,10 +163,10 @@ const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
 const touch = matchMedia('(pointer:coarse)');
 let entered=false,flying=false;
-const streetAvatar=await loadStreetAvatar().catch(error=>{
-  console.warn('角色模型载入失败',error);
-  return null;
-});
+const [streetAvatar,naiwaAvatar]=await Promise.all([
+  loadStreetAvatar().catch(error=>{console.warn('角色模型载入失败',error);return null;}),
+  loadNaiwaAvatar().catch(error=>{console.warn('奶娃模型载入失败',error);return null;}),
+]);
 const characterBuildings=mapData.buildings.map(([,height,footprint])=>[footprint,height]);
 // Campus and shop records use rings or oriented dimensions, while ordinary
 // buildings may use footprints. All of them must stop the player and camera.
@@ -178,19 +178,30 @@ for(const record of collectBuildingRecords(scene)){
 }
 const characterBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
 const characterPavement=createPavementSampler(scene,landscapeWalkingHeight);
-const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement);
+const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement,naiwaAvatar);
 const noCharacterKeys=new Set();
+function updateNaiwaButtons(){
+  const selected=streetCharacter.root.visible&&streetCharacter.isNaiwa;
+  get('naiwa-toggle').hidden=!entered||!touch.matches||!naiwaAvatar;
+  get('naiwa-toggle').setAttribute('aria-pressed',String(selected));
+  get('naiwa-action').hidden=get('naiwa-toggle').hidden||!selected;
+}
 function setCharacterMode(active){
+  if(!active)streetCharacter.setNaiwa(false);
   streetCharacter.root.visible=active;
   document.body.classList.toggle('character-mode',active);
+  get('touch-space').textContent=active?'跳':'＋';
+  get('touch-space').setAttribute('aria-label',active?'跳跃':'上升');
+  updateNaiwaButtons();
 }
 function characterHelp(locked){
-  return touch.matches?'拖动场景环绕 · 按住方向键走路'
-    : `${locked?'移动鼠标环绕':'点击画面控制镜头'} · WASD 走路 · Shift 跑步 · P 切回自由视角`;
+  const emoteHelp=streetCharacter.isNaiwa?' · 1 捧腹大笑 · O 换回原角色':' · O 换成奶娃';
+  return touch.matches?'拖动场景环绕 · 按住方向键走路 · 点「跳」跳跃'
+    : `${locked?'移动鼠标环绕':'拖动场景环绕'} · WASD 走路 · Shift 跑步 · 空格跳跃${emoteHelp} · P 自由视角`;
 }
 function flightHelp(locked){
-  return locked?'移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · Esc 释放鼠标'
-    :'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · 点击画面控制视角';
+  return locked?'移动鼠标转头 · WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · O 奶娃 · Esc 释放鼠标'
+    :'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色 · O 奶娃 · 点击画面控制视角';
 }
 let escapeArmed=false,manualFullscreenExit=false,lastNativeUnlock=-Infinity,lastEscKey=-Infinity;
 let selectedStreetStop = null;
@@ -223,6 +234,7 @@ function setFlying(active) {
   flying = active;
   document.body.classList.toggle('flying',active);
   get('touch').hidden = !entered || !touch.matches;
+  updateNaiwaButtons();
   keys.clear();
   if(streetCharacter.root.visible){
     get('help').textContent=characterHelp(active&&document.pointerLockElement===canvas);
@@ -262,13 +274,13 @@ fullscreenButton.addEventListener('click',event=>{if(event.detail>0)fullscreenBu
 const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,canStart:()=>entered,escapeReleases:false,
   onStart:()=>{escapeArmed=false;setFlying(true);},
   onPause:()=>{lastNativeUnlock=performance.now();setFlying(false);if(entered)armEsc();},onTurn:turn,
-  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色。';},
+  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色，按 O 切换奶娃。';},
   onMode(mode){
     document.body.classList.toggle('mouse-look',mode==='locked');
     get('capture-retry').hidden=mode!=='compatible';
     if(mode==='pending')get('help').textContent='正在请求鼠标锁定 · WASD 移动 · Esc 取消';
     if(mode==='locked')get('help').textContent=streetCharacter.root.visible?characterHelp(true):flightHelp(true);
-    if(mode==='compatible'&&streetCharacter.root.visible)get('help').textContent='拖动场景环绕 · WASD 走路 · Shift 跑步 · P 切回自由视角';
+    if(mode==='compatible'&&streetCharacter.root.visible)get('help').textContent=characterHelp(false);
   },
 });
 function showExperience(){
@@ -326,10 +338,25 @@ function toggleStreetCharacter(){
   setFlying(flying);
   if(flightPointer.mode==='compatible'){
     get('help').textContent=streetCharacter.root.visible
-      ?'拖动场景环绕 · WASD 走路 · Shift 跑步 · P 切回自由视角'
-      :'拖动场景转头 · WASD 移动 · P 召出角色';
+      ?characterHelp(false)
+      :'拖动场景转头 · WASD 移动 · P 召出角色 · O 奶娃';
   }
 }
+function toggleNaiwa(){
+  if(!canMoveCamera())return;
+  if(!naiwaAvatar){get('help').textContent='奶娃模型载入失败，请重新打开页面。';return;}
+  if(!streetCharacter.root.visible)toggleStreetCharacter();
+  if(!streetCharacter.root.visible)return;
+  streetCharacter.setNaiwa(!streetCharacter.isNaiwa);
+  updateNaiwaButtons();
+  get('help').textContent=characterHelp(document.pointerLockElement===canvas);
+}
+function playNaiwaLaugh(){
+  if(canMoveCamera()&&streetCharacter.root.visible&&streetCharacter.isNaiwa)
+    streetCharacter.playEmote('naiWa');
+}
+get('naiwa-toggle').addEventListener('click',toggleNaiwa);
+get('naiwa-action').addEventListener('click',playNaiwaLaugh);
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
   if(event.code==='Escape'){
@@ -344,6 +371,14 @@ window.addEventListener('keydown',event => {
   }
   if (!canMoveCamera()) return;
   if(event.target?.closest?.('input:not([type=range]), textarea, select, [contenteditable=true]'))return;
+  if(event.code==='KeyO'||event.code==='Digit1'||event.code==='Numpad1'){
+    if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||event.isComposing)return;
+    if(event.code!=='KeyO'&&!(streetCharacter.root.visible&&streetCharacter.isNaiwa))return;
+    event.preventDefault();
+    if(event.code==='KeyO')toggleNaiwa();
+    else playNaiwaLaugh();
+    return;
+  }
   if(event.code==='KeyP'){
     if(!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey){
       event.preventDefault();
@@ -355,6 +390,7 @@ window.addEventListener('keydown',event => {
   if(lookKeys.has(event.code)&&(!flying||event.target===timeInput))return;
   if (event.code==='Space' && event.target.closest?.('button') && event.target!==get('start')) return;
   event.preventDefault();
+  if(event.code==='Space'&&streetCharacter.root.visible&&!event.repeat)streetCharacter.jump();
   keys.add(event.code);
 });
 window.addEventListener('keyup',event=>keys.delete(event.code));
@@ -362,6 +398,7 @@ window.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('#touch button').forEach(button => {
   button.addEventListener('pointerdown',event=>{
     button.setPointerCapture(event.pointerId);
+    if(button.dataset.key==='Space'&&streetCharacter.root.visible)streetCharacter.jump();
     keys.add(button.dataset.key);
   });
   button.addEventListener('lostpointercapture',()=>keys.delete(button.dataset.key));
@@ -616,8 +653,9 @@ function render(now) {
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
 if(streetAvatar&&renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  // Prepare the avatar shaders before P can make the model visible for the first time.
-  await renderer.compileAsync(streetAvatar.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
+  for(const asset of [streetAvatar,naiwaAvatar]){
+    if(asset)await renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
+  }
 }
 renderer.setAnimationLoop(render);
 get('start').disabled = false;

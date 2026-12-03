@@ -12,8 +12,12 @@ dist = root / 'dist'
 def inline_module(name):
     source = (dist / name).read_text(encoding='utf-8')
     if name == 'street-character.js':
-        encoded_avatar = base64.b64encode((dist / 'avatar/figure.glb').read_bytes()).decode('ascii')
-        source = source.replace("const embeddedAvatar='';", f"const embeddedAvatar='{encoded_avatar}';")
+        for constant, filename in [('embeddedAvatar', 'figure.glb'), ('embeddedNaiwa', 'naiwa.glb')]:
+            encoded = base64.b64encode((dist / 'avatar' / filename).read_bytes()).decode('ascii')
+            marker = f"const {constant}='';"
+            if marker not in source:
+                raise ValueError(f'Missing avatar embed marker for {filename}')
+            source = source.replace(marker, f"const {constant}='{encoded}';")
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
     return source

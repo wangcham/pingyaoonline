@@ -12,7 +12,7 @@ export function createAvatarClearance(buildings,ground) {
     y<ground(x,z)+height+.35&&pointInRing(x,z,footprint));
 }
 
-let cachedStreetAvatar;
+let cachedStreetAvatar,cachedNaiwaAvatar;
 
 // The terrain function omits raised road slabs, curbs and paving overlays.
 // Keep only upward-facing triangles in the immediate walking area.
@@ -109,21 +109,30 @@ export function createPavementSampler(scene,terrain) {
 }
 
 export function loadStreetAvatar() {
-  cachedStreetAvatar ??= readStreetAvatar().catch(error=>{
+  const embeddedAvatar='';
+  cachedStreetAvatar ??= readStreetAvatar('./avatar/figure.glb',embeddedAvatar).catch(error=>{
     cachedStreetAvatar=undefined;
     throw error;
   });
   return cachedStreetAvatar;
 }
 
-async function readStreetAvatar() {
+export function loadNaiwaAvatar() {
+  const embeddedNaiwa='';
+  cachedNaiwaAvatar ??= readStreetAvatar('./avatar/naiwa.glb',embeddedNaiwa).catch(error=>{
+    cachedNaiwaAvatar=undefined;
+    throw error;
+  });
+  return cachedNaiwaAvatar;
+}
+
+async function readStreetAvatar(url,embedded) {
   const {GLTFLoader}=await import('street-avatar-loader');
-  const embeddedAvatar='';
-  if(embeddedAvatar){
-    const bytes=Uint8Array.from(atob(embeddedAvatar),character=>character.charCodeAt(0));
+  if(embedded){
+    const bytes=Uint8Array.from(atob(embedded),character=>character.charCodeAt(0));
     return new GLTFLoader().parseAsync(bytes.buffer,'');
   }
-  const response=await fetch('./avatar/figure.glb');
+  const response=await fetch(url);
   if(!response.ok)throw new Error(`Avatar HTTP ${response.status}`);
   return new GLTFLoader().parseAsync(await response.arrayBuffer(),'');
 }
@@ -144,14 +153,8 @@ function cloneStreetAvatar(source) {
   return clone;
 }
 
-export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground) {
-  const root=new T.Group();
-  root.name='街景玩家角色';
-  root.visible=false;
-  scene.add(root);
-  if(!asset)return {root};
+function createStreetRig(asset){
   const avatar=cloneStreetAvatar(asset.scene);
-  root.add(avatar);
   const avatarMaterials=[];
   avatar.traverse(mesh=>{
     if(!mesh.isMesh)return;
@@ -159,6 +162,37 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     const clone=material=>{const copy=material.clone();avatarMaterials.push(copy);return copy;};
     mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
   });
+  const skin=avatar.getObjectByProperty('isSkinnedMesh',true);
+  const soles=[];
+  if(skin?.isSkinnedMesh){
+    const positions=skin.geometry.getAttribute('position');
+    let lowest=Infinity;
+    for(let i=0;i<positions.count;i++)lowest=Math.min(lowest,positions.getY(i));
+    for(let i=0;i<positions.count;i++){
+      if(positions.getY(i)<lowest+.001)soles.push(i);
+    }
+  }
+  const mixer=new T.AnimationMixer(avatar);
+  const actions=Object.fromEntries(asset.animations.map(clip=>[clip.name,mixer.clipAction(clip)]));
+  for(const name of ['jump','naiWa']){
+    if(!actions[name])continue;
+    actions[name].setLoop(T.LoopOnce,1);
+    actions[name].clampWhenFinished=true;
+  }
+  const {walkSpeed=1.45,runSpeed=4.5}=avatar.getObjectByName('PingyaoTraveller')?.userData.locomotion??{};
+  return {avatar,avatarMaterials,skin,soles,mixer,actions,walkSpeed,runSpeed,
+    walkDuration:actions.walk.getClip().duration,runDuration:actions.run.getClip().duration};
+}
+
+export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null) {
+  const root=new T.Group();
+  root.name='街景玩家角色';
+  root.visible=false;
+  scene.add(root);
+  if(!asset)return {root,isNaiwa:false,setNaiwa:()=>false,playEmote:()=>false};
+  const traveller=createStreetRig(asset),naiwa=naiwaAsset?createStreetRig(naiwaAsset):null;
+  let rig=traveller;
+  root.add(rig.avatar);
   // A cheap local contact shadow follows each animated foot. It needs no
   // per-frame redraw of the entire city's directional shadow map.
   const shadowPixels=new Uint8Array(32*32*4);
@@ -170,37 +204,73 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   shadowMap.magFilter=T.LinearFilter;shadowMap.minFilter=T.LinearFilter;
   const footShadows=['FootL','FootR'].map(name=>{
     const shadowMaterial=new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false});
-    const bone=avatar.getObjectByName(name),mesh=new T.Mesh(new T.PlaneGeometry(.62,.78),shadowMaterial);
-    mesh.name='角色脚底接触阴影 · '+name;mesh.rotation.x=-Math.PI/2;mesh.renderOrder=1;mesh.visible=!!bone;root.add(mesh);
-    return {bone,mesh,contact:1};
+    const mesh=new T.Mesh(new T.PlaneGeometry(.62,.78),shadowMaterial);
+    mesh.name='角色脚底接触阴影 · '+name;mesh.rotation.x=-Math.PI/2;mesh.renderOrder=1;root.add(mesh);
+    return {name,bone:null,mesh,contact:1};
   });
-  const skin=avatar.getObjectByName('StreetAvatar');
-  const soles=[];
-  if(skin?.isSkinnedMesh){
-    const positions=skin.geometry.getAttribute('position');
-    for(let i=0;i<positions.count;i++){
-      if(positions.getY(i)<.001)soles.push(i);
-    }
-  }
-  const mixer=new T.AnimationMixer(avatar);
-  const actions=Object.fromEntries(asset.animations.map(clip=>[clip.name,mixer.clipAction(clip)]));
-  // Both locomotion clips start on the left heel strike. Drive their shared
-  // phase by accepted travel so the planted foot stays on the same paving.
-  const {walkSpeed=1.45,runSpeed=4.5}=avatar.getObjectByName('PingyaoTraveller')?.userData.locomotion??{};
-  const walkDuration=actions.walk.getClip().duration,runDuration=actions.run.getClip().duration;
-  actions.idle.play();
-  for(const action of [actions.walk,actions.run]){
-    action.setEffectiveWeight(0).play();
-    action.paused=true;
-  }
   const target = new T.Vector3();
   const input = new T.Vector3();
   const cameraOffset=new T.Vector3();
   const solePoint=new T.Vector3();
-  const followRadius=5.6;
+  let followRadius=5.6,followHeight=1.02;
   let orbit=0,elevation=.24,speed=0,cameraDistance=followRadius;
   let stridePhase=0,gaitWeight=0,runMix=0;
-  let onStair=false;
+  let onStair=false,airborne=false,verticalSpeed=0,soleHeight=0,airGap=0;
+  let performing=false,jumpWeight=0,emoteWeight=0;
+  const turnDuration=.26;
+  let turnStart=0,turnAngle=0,turnTime=turnDuration;
+  function startRig(jumpPhase=0){
+    const {actions}=rig;
+    actions.idle.reset().play();
+    for(const gait of [actions.walk,actions.run]){
+      gait.reset().play();
+      gait.paused=true;
+    }
+    if(airborne&&actions.jump){
+      actions.jump.reset().play();
+      actions.jump.time=jumpPhase*actions.jump.getClip().duration;
+    }
+    for(const foot of footShadows){
+      foot.bone=rig.avatar.getObjectByName(foot.name);
+      foot.mesh.visible=!!foot.bone;
+    }
+    updatePose(0);
+  }
+  function setNaiwa(enabled){
+    const next=enabled?naiwa:traveller;
+    if(!next)return false;
+    if(next===rig)return true;
+    const jumping=rig.actions.jump;
+    const phase=airborne&&jumping?jumping.time/jumping.getClip().duration:0;
+    rig.mixer.stopAllAction();
+    root.remove(rig.avatar);
+    rig=next;
+    root.add(rig.avatar);
+    performing=false;emoteWeight=0;
+    if(!airborne)jumpWeight=0;
+    startRig(phase);
+    plantFeet();
+    return true;
+  }
+  function playEmote(id){
+    if(rig!==naiwa||airborne||id!=='naiWa'||!rig.actions.naiWa)return false;
+    if(!performing){
+      turnStart=root.rotation.y;
+      turnAngle=Math.atan2(Math.sin(orbit-turnStart),Math.cos(orbit-turnStart));
+      turnTime=0;
+    }
+    performing=true;
+    speed=0;
+    rig.actions.naiWa.reset().setEffectiveWeight(emoteWeight).play();
+    return true;
+  }
+  function jump(){
+    if(airborne)return;
+    performing=false;
+    airborne=true;
+    verticalSpeed=4.4;
+    rig.actions.jump?.reset().setEffectiveWeight(jumpWeight).play();
+  }
   const footWorld=new T.Vector3();
   const bodyBlocked=(x,z,feetY=ground(x,z))=>blocked(x,feetY+1,z)||pavement.blocked?.(x,z,feetY)||
     [[.27,0],[-.27,0],[0,.27],[0,-.27]].some(([dx,dz])=>blocked(x+dx,ground(x,z)+1,z+dz));
@@ -209,22 +279,29 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     const floor=pavement(x,z),length=followRadius*Math.cos(.24);
     for(let step=1;step<=24;step++){
       const t=step/24,cx=x+length*Math.sin(angle)*t,cz=z+length*Math.cos(angle)*t;
-      if(cameraBlocked(cx,floor+1.02+followRadius*Math.sin(.24)*t,cz))return Math.max(.5,followRadius*(t-.06));
+      if(cameraBlocked(cx,floor+followHeight+followRadius*Math.sin(.24)*t,cz))return Math.max(.5,followRadius*(t-.06));
     }
     return followRadius;
   }
   function plantFeet() {
-    if(!soles.length)return;
-    // Keep the authored clearance during a swing or flight. On slopes and
-    // raised paving, lift only as much as needed to prevent a shoe penetrating.
-    avatar.position.y=pavement(root.position.x,root.position.z,root.position.y)-root.position.y;
+    const {avatar,skin,soles}=rig;
+    const base=pavement(root.position.x,root.position.z,root.position.y);
+    avatar.position.y=base-root.position.y;
     root.updateMatrixWorld(true);
-    let lift=0;
+    let lowest=Infinity,lift=-Infinity;
     for(const index of soles){
       skin.getVertexPosition(index,solePoint).applyMatrix4(skin.matrixWorld);
+      lowest=Math.min(lowest,solePoint.y);
       lift=Math.max(lift,pavement(solePoint.x,solePoint.z,root.position.y)-solePoint.y);
     }
-    avatar.position.y+=lift;
+    const floor=soles.length?lowest+lift:base;
+    if(airborne&&verticalSpeed<=0&&soleHeight<=floor)airborne=false;
+    airGap=airborne?Math.max(0,soleHeight-floor):0;
+    if(!airborne)soleHeight=floor;
+    // The traveller's authored run includes a flight phase. The mascot's
+    // crouch and both ballistic jumps are anchored at the lowest animated sole.
+    if(soles.length)avatar.position.y+=rig===naiwa||airborne||jumpWeight>0?lift:Math.max(0,lift);
+    avatar.position.y+=airGap;
     avatar.updateMatrixWorld(true);
     for(const foot of footShadows){
       const {bone,mesh}=foot;
@@ -241,6 +318,8 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   function teleport(eye, at) {
     const [startX,,startZ]=eye;
     let x=startX,z=startZ;
+    followRadius=rig===naiwa?4.15:5.6;
+    followHeight=rig===naiwa?.87:1.02;
     const facing=Math.atan2(at[0]-startX,at[2]-startZ),preferredOrbit=facing+Math.PI;
     let fallback;
     // Prefer nearby clear ground with room behind the shoulders. Search begins
@@ -264,11 +343,10 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     elevation=.24;
     cameraDistance=cameraRoom(x,z,orbit);
     speed=0;stridePhase=0;gaitWeight=0;runMix=0;
-    actions.idle.time=0;actions.idle.setEffectiveWeight(1);
-    for(const action of [actions.walk,actions.run]){
-      action.time=0;action.setEffectiveWeight(0);
-    }
-    mixer.update(0);
+    airborne=false;verticalSpeed=0;airGap=0;
+    performing=false;jumpWeight=0;emoteWeight=0;
+    rig.mixer.stopAllAction();
+    startRig();
     plantFeet();
     return true;
   }
@@ -308,6 +386,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     const travelled=distance>0?advance(distance,min,max):0;
     if(travelled===0&&distance>0)speed=0;
     const actualSpeed=travelled/dt;
+    const {walkSpeed,runSpeed,walkDuration,runDuration}=rig;
     if(travelled>0){
       runMix=T.MathUtils.smoothstep(actualSpeed,walkSpeed,runSpeed);
       const stride=T.MathUtils.lerp(walkSpeed*walkDuration,runSpeed*runDuration,runMix);
@@ -317,22 +396,52 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     gaitWeight=T.MathUtils.damp(gaitWeight,targetWeight,22,dt);
     if(targetWeight===0&&gaitWeight<.001)gaitWeight=0;
   }
+  function updatePose(dt){
+    const {actions,mixer,walkDuration,runDuration}=rig;
+    const fade=dt/.17;
+    const jumpTarget=airborne&&actions.jump?1:0,emoteTarget=performing?1:0;
+    jumpWeight+=T.MathUtils.clamp(jumpTarget-jumpWeight,-fade,fade);
+    emoteWeight+=T.MathUtils.clamp(emoteTarget-emoteWeight,-fade,fade);
+    const gaitShare=Math.max(0,1-jumpWeight-emoteWeight);
+    // Drive locomotion with actual accepted displacement on either rig. An
+    // airborne clip or held comic pose takes only its share of this same mixer.
+    actions.walk.time=stridePhase*walkDuration;
+    actions.run.time=stridePhase*runDuration;
+    actions.walk.setEffectiveWeight(gaitShare*gaitWeight*(1-runMix));
+    actions.run.setEffectiveWeight(gaitShare*gaitWeight*runMix);
+    actions.idle.setEffectiveWeight(gaitShare*(1-gaitWeight));
+    if(actions.jump?.isScheduled()){
+      if(!jumpTarget&&!jumpWeight)actions.jump.stop();
+      else actions.jump.setEffectiveWeight(jumpWeight);
+    }
+    if(actions.naiWa?.isScheduled()){
+      if(!emoteTarget&&!emoteWeight)actions.naiWa.stop();
+      else actions.naiWa.setEffectiveWeight(emoteWeight);
+    }
+    mixer.update(dt);
+  }
   function update(dt, keys, camera, min, max) {
     const axis=(positive,negative)=>Number(keys.has(positive))-Number(keys.has(negative));
     input.set(axis('KeyD','KeyA'),0,-axis('KeyW','KeyS')).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,orbit);
     const moving=input.lengthSq()>0;
-    const requestedSpeed=keys.has('ShiftLeft')||keys.has('ShiftRight')?runSpeed:walkSpeed;
+    if(moving)performing=false;
+    else if(performing&&turnTime<turnDuration){
+      turnTime=Math.min(turnDuration,turnTime+dt);
+      root.rotation.y=turnStart+turnAngle*T.MathUtils.smoothstep(turnTime,0,turnDuration);
+    }
+    const requestedSpeed=keys.has('ShiftLeft')||keys.has('ShiftRight')?rig.runSpeed:rig.walkSpeed;
     const steps=Math.ceil(dt*45);
     for(let i=0;i<steps;i++)locomotionStep(dt/steps,moving,requestedSpeed,min,max);
-    actions.walk.time=stridePhase*walkDuration;
-    actions.run.time=stridePhase*runDuration;
-    actions.walk.setEffectiveWeight(gaitWeight*(1-runMix));
-    actions.run.setEffectiveWeight(gaitWeight*runMix);
-    actions.idle.setEffectiveWeight(1-gaitWeight);
-    mixer.update(dt);
+    if(airborne){
+      soleHeight+=verticalSpeed*dt-7*dt*dt;
+      verticalSpeed-=14*dt;
+    }
+    updatePose(dt);
     plantFeet();
     target.copy(root.position);
-    target.y=pavement(root.position.x,root.position.z,root.position.y)+1.02;
+    followRadius=T.MathUtils.damp(followRadius,rig===naiwa?4.15:5.6,7,dt);
+    followHeight=T.MathUtils.damp(followHeight,rig===naiwa?.87:1.02,7,dt);
+    target.y=pavement(root.position.x,root.position.z,root.position.y)+followHeight+.45*airGap;
     const radius=followRadius;
     const length=radius*Math.cos(elevation);
     cameraOffset.set(length*Math.sin(orbit),radius*Math.sin(elevation),length*Math.cos(orbit));
@@ -351,15 +460,16 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     // screen with an apparently giant head or changing the model's dimensions.
     cameraDistance=Math.min(safeDistance,T.MathUtils.damp(cameraDistance,safeDistance,5,dt));
     const opacity=T.MathUtils.smoothstep(cameraDistance,1.7,3.2);
-    for(const material of avatarMaterials){
+    for(const material of rig.avatarMaterials){
       const transparent=opacity<1;
       if(material.transparent!==transparent){material.transparent=transparent;material.needsUpdate=true;}
       material.opacity=opacity;material.depthWrite=!transparent;
     }
-    avatar.visible=opacity>.01;
+    rig.avatar.visible=opacity>.01;
     for(const {mesh,contact} of footShadows)mesh.material.opacity=opacity*contact;
     camera.position.copy(target).addScaledVector(cameraOffset,cameraDistance/radius);
     camera.lookAt(target);
   }
-  return {root,teleport,orbitBy,update};
+  startRig();
+  return {root,teleport,orbitBy,update,jump,playEmote,setNaiwa,get isNaiwa(){return rig===naiwa;}};
 }

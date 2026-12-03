@@ -21,9 +21,11 @@ doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event
 globalThis.document=doc;globalThis.window=new Element();window.devicePixelRatio=1;
 globalThis.Option=Element;globalThis.matchMedia=()=>({matches:false});globalThis.ResizeObserver=class{observe(){}};
 const originalFetch=globalThis.fetch;
-globalThis.fetch=(url,...options)=>url==='./avatar/figure.glb'
- ?Promise.resolve(new Response(readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url))))
- :originalFetch(url,...options);
+globalThis.fetch=(url,...options)=>{
+ if(url!=='./avatar/figure.glb'&&url!=='./avatar/naiwa.glb')return originalFetch(url,...options);
+ assert.ok(!process.argv.includes('--standalone'),'the shareable HTML embeds both character models');
+ return Promise.resolve(new Response(readFileSync(new URL('../dist/'+url,import.meta.url))));
+};
 if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
  const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
@@ -377,8 +379,10 @@ for(let vertex=0;vertex<weights.count;vertex++){
 }
 for(const joint of ['ElbowL','ElbowR','KneeL','KneeR'])assert.ok(blendedJoints.has(joint),`${joint} blends two joints`);
 const pressP=(options={})=>window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code:'KeyP',...options}));
+const pressCharacterKey=(code,options={})=>window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code,...options}));
 assert.equal(ids.has('character-start'),false);
 pressP();
+pressCharacterKey('KeyO');
 assert.equal(player.visible,false);
 ids.get('start').click();
 testRenderer.camera.position.set(-608,bootGround(-608,-46)+20,-46);
@@ -403,28 +407,33 @@ doc.dispatchEvent(Object.assign(new Event('mousemove'),{movementX:200,movementY:
 testRenderer.frame(effectsTime+=50);
 assert.ok(testRenderer.camera.position.distanceTo(initialCamera)>1,'mouse orbits around the player');
 assert.deepEqual(player.position.toArray(),[-608,bootGround(-608,-46),-46]);
+function shoeClearance(skin=playerSkin){
+ const positions=skin.geometry.getAttribute('position');
+ const point=new JT.Vector3();
+ player.updateMatrixWorld(true);
+ let clearance=Infinity;
+ for(let i=0;i<positions.count;i++){
+  if(positions.getY(i)>=.001)continue;
+  skin.getVertexPosition(i,point).applyMatrix4(skin.matrixWorld);
+  floorRay.ray.origin.set(point.x,point.y+1,point.z);
+  const [roadHit]=floorRay.intersectObject(testRoad,false);
+  assert.ok(roadHit,'the animated shoe stays above the test road footprint');
+  clearance=Math.min(clearance,point.y-roadHit.point.y);
+ }
+ return clearance;
+}
 function measurePlayerMove(codes,frames=10,frameMs=50){
  const start=player.position.clone();
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
- const positions=playerSkin.geometry.getAttribute('position');
- const point=new JT.Vector3();
  const running=codes.includes('ShiftLeft');
  let touchedRoad=false;
  for(let frame=0;frame<frames;frame++){
   testRenderer.frame(effectsTime+=frameMs);
-  player.updateMatrixWorld(true);
-  let clearance=Infinity;
-  for(let i=0;i<positions.count;i++){
-   if(positions.getY(i)>=.001)continue;
-   playerSkin.getVertexPosition(i,point).applyMatrix4(playerSkin.matrixWorld);
-   floorRay.ray.origin.set(point.x,point.y+1,point.z);
-   const [roadHit]=floorRay.intersectObject(testRoad,false);
-   assert.ok(roadHit,'the animated shoe stays above the test road footprint');
-   clearance=Math.min(clearance,point.y-roadHit.point.y);
-  }
+  const clearance=shoeClearance();
   assert.ok(clearance>-.003,'animated soles do not penetrate the sloping road');
   assert.ok(clearance<(running ? .23 : .015),'walking stays grounded and running clears the road only briefly');
   if(clearance<.012)touchedRoad=true;
+  if(!running)assert.ok(Math.abs(player.getObjectByName('Spine').rotation.x)<.10,'the walking torso stays nearly upright');
  }
  assert.ok(touchedRoad,'the stride meets the rendered road');
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
@@ -437,14 +446,139 @@ assert.ok(Math.abs(hip.quaternion.x)>.02,'walking plays the model animation');
 const slowFrames=measurePlayerMove(['KeyW'],5,100),regularFrames=measurePlayerMove(['KeyW']);
 assert.ok(Math.abs(slowFrames-regularFrames)<.04,'a slow street render still travels the same distance in half a second');
 assert.ok(measurePlayerMove(['KeyW','ShiftLeft'])>walked*2,'Shift switches to running');
+for(const travel of [false,true]){
+ const start=player.position.clone();
+ if(travel)window.dispatchEvent(Object.assign(new Event('keydown'),{code:'KeyW'}));
+ const space=(repeat=false)=>window.dispatchEvent(Object.assign(new Event('keydown'),{code:'Space',repeat}));
+ space();
+ const heights=[];
+ for(let frame=0;frame<18;frame++){
+  if(frame===4)space(); // No second impulse while airborne.
+  if(frame===15)space(true); // Holding Space through landing does not relaunch.
+  testRenderer.frame(effectsTime+=50);
+  heights.push(shoeClearance());
+ }
+ assert.ok(Math.max(...heights)>.60&&Math.max(...heights)<.78,'jump reaches its expected apex');
+ assert.ok(heights.every(height=>height>-.003)&&heights.at(-1)<.015,'jump lands back within normal sole clearance on the rendered road');
+ assert.equal(player.position.distanceTo(start)>.3,travel);
+ window.dispatchEvent(Object.assign(new Event('keyup'),{code:'Space'}));
+ window.dispatchEvent(Object.assign(new Event('keyup'),{code:'KeyW'}));
+}
 const lastPlayerPosition=player.position.clone();
 pressP();
 assert.equal(ids.get('intro').hidden,true);
 assert.equal(player.visible,false);
 assert.equal(testRenderer.camera.position.x,lastPlayerPosition.x);
 assert.equal(testRenderer.camera.position.z,lastPlayerPosition.z);
-pressP();
+pressCharacterKey('Digit1');
+assert.equal(player.visible,false,'1 is scoped to the Naiwa character');
+pressCharacterKey('KeyO');
 assert.equal(player.visible,true);
+const naiwaSkin=player.getObjectByName('NaiWaAvatar');
+assert.ok(naiwaSkin?.isSkinnedMesh,'O summons the yellow character directly from free view');
+assert.equal(player.getObjectByName('StreetAvatar'),undefined);
+pressCharacterKey('KeyO',{repeat:true});
+assert.equal(player.getObjectByName('NaiWaAvatar'),naiwaSkin);
+const laughIndex=naiwaSkin.morphTargetDictionary.Laugh;
+const naiwaSpine=player.getObjectByName('Spine');
+const naiwaFrame=()=>testRenderer.frame(effectsTime+=50);
+pressCharacterKey('Digit1');
+const laughLean=[];
+for(let frame=0;frame<80;frame++){
+ naiwaFrame();
+ if(frame>=13&&frame<=26)laughLean.push(naiwaSpine.rotation.x);
+ if(frame===20)assert.ok(naiwaSkin.morphTargetInfluences[laughIndex]>.8,'Naiwa opens its laughing mouth');
+}
+assert.ok(Math.max(...laughLean)-Math.min(...laughLean)>.16,'the torso shakes during the laugh');
+assert.ok(Math.abs(shoeClearance(naiwaSkin))<.001,'the crouch rests on the sloping road');
+function localJoint(name){
+ return player.worldToLocal(player.getObjectByName(name).getWorldPosition(new JT.Vector3()));
+}
+function localForward(name){
+ const inverseHeading=player.getWorldQuaternion(new JT.Quaternion()).invert();
+ return player.getObjectByName(name).getWorldDirection(new JT.Vector3()).applyQuaternion(inverseHeading);
+}
+const highPalm=localJoint('WristR'),lowFist=localJoint('WristL');
+assert.ok(highPalm.y-lowFist.y>.20&&highPalm.x>lowFist.x,'open palm on screen right, fist low at the belly');
+const shoulder=localJoint('ShoulderR'),elbow=localJoint('ElbowR');
+assert.ok(elbow.y<shoulder.y&&highPalm.y-shoulder.y<.13&&highPalm.x-shoulder.x>.35,
+ 'the arm extends out to the side with a low elbow');
+const wrist=player.getObjectByName('WristR');
+const palmNormal=new JT.Vector3(0,0,1).applyQuaternion(wrist.getWorldQuaternion(new JT.Quaternion()));
+const towardCamera=testRenderer.camera.position.clone().sub(wrist.getWorldPosition(new JT.Vector3())).normalize();
+assert.ok(palmNormal.dot(towardCamera)>.7,'the front view shows the broad face of the open hand');
+const handBones=new Set();
+wrist.traverse(bone=>handBones.add(naiwaSkin.skeleton.bones.indexOf(bone)));
+const naiwaJoints=naiwaSkin.geometry.getAttribute('skinIndex');
+const handPoint=new JT.Vector3();
+let highestFinger=-Infinity;
+for(let i=0;i<naiwaJoints.count;i++){
+ if(!handBones.has(naiwaJoints.getX(i)))continue;
+ naiwaSkin.getVertexPosition(i,handPoint);
+ player.worldToLocal(naiwaSkin.localToWorld(handPoint));
+ highestFinger=Math.max(highestFinger,handPoint.y);
+}
+const mouth=player.worldToLocal(player.getObjectByName('Head').localToWorld(new JT.Vector3(0,.123,.20)));
+assert.ok(mouth.y-highestFinger>.035&&mouth.y-highestFinger<.15,'the open fingertips finish just below the closed mouth');
+const gaze=localForward('Head');
+const gazeYaw=JT.MathUtils.radToDeg(Math.atan2(gaze.x,gaze.z));
+assert.ok(gazeYaw>20&&gazeYaw<40,'Naiwa turns its face toward the raised palm');
+testRenderer.camera.updateMatrixWorld(true);
+const eyes=[-1,1].map(()=>({shape:new JT.Box3(),screen:new JT.Box2(),vertices:new Set()}));
+const eyeColors=naiwaSkin.geometry.getAttribute('color');
+const restPositions=naiwaSkin.geometry.getAttribute('position');
+for(let i=0;i<eyeColors.count;i++){
+ if(restPositions.getY(i)<1.48||eyeColors.getY(i)<=Math.max(eyeColors.getX(i),eyeColors.getZ(i)))continue;
+ const eye=eyes[Number(restPositions.getX(i)>0)];
+ eye.vertices.add(i);
+ // The pale reflection sits on the same side of each eye; compare the iris underneath.
+ if(eyeColors.getY(i)<1.2*Math.max(eyeColors.getX(i),eyeColors.getZ(i)))continue;
+ eye.shape.expandByPoint(handPoint.fromBufferAttribute(restPositions,i));
+ naiwaSkin.getVertexPosition(i,handPoint);
+ eye.screen.expandByPoint(naiwaSkin.localToWorld(handPoint).project(testRenderer.camera));
+}
+const [leftSize,rightSize]=eyes.map(eye=>eye.shape.getSize(new JT.Vector3()));
+const [leftCenter,rightCenter]=eyes.map(eye=>eye.shape.getCenter(new JT.Vector3()));
+leftCenter.x=-leftCenter.x;
+assert.ok(leftSize.distanceTo(rightSize)<.0001&&leftCenter.distanceTo(rightCenter)<.0001,
+ 'the two irises have mirrored centres and the same dimensions in the model');
+for(const eye of eyes){
+ const size=eye.screen.getSize(new JT.Vector2());
+ assert.ok(size.x*bootCanvas.clientWidth/2>5&&size.y*bootCanvas.clientHeight/2>7,'each iris remains legible in the gameplay view');
+ const eyeRay=new JT.Raycaster();
+ eyeRay.setFromCamera(eye.screen.getCenter(new JT.Vector2()),testRenderer.camera);
+ const [hit]=eyeRay.intersectObject(naiwaSkin,false);
+ assert.ok(hit&&eye.vertices.has(hit.face.a),'both irises are visible past the turned cheek');
+}
+assert.ok(Math.abs(player.getObjectByName('FingersR').rotation.x)<.15);
+assert.ok(player.getObjectByName('FingersL').rotation.x<-1);
+assert.ok(localJoint('FootR').x-localJoint('FootL').x>.65,'feet spread into the low stance');
+assert.ok(player.getObjectByName('KneeR').rotation.x>.75);
+assert.equal(naiwaSkin.morphTargetInfluences[laughIndex],0,'the smile closes on the final pose');
+for(let i=0;i<8;i++)naiwaFrame();
+assert.ok(highPalm.distanceTo(localJoint('WristR'))<.001,'the final pose stays frozen');
+pressCharacterKey('Numpad1');
+for(let i=0;i<18;i++)naiwaFrame();
+assert.ok(naiwaSkin.morphTargetInfluences[laughIndex]>.75,'1 can replay from the held pose');
+pressCharacterKey('KeyW');
+for(let i=0;i<6;i++)naiwaFrame();
+assert.equal(naiwaSkin.morphTargetInfluences[laughIndex],0,'walking interrupts the laugh');
+// Sample one full stride after blending out of the laugh. The root turns
+// while walking, so check both palm normals in the character's frame.
+for(let i=0;i<20;i++){
+ naiwaFrame();
+ for(const [suffix,side] of [['L',-1],['R',1]]){
+  const normal=localForward('Wrist'+suffix);
+  const towardThigh=localJoint('Hip'+suffix).sub(localJoint('Wrist'+suffix)).normalize();
+  assert.ok(normal.x*side<-.7&&normal.dot(towardThigh)>.45,'the swinging palm faces its own thigh');
+ }
+}
+window.dispatchEvent(Object.assign(new Event('keyup'),{code:'KeyW'}));
+const beforeSwap=player.position.clone();
+const cameraBeforeSwap=testRenderer.camera.position.clone();
+pressCharacterKey('KeyO');
+assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'O restores the original character');
+assert.ok(beforeSwap.distanceTo(player.position)<.001&&cameraBeforeSwap.distanceTo(testRenderer.camera.position)<.001);
 const cameraProbe=testRenderer.camera;
 const {createAvatarClearance,createStreetCharacter}=await import('../dist/street-character.js');
 const JTStandstill=new Set();

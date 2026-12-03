@@ -260,6 +260,20 @@ function makeClip(name,duration,gait){
   }));
 }
 const clips=[makeClip('idle',3.4,null),makeClip('walk',walk.period,walk),makeClip('run',run.period,run)];
+const jumpTimes=[0,.14,.32,.49,.63];
+const jumpTracks=[];
+function jumpRotation(bone,angles){
+  const values=angles.flatMap(angle=>new T.Quaternion().setFromAxisAngle(xAxis,angle).toArray());
+  jumpTracks.push(new T.QuaternionKeyframeTrack(bone.name+'.quaternion',jumpTimes,values));
+}
+for(const {arm,elbow,hip,knee,foot} of limbs){
+  jumpRotation(hip,[-.13,-.32,-.43,-.18,-.07]);
+  jumpRotation(knee,[.24,.57,.78,.38,.14]);
+  jumpRotation(foot,[-.1,-.08,-.20,-.15,-.07]);
+  jumpRotation(arm,[.12,-.36,-.47,-.22,.06]);
+  jumpRotation(elbow,[-.22,-.39,-.46,-.31,-.19]);
+}
+clips.push(new T.AnimationClip('jump',.63,jumpTracks));
 const binary=await new GLTFExporter().parseAsync(root,{binary:true,animations:clips});
 const target=new URL('../dist/avatar/',import.meta.url);
 await mkdir(target,{recursive:true});
