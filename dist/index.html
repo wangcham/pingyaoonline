@@ -27,6 +27,29 @@
 <p id="region-status" role="status" hidden></p><button id="region-retry" type="button" hidden>重试街区细节</button>
 </section>
 <div id="street-location" hidden><strong id="street-name"></strong><small id="street-note"></small></div>
+<div id="vehicle-bar" hidden>
+  <button id="vehicle-action" type="button" aria-keyshortcuts="F"><kbd>F</kbd> <span id="vehicle-action-label">上车</span></button>
+  <button id="vehicle-camera" type="button" aria-keyshortcuts="V"><kbd>V</kbd> 视角</button>
+  <button id="vehicle-open" type="button" aria-keyshortcuts="Tab"><kbd>Tab</kbd> 刷车</button>
+</div>
+<aside id="vehicle-hud" hidden aria-label="驾驶仪表">
+  <div><strong id="vehicle-name"></strong><span id="vehicle-view"></span></div>
+  <div class="speed-row"><b id="vehicle-gear">P</b><strong id="vehicle-speed">0</strong><small>km/h</small></div>
+  <div class="speed-track"><i id="vehicle-meter"></i></div>
+  <small>W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 刹停</small>
+</aside>
+<div id="vehicle-notice" role="status" hidden></div>
+<dialog id="vehicle-dialog" aria-labelledby="vehicle-title">
+  <button type="button" id="vehicle-close" aria-label="关闭刷车指令">×</button>
+  <h2 id="vehicle-title">刷车指令</h2>
+  <form id="vehicle-form">
+    <label for="vehicle-input">输入车型名称，或直接选择下方车辆</label>
+    <div class="search-row"><input id="vehicle-input" autocomplete="off" maxlength="48" placeholder="例如 小米 SU7、Model Y、宝马三系"><button class="primary" type="submit">刷车</button></div>
+    <p id="vehicle-error" role="alert"></p>
+    <div id="vehicle-choices"></div>
+  </form>
+  <small>新车会替换当前车辆。靠近后按 F 上车，按 V 切换视角。</small>
+</dialog>
 <aside id="instruments" hidden><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><button id="minimap-streets" type="button" aria-label="通过小地图选择街景地点" title="打开街景地点"><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></button></aside>
 <div id="touch" hidden aria-label="移动方向"><button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyA" aria-label="左移">←</button><button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="右移">→</button><button id="touch-space" data-key="Space" aria-label="上升">＋</button><button data-key="KeyQ" aria-label="下降">－</button></div>
 <footer><div id="help"><kbd>W A S D</kbd> 移动 <kbd>空格 / Q</kbd> 升降 <kbd>Shift</kbd> 加速 <kbd>O</kbd> 奶娃 <kbd>T</kbd> 灭霸 <kbd>Esc</kbd> 暂停</div><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span></footer>

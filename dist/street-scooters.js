@@ -1,8 +1,12 @@
 import * as T from 'three';
 
+// Keep the surveyed bays and their markings for a future traffic pass.
+export const showParkedScooters=false;
+
 // Instanced parked electric scooters, metre scale. Parking rows are authored
 // separately so this helper cannot place a vehicle across an entrance or road.
 export function addParkedScooters(root,placements,ground=()=>0){
+ if(!showParkedScooters)return {meshes:[],dispose(){}};
  const geometries={box:new T.BoxGeometry(1,1,1),wheel:new T.TorusGeometry(.22,.055,5,12),hub:new T.CylinderGeometry(.13,.13,.07,10)};
  const parts={box:[],wheel:[],hub:[]},mat=new T.MeshStandardMaterial({vertexColors:false,roughness:.74,metalness:.12});
  function piece(kind,col,p,x,y,z,w,h,d,pitch=0){const c=Math.cos(p.angle),sn=Math.sin(p.angle);parts[kind].push({col,x:p.u+x*c+z*sn,y:ground(p.u,p.v)+y,z:p.v-x*sn+z*c,w,h,d,a:p.angle,pitch});}

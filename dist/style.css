@@ -37,7 +37,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world)),
+body.scene-fullscreen main > :where(:not(#world,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -114,3 +114,40 @@ body.entered #scene-settings{display:none}
 #city-plan-dialog{width:min(1120px,94vw);max-width:1120px} .city-plan-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}.city-plan-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:1rem;align-items:start}#city-plan-map{width:100%;height:auto;border-radius:12px;background:#152024}#city-plan-list{max-height:620px;overflow:auto;display:grid;gap:.45rem}#city-plan-list button{text-align:left;display:grid;gap:.2rem;padding:.7rem}#city-plan-list button[aria-pressed=true]{border-color:#a9bfa1;background:#354638}#city-plan-list small,.city-plan-note{color:#aaa99c;font-size:.82rem}#city-plan-detail{display:flex;flex-wrap:wrap;gap:.5rem}#city-plan-detail p{width:100%}#city-plan-detail a{font-size:.8rem;border:1px solid #7777;border-radius:6px;padding:.4rem} @media(max-width:700px){.city-plan-layout{grid-template-columns:1fr}#city-plan-list{max-height:240px}}
 
 .detail-block-card{margin:0 0 1rem;padding:1rem;border:1px solid #7f967b;border-radius:8px;background:#2a3b2e}.detail-block-card p{margin:.4rem 0 .8rem;color:#d0cdbb;font-size:.9rem}.detail-block-card button{margin-top:.2rem}
+
+/* Driving controls stay available when the rest of the map UI is hidden. */
+#vehicle-bar,#vehicle-notice,#vehicle-hud{position:absolute;z-index:2;user-select:none}
+#vehicle-bar{top:24px;left:clamp(14px,4vw,64px);display:flex;gap:6px}
+#vehicle-bar button{padding:.47rem .7rem;background:#19261fee;box-shadow:0 2px 12px #121c1820}
+#vehicle-bar button:hover{border-color:#f6d299}
+#vehicle-bar kbd{display:inline-block;font:600 .8rem ui-monospace,monospace;color:#f6d299;margin-right:3px}
+#vehicle-action:not([hidden]){border-color:#e2bf87}
+#vehicle-hud,#vehicle-notice{pointer-events:none;background:#15221eee;border:1px solid #f8e4bc55;box-shadow:0 6px 24px #14241a33;border-radius:9px}
+#vehicle-hud{bottom:82px;left:clamp(14px,4vw,64px);padding:14px 18px;min-width:284px}
+body.scene-fullscreen #vehicle-hud{bottom:28px}
+#vehicle-view{float:right;font-size:.8rem;color:#e2bf87}
+#vehicle-hud small,#vehicle-dialog small{color:#d1cebf;font-size:.78rem}
+.speed-row{display:flex;align-items:baseline;gap:9px;margin:.45rem 0}
+#vehicle-speed{font:600 2.55rem/1 ui-monospace,monospace;letter-spacing:-.04em}
+#vehicle-gear{align-self:center;color:#20291f;background:#f2cf95;border-radius:4px;text-align:center;width:1.45em;line-height:1.5}
+.speed-track{height:3px;background:#ffffff29;margin:10px 0 8px}
+#vehicle-meter{display:block;height:100%;background:#f2cf95;transform-origin:left}
+#vehicle-notice{top:20%;left:50%;transform:translateX(-50%);padding:10px 18px;text-align:center;font-size:.93rem}
+#vehicle-dialog{width:min(490px,calc(100% - 28px));padding:24px;background:#1b2822;box-shadow:0 16px 90px #0007}
+#vehicle-title{margin:0 0 16px;letter-spacing:.08em}
+#vehicle-close{float:right;padding:.25rem .65rem;font-size:1.2rem}
+#vehicle-form{float:none;font-size:.9rem}
+#vehicle-form .search-row{margin-top:10px}
+#vehicle-input:focus{outline:2px solid #e2bf87}
+#vehicle-choices{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+#vehicle-choices button{padding:.55rem .7rem;border-radius:6px}
+#vehicle-error{color:#ffb49c;margin:8px 0 0}
+#vehicle-error:empty,body.driving #touch button[data-key="KeyQ"]{display:none}
+@media(pointer:coarse),(max-width:740px){
+ #vehicle-bar{top:73px;left:14px}
+ #vehicle-bar button{font-size:.78rem;padding:.45rem .55rem}
+ #vehicle-bar kbd,#vehicle-hud>small,body.driving #instruments{display:none}
+ #vehicle-hud,body.scene-fullscreen #vehicle-hud{left:auto;right:14px;bottom:76px;min-width:0;padding:10px}
+ #vehicle-view{float:none;display:block}#vehicle-speed{font-size:1.8rem}
+ #street-location{top:122px}
+}

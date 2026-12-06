@@ -82,6 +82,7 @@ school_street_modules = [
 ]
 modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
 modules.insert(modules.index('city.js'), 'street-character.js')
+modules[modules.index('city.js'):modules.index('city.js')] = ['car-models.js', 'driving.js']
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable
 # HTML embeds the same modules as data URLs, so file:// needs no CDN or fetch.

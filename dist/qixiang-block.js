@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {createTreeBatch} from './vegetation.js';
+import {showParkedScooters} from './street-scooters.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {qixiangSurvey,qixiangCourts,qixiangSolids,qixiangBoundary,qixiangLaneSurfaces,qixiangRoofColors,qixiangSolidClear,qixiangPublicClear,qixiangPoint} from './qixiang-block-data.js';
 
@@ -163,7 +164,7 @@ export function addQixiangBlock(scene){
    local(q,'leaf','#657d58',freeU,.88,1.65,.72,.85,.66,0,0,true,'sphere');
   });
   const bikeU=-side*q.w*.12,bikeV=q.d*.22;
-  freeProp(q,bikeU,bikeV,2,.75,id%2?'bicycle':'scooter',()=>{
+  if(id%2||showParkedScooters)freeProp(q,bikeU,bikeV,2,.75,id%2?'bicycle':'scooter',()=>{
    for(const off of [-.62,.62])local(q,'rubber','#434c45',bikeU+off,.43,bikeV,1,1,1,0,0,true,'wheel');
    if(id%2){
     const a=[bikeU-.62,.43,bikeV],b=[bikeU,.88,bikeV],d=[bikeU+.62,.43,bikeV],e=[bikeU+.3,1.04,bikeV];

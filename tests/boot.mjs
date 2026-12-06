@@ -77,6 +77,10 @@ function clickScene(){
 }
 clickScene();assert.equal(pointerRequests,0,'splash must wait for Start');
 ids.get('start').click();
+assert.equal(ids.get('vehicle-action').hidden,false,'initial SU7 is within F range');
+const initialCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7');
+assert.ok(initialCar&&initialCar.position.distanceTo(testRenderer.camera.position)<8.5);
+assert.ok(!testRenderer.scene.getObjectByName('沿街电动车-wheel'),'no street scooter wheels');
 assert.equal(doc.fullscreenElement,doc.documentElement);
 assert.equal(doc.pointerLockElement,null,'fullscreen entry leaves the cursor free');
 assert.equal(ids.get('intro').hidden,true);
@@ -676,3 +680,92 @@ assert.ok(!startingSurface.blocked(player.position.x,player.position.z),'startin
 assert.ok(Math.hypot(testRenderer.camera.position.x-player.position.x,testRenderer.camera.position.z-player.position.z)>3,'initial camera does not crowd the character');
 console.log('Avatar integration: imported model, animation, pavement grounding, roof spawn clearance and camera collision passed.');
 console.log('Scene boot, fullscreen entry, keyboard movement, two-stage Escape, full-day clock, weather and festival controls passed.');
+
+// Drive through the same keyboard and form handlers in both entry points.
+const vehicleDialog=ids.get('vehicle-dialog'),vehicleHud=ids.get('vehicle-hud');
+function vehicleKey(code,frames=1){
+ pressCharacterKey(code);
+ for(let i=0;i<frames;i++)testRenderer.frame(effectsTime+=50);
+ window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+}
+function submitCar(name){
+ const field=ids.get('vehicle-input');
+ field.value=name;
+ field.dispatchEvent(new Event('input'));
+ ids.get('vehicle-form').dispatchEvent(new Event('submit',{cancelable:true}));
+}
+function enterCar(name){
+ vehicleKey('KeyF');
+ assert.equal(vehicleHud.hidden,false,name+' is close enough to enter');
+ assert.equal(player.visible,false,'the walking avatar stays out of the cabin');
+ assert.equal(ids.get('vehicle-name').textContent,name);
+}
+function exitCar(){
+ vehicleKey('KeyF');
+ assert.equal(vehicleHud.hidden,true);
+ assert.equal(player.visible,true,'F returns the driver to the street');
+}
+vehicleKey('Tab');
+assert.ok(vehicleDialog.open);
+assert.equal(doc.pointerLockElement,null,'the command field releases mouse capture');
+submitCar('不存在的车');
+assert.ok(vehicleDialog.open&&ids.get('vehicle-error').textContent,'invalid names can be corrected in place');
+vehicleKey('KeyF');
+assert.ok(vehicleDialog.open&&player.visible,'typing in the dialog does not enter a car');
+submitCar('小米su7');
+assert.equal(vehicleDialog.open,false);
+enterCar('小米 SU7');
+const chasePosition=testRenderer.camera.position.clone();
+assert.equal(ids.get('vehicle-view').textContent,'第三人称');
+vehicleKey('KeyV');
+assert.equal(ids.get('vehicle-view').textContent,'第一人称');
+assert.ok(testRenderer.camera.position.distanceTo(chasePosition)>1,'cockpit and chase cameras use different positions');
+vehicleKey('KeyV');
+assert.equal(ids.get('vehicle-view').textContent,'第三人称');
+const beforeDrive=testRenderer.camera.position.clone();
+vehicleKey('KeyW',14);
+assert.ok(Number(ids.get('vehicle-speed').textContent)>0,'W accelerates the car');
+assert.ok(testRenderer.camera.position.distanceTo(beforeDrive)>.25,'the camera follows a moving car');
+vehicleKey('Space',20);
+assert.equal(Number(ids.get('vehicle-speed').textContent),0,'holding Space stops the car');
+exitCar();
+enterCar('小米 SU7');
+exitCar();
+for(const [command,label] of [
+ ['YU7','小米 YU7'],['理想i6','理想 i6'],['L9','理想 L9'],['特斯拉model3','特斯拉 Model 3'],
+ ['Model Y','特斯拉 Model Y'],['宝马三系','宝马三系'],['su7','小米 SU7']
+]){
+ pressP();
+ testRenderer.camera.position.copy(beforeKeyboardMove);
+ vehicleKey('Tab');
+ assert.ok(vehicleDialog.open);
+ submitCar(command);
+ assert.equal(vehicleDialog.open,false,command+' is recognized');
+ enterCar(label);
+ exitCar();
+}
+console.log('Driving passed for seven models, keyboard commands, both cameras, braking and re-entry.');
+vehicleKey('KeyV');
+assert.ok(testRenderer.camera.position.distanceTo(player.position)<2.2,'on-foot first person');
+vehicleKey('KeyV');
+assert.ok(testRenderer.camera.position.distanceTo(player.position)>2.2,'on-foot follow camera');
+enterCar('小米 SU7');
+const roadCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7'),roadStart=roadCar.position.clone();
+vehicleKey('KeyW',72);
+assert.ok(roadStart.distanceTo(roadCar.position)>40,'the starting road supports sustained driving');
+const straight=roadCar.rotation.y;
+vehicleKey('KeyA',5);
+assert.ok(roadCar.rotation.y>straight,'A steers left while coasting');
+vehicleKey('Space',42);
+vehicleKey('KeyS',9);
+assert.equal(ids.get('vehicle-gear').textContent,'R');
+vehicleKey('Tab');
+const paused=roadCar.position.clone();
+vehicleKey('KeyW',3);
+assert.equal(paused.distanceTo(roadCar.position),0,'command entry holds the car still');
+submitCar('宝马3系');
+assert.equal(vehicleHud.hidden,false);
+assert.equal(ids.get('vehicle-name').textContent,'宝马三系');
+assert.ok(!roadCar.parent,'a new car replaces the old mesh');
+exitCar();
+console.log('Driving passed for sustained travel, steering, reverse, in-car replacement and walking views.');

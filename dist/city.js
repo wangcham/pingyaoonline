@@ -33,6 +33,7 @@ import {createSpringFestival} from './spring-festival.js';
 import {stableDepthOptions,adaptiveRenderScale} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
 import {createFlightPointer} from './flight-pointer.js';
+import {createDriving,findVehicle,vehicleCatalog} from './driving.js';
 import {attachFullscreen} from './fullscreen.js';
 import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManager.js';
 
@@ -179,7 +180,12 @@ for(const record of collectBuildingRecords(scene)){
 }
 const characterBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
 const characterPavement=createPavementSampler(scene,landscapeWalkingHeight);
-const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,characterBlocked,characterPavement,naiwaAvatar,thanosAvatar);
+const [west,north,east,south] = cityExperienceBounds;
+const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
+const cars=createDriving({scene,camera,roads:citySurfaceRoads,pavement:characterPavement,ground:landscapeWalkingHeight,
+  blocked:characterBlocked,min:minBounds,max:maxBounds});
+const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,
+  (x,y,z)=>characterBlocked(x,y,z)||cars.contains(x,y,z),characterPavement,naiwaAvatar,thanosAvatar);
 const noCharacterKeys=new Set();
 const characterShortcuts=[
   {id:'naiwa',name:'奶娃',key:'O',asset:naiwaAvatar},
@@ -188,14 +194,17 @@ const characterShortcuts=[
 function updateCharacterButtons(){
   for(const {id,asset} of characterShortcuts){
     const button=get(id+'-toggle');
-    button.hidden=!entered||!touch.matches||!asset;
+    button.hidden=!entered||cars.driving||!touch.matches||!asset;
     button.setAttribute('aria-pressed',String(streetCharacter.root.visible&&streetCharacter.avatarId===id));
   }
   get('naiwa-action').hidden=get('naiwa-toggle').hidden||!streetCharacter.root.visible||!streetCharacter.isNaiwa;
 }
 function setCharacterMode(active){
   streetCharacter.root.visible=active;
-  if(!active)streetCharacter.setAvatar('traveller');
+  if(!active&&!cars.driving){
+    streetCharacter.setAvatar('traveller');
+    streetCharacter.setFirstPerson?.(false);
+  }
   document.body.classList.toggle('character-mode',active);
   get('touch-space').textContent=active?'跳':'＋';
   get('touch-space').setAttribute('aria-label',active?'跳跃':'上升');
@@ -248,6 +257,10 @@ function setFlying(active) {
   get('touch').hidden = !entered || !touch.matches;
   updateCharacterButtons();
   keys.clear();
+  if(cars.driving){
+    get('help').textContent='W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 刹停 · V 切换视角 · F 下车';
+    return;
+  }
   if(streetCharacter.root.visible){
     get('help').textContent=characterHelp(active&&document.pointerLockElement===canvas);
     return;
@@ -263,6 +276,7 @@ function pause() {
   flightPointer.release();
 }
 function turn(x,y) {
+  if(cars.driving){cars.turn(x,y);return;}
   if(streetCharacter.root.visible){
     streetCharacter.orbitBy(x,y);
     return;
@@ -286,10 +300,11 @@ fullscreenButton.addEventListener('click',event=>{if(event.detail>0)fullscreenBu
 const flightPointer=createFlightPointer({canvas,isTouch:()=>touch.matches,canStart:()=>entered,escapeReleases:false,
   onStart:()=>{escapeArmed=false;setFlying(true);},
   onPause:()=>{lastNativeUnlock=performance.now();setFlying(false);if(entered)armEsc();},onTurn:turn,
-  onError(message){if(!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色'+characterShortcutHelp();},
+  onError(message){if(!cars.driving&&!streetCharacter.root.visible)get('help').textContent=message+' 按 P 召出角色'+characterShortcutHelp();},
   onMode(mode){
     document.body.classList.toggle('mouse-look',mode==='locked');
     get('capture-retry').hidden=mode!=='compatible';
+    if(cars.driving)return;
     if(mode==='pending')get('help').textContent='正在请求鼠标锁定 · WASD 移动 · Esc 取消';
     if(mode==='locked')get('help').textContent=streetCharacter.root.visible?characterHelp(true):flightHelp(true);
     if(mode==='compatible'&&streetCharacter.root.visible)get('help').textContent=characterHelp(false);
@@ -302,6 +317,8 @@ function showExperience(){
   document.body.classList.toggle('entered',true);
   get('intro').hidden=true;
   get('instruments').hidden=false;
+  if(!cars.spec)cars.spawn(vehicleCatalog[0],camera.position,yaw,nightActive);
+  updateVehicleUI();
   setFlying(false);
 }
 function armEsc(){
@@ -310,9 +327,12 @@ function armEsc(){
 }
 function returnToIntro(exitFullscreen=true){
   pause();
-  if(streetCharacter.root.visible)streetLevelView();
+  if(streetCharacter.root.visible||cars.driving)streetLevelView();
+  stopDriving();
   setCharacterMode(false);
   entered=false;escapeArmed=false;
+  updateVehicleUI();
+  get('vehicle-notice').hidden=true;
   document.body.classList.toggle('entered',false);
   get('intro').hidden=false;
   get('instruments').hidden=true;
@@ -355,7 +375,7 @@ function toggleStreetCharacter(avatarId='traveller'){
   }
 }
 function toggleAvatar(choice){
-  if(!canMoveCamera())return;
+  if(!canMoveCamera()||cars.driving)return;
   if(!choice.asset){get('help').textContent=choice.name+'模型载入失败，请重新打开页面。';return;}
   if(!streetCharacter.root.visible){
     toggleStreetCharacter(choice.id);
@@ -372,8 +392,163 @@ function playNaiwaLaugh(){
 }
 for(const choice of characterShortcuts)get(choice.id+'-toggle').addEventListener('click',()=>toggleAvatar(choice));
 get('naiwa-action').addEventListener('click',playNaiwaLaugh);
+const carDialog=get('vehicle-dialog'),carInput=get('vehicle-input');
+const playerPosition=()=>streetCharacter.root.visible?streetCharacter.root.position:camera.position;
+let vehicleMessageTimer;
+function vehicleMessage(text){
+  const notice=get('vehicle-notice');
+  clearTimeout(vehicleMessageTimer);
+  notice.textContent=text;
+  notice.hidden=false;
+  vehicleMessageTimer=setTimeout(()=>{notice.hidden=true;},2600);
+}
+function updateVehicleUI(){
+  get('vehicle-bar').hidden=!entered;
+  get('vehicle-hud').hidden=!entered||!cars.driving;
+  get('vehicle-action').hidden=!cars.driving&&!cars.nearby(playerPosition());
+  get('vehicle-action-label').textContent=cars.driving?'下车':'上车';
+  if(!cars.driving)return;
+  const kmh=Math.round(Math.abs(cars.speed)*3.6);
+  get('vehicle-name').textContent=cars.spec.name;
+  get('vehicle-view').textContent=cars.cockpit?'第一人称':'第三人称';
+  get('vehicle-gear').textContent=kmh===0?'P':cars.speed<0?'R':'D';
+  get('vehicle-speed').textContent=String(kmh);
+  get('vehicle-meter').style.transform='scaleX('+kmh/200+')';
+}
+function syncDriving(){
+  document.body.classList.toggle('driving',cars.driving);
+  setFlying(flying);
+  resize();
+  if(cars.driving){
+    get('touch-space').textContent='刹';
+    get('touch-space').setAttribute('aria-label','刹车');
+    cars.update(0,noCharacterKeys,nightActive);
+  }else if(streetCharacter.root.visible){
+    streetCharacter.update(0,noCharacterKeys,camera,minBounds,maxBounds);
+  }
+  yaw=camera.rotation.y;
+  pitch=camera.rotation.x;
+  updateVehicleUI();
+  get('vehicle-notice').hidden=true;
+}
+function stopDriving(){
+  if(!cars.driving)return;
+  cars.park();
+  setCharacterMode(false);
+  syncDriving();
+}
+function toggleDriving(){
+  if(!canMoveCamera())return;
+  if(cars.driving){
+    if(streetCharacter.teleport){
+      if(!cars.beside(streetCharacter.teleport)){
+        vehicleMessage('车门旁空间不足，请把车开到开阔处。');
+        return;
+      }
+      setCharacterMode(true);
+    }else{
+      camera.position.copy(cars.position);
+      camera.position.x-=2*Math.cos(cars.heading);
+      camera.position.z+=2*Math.sin(cars.heading);
+      camera.position.y+=1.68;
+      camera.rotation.set(0,cars.heading,0);
+    }
+    cars.park();
+  }else{
+    if(!cars.nearby(playerPosition())){
+      vehicleMessage('靠近车辆后按 F 上车，或按 Tab 刷车。');
+      return;
+    }
+    cars.enter();
+    setCharacterMode(false);
+  }
+  syncDriving();
+}
+function switchPerspective(){
+  if(!canMoveCamera())return;
+  if(cars.driving){
+    cars.toggleView();
+    resize();
+    cars.update(0,noCharacterKeys,nightActive);
+  }else if(!streetCharacter.root.visible){
+    toggleStreetCharacter();
+  }else{
+    streetCharacter.setFirstPerson(!streetCharacter.firstPerson);
+    streetCharacter.update(0,noCharacterKeys,camera,minBounds,maxBounds);
+    yaw=camera.rotation.y;
+  }
+  updateVehicleUI();
+}
+function openCarDialog(){
+  if(!canMoveCamera())return;
+  pause();
+  escapeArmed=false;
+  get('vehicle-error').textContent='';
+  carInput.value='';
+  carDialog.showModal();
+  carInput.focus();
+}
+function requestVehicle(choice){
+  const error=get('vehicle-error');
+  if(!choice){
+    error.textContent='没有找到这款车，请检查名称或选择下方车型。';
+    carInput.focus();
+    return;
+  }
+  if(!cars.spawn(choice,playerPosition(),yaw,nightActive)){
+    error.textContent='附近空间不足，请移到开阔路面后重试。';
+    return;
+  }
+  carDialog.close();
+  const p=cars.position;
+  if(cars.driving){
+    syncDriving();
+  }else{
+    // Keep the car in reach even when the command was issued over a rooftop.
+    if(streetCharacter.root.visible&&!cars.nearby(playerPosition())&&!cars.beside(streetCharacter.teleport)){
+      setCharacterMode(false);
+    }
+    if(streetCharacter.root.visible){
+      streetCharacter.facePoint(p);
+      streetCharacter.update(0,noCharacterKeys,camera,minBounds,maxBounds);
+      yaw=camera.rotation.y;
+    }else{
+      if(!cars.nearby(camera.position)){
+        const s=Math.sin(cars.heading),c=Math.cos(cars.heading);
+        camera.position.set(p.x+s*5.6-c*2,p.y+2.1,p.z+c*5.6+s*2);
+      }
+      aimAt(p.x,p.y+.85,p.z);
+    }
+    updateVehicleUI();
+    vehicleMessage(choice.name+' 已就位 · 按 F 上车');
+  }
+}
+get('vehicle-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  requestVehicle(findVehicle(carInput.value));
+});
+carInput.addEventListener('input',()=>{get('vehicle-error').textContent='';});
+for(const choice of vehicleCatalog){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=choice.name;
+  button.addEventListener('click',()=>requestVehicle(choice));
+  get('vehicle-choices').append(button);
+}
+get('vehicle-close').addEventListener('click',()=>carDialog.close());
+get('vehicle-open').addEventListener('click',openCarDialog);
+get('vehicle-camera').addEventListener('click',switchPerspective);
+get('vehicle-action').addEventListener('click',toggleDriving);
+
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
+  if(carDialog.open){
+    if(event.isComposing)return;
+    if(event.code==='Escape'||event.code==='Tab'){
+      event.preventDefault();
+      if(!event.repeat)carDialog.close();
+    }
+    return;
+  }
   if(event.code==='Escape'){
     if(event.repeat||!canMoveCamera())return;
     const now=performance.now();lastEscKey=now;
@@ -386,6 +561,15 @@ window.addEventListener('keydown',event => {
   }
   if (!canMoveCamera()) return;
   if(event.target?.closest?.('dialog[open], input:not([type=range]), textarea, select, [contenteditable=true]'))return;
+  if(['Tab','KeyF','KeyV'].includes(event.code)&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.isComposing){
+    event.preventDefault();
+    if(event.repeat)return;
+    if(event.code==='Tab')openCarDialog();
+    else if(event.code==='KeyF')toggleDriving();
+    else switchPerspective();
+    return;
+  }
+  if(cars.driving&&!motionKeys.has(event.code))return;
   const characterChoice=characterShortcuts.find(choice=>event.code==='Key'+choice.key);
   if(characterChoice||event.code==='Digit1'||event.code==='Numpad1'){
     if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||event.isComposing)return;
@@ -403,8 +587,8 @@ window.addEventListener('keydown',event => {
     return;
   }
   if (!motionKeys.has(event.code)) return;
-  if(lookKeys.has(event.code)&&(!flying||event.target===timeInput))return;
-  if (event.code==='Space' && event.target.closest?.('button') && event.target!==get('start')) return;
+  if(lookKeys.has(event.code)&&((!flying&&!cars.driving&&!streetCharacter.root.visible)||event.target===timeInput))return;
+  if (event.code==='Space' && !cars.driving && event.target.closest?.('button') && event.target!==get('start')) return;
   event.preventDefault();
   if(event.code==='Space'&&streetCharacter.root.visible&&!event.repeat)streetCharacter.jump();
   keys.add(event.code);
@@ -423,13 +607,14 @@ document.querySelectorAll('#touch button').forEach(button => {
 timeInput.addEventListener('input',()=>selectSceneTime(Number(timeInput.value)));
 get('overview').addEventListener('click',()=>{
   pause();
+  stopDriving();
   if(streetCharacter.root.visible){setCharacterMode(false);setFlying(false);}
   aerialView();
 });
 const streetNameAt = streetAtPosition();
 const streetDialog = get('street-dialog');
 const landmarkDialog = get('landmark-dialog');
-function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.open;}
+function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.open&&!carDialog.open;}
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
@@ -445,6 +630,7 @@ for (const [, , name, points] of citySurfaceRoads) {
 const streetRecords = [...allStreetStops,...searchableRoads.values()];
 function visitStreet(stop) {
   streetDialog.close();
+  stopDriving();
   selectedStreetStop=stop.length ? null : stop;
   showWestShoppingRoute=westShoppingStops.includes(stop);
   lastStreetHUD=-Infinity;
@@ -503,6 +689,7 @@ query.addEventListener('input',showStreetResults);
 
 const landmarkUI = attachLandmarkUI({manager:landmarkManager,camera,canvas,world,pause,groundHeight:westGroundHeight,
   visit(record) {
+    stopDriving();
     const [x,z]=record.position,[dx,dy,dz]=record.view;
     if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
     aimFromStreet([x+dx,dy,z+dz],[x,record.height*.4,z]);
@@ -514,7 +701,8 @@ function resize() {
   const {clientWidth:w,clientHeight:h} = world;
   renderer.setSize(w,h,false);
   camera.aspect = w/Math.max(h,1);
-  camera.fov = camera.aspect<.85 ? 68 : 56;
+  camera.fov = cars.cockpit ? 74 : camera.aspect<.85 ? 68 : 56;
+  camera.near = cars.cockpit ? .06 : .25;
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(world);
@@ -522,7 +710,6 @@ resize();
 
 const directions = ['北','东北','东','东南','南','西南','西','西北'];
 const movement = new T.Vector3();
-const [west,north,east,south] = cityExperienceBounds;
 const minimap = get('minimap');
 const mapContext = minimap.getContext('2d');
 const mapBackground = document.createElement('canvas');
@@ -550,7 +737,8 @@ background.font='12px system-ui';
 background.fillText('北',140,15);
 
 function updateMap() {
-  const [x,z] = mapPoint(camera.position.x,camera.position.z);
+  const origin=cars.driving?cars.position:camera.position;
+  const [x,z] = mapPoint(origin.x,origin.z);
   mapContext.drawImage(mapBackground,0,0);
   if(showWestShoppingRoute){
     mapContext.beginPath();
@@ -559,7 +747,7 @@ function updateMap() {
   }
   mapContext.save();
   mapContext.translate(Math.min(154,Math.max(6,x)),Math.min(154,Math.max(6,z)));
-  mapContext.rotate(-yaw);
+  mapContext.rotate(cars.driving?-cars.heading:-yaw);
   mapContext.beginPath();
   mapContext.moveTo(0,-6);
   mapContext.lineTo(4,4);
@@ -595,6 +783,7 @@ let lastStreetHUD=-Infinity;
 function updateStreetHUD(now,altitude){
   if(now-lastStreetHUD<70)return;
   lastStreetHUD=now;
+  updateVehicleUI();
   get('altitude').textContent = altitude.toFixed(1);
   get('compass').textContent = directions[(Math.round(-yaw/(Math.PI/4))%8+8)%8];
   updateMap();
@@ -617,6 +806,13 @@ function render(now) {
   adjustRenderScale(elapsed);
   lastFrame = now;
   let altitude;
+  if(cars.driving){
+    const carDt=canMoveCamera()?Math.max(0,Math.min(elapsed/1000,.15)):0;
+    const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
+    if([...lookKeys].some(key=>keys.has(key)))cars.turn(axis('ArrowRight','ArrowLeft')*520*carDt,axis('ArrowDown','ArrowUp')*480*carDt);
+    cars.update(carDt,keys,nightActive);
+    yaw=camera.rotation.y;
+  }else cars.update(0,noCharacterKeys,nightActive);
   if(streetCharacter.root.visible){
     const activeKeys=canMoveCamera()?keys:noCharacterKeys;
     const axis=(positive,negative)=>Number(activeKeys.has(positive))-Number(activeKeys.has(negative));
@@ -626,7 +822,7 @@ function render(now) {
     turn(axis('ArrowRight','ArrowLeft')*520*characterDt,axis('ArrowDown','ArrowUp')*480*characterDt);
     streetCharacter.update(characterDt,activeKeys,camera,minBounds,maxBounds);
     yaw=camera.rotation.y;
-  } else if (keys.size&&canMoveCamera()) {
+  } else if (!cars.driving&&keys.size&&canMoveCamera()) {
     const axis = (positive,negative) => Number(keys.has(positive))-Number(keys.has(negative));
     turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
     movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
@@ -666,7 +862,6 @@ function render(now) {
   weather.update(now,nightActive);
   renderer.render(scene,camera);
 }
-const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
   for(const asset of [streetAvatar,naiwaAvatar,thanosAvatar]){

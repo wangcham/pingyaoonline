@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createTreeBatch} from './vegetation.js';
-import {addParkedScooters} from './street-scooters.js';
+import {addParkedScooters,showParkedScooters} from './street-scooters.js';
 import {stableDetailVisibility} from './render-stability.js';
 
 export function addPingnanFurniture(parent,fixtures) {
@@ -228,7 +228,7 @@ export function addPingnanFurniture(parent,fixtures) {
       for(const [i,x] of offsets.entries()){
         if((v+i)%3===0) {
           bicycle(x,['#6c9398','#a06855','#799175'][v%3]);
-        }else{
+        }else if(showParkedScooters){
           const z=(i%2-.5)*.09, u=p.x+x*c+z*s, w=p.z-x*s+z*c;
           parked.push({u,v:w,angle:p.angle+.075*((i+v)%3-1)});
           elevations.set(u+','+w,p.y);
@@ -417,7 +417,7 @@ export function addPingnanFurniture(parent,fixtures) {
       switch(p.kind){
         case 'tree': streetTree(p,v);break;
         case 'cycle-bay': cycleBay(p,v);break;
-        case 'cargo-trike': cargoTrike();break;
+        case 'cargo-trike': if(showParkedScooters)cargoTrike();break;
         case 'covered-car': coveredCar();break;
         case 'lamp': lamp();break;
         case 'curb-detail': grate();break;

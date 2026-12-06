@@ -53,7 +53,7 @@ export function createPavementSampler(scene,terrain) {
     centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
     area.min.set(x-8,base-5,z-8);area.max.set(x+8,base+5,z+8);
     scene.traverseVisible(mesh=>{
-      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.material.transparent||mesh.material.depthWrite===false)return;
+      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
       mesh.updateWorldMatrix(true,false);
       const isStair=mesh.userData.walkableStairs===true;
       if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair);return;}
@@ -328,7 +328,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
       mesh.position.copy(root.worldToLocal(footWorld));
     }
   }
-  function teleport(eye, at) {
+  function teleport(eye, at,exact=false) {
     const [startX,,startZ]=eye;
     let x=startX,z=startZ;
     followRadius=rig.followRadius;
@@ -337,13 +337,13 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     let fallback;
     // Prefer nearby clear ground with room behind the shoulders. Search begins
     // in the viewing direction, not in the nearest tree planter or doorway.
-    search: for(let radius=0;radius<=32;radius+=1){
+    search: for(let radius=0;radius<=(exact?0:32);radius+=1){
       for(let direction=0;direction<(radius?16:1);direction++){
         const turn=Math.ceil(direction/2)*Math.PI/8*(direction%2?1:-1),angle=facing+turn;
         const cx=startX+Math.sin(angle)*radius,cz=startZ+Math.cos(angle)*radius;
         if(bodyBlocked(cx,cz))continue;
         fallback??=[cx,cz];
-        if(cameraRoom(cx,cz,preferredOrbit)<3.8&&radius<6)continue;
+        if(!exact&&cameraRoom(cx,cz,preferredOrbit)<3.8&&radius<6)continue;
         [x,z]=[cx,cz];break search;
       }
       if(radius===6&&fallback){[x,z]=fallback;break;}
@@ -353,7 +353,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     root.position.set(x,ground(x,z),z);
     root.rotation.y=Math.atan2(at[0]-startX,at[2]-startZ);
     orbit=root.rotation.y+Math.PI;
-    elevation=.24;
+    elevation=firstPerson?0:.24;
     cameraDistance=cameraRoom(x,z,orbit);
     speed=0;stridePhase=0;gaitWeight=0;runMix=0;
     airborne=false;verticalSpeed=0;airGap=0;
@@ -365,7 +365,11 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   }
   function orbitBy(dx,dy) {
     orbit-=dx*.003;
-    elevation=T.MathUtils.clamp(elevation+dy*.003,-.19,1.25);
+    elevation=T.MathUtils.clamp(elevation+dy*.003,firstPerson?-1.25:-.19,1.25);
+  }
+  function facePoint(point){
+    orbit=Math.atan2(root.position.x-point.x,root.position.z-point.z);
+    elevation=firstPerson?.12:.24;
   }
   function advance(distance,min,max){
     const start=root.position;
@@ -433,6 +437,11 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     }
     mixer.update(dt);
   }
+  let firstPerson=false;
+  function setFirstPerson(enabled){
+    firstPerson=enabled;
+    elevation=enabled?0:.24;
+  }
   function update(dt, keys, camera, min, max) {
     const axis=(positive,negative)=>Number(keys.has(positive))-Number(keys.has(negative));
     input.set(axis('KeyD','KeyA'),0,-axis('KeyW','KeyS')).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,orbit);
@@ -451,6 +460,15 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     }
     updatePose(dt);
     plantFeet();
+    if(firstPerson){
+      rig.avatar.visible=false;
+      for(const {mesh} of footShadows)mesh.material.opacity=0;
+      camera.position.copy(root.position);
+      camera.position.y=pavement(root.position.x,root.position.z,root.position.y)+airGap+
+        (rig.id==='naiwa'?1.03:rig.id==='thanos'?2.05:1.65);
+      camera.rotation.set(-elevation,orbit,0,'YXZ');
+      return;
+    }
     target.copy(root.position);
     followRadius=T.MathUtils.damp(followRadius,rig.followRadius,7,dt);
     followHeight=T.MathUtils.damp(followHeight,rig.followHeight,7,dt);
@@ -484,6 +502,6 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     camera.lookAt(target);
   }
   startRig();
-  return {root,teleport,orbitBy,update,jump,playEmote,setAvatar,get avatarId(){return rig.id;},
+  return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,get firstPerson(){return firstPerson;},get avatarId(){return rig.id;},
     setNaiwa(enabled){return setAvatar(enabled?'naiwa':'traveller');},get isNaiwa(){return rig.id==='naiwa';}};
 }
