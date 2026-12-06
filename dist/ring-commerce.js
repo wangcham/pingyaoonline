@@ -65,9 +65,9 @@ export function planRingCommerce(records){
  return shops;
 }
 
-export function addRingCommerce(scene,records,additionalShops=[]){
+export function addRingCommerce(scene,records,additionalShops=[],{reserved=()=>false}={}){
  const root=new T.Group();root.name='城外主干道沿街店面';scene.add(root);
- const shops=[...planRingCommerce(records),...additionalShops].filter(p=>!campusCommerceFaceReserved(p)&&!campusResidentialFaceReserved(p.x,p.z,p.angle,p.w)),solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
+ const shops=[...planRingCommerce(records),...additionalShops].filter(p=>!reserved(p)&&!campusCommerceFaceReserved(p)&&!campusResidentialFaceReserved(p.x,p.z,p.angle,p.w)),solid=createUrbanBatch(root,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),labels=new Map(),refinedRoads={},streetFixtures=[];
  const trades=['面馆','便利店','水果蔬菜','早点铺','五金日杂','家常菜','茶叶','药房','糕点','服装','电动车维修','土特产'];
  const palette=['#8e3c2d','#41695a','#487258','#9b5d35','#50657a','#a04532','#536353','#466958','#976947','#606579','#4e6977','#77533e'];
  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=768;const ctx=canvas.getContext('2d');

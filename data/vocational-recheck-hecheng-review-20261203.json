@@ -1,0 +1,100 @@
+{
+  "checked": "2026-12-03",
+  "result": "现代工程学校上一版与照片存在明显差异，已修正；不声明逐栋精确复刻。和诚新校区已加入完整城市场景。",
+  "vocational": {
+    "source": "https://www.amap.com/ssr/place/B0FFH6GVWF",
+    "satellite": "https://www.amap.com/ssr/embed/view?lng=112.182252&lat=37.180053&zoom=18&maptype=satellite&platform=pc",
+    "photos": [
+      "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_41462035.jpg",
+      "https://store.is.autonavi.com/showpic/278585f05d3d9cccc1160593388924c7",
+      "https://aos-comment.amap.com/B0FFH6GVWF/comment/content_media_external_images_media_443_1744301579878_17755192.jpg"
+    ],
+    "corrections": [
+      {
+        "before": "中央建筑被做成单层方形蓝顶附房",
+        "evidence": "放大卫星图可见长圆外轮廓与局部蓝色屋面；照片可见圆弧灰色外墙及两排高处小窗",
+        "after": "三层估高的圆弧楼体，保留局部内嵌蓝色屋面；不再使用方房或坡屋顶"
+      },
+      {
+        "before": "校内楼体几乎全部使用密集玻璃窗和双面回廊",
+        "evidence": "照片区分浅灰实墙、零散小窗和开敞回廊",
+        "after": "普通楼体减少窗密度，回廊仅用于五段庭院楼翼的单面；三段东侧回廊按照片可见三层估计"
+      },
+      {
+        "before": "门楼横格栅过高，缺少低侧翼，校名墙前另有围栏遮挡",
+        "evidence": "门楼照片可见高塔与低侧翼、侧翼格栅和三块竖牌",
+        "after": "补低侧翼与竖牌外形，下调格栅，校名墙代替对应围栏"
+      },
+      {
+        "before": "景石过高且设在北广场",
+        "evidence": "照片中景石较低，圆弧楼和回廊在背后",
+        "after": "缩小景石并按楼群相对关系放到圆弧楼南侧铺地；具体点位仍为推定，不作为测绘坐标"
+      }
+    ],
+    "uncertain": [
+      "楼高和楼层仍含估算",
+      "部分照片对应哪一楼翼无法完全确认",
+      "回廊宽度、窗距、景石精确位置及绿化非实测",
+      "影像拍摄日期未知，不能据此声称当前施工状态",
+      "普通建筑的门窗和设备仍为简化表达"
+    ],
+    "preview": "six-schools-preview.html?school=vocational — 圆弧楼与回廊按钮",
+    "northGateFollowup": {
+      "photo": "https://store.is.autonavi.com/showpic/278585f05d3d9cccc1160593388924c7",
+      "northGateMap": "https://www.amap.com/place/B0FFH6GDPH",
+      "navigationGcj02": [
+        112.181315,
+        37.180891
+      ],
+      "tracePixel": [
+        553,
+        145
+      ],
+      "observed": "深灰矮墙、窄高塔、约半高侧翼、嵌入格栅、双列竖字、三块竖牌和银色伸缩门",
+      "model": "重做北门并移到导航锚点附近，门前铺装接艺苑东街人行道。门扇以收拢状态显示；尺寸、未入镜背面和细小铭文为近似。横向中英文灰砖墙的相对位置在现有照片中未确认，北门只采用近照能核对的组合。",
+      "verification": "整城搜索别名、竖向校牌无遮挡和三条跨门通行射线通过。"
+    }
+  },
+  "hecheng": {
+    "name": "平遥和诚中学",
+    "poi": "B0IKZSS82B",
+    "centerGcj02": [
+      112.217334,
+      37.21155
+    ],
+    "locationEvidence": "高德地点分享面板的嵌入地图公开坐标；地址为海峰家园东400米，标注南门。",
+    "source": "https://www.amap.com/ssr/place/B0IKZSS82B",
+    "satellite": "https://www.amap.com/ssr/embed/view?lng=112.217334&lat=37.211550&zoom=18&maptype=satellite&platform=pc",
+    "traceViewport": [
+      1280,
+      720
+    ],
+    "buildingSegments": 7,
+    "connectedMainWings": 6,
+    "rendered": [
+      "北侧主楼、两侧院翼、中部横楼及西翼、中央灰顶附楼和南楼",
+      "红色校名墙、金色校名、灰石基座、砖红门卫室及收拢门扇",
+      "两片西侧开敞场地、校内步道、围栏和绿化",
+      "学校按钮、街景搜索、校园全景与预览选择"
+    ],
+    "notClaimed": [
+      "两片空场没有可确认跑道标线，因此不画红色跑道",
+      "层数和各楼用途无法逐栋核实，均标为估计",
+      "其他评论中出现的高层住宅仅作为背景，不当成校园建筑"
+    ],
+    "alignmentNotes": [
+      "西北空场西南角退让现有道路模型边线",
+      "中部横楼入口朝北庭院，避免与南侧附楼冲突",
+      "校名墙替代前方围栏，防止招牌被遮挡"
+    ]
+  },
+  "validation": {
+    "syntax": "passed",
+    "unitTests": "32 passed",
+    "schoolSites": "passed, five surveyed campuses: no overlapping authored buildings, road/sports clearance, night/dispose, new open grounds and connected entrances",
+    "sixSchools": "passed for all seven component campuses including Hecheng, full gate raycasts and detail visibility",
+    "standaloneBoot": "passed including Hecheng search, existing shops and avatar",
+    "visual": "modern school round hall/gallery viewpoint and gate; Hecheng overview, southern gate and night; no browser console errors",
+    "fullCityRealtimeFps": "not measured; isolated preview is not an FPS claim"
+  }
+}

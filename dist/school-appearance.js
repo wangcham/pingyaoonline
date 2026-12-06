@@ -22,7 +22,10 @@ export function schoolBuildingStyle(survey,p){
  if(survey.id==='gutao-second'&&!p.neighbour)return {color:'#d0ad79',wall:'stone',trim:'#eee7d5',roof:'#7d8175'};
  if(survey.id==='pingyao-third-school'&&!p.neighbour)return {color:'#d9be7d',wall:'stone',trim:'#e3dfc9',roof:'#797f73'};
  if(p.neighbour)return {color:p.type==='commercial'?'#b8b3a3':'#c5b9a4',wall:'stone',trim:'#e3dcd0',roof:'#74756d'};
- if(survey.id==='vocational')return {color:'#c2bfb0',wall:'stone',trim:'#eee5d6',roof:'#6d7778'};
+ if(survey.id==='ninggu')return {color:p.name==='拱廊教学楼'?'#d99182':'#d9ae94',wall:'stone',trim:'#f0dfd5',roof:'#687980'};
+ if(survey.id==='yuebi')return {color:p.name==='校徽楼'?'#925641':'#ba8872',wall:'brick',trim:'#e2d6c1',roof:'#787869'};
+ if(survey.id==='vocational')return {color:'#d7d8d2',wall:'stone',trim:'#e7e8e1',roof:'#777e79'};
+ if(survey.id==='hecheng')return {color:'#bb6e5c',wall:'brick',trim:'#cac7bb',roof:'#92978f'};
  return {color:survey.id==='gutao'?'#b25145':'#ad5b4e',wall:'brick',trim:'#e9e4d8',roof:'#666d68'};
 }
 export function createSchoolFacades(s,survey){
@@ -35,15 +38,19 @@ export function createSchoolFacades(s,survey){
    const pos=(x,y,off)=>[b.u+x*c+(depth/2+off)*sn,b.base+y,b.v-x*sn+(depth/2+off)*c];
    const panel=(kind,col,x,y,w,h,off=.021)=>quad(kind,col,[pos(x-w/2,y-h/2,off),pos(x+w/2,y-h/2,off),pos(x+w/2,y+h/2,off),pos(x-w/2,y+h/2,off)],[[0,0],[w/schoolSurfaceScale(kind),0],[w/schoolSurfaceScale(kind),h/schoolSurfaceScale(kind)],[0,h/schoolSurfaceScale(kind)]]);
    const part=(fn,col,x,y,w,h,d,off=.12)=>fn(col,...pos(x,y,off),w,h,d,a);
+   const vocational=survey.id==='vocational'&&!p.neighbour,openGallery=vocational&&p.galleryFace===face,sparse=vocational||survey.id==='hecheng';
    panel(style.wall,style.color,0,b.h/2,span,b.h);
-   panel('stone',p.neighbour?'#77796f':'#655f56',0,.45,span,.9,.035);
-   const bay=span/Math.max(1,Math.round(span/(p.type==='shed'?4.8:p.neighbour?3.8:4.1)));
+   panel('stone',vocational?'#b7b9b2':p.neighbour?'#77796f':'#655f56',0,.45,span,.9,.035);
+   if(face===0&&['拱廊教学楼','校徽楼'].includes(p.name))continue;
+   const bay=span/Math.max(1,Math.round(span/(p.type==='shed'?4.8:sparse?5.5:p.neighbour?3.8:4.1)));
    for(let level=0;level<b.levels;level++){
+    // Only evidenced courtyard faces use open galleries; no glass grid across them.
+    if(openGallery){if(level>0)panel('stone','#68736e',0,level*storey+storey*.61,span-.8,storey*.63,.03);continue;}
     if(p.type==='commercial'&&face===0&&level===0)continue;
     // Distinct floor lines and projecting white window sills throw real shadows.
-    part(s.box,style.trim,0,level*storey+.12,span,.16,.16);
+    part(s.box,style.trim,0,level*storey+.12,span,survey.id==='hecheng'?.055:.16,.16);
     for(let x=-span/2+bay/2,index=0;x<span/2;x+=bay,index++){
-     const hh=storey*(p.type==='shed'?.32:.52),ww=Math.min(bay*.69,p.neighbour?2.35:2.9),y=level*storey+storey*.59;
+     const hh=storey*(p.type==='shed'?.32:sparse?.4:.52),ww=Math.min(bay*(sparse?.46:.69),p.neighbour?2.35:2.9),y=level*storey+storey*.59;
      const tint=['#45666e','#60818a','#3b5660','#718485'][(index+level*3+face)%4];
      part(s.box,'#4d514c',x,y,ww+.24,hh+.22,.08,.06);
      part(s.glass,tint,x,y,ww,hh,.07,.13);
@@ -57,7 +64,7 @@ export function createSchoolFacades(s,survey){
     }
    }
    // Broad light piers distinguish school wings; each school keeps one coherent palette.
-   if(!p.neighbour&&p.type!=='shed')for(let x=-span/2+.35;x<span/2;x+=bay*3)part(s.box,style.trim,x,b.h/2,.3,b.h,.28,.18);
+   if(!p.neighbour&&p.type!=='shed'&&!sparse)for(let x=-span/2+.35;x<span/2;x+=bay*3)part(s.box,style.trim,x,b.h/2,.3,b.h,.28,.18);
    part(s.box,'#d7d4c7',0,b.h+.55,span+.12,.16,.42,.05);
    part(s.box,'#696e67',0,b.h-.12,span,.11,.25,.08);
   }

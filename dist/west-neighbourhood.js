@@ -1,3 +1,4 @@
+import {xiguanCoreIntersects} from './xiguan-corridor-data.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createModernSite} from './modern-site.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
@@ -23,7 +24,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  const treePoints=[],paint='#d4d2bd';let lampCount=0;
  function belongs(x,z){return survey.query.contains(x,z)||survey.buildings.some(b=>b.query.contains(x,z));}
  function safe(ring,{buildings=true,lanes=true}={}){
-  if(!ring.every(p=>belongs(...p))||civicSiteIntersects(ring)||!westNeighbourRoadClearance.clear(ring))return false;
+  if(xiguanCoreIntersects(ring)||!ring.every(p=>belongs(...p))||civicSiteIntersects(ring)||!westNeighbourRoadClearance.clear(ring))return false;
   return (!buildings||!neighbourhoodBuildingHit(ring))&&(!lanes||neighbourhoodLaneClearance.clear(ring));
  }
  function rect(x,z,w,d=w,a=0,opts){return safe(clearanceRect(x,z,w,d,a),opts);}

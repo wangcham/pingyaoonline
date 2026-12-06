@@ -42,6 +42,7 @@ export function addSchoolGroundDetails(s,survey,details,surfaces){
  }
  for(const p of layout.entries){
   const b=survey.buildings.find(b=>b.id===p.buildingId),record=s.root.userData.heightRecords.find(r=>r.id===`${survey.id}-${p.buildingId}`),base=record?.base??s.ground(p.u,p.v)+.18;
+  if(['拱廊教学楼','校徽楼'].includes(b.name))continue;
   const v=p.v+p.side*.03;
   s.box('#535c55',p.u,base+1.35,v,1.6,2.7,.14);
   s.glass('#36515b',p.u,base+1.35,v+p.side*.09,1.4,2.5,.06);

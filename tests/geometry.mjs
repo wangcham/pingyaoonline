@@ -24,7 +24,8 @@ for(const [id,{record,object}] of manager.entries) {
   });
   triangles+=count;
   const bounds=new T.Box3().setFromObject(object);
-  assert.ok(bounds.min.y>=-.01,id+' below ground');
+  // The six city gate arches extend 35 cm into the terrain.
+  assert.ok(bounds.min.y>=(id==='wall'?-.351:-.01),id+' below ground');
   if(id==='tower')assert.ok(Math.abs(bounds.max.y-18.5)<.01,'tower height must remain 18.5 m');
   if(id!=='wall') {
     assert.equal(object.userData.heritage.people,0);
@@ -68,6 +69,11 @@ const worldPoint=(x,y,z)=>tower.object.localToWorld(new T.Vector3(x,y,z));
 camera.position.copy(worldPoint(0,2,25));camera.lookAt(worldPoint(0,2,0));camera.updateMatrixWorld();
 let ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(),camera);
 assert.equal(ray.intersectObject(tower.object,true).length,0,'market tower passage is blocked');
+for(const z of [-.25,0,.25]){
+  const start=worldPoint(-6,1.7,z),end=worldPoint(6,1.7,z);
+  const crossPassage=new T.Raycaster(start,end.clone().sub(start).normalize(),0,start.distanceTo(end));
+  assert.equal(crossPassage.intersectObject(tower.object,true).length,0,'market tower side arches are blocked');
+}
 camera.position.copy(worldPoint(0,10,35));camera.lookAt(worldPoint(0,10,0));camera.updateMatrixWorld();
 assert.equal(manager.pick(camera,new T.Vector2())?.id,'tower','visible tower must be identifiable');
 const obstacle=new T.Mesh(new T.BoxGeometry(20,20,1),new T.MeshBasicMaterial());

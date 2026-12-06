@@ -1,10 +1,12 @@
+import {cityCornerTowerStops} from './landmarks/PingyaoCityWall.js';
+import {xiguanShopStops} from './xiguan-corridor-layout.js';
 import {campusNeighbourhoodStops} from './campus-neighbourhood.js';
 import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
 import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar,loadNaiwaAvatar,loadThanosAvatar} from './street-character.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
-import {schoolSiteStops} from './school-sites-data.js';
+import {schoolSiteStops,schoolSites,schoolStreetMapLines} from './school-sites-data.js';
 import {westNeighbourStops,isWestNeighbourhood} from './west-neighbourhood-data.js';
 import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
 import {regionalStops,isRegionalBuilding} from './regional-survey.js';
@@ -433,7 +435,16 @@ function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.ope
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops];
+const allStreetStops=[...cityCornerTowerStops,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops];
+const heritageShortcuts=new Map();
+for(const key of ['gutown-market','gutown-lacquer','gutown-lane','shuanglin','zhenguo','corner-nw','corner-ne','corner-sw','corner-se']){
+  const button=get('visit-'+key);
+  const stop=allStreetStops.find(p=>p.id===key||p.photoLandmark===key);
+  if(!stop){button.hidden=true;continue;}
+  button.title=stop.name;
+  heritageShortcuts.set(stop,button.textContent);
+  button.addEventListener('click',()=>visitStreet(stop));
+}
 const searchableRoads = new Map();
 for (const [, , name, points] of citySurfaceRoads) {
   if (!name || allStreetStops.some(stop=>stop.name===name)) continue;
@@ -442,7 +453,9 @@ for (const [, , name, points] of citySurfaceRoads) {
   const [x,z] = sample(road,.42), [tx,tz] = sample(road,.65);
   searchableRoads.set(name,{name,keywords:'',address:'道路位置来自地图',eye:[x,7,z],target:[tx,6,tz],length:road.length});
 }
-const streetRecords = [...allStreetStops,...searchableRoads.values()];
+const streetRecords = [...allStreetStops,...searchableRoads.values()].map(stop=>({
+  stop,search:normalizeStreet(stop.name+(stop.keywords??'')+(heritageShortcuts.get(stop)??'')),
+}));
 function visitStreet(stop) {
   streetDialog.close();
   selectedStreetStop=stop.length ? null : stop;
@@ -462,9 +475,10 @@ function showStreetResults() {
   lookup.searchParams.set('city','140728');
   lookup.searchParams.set('keyword',query.value.trim() || '景林江米油糕');
   get('amap-lookup').href=lookup.href;
+  get('street-directory').hidden=Boolean(term);
   const isRoadGuide = term === '顺城路全线';
   const found = term
-    ? streetRecords.filter(stop=>normalizeStreet(stop.name+stop.keywords).includes(term)).slice(0,isRoadGuide?24:12)
+    ? streetRecords.filter(item=>item.search.includes(term)).slice(0,isRoadGuide?24:12).map(item=>item.stop)
     : allStreetStops.filter(stop=>stop.keywords!=='下西关街商户');
   results.replaceChildren();
   if (!found.length) results.textContent='地图里暂时没有这个名字。';
@@ -484,12 +498,17 @@ function openStreetSearch(initial='') {
   if(!streetDialog.open) streetDialog.showModal();
   query.value=initial;
   showStreetResults();
-  query.focus();
+  streetDialog.scrollTop=0;
+  // Leave touch users enough room to see and tap the shortcuts.
+  if(!touch.matches)query.focus({preventScroll:true});
 }
 get('minimap-streets').addEventListener('click',()=>openStreetSearch());
 get('qixiang-entry').addEventListener('click',()=>visitStreet(qixiangStops[0]));
 get('qixiang-overview').addEventListener('click',()=>visitStreet(qixiangStops[1]));
-for(const [i,id] of ['vocational','experimental','gutao','gutao-second'].entries())get(`school-${id}`).addEventListener('click',()=>visitStreet(schoolSiteStops[i*2]));
+for(const {id} of schoolSites){
+  const gateStop=schoolSiteStops.find(stop=>stop.id===`school-${id}-gate`);
+  get(`school-${id}`).addEventListener('click',()=>visitStreet(gateStop));
+}
 get('west-neighbourhood').addEventListener('click',()=>visitStreet(westNeighbourStops[0]));
 for(const stop of southLandmarkStops)get(`south-${stop.id}`).addEventListener('click',()=>visitStreet(stop));
 for(const [i,stop] of westShoppingStops.entries())get(`west-shopping-${i}`).addEventListener('click',()=>visitStreet(stop));
@@ -503,9 +522,11 @@ query.addEventListener('input',showStreetResults);
 
 const landmarkUI = attachLandmarkUI({manager:landmarkManager,camera,canvas,world,pause,groundHeight:westGroundHeight,
   visit(record) {
+    const photoStop=streetStops.find(stop=>stop.photoLandmark===record.id);
+    if(photoStop){visitStreet(photoStop);return;}
     const [x,z]=record.position,[dx,dy,dz]=record.view;
     if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
-    aimFromStreet([x+dx,dy,z+dz],[x,record.height*.4,z]);
+    aimFromStreet([x+dx,dy,z+dz],record.visitTarget??[x,record.height*.4,z]);
     pause();
   },
 });
@@ -543,6 +564,8 @@ for (const [,width,,points] of citySurfaceRoads) mapLine(points,width>=7?'#a9a58
 for (const route of mapData.shunchengWays) mapLine(route,'#e7dac0',1.2);
 mapLine(mapData.wall,'#e5ba80',1.6);
 mapLine(schoolBoundary,'#c6d7d2',1.1);
+for(const line of schoolStreetMapLines)mapLine(line,'#a9a58b',1);
+for(const campus of schoolSites)mapLine([...campus.boundary,campus.boundary[0]],'#b1dfcd',1.6);
 for(const site of westSiteSurveys)mapLine([...site.boundary,site.boundary[0]],'#c6d7d2',1.1);
 for(const r of landmarkRecords.filter(r=>r.site?.outside))mapLine([...r.ring,r.ring[0]],'#e5ba80',2.3);
 background.fillStyle='#f4e4c8';

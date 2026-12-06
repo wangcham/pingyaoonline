@@ -26,7 +26,7 @@ for(const p of cityWallPortals()){
  }
 }
 const scene=new T.Scene(),terrain=addMoatTerrain(scene),park=addYingxunGreenery(scene);scene.updateMatrixWorld(true);
-const grass=park.getObjectByName('卫星判读地表-ground'),bridgePlan=planMoatBridges();let channels=0;
+const grass=park.getObjectByName('卫星判读地表-grass'),bridgePlan=planMoatBridges();let channels=0;
 for(const [i,line]of moatSegments.entries()){
  if(i%7)continue;const [x,z]=sample(line,.5);if(bridgePlan.some(b=>Math.hypot(x-b.x,z-b.z)<b.length))continue;
  assert.ok(moatGroundOffset(x,z)<moatSection.waterLevel-.5,'river bed must be below water');

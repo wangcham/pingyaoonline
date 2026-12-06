@@ -13,9 +13,10 @@ for(const survey of [...schoolSites,secondSchoolSurvey,thirdSchoolSurvey]){
  const scene=new T.Scene(),c=survey.id==='second-school'?addSecondSchool(scene):survey.id==='pingyao-third-school'?addPingyaoThirdSchool(scene):addSchoolSite(scene,survey);
  const d=c.root.userData.campusRefinement,detail=c.root.getObjectByName('校园近景建筑细部');
  assert.ok(d?.buildings.length>0&&d.entrances.length>0,'every campus has articulated teaching buildings and visible entrances');
- if(survey.id==='experimental')assert.ok(d.features.some(p=>p.kind==='curved-entrance-canopy'));
+ if(survey.id==='experimental')assert.ok(d.features.some(p=>p.kind==='asymmetric-entrance-canopy'));
  if(survey.id==='gutao-second'){
-  assert.equal(c.root.userData.heightRecords.length,8);
+  assert.equal(c.root.userData.heightRecords.filter(b=>!b.neighbour).length,8);
+  assert.ok(c.root.userData.gutaoOuterPlots.roofs>=7,'north and southeast blocks surround the eight campus buildings');
   assert.ok(d.features.some(p=>p.kind==='clock-frontispiece'));
   assert.ok(schoolSiteStops.some(p=>p.name==='古陶二中 · 校门'));
   assert.ok(Math.hypot(...survey.origin.map((x,i)=>x-secondSchoolSurvey.origin[i]))>2000,'Gutao No.2 and Pingyao No.2 are separate sites');

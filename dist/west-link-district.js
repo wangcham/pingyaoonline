@@ -13,8 +13,8 @@ import {isWestSiteParcel} from './west-sites-data.js';
 import {createWestLinkLayout,westLinkSurvey,westLinkOpenGround,westLinkAlleys,isWestLinkStudy,westLinkRoadClear} from './west-link-survey.js';
 import {isQixiangBlock} from './qixiang-block-data.js';
 
-export function addWestLinkDistrict(scene){
-  return addSurveyDistrict(scene,{name:'平遥二中至三中街坊',layout:createWestLinkLayout,survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
+export function addWestLinkDistrict(scene,{extraReserved=()=>false}={}){
+  return addSurveyDistrict(scene,{name:'平遥二中至三中街坊',layout:createWestLinkLayout,survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
 }
 export function addSurveyDistrict(scene,config){
   const steps=createSurveyDistrictSteps(scene,config);let result;

@@ -2,7 +2,8 @@ import {mapData} from './map-data.js';
 import {segments,projectOnSegment,pointInRing,makeGrid} from './geography.js';
 import {geographicToLocal} from './landmarks/coordinates.js';
 import {landmarkRecords,orientedParcel} from './landmarks/data.js';
-import {buildingRoadClearance,clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
+import {createRoadClearance,buildingRoadClearance,clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
+import {oldTownBusinesses} from './old-town-businesses.js';
 
 // POI anchors use GCJ-02 conversion once. Facades and temple dimensions remain
 // photo-based approximations; ordinary trade boards do not assert real tenants.
@@ -14,6 +15,10 @@ export const oldTownStreetRoutes=[...mapData.roads].sort((a,b)=>Number(originalS
  .map(e=>[type,width,name||'古城巷道',[e.start,e.end]]):[]);
 export const wuTemple={name:'武庙',position:geographicToLocal([112.180893,37.198661],'GCJ-02'),angle:.24,w:28,d:98};
 wuTemple.ring=orientedParcel(wuTemple.position,wuTemple.w,wuTemple.d,wuTemple.angle);
+function wuTempleView(x,y,z){
+ const c=Math.cos(wuTemple.angle),s=Math.sin(wuTemple.angle);
+ return [wuTemple.position[0]+x*c+z*s,y,wuTemple.position[1]-x*s+z*c];
+}
 const oldStreetLines=oldTownStreetRoutes.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
 const oldProtectedRings=[...landmarkRecords.filter(p=>p.ring).map(p=>p.ring),...mapData.areas.map(a=>a[1])];
 const oldMappedRings=mapData.buildings.map(b=>b[2]).filter(r=>!clearancePolygonsOverlap(r,wuTemple.ring));
@@ -38,6 +43,11 @@ const detailGrid=makeGrid(64);
 // Keep mapped footprints; differentiated street elevations are photo-informed,
 // not measured facades or claims about present-day tenants.
 export const oldTownStreetProfiles={
+ '南大街':{character:'market',walls:['#a7a394','#bbb19e','#989d96'],wood:['#633b2e','#6d4734','#833f31'],roof:['#727b79','#82847e','#747e80'],trades:[0,1,2,3,4,5,6,1,4],gateEvery:18},
+ '衙门街':{character:'merchant',walls:['#a69f90','#aea690','#b0aaa2'],wood:['#694031','#69372b','#584939'],roof:['#76807b','#7a8587','#727976'],trades:[3,1,5,4,6],gateEvery:6},
+ '书院街':{character:'scholar',walls:['#b5aea0','#c7bfaf','#aaa99d'],wood:['#63523f','#76513c','#575b4f'],roof:['#767d7a','#7a807e','#778082'],trades:[1,2,5,6,5],gateEvery:4},
+ '海子街':{character:'residential',walls:['#959995','#a3a498','#b3ada0'],wood:['#6d4835','#74382e','#473c32'],roof:['#77817d','#747778','#757c7a'],trades:[4,5,2,6],gateEvery:3},
+ '街巷民居':{character:'residential',walls:['#939897','#a5a6a0','#b3aea4'],wood:['#704c3b','#744334','#51443a'],roof:['#707a78','#74797a','#69716d'],trades:[2,4,5,6],gateEvery:1},
  '东大街':{walls:['#c6b597','#b7b5a1','#cebea4'],wood:['#694c38','#794f36','#825740'],roof:['#8c9487','#828e83','#969687'],trades:[1,3,0,5,4,1,6],gateEvery:9},
  '西大街':{character:'merchant',walls:['#b9ad98','#c7baa4','#b4b09e'],wood:['#594535','#665546','#485b51'],roof:['#899184','#92988a','#7f8b80'],trades:[1,1,5,3,6,0,1],gateEvery:7},
  '城隍庙街':{character:'temple',walls:['#c7ad92','#bfa58b','#d0bba0'],wood:['#793f32','#855442','#655446'],roof:['#718b77','#8c9583','#7d8a78'],trades:[5,1,4,6,3,0,5],gateEvery:5},
@@ -46,13 +56,50 @@ export const oldTownStreetProfiles={
  '北大街':{walls:['#c7bba3','#b9b69f','#d2c4aa'],wood:['#784c3a','#5c6352','#916449'],roof:['#909887','#879186','#9b9989'],trades:[2,6,5,4,2,0,6],gateEvery:5},
 };
 for(const p of oldTownFrontages){
- const profile=oldTownStreetProfiles[p.street];if(!profile)continue;
  const seed=Math.abs(Math.round(p.x*11+p.z*19));
- p.streetProfile=p.street;p.detailSeed=seed;p.variant=profile.trades[seed%profile.trades.length];
+ // Keep the broad commercial axes, but break up long runs of identical retail
+ // in the smaller alleys. No named business is assigned here.
+ const lane=!p.primary&&!oldTownStreetProfiles[p.street]&&seed%10<(p.street==='古城巷道'?7:4);
+ const profileKey=lane?'街巷民居':p.street,profile=oldTownStreetProfiles[profileKey];if(!profile)continue;
+ p.streetProfile=profileKey;p.detailSeed=seed;p.variant=profile.trades[seed%profile.trades.length];
  p.entranceType=seed%profile.gateEvery===0?'courtyard':'shop';
  const heightSeed=profile.character?Math.floor(seed/11):seed;
  p.height=Number((p.entranceType==='courtyard'?4.15:heightSeed%(profile.character==='residential'?13:7)===0?6.15+(heightSeed%3)*.19:4.1+(heightSeed%4)*.17).toFixed(2));
  p.roofRise=1.02+(seed%4)*.15;
+}
+export const oldTownBusinessPlacements=[];
+for(const business of oldTownBusinesses){
+ const anchor=geographicToLocal(business.coordinate,'GCJ-02');
+ const candidates=oldTownFrontages.filter(p=>p.street===business.street&&!p.business)
+  .map(p=>({p,distance:Math.hypot(p.x-anchor[0],p.z-anchor[1])})).filter(p=>p.distance<36).sort((a,b)=>a.distance-b.distance);
+ if(!candidates.length)continue;
+ const {p,distance}=candidates[0];
+ p.business=business;p.variant=business.trade;p.entranceType=business.kind==='inn'?'courtyard':'shop';
+ if(business.kind==='inn'&&!p.streetProfile){p.streetProfile='照壁南街';p.detailSeed=Math.abs(Math.round(p.x*11+p.z*19));p.height=4.2;}
+ oldTownBusinessPlacements.push({business,anchor,frontage:p,offset:distance});
+}
+// Sidewalk objects are outside the shop counters and inside the road edge.
+// Check against footpaths too, since many old-town streets are pedestrianised.
+const oldTownWalkways=createRoadClearance(mapData.roads.map(([,w,name,path])=>['residential',w,name,path]));
+const oldTownFittings=makeGrid(20);
+for(const p of oldTownFrontages){
+ const seed=(Math.imul(Math.round(p.x*10),673129)^Math.imul(Math.round(p.z*10),193939))>>>0;
+ p.lifeSeed=seed;
+ const court=p.entranceType==='courtyard',main=p.primary||p.business||p.streetProfile&&p.streetProfile!=='街巷民居';
+ if(!main&&seed%5>1)continue;
+ const options=court?['cycle','vat','bench','planter','hitch','cycle','planter']:
+  [['cart','basket','planter'],['lacquer','hitch','planter'],['silks','cycle','basket'],['jars','bench','cart'],['cart','basket','table'],['table','planter','bench'],['cycle','planter','hitch']][p.variant];
+ const kind=options[(seed>>>4)%options.length],w=kind==='cart'?2.54:kind==='cycle'?2.1:kind==='hitch'?.66:2.08;
+ const v=p.d/2+1.56,d=.86;
+ for(const side of [seed%2?1:-1,seed%2?-1:1]){
+  const u=side*Math.min(p.w/2-w/2-.25,p.w*.31),x=p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),z=p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle);
+  const ring=clearanceRect(x,z,w,d,p.angle);
+  if(!oldTownWalkways.clear(ring)||frontageGrid.at(x,z).some(r=>r!==p.ring&&clearancePolygonsOverlap(r,ring))||
+     oldTownFittings.at(x,z).some(r=>clearancePolygonsOverlap(r,ring))||!ring.every(q=>pointInRing(...q,mapData.wall)))continue;
+  oldTownFittings.add(ring,x-4,z-4,x+4,z+4);
+  p.fitting={kind,u,v,side,ring};
+  break;
+ }
 }
 for(const ring of [wuTemple.ring,...oldTownFrontages.map(p=>p.ring)]){const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);detailGrid.add(ring,Math.min(...xs)-40,Math.min(...zs)-40,Math.max(...xs)+40,Math.max(...zs)+40);}
 export function oldTownDetailIntersects(ring){
@@ -73,12 +120,39 @@ export const oldTownDetailStops=[
  {name:'北大街 · 院门与生活街景',keywords:'北大街 新街景 北门 拱极门',address:'北大街 · 高低铺房、院门与布艺陈列',eye:[-481,2.1,-274],target:[-496,3.2,-361]},
  {name:'明清街 · 南大街',keywords:'明清一条街 南大街 木门面 灯笼',address:'南大街 · 道路来自地图，门面细节按实景近似',eye:[-171,1.85,254],target:[-192,3.4,165]},
  {name:'县衙 · 衙门街',keywords:'县衙 衙门街 县署',address:'县衙门前 · 灰瓦木构、石阶与沿街店面',eye:[-428,1.85,389],target:[-441,3.2,363]},
- {name:'武庙 · 书院街',keywords:'武庙 关帝庙 书院街',address:'书院街51号 · 高德 POI 定位，建筑尺寸近似',eye:[-615,1.85,727],target:[-619,4.2,705]},
+ {name:'武庙 · 书院街',keywords:'武庙 关帝庙 书院街 山门 实景',address:'书院街51号 · 从街面看武庙山门',eye:wuTempleView(0,2.25,61),target:wuTempleView(0,4,45)},
+ {name:'武庙 · 献殿前轩',keywords:'武庙 关帝庙 实景 照片 献殿 戏台',address:'从院内看献殿、前轩与香炉 · 尺寸按照片估算',eye:wuTempleView(.6,2.8,18.7),target:wuTempleView(0,3.8,-6)},
 ];
+for(const {business:b,frontage:p} of oldTownBusinessPlacements){
+ const at=(u,y,v)=>[p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle)];
+ oldTownDetailStops.push({name:b.name,keywords:`${b.name} ${b.address} 古城实店`,address:`${b.address} · ${b.positionMethod==='address-interpolation'?'按门牌街段估位':b.evidence==='public-poi-archive'?'历史地图记录':'地图点位参考'}，门面近似`,eye:at(0,2.05,p.d/2+7),target:at(0,2.6,p.d/2)});
+}
+for(const [name,coordinate] of [['北部街坊',[112.185,37.207]],['县衙西侧街坊',[112.182,37.202]],['东部街坊',[112.189,37.205]]]){
+ const [x,z]=geographicToLocal(coordinate,'GCJ-02');
+ oldTownDetailStops.push({name:`${name} · 院落补齐`,keywords:`${name} 空白区块 补齐建筑 新增院落`,address:'卫星图街坊形态参考 · 低矮院落近似补齐',eye:[x+75,135,z+150],target:[x,0,z]});
+}
 
 // A visitable example exposes the new courtyard details from the pedestrian axis.
 const livingCourt=oldTownFrontages.filter(p=>p.street==='照壁南街'&&p.entranceType==='courtyard').sort((a,b)=>Math.hypot(a.x+402,a.z-604)-Math.hypot(b.x+402,b.z-604))[0];
 if(livingCourt){
  const p=livingCourt,toWorld=(u,y,v)=>[p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle)];
- oldTownDetailStops.push({name:'照壁南街 · 小院近景',keywords:'照壁南街 院内 盆栽 水缸',address:'门内石板、花池、水缸与砖雕窗 · 细节近似',eye:toWorld(0,2.05,p.d/2-.7),target:toWorld(0,1.5,-p.d/2+1)});
+ oldTownDetailStops.push({name:'照壁南街 · 小院近景',keywords:'照壁南街 院内 盆栽 水缸',address:'门内石板、花池、水缸与砖雕窗 · 细节近似',eye:toWorld(0,1.88,p.d/2+.63),target:toWorld((p.lifeSeed%2?1:-1)*1.25,1.53,-p.d/2+1)});
+}
+
+// Frame the nearby goods from the pedestrian side of the stall. Keep the
+// camera bound to the generated frontage even when a map segment is revised.
+oldTownDetailStops.push({id:'gutown-market',name:'南大街 · 街市望市楼',keywords:'明清街 古城 街市 金井楼',address:'沿青石板路北望市楼，两侧是摊车、布架与晋商店铺',eye:[-208.5,1.88,101],target:[-224.225,4.75,23.66]});
+for(const [id,street,kind,near,title,desc] of [
+ ['lacquer','西大街','lacquer',-497,'推光漆器','黑红漆盒、铜扣与描金边饰'],
+ ['lane','海子街','cycle',-549,'青砖小巷','停靠的自行车、院门花窗与青砖门前地'],
+ ['cart','南大街','cart',-217,'街边摊车','木轮花篷车与果篮'],
+ ['silks','南大街','silks',-221,'彩布架','沿街挂布与镶边流苏'],
+ ['tea','书院街','table',-417,'檐下茶桌','木桌、矮凳与陶壶茶盏'],
+]){
+ const p=oldTownFrontages.filter(p=>p.street===street&&p.fitting?.kind===kind&&(kind!=='cycle'||p.entranceType==='courtyard')).sort((a,b)=>Math.abs(a.x-near)-Math.abs(b.x-near))[0];
+ if(!p)continue;
+ const {u,v,side}=p.fitting,c=Math.cos(p.angle),s=Math.sin(p.angle);
+ const view=(x,y,z)=>[p.x+x*c+z*s,y,p.z-x*s+z*c],lane=kind==='cycle';
+ oldTownDetailStops.push({id:'gutown-'+id,name:street+' · '+title,keywords:'平遥古城 街景 '+desc,address:desc+' · 场景陈设为近似表现',
+  eye:view(u+side*(lane?4.7:2.4),1.77,v+(lane?3.57:2.8)),target:view(u-side*(lane?2.6:.56),lane?1.67:1.28,v-.21)});
 }

@@ -1,3 +1,4 @@
+import {xiguanStops} from './xiguan-corridor-data.js';
 import {isJinglinContext} from './jinglin-context-data.js';
 import {moatStops} from './moat-data.js';
 import {waterfrontStops} from './yingxun-waterfront.js';
@@ -27,6 +28,7 @@ import {addShuncheng, isShunchengParcel, shunchengStops} from './shuncheng.js';
 import {makeGrid, createRingQuery,pointInRing, projectOnSegment, segments} from './geography.js';
 
 export const streetStops = [
+  ...xiguanStops,
   ...heritageStops,
   ...stationDetailStops,
   ...ringCommerceStops,
