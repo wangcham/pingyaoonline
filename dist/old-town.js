@@ -37,6 +37,31 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
       }
     }
     const [x,z]=p.world;a.part('paving','#ffffff',x,.03,z,p.w,.06,p.d,p.angle);
+    if(p.compact){
+      // Small L-shaped courts fit narrow residual lots without shrinking a full
+      // four-sided compound into overlapping wings. The 2.2 m gate stays open.
+      const backDepth=4.2,side=p.variant%2?1:-1;
+      room(0,-p.d/2+backDepth/2+.4,p.w-1,backDepth,3.55+p.variant*.12);
+      room(side*(p.w/2-1.8),.8,p.d-7.8,2.7,3.25,side*Math.PI/2);
+      for(const edge of [-1,1]){
+        box(wall,edge*(p.w/2-.15),1.22,0,.3,2.44,p.d);
+        box('#59635e',edge*(p.w/2-.15),2.5,0,.42,.13,p.d);
+        const wing=(p.w-2.2)/2;
+        box(wall,edge*(1.1+wing/2),1.24,p.d/2-.18,wing,2.48,.36);
+        box(wood,edge*1.15,1.36,p.d/2-.2,.13,2.72,.34);
+      }
+      box(wood,0,2.76,p.d/2-.2,2.65,.19,.6);
+      const [gx,gz]=townWorld(p.x,p.z+p.d/2-.2);
+      a.part('roof',tile,gx,2.87,gz,3,.62,1.5,p.angle);
+      box('#bdb298',0,.13,.5,1.7,.16,p.d-5.8);
+      box('#8e7f61',-side*(p.w/2-1),.29,-.8,.7,.5,.85);
+      const [tx,tz]=townWorld(p.x-side*(p.w/2-1),p.z-.8);
+      a.part('foliage','#738759',tx,.91,tz,.83,.87,.92);
+      // Brick seams, projecting stone sills and a modest rainwater downpipe.
+      for(let zz=-p.d/2+.6;zz<p.d/2;zz+=.85)box('#9a927e',-side*(p.w/2-.31),1.18,zz,.025,.035,.65);
+      box('#6d736d',side*(p.w/2-.6),1.72,-p.d/2+4.5,.09,3.3,.09);
+      continue;
+    }
     room(0,-p.d/2+3.4,p.w-1,6,4.4+p.variant*.13);
     for(const side of [-1,1])room(side*(p.w/2-2.4),0,p.d-14,4.1,3.8,side*Math.PI/2);
     const wing=(p.w-3.2)/2;
@@ -64,5 +89,6 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
     }
   }
   const group=a.finish();group.name='古城内部连续院落（布局示意）';group.userData.courtyardCount=plots.length;
+  group.userData.infillCount=plots.filter(p=>p.compact).length;
   group.userData.approximate=true;return {group,plots,lanternPositions};
 }

@@ -1,0 +1,393 @@
+{
+  "checked": "2026-12-03",
+  "scope": "古城北部、县衙西侧、东部街坊；十处有公开或已有地图资料的店面",
+  "courtyardsBefore": 824,
+  "courtyardsAfter": 992,
+  "newCourtyards": 168,
+  "studies": [
+    {
+      "id": "north-core",
+      "name": "北部街坊",
+      "center": [
+        -266.5720601707268,
+        -265.7746126807453
+      ],
+      "w": 560,
+      "d": 740,
+      "newCourtyards": 111
+    },
+    {
+      "id": "southwest-core",
+      "name": "县衙西侧街坊",
+      "center": [
+        -533.1933592862356,
+        291.12640253066417
+      ],
+      "w": 310,
+      "d": 450,
+      "newCourtyards": 26
+    },
+    {
+      "id": "east-core",
+      "name": "东部街坊",
+      "center": [
+        89.00374109004377,
+        -44.08820326932812
+      ],
+      "w": 310,
+      "d": 450,
+      "newCourtyards": 31
+    }
+  ],
+  "satelliteViews": [
+    {
+      "center": [
+        112.185,
+        37.207
+      ],
+      "zoom": 16,
+      "crs": "GCJ-02",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.185&lat=37.207&zoom=16&maptype=satellite&platform=pc",
+      "observation": "密集灰瓦屋面、连续街墙和分散院心；未逐栋描绘边界"
+    },
+    {
+      "center": [
+        112.182,
+        37.202
+      ],
+      "zoom": 17,
+      "crs": "GCJ-02",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.182&lat=37.202&zoom=17&maptype=satellite&platform=pc",
+      "observation": "密集灰瓦屋面、连续街墙和分散院心；未逐栋描绘边界"
+    },
+    {
+      "center": [
+        112.189,
+        37.205
+      ],
+      "zoom": 17,
+      "crs": "GCJ-02",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.189&lat=37.205&zoom=17&maptype=satellite&platform=pc",
+      "observation": "密集灰瓦屋面、连续街墙和分散院心；未逐栋描绘边界"
+    }
+  ],
+  "businesses": [
+    {
+      "id": "B0FFKQRO3P",
+      "name": "洪武记饭店",
+      "street": "南大街",
+      "address": "南大街84号",
+      "coordinate": [
+        112.185963,
+        37.203044
+      ],
+      "trade": 4,
+      "kind": "restaurant",
+      "board": "#342b25",
+      "ink": "#e3bf79",
+      "source": "https://www.amap.com/place/B0FFKQRO3P",
+      "positionMethod": "map-poi",
+      "evidence": "public-amap-page",
+      "checked": "2026-12-03",
+      "anchor": [
+        -180.93014214610767,
+        174.15188626652764
+      ],
+      "model": {
+        "x": -179.6403904001613,
+        "z": 173.12395849611693,
+        "w": 8.35,
+        "d": 9.3,
+        "angle": 4.949058304764363
+      },
+      "offsetMetres": 1.6492710715201622
+    },
+    {
+      "id": "B0FFF9SYKT",
+      "name": "天元奎饭店",
+      "street": "南大街",
+      "address": "南大街73号",
+      "coordinate": [
+        112.185727,
+        37.203274
+      ],
+      "trade": 4,
+      "kind": "restaurant",
+      "board": "#342c24",
+      "ink": "#e0bd73",
+      "source": "https://www.amap.com/place/B0FFF9SYKT",
+      "positionMethod": "map-poi",
+      "evidence": "public-amap-page",
+      "checked": "2026-12-03",
+      "anchor": [
+        -201.9104847626615,
+        148.6120541666449
+      ],
+      "model": {
+        "x": -206.0402028901063,
+        "z": 151.09988302186048,
+        "w": 8.35,
+        "d": 9.3,
+        "angle": 1.80746565117457
+      },
+      "offsetMetres": 4.821189088284069
+    },
+    {
+      "id": "B0FFFZBGO9",
+      "name": "永隆号",
+      "street": "南大街",
+      "address": "南大街57号",
+      "coordinate": [
+        112.185508,
+        37.203744
+      ],
+      "trade": 1,
+      "kind": "lacquer",
+      "board": "#242825",
+      "ink": "#d5b460",
+      "positionMethod": "address-interpolation",
+      "note": "店名、57号地址与门面照片已在高德核对；坐标按45号和73号之间街段估计，不是高德返回坐标。",
+      "source": "https://www.amap.com/place/B0FFFZBGO9",
+      "evidence": "public-amap-page",
+      "checked": "2026-12-03",
+      "anchor": [
+        -221.38221929670422,
+        96.36748891710624
+      ],
+      "model": {
+        "x": -219.4173641438294,
+        "z": 92.0733242407322,
+        "w": 8.35,
+        "d": 9.3,
+        "angle": 1.7920553014110978
+      },
+      "offsetMetres": 4.7223411608647385
+    },
+    {
+      "id": "B0162017LI",
+      "name": "一得客栈",
+      "street": "沙巷街",
+      "address": "沙巷街16号",
+      "coordinate": [
+        112.179787,
+        37.203758
+      ],
+      "trade": 6,
+      "kind": "inn",
+      "board": "#544733",
+      "ink": "#e0c693",
+      "source": "https://www.amap.com/place/B0162017LI",
+      "positionMethod": "map-poi",
+      "evidence": "public-amap-page",
+      "checked": "2026-12-03",
+      "anchor": [
+        -729.929525324253,
+        96.00273254459665
+      ],
+      "model": {
+        "x": -746.8015440218039,
+        "z": 93.06768222818216,
+        "w": 12.8,
+        "d": 7.8,
+        "angle": -1.4981361135708058
+      },
+      "offsetMetres": 17.125406135049595
+    },
+    {
+      "id": "B01620NHBZ",
+      "name": "春旺客栈",
+      "street": "东郭家巷",
+      "address": "郭家巷27号",
+      "coordinate": [
+        112.183555,
+        37.204709
+      ],
+      "trade": 6,
+      "kind": "inn",
+      "board": "#644735",
+      "ink": "#e0c693",
+      "source": "https://www.amap.com/place/B01620NHBZ",
+      "positionMethod": "map-poi",
+      "evidence": "public-amap-page",
+      "checked": "2026-12-03",
+      "anchor": [
+        -394.99533425585093,
+        -10.588088521203929
+      ],
+      "model": {
+        "x": -393.3882466772986,
+        "z": 2.8652710774223893,
+        "w": 12.8,
+        "d": 7.8,
+        "angle": 3.2460497770634142
+      },
+      "offsetMetres": 13.549007896340166
+    },
+    {
+      "id": "B0FFH5S24N",
+      "name": "武庙酒楼",
+      "street": "书院街",
+      "address": "书院街50号",
+      "coordinate": [
+        112.181622,
+        37.198167
+      ],
+      "trade": 4,
+      "kind": "restaurant",
+      "board": "#71392b",
+      "ink": "#e1be80",
+      "evidence": "project-poi-snapshot",
+      "source": "https://www.amap.com/place/B0FFH5S24N",
+      "positionMethod": "map-poi",
+      "checked": "2026-12-03",
+      "anchor": [
+        -566.7547481786249,
+        717.6450285242692
+      ],
+      "model": {
+        "x": -566.425444878344,
+        "z": 716.6269027214079,
+        "w": 8.35,
+        "d": 7.8,
+        "angle": -2.8742630186490654
+      },
+      "offsetMetres": 1.0700564536639277
+    },
+    {
+      "id": "B0FFIPN3D3",
+      "name": "协同庆商馆",
+      "street": "南大街",
+      "address": "南大街188号",
+      "coordinate": [
+        112.186965,
+        37.199919
+      ],
+      "trade": 6,
+      "kind": "inn",
+      "board": "#342d27",
+      "ink": "#debc78",
+      "evidence": "project-poi-snapshot",
+      "source": "https://www.amap.com/place/B0FFIPN3D3",
+      "positionMethod": "map-poi",
+      "checked": "2026-12-03",
+      "anchor": [
+        -91.83082316136293,
+        521.616636592187
+      ],
+      "model": {
+        "x": -98.442556150101,
+        "z": 519.4835274470685,
+        "w": 8.35,
+        "d": 9.3,
+        "angle": 4.949795854849773
+      },
+      "offsetMetres": 6.947313706703869
+    },
+    {
+      "id": "B0FFG7MDA9",
+      "name": "翔升客栈",
+      "street": "古城巷道",
+      "address": "花园街17号",
+      "coordinate": [
+        112.18455,
+        37.203757
+      ],
+      "trade": 6,
+      "kind": "inn",
+      "board": "#53392e",
+      "ink": "#d9bb80",
+      "evidence": "project-poi-snapshot",
+      "note": "底图未命名此巷，采用点位附近巷道门面，入口估位。",
+      "source": "https://www.amap.com/place/B0FFG7MDA9",
+      "positionMethod": "map-poi",
+      "checked": "2026-12-03",
+      "anchor": [
+        -306.5391711297004,
+        95.11993304109296
+      ],
+      "model": {
+        "x": -282.670976107801,
+        "z": 97.77282347954574,
+        "w": 12.8,
+        "d": 7.8,
+        "angle": 1.7492605251094955
+      },
+      "offsetMetres": 24.015173563433958
+    },
+    {
+      "id": "poi86-110536622",
+      "name": "汾酒",
+      "street": "城隍庙街",
+      "address": "城隍庙街40号",
+      "coordinate": [
+        112.187616,
+        37.20187
+      ],
+      "trade": 3,
+      "kind": "wine",
+      "board": "#332f2b",
+      "ink": "#e0c693",
+      "source": "https://www.poi86.com/poi/amap2/110536622.html",
+      "evidence": "public-poi-archive",
+      "positionMethod": "map-poi",
+      "checked": "2026-12-03",
+      "anchor": [
+        -33.984519175308634,
+        304.42428274421417
+      ],
+      "model": {
+        "x": -26.675808759904417,
+        "z": 304.82880898552673,
+        "w": 8.35,
+        "d": 7.8,
+        "angle": -2.944757004095736
+      },
+      "offsetMetres": 7.319896817315703
+    },
+    {
+      "id": "poi86-110995960",
+      "name": "杏花村老酒坊",
+      "street": "南大街",
+      "address": "地图记录：东大街51号东南60米",
+      "coordinate": [
+        112.185761,
+        37.203805
+      ],
+      "trade": 3,
+      "kind": "wine",
+      "board": "#614332",
+      "ink": "#e3c38a",
+      "source": "https://www.poi86.com/poi/amap2/110995960.html",
+      "evidence": "public-poi-archive",
+      "note": "原记录地址与坐标街名不同，按坐标所在南大街近似落位；当前经营状态未确认。",
+      "positionMethod": "map-poi",
+      "checked": "2026-12-03",
+      "anchor": [
+        -198.89372542652868,
+        89.52852354038782
+      ],
+      "model": {
+        "x": -199.41711456980403,
+        "z": 87.57443360228595,
+        "w": 8.35,
+        "d": 9.3,
+        "angle": 4.933647955000891
+      },
+      "offsetMetres": 2.0229690263297386
+    }
+  ],
+  "limitations": [
+    "新增小院按已查看卫星图的建筑肌理生成，不是逐栋测绘；既有道路、水面、绿地和地标边界继续排除。",
+    "公开高德页核对洪武记、天元奎、一得客栈、春旺客栈；永隆号核对地址和门面照片，位置按45号至73号街段插值。",
+    "武庙酒楼、协同庆商馆、翔升客栈沿用项目已有高德快照。汾酒和杏花村老酒坊引用历史POI记录，不代表当前营业状态。",
+    "门面尺寸、室内桌椅、商品摆放与新增院落细节均为近似；未将来源照片打包到游戏。",
+    "高德带密钥API请求被自动审批阻止，本轮研究改用公开网页、地图和已有快照。"
+  ],
+  "validation": [
+    "32项现有单元测试通过",
+    "古城街景几何、道路避让、昼夜、LOD和卸载测试通过",
+    "新增店面与院落的入口射线、坐标转换和搜索记录检查通过",
+    "模块语法检查、单文件构建及整城启动交互测试通过，包含10家店面和3处院落片区的搜索跳转",
+    "浏览器检查局部院落与店面预览、整城永隆号搜索跳转及画面，无控制台错误"
+  ]
+}

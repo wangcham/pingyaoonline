@@ -1,0 +1,1192 @@
+{
+  "checked": "2026-12-06",
+  "provider": "Amap Web Service v5/place/text + around",
+  "crs": "GCJ-02",
+  "note": "检索结果按校名、地址和出入口区分。附近点位是候选，不能视为建筑轮廓、真实立面或连续铺面。",
+  "schools": {
+    "ninggu": {
+      "query": "宁固中学",
+      "matches": [
+        {
+          "id": "B01620MYNB",
+          "name": "宁固初级中学",
+          "address": "222省道附近",
+          "location": "112.060936,37.225901",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "navi_poiid": "J49F034033_86",
+            "entr_location": "112.059979,37.225184",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/093a5c32bd220b5c9553be40e316847c"
+            }
+          ]
+        },
+        {
+          "id": "B01620MV0Y",
+          "name": "平遥宁固综合高中",
+          "address": "宁固镇",
+          "location": "112.061375,37.223604",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "navi_poiid": "J49F034033_94",
+            "entr_location": "112.061845,37.224787",
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "B0G25YREGE",
+          "name": "平遥县第四中学校",
+          "address": "宁固镇(学校门口)",
+          "location": "112.061868,37.223661",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "entr_location": "112.061841,37.224763",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0G25YREGE/headerImg/9a6558495a629093dd655d9c2fd75709_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0G25YREGE/headerImg/9db13ff2bf7b3dfc2dd315df98209837_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0G25YREGE/comment/content_media_external_file_1000004823_ss__1765591929038_15813014.jpg"
+            }
+          ]
+        }
+      ],
+      "id": "B01620MYNB",
+      "anchor": "112.059979,37.225184",
+      "radius": 450,
+      "nearby": [
+        {
+          "id": "B0MRFZSIRQ",
+          "name": "吉居客",
+          "address": "222省道与028乡道交叉口东40米",
+          "location": "112.060035,37.225243",
+          "distance": "8",
+          "type": "住宿服务;住宿服务相关;住宿服务相关",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0MAHRMCS1",
+          "name": "老太原打卤面",
+          "address": "222省道与028乡道交叉口东20米",
+          "location": "112.059875,37.225225",
+          "distance": "10",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0L1M6FKTQ",
+          "name": "艾尚美学",
+          "address": "222省道与028乡道交叉口东40米宁固初级中学门口",
+          "location": "112.060081,37.225244",
+          "distance": "11",
+          "type": "生活服务;美容美发店;美容美发店",
+          "navi": {
+            "entr_location": "112.060055,37.225085",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/67dd355c45c66f07f7108454717b8707"
+            }
+          ]
+        },
+        {
+          "id": "B0KG35L9YE",
+          "name": "秘制麻辣拌",
+          "address": "028乡道与222省道交叉口东北20米",
+          "location": "112.059736,37.225266",
+          "distance": "23",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "entr_location": "112.05961074569825,37.22527073338175",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/af8ff922dc385ea990402044f6555d98"
+            }
+          ]
+        },
+        {
+          "id": "B0K0FHB8ID",
+          "name": "OPPO授权专营店(晋中平遥县宁固镇店)",
+          "address": "宁固镇东大街乡镇府对面",
+          "location": "112.059721,37.225249",
+          "distance": "23",
+          "type": "购物服务;家电电子卖场;手机销售",
+          "navi": {
+            "entr_location": "112.05960970102045,37.225253206009604",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/c6cda99874e307b272b230b8641ced38"
+            }
+          ]
+        },
+        {
+          "id": "B0MUJ1TOAC",
+          "name": "阳阳手机维修",
+          "address": "028乡道与222省道交叉口东北20米",
+          "location": "112.059725,37.225325",
+          "distance": "27",
+          "type": "生活服务;维修站点;维修站点",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0H6FZ2U2A",
+          "name": "人社社保服务窗口(宁固镇综合文化服务中心)",
+          "address": "宁固镇东大街94号宁固镇人民政府院内",
+          "location": "112.059759,37.224903",
+          "distance": "36",
+          "type": "生活服务;生活服务场所;生活服务场所",
+          "navi": {
+            "entr_location": "112.059941,37.224883",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/936fbac7c5da4cb68d322798b609ff45"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c6ac5091914e42faa134d326021a2008"
+            }
+          ]
+        },
+        {
+          "id": "B0L2VH8SW8",
+          "name": "改梅超市",
+          "address": "宁固镇宁固村乡政府对面",
+          "location": "112.059533,37.225197",
+          "distance": "39",
+          "type": "购物服务;便民商店/便利店;便民商店/便利店",
+          "navi": {
+            "entr_location": "112.05952655039074,37.22512850445428",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/6841758f078df690cc1df98fd5e38053"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/689cfc1a4bc76e4b506309408000939a"
+            }
+          ]
+        },
+        {
+          "id": "B0IDVH6RSC",
+          "name": "宁固镇退役军人服务站",
+          "address": "宁固镇宁固村正东大街94号",
+          "location": "112.059681,37.224918",
+          "distance": "39",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "entr_location": "112.05970856964261,37.225114520759554",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a470cf8f98ff487c8c6d6f349d3a7f9c"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c47c2a465c150276d5a7c0d214b625dd?operate=original"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/2621508046bb42d8819519c4221d81eb"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG4KOY3",
+          "name": "文渊书店(028乡道)",
+          "address": "222省道与028乡道交叉口东80米",
+          "location": "112.060449,37.225246",
+          "distance": "42",
+          "type": "购物服务;专卖店;书店",
+          "navi": {
+            "navi_poiid": "J49F034033_5613",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/2f5bbf6ebb6b77a7c614cda774e0767f"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/3861f310b22c7721cbe07fbad44f1635"
+            }
+          ]
+        },
+        {
+          "id": "B0LGTRTV6R",
+          "name": "茶里茶气",
+          "address": "222省道与028乡道交叉口东80米",
+          "location": "112.060525,37.225275",
+          "distance": "49",
+          "type": "餐饮服务;冷饮店;冷饮店",
+          "navi": {
+            "entr_location": "112.060495,37.225042",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/1914724ff9a51ba5bcd597e416ded50a"
+            }
+          ]
+        },
+        {
+          "id": "B0KG7A0SFC",
+          "name": "百味轩小锅炖",
+          "address": "222省道与028乡道交叉口西北20米",
+          "location": "112.059409,37.225220",
+          "distance": "50",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "entr_location": "112.0594010899652,37.22513599462894",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e0010e68b68b0d74c8f912468b3772ce"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/aab5b352ff259d11a33c5719a17f5233"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/276f5810c6e94ac0aef791f38781c97a"
+            }
+          ]
+        },
+        {
+          "id": "B0FFL2PZ2X",
+          "name": "平遥县宁固镇委",
+          "address": "222省道与028乡道交叉口西南20米",
+          "location": "112.059493,37.224929",
+          "distance": "51",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "entr_location": "112.059338407475,37.22492697204206",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e3fbc8c4623ba9a2cb63dd35da1f5286"
+            }
+          ]
+        },
+        {
+          "id": "B0FFK86Y9L",
+          "name": "萌宝孕婴生活馆",
+          "address": "222省道与028乡道交叉口东80米",
+          "location": "112.060564,37.225236",
+          "distance": "52",
+          "type": "购物服务;专卖店;儿童用品店",
+          "navi": {
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/6765b644314f7fdf67e2779621049579"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/487394059bd86a23554dc2c97ad91d22"
+            }
+          ]
+        },
+        {
+          "id": "B0LKFMSO0N",
+          "name": "宁固炸鸡店",
+          "address": "222省道与028乡道交叉口西北20米",
+          "location": "112.059375,37.225325",
+          "distance": "55",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0FFG4KOYS",
+          "name": "康佳眼镜店",
+          "address": "222省道与028乡道交叉口东100米",
+          "location": "112.060627,37.225218",
+          "distance": "57",
+          "type": "购物服务;专卖店;眼镜店",
+          "navi": {
+            "navi_poiid": "J49F034033_5651",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/1ea5e803e620265048e80c83594240e0"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/937bbeddee6e28c3a63348eefafc3946"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG4KOOU",
+          "name": "宁固镇综治中心",
+          "address": "222省道与028乡道交叉口南40米",
+          "location": "112.059481,37.224834",
+          "distance": "58",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "entr_location": "112.059340,37.224848",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/57ae5eaaf477df826786ff3fc5c2c384"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/fa10c39a74263230bb583f3ab0276215"
+            }
+          ]
+        },
+        {
+          "id": "B0MGUCDBBJ",
+          "name": "酷点台球厅",
+          "address": "222省道与028乡道交叉口东南80米",
+          "location": "112.060399,37.224773",
+          "distance": "58",
+          "type": "体育休闲服务;运动场馆;台球厅",
+          "navi": {
+            "entr_location": "112.060364,37.224775",
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "B0LBSDS9MT",
+          "name": "亮亮碗托",
+          "address": "222省道与028乡道交叉口东80米",
+          "location": "112.060489,37.224841",
+          "distance": "59",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "entr_location": "112.0603690228356,37.22484743926119",
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "B0L2UHEUPE",
+          "name": "辣飘香",
+          "address": "222省道与028乡道交叉口东100米",
+          "location": "112.060725,37.225225",
+          "distance": "66",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "entr_location": "112.060700,37.225026",
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/f74eb4529a105817dc330090eb55924e"
+            }
+          ]
+        },
+        {
+          "id": "B0FFLEE45Y",
+          "name": "中国共产党宁固镇纪律检查委员会",
+          "address": "222省道与028乡道交叉口西南40米",
+          "location": "112.059372,37.224833",
+          "distance": "66",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/400469fb18d45353800ffa8944658577"
+            }
+          ]
+        },
+        {
+          "id": "B0FFL5UPZZ",
+          "name": "平遥县宁固镇人大主席团",
+          "address": "222省道与028乡道交叉口西南40米",
+          "location": "112.059273,37.224948",
+          "distance": "67",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "entr_location": "112.05930055253205,37.225142996504395",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/8457547f7e92ce07cb59e15cb315dab3"
+            }
+          ]
+        },
+        {
+          "id": "B0MRT5XLIX",
+          "name": "烤肉拌饭",
+          "address": "222省道与028乡道交叉口东100米",
+          "location": "112.060641,37.224850",
+          "distance": "69",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "entr_location": "112.06066371925168,37.225028609534476",
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "B0FFG4KONN",
+          "name": "平遥县宁固镇矛盾纠纷调解中心",
+          "address": "222省道与028乡道交叉口西南40米",
+          "location": "112.059265,37.224857",
+          "distance": "73",
+          "type": "政府机构及社会团体;政府机关;乡镇级政府及事业单位",
+          "navi": {
+            "entr_location": "112.059336,37.224857",
+            "gridcode": "5512606422"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/8d6e441f6c36368780d4c32b0b5c48c5"
+            }
+          ]
+        },
+        {
+          "id": "B0J0LDS324",
+          "name": "络易通讯",
+          "address": "宁固镇222省道与028乡道交叉口西北",
+          "location": "112.059175,37.225375",
+          "distance": "74",
+          "type": "购物服务;家电电子卖场;手机销售|生活服务;维修站点;维修站点",
+          "navi": {
+            "gridcode": "5512607402"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0J0LDS324/headerImg/8307d50cec9bce92d465e69f4cf99af8_2048_2048_80.jpg"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/0bab24f1bdc28ff816174303e6666f77"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/043a1ec312a72207eb23e0ad13fdbb2a"
+            }
+          ]
+        }
+      ],
+      "streets": [
+        {
+          "id": "BV11577327",
+          "name": "宁固镇政府(公交站)",
+          "address": "平遥17路",
+          "location": "112.059816,37.225105",
+          "distance": "16",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0FFGQD98C",
+          "name": "028乡道与222省道交叉口",
+          "address": "平遥县",
+          "location": "112.059601,37.225125",
+          "distance": "34",
+          "type": "地名地址信息;交通地名;路口名",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "B0FFIP1KVF",
+          "name": "停车场(宁固镇人民政府东)",
+          "address": "222省道与028乡道交叉口东140米",
+          "location": "112.061116,37.224899",
+          "distance": "105",
+          "type": "交通设施服务;停车场;公共停车场",
+          "navi": {
+            "navi_poiid": "J49F034033_6429",
+            "entr_location": "112.061127,37.224993",
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "BV09139517",
+          "name": "宁固(公交站)",
+          "address": "平遥17路;平遥6055路",
+          "location": "112.058427,37.225216",
+          "distance": "137",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512607402"
+          }
+        },
+        {
+          "id": "BV11470202",
+          "name": "招呼站(公交站)",
+          "address": "平遥17路",
+          "location": "112.061700,37.224950",
+          "distance": "154",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "B0MR3D1VZQ",
+          "name": "平遥县综合职业技术学校北侧停车场",
+          "address": "222省道与028乡道交叉口东220米",
+          "location": "112.061975,37.224825",
+          "distance": "181",
+          "type": "交通设施服务;停车场;公共停车场",
+          "navi": {
+            "gridcode": "5512606422"
+          }
+        },
+        {
+          "id": "BZCFOX002A",
+          "name": "028乡道",
+          "address": "平遥县",
+          "location": "112.059762,37.228555",
+          "distance": "375",
+          "type": "地名地址信息;交通地名;道路名",
+          "navi": {
+            "gridcode": "5512607412"
+          }
+        }
+      ]
+    },
+    "yuebi": {
+      "query": "岳壁中学",
+      "matches": [
+        {
+          "id": "B016200PFX",
+          "name": "岳壁一中",
+          "address": "平孟路2号",
+          "location": "112.216301,37.160777",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "navi_poiid": "J49F035034_3",
+            "entr_location": "112.216965,37.160935",
+            "gridcode": "5512519700"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d97c4a09aadb57108048eda0af238c73"
+            }
+          ]
+        },
+        {
+          "id": "B0FFFEW33P",
+          "name": "平遥县岳壁乡第二初级中学校",
+          "address": "古陶镇东外环路(峰岩秋雨新城2期东北侧约100米)",
+          "location": "112.206128,37.195224",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "entr_location": "112.206494,37.194582",
+            "gridcode": "5512613611"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d23e52c8be16ae2dba95355c4ebb9a7a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/16999a24e33a23aa89d51971cbb284c2"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/7b2a820f894c4755c01140d08fa64afb"
+            }
+          ]
+        }
+      ],
+      "id": "B016200PFX",
+      "anchor": "112.216965,37.160935",
+      "radius": 450,
+      "nearby": [
+        {
+          "id": "B0FFMDU79L",
+          "name": "根日肉店(岳壁店)",
+          "address": "岳壁乡岳北一中对面",
+          "location": "112.217017,37.160940",
+          "distance": "4",
+          "type": "购物服务;综合市场;农副产品市场|购物服务;专卖店;专营店",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a8c1e96c4aa0af666a7357b07add575c"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/56ab37205ae92333b8649aa9c0c77e2c"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a7d0caaaca8583e57b92fee2c65fe570"
+            }
+          ]
+        },
+        {
+          "id": "B0MRUPJU2Z",
+          "name": "海龙之家",
+          "address": "岳壁一中东侧60米",
+          "location": "112.217013,37.160976",
+          "distance": "6",
+          "type": "住宿服务;旅馆招待所;旅馆招待所",
+          "navi": {
+            "gridcode": "5512519701"
+          }
+        },
+        {
+          "id": "B0MR7DVUHI",
+          "name": "批发雪糕",
+          "address": "岳壁一中东侧60米",
+          "location": "112.217014,37.160976",
+          "distance": "6",
+          "type": "餐饮服务;冷饮店;冷饮店",
+          "navi": {
+            "gridcode": "5512519701"
+          }
+        },
+        {
+          "id": "B0H0UCLFFL",
+          "name": "惠源便利店",
+          "address": "岳壁派出所北侧110米",
+          "location": "112.216870,37.160935",
+          "distance": "8",
+          "type": "购物服务;便民商店/便利店;便民商店/便利店",
+          "navi": {
+            "entr_location": "112.21687936753774,37.16084575783585",
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/f6ee616d24992460d76f82b6ac842b6b"
+            }
+          ]
+        },
+        {
+          "id": "B0MU7B4G9T",
+          "name": "喜味斋平遥牛肉(岳壁店)",
+          "address": "岳壁一中东侧70米",
+          "location": "112.217075,37.160925",
+          "distance": "9",
+          "type": "餐饮服务;中餐厅;清真菜馆",
+          "navi": {
+            "gridcode": "5512519701"
+          }
+        },
+        {
+          "id": "B0FFMD6MM0",
+          "name": "百科书店",
+          "address": "岳壁乡岳北村",
+          "location": "112.217033,37.160783",
+          "distance": "17",
+          "type": "购物服务;专卖店;书店",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/98689544e650c1b08fd223bbf686171b"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/b230c3707652b130bc8ef9322ac3ba8b"
+            }
+          ]
+        },
+        {
+          "id": "B0FFL31HV6",
+          "name": "磊子过桥米线",
+          "address": "岳壁乡一中对面",
+          "location": "112.216873,37.160790",
+          "distance": "18",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/6ccd1fc470663b3e3d64e042dff7d9c9"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/a521eda0660aadce238e4d880c6c066b"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/7b074cb289a7bb99c2335ea95fb81872"
+            }
+          ]
+        },
+        {
+          "id": "B0FFKWLH2M",
+          "name": "晨光文具(数晟店)",
+          "address": "平孟路2号岳壁乡一中附近",
+          "location": "112.216715,37.160970",
+          "distance": "22",
+          "type": "购物服务;文化用品店;文化用品店",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/895ce87315905fad6022bc94b2d38de1"
+            }
+          ]
+        },
+        {
+          "id": "B0K1TZU1CS",
+          "name": "岳壁民俗客栈",
+          "address": "岳壁乡政府往西50米北新堡2号楼",
+          "location": "112.216875,37.160725",
+          "distance": "24",
+          "type": "住宿服务;住宿服务相关;住宿服务相关",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "标准间",
+              "url": "https://store.is.autonavi.com/showpic/612abc4208d361d41ed160bd20ee9fa7"
+            },
+            {
+              "title": "标准间",
+              "url": "https://store.is.autonavi.com/showpic/e240a7e47ffc3da09bb6cfa5e0329b44"
+            },
+            {
+              "title": "客房",
+              "url": "https://store.is.autonavi.com/showpic/4b2787ad6c94ac722c6d43a4e5fcfe4e"
+            }
+          ]
+        },
+        {
+          "id": "B0JD7M754X",
+          "name": "岳壁一中警务室",
+          "address": "岳壁乡卫生院西侧200米",
+          "location": "112.216868,37.160719",
+          "distance": "25",
+          "type": "政府机构及社会团体;公检法机构;公安警察",
+          "navi": {
+            "entr_location": "112.21685486606393,37.160844124404264",
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/beaaf71e24983c25c762d2fe559b4d21"
+            }
+          ]
+        },
+        {
+          "id": "B0M24LHZJ7",
+          "name": "晓成饭店",
+          "address": "岳壁乡375县道岳壁一中往北30米",
+          "location": "112.216878,37.161191",
+          "distance": "29",
+          "type": "餐饮服务;中餐厅;中餐厅",
+          "navi": {
+            "gridcode": "5512519711"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/54f3c7a65ab0cc677d5ea7df9eaf1a19"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG4KPMA",
+          "name": "海尔专卖店(岳壁店)",
+          "address": "X375岳壁乡第一中学",
+          "location": "112.216787,37.161178",
+          "distance": "31",
+          "type": "购物服务;家电电子卖场;家电电子卖场",
+          "navi": {
+            "gridcode": "5512519711"
+          }
+        },
+        {
+          "id": "B0FFG4KPKN",
+          "name": "龙飞眼镜店",
+          "address": "岳壁乡办一中门面",
+          "location": "112.216732,37.160713",
+          "distance": "32",
+          "type": "购物服务;专卖店;眼镜店",
+          "navi": {
+            "navi_poiid": "J49F035034_406",
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/6a4395115b728e8abaebd11590842038"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/c7b77bf681ce044ddd34c1dd8677364e"
+            }
+          ]
+        },
+        {
+          "id": "B0KU31FPM7",
+          "name": "海龙快递",
+          "address": "岳壁派出所北侧80米",
+          "location": "112.216858,37.160657",
+          "distance": "32",
+          "type": "生活服务;物流速递;物流速递",
+          "navi": {
+            "entr_location": "112.216838472857,37.160843031523804",
+            "gridcode": "5512519701"
+          }
+        },
+        {
+          "id": "B0FFG4KPMW",
+          "name": "俐荣装潢材料总汇",
+          "address": "375县道岳壁乡岳北村乡办一中门面房",
+          "location": "112.216700,37.161146",
+          "distance": "33",
+          "type": "购物服务;家居建材市场;建材五金市场",
+          "navi": {
+            "gridcode": "5512519711"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/3bc92d33c72f4bb4a0e197d326b85a8a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/327d85a0d6523cd13ed2fd1cdf9d9679"
+            }
+          ]
+        },
+        {
+          "id": "B0JUMSDRZL",
+          "name": "宏丽窗帘店",
+          "address": "岳壁乡岳北村宏丽窗帘",
+          "location": "112.216875,37.161229",
+          "distance": "33",
+          "type": "购物服务;家居建材市场;布艺市场",
+          "navi": {
+            "entr_location": "112.216934,37.161307",
+            "gridcode": "5512519711"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/9969cb401ce1bc495bc5e7566abeb69c"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/db661e00ac515b3c5740c08fb3313f1b"
+            },
+            {
+              "title": "",
+              "url": "https://aos-comment.amap.com/B0JUMSDRZL/comment/content_media_external_file_100001042_1752582542100_84220563.jpg"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG4KPT4",
+          "name": "流行前沿",
+          "address": "岳壁乡平孟路2号乡办一面房2号乡办一面房",
+          "location": "112.216738,37.160686",
+          "distance": "34",
+          "type": "购物服务;服装鞋帽皮具店;服装鞋帽皮具店",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/adc7f45356defa62eb29b27b1744f2bb"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/56cdff6dad691911d64b6e0658754b79"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/9dc05ec61b9f8d514209887a6ed3faf5"
+            }
+          ]
+        },
+        {
+          "id": "B0FFKWLGUC",
+          "name": "平价超市",
+          "address": "平孟路2号岳壁乡一中附近",
+          "location": "112.216877,37.160603",
+          "distance": "37",
+          "type": "购物服务;便民商店/便利店;便民商店/便利店",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/0119718c937d70f9690ac6492d8b1b1c"
+            }
+          ]
+        },
+        {
+          "id": "B0FFG4KPRN",
+          "name": "依依布舍窗帘",
+          "address": "岳壁乡乡办一中门面一号",
+          "location": "112.216857,37.160477",
+          "distance": "51",
+          "type": "购物服务;家居建材市场;布艺市场",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/1c19b1f15d536e4934ee35c73a4b665a"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/e95606a37625b5f07dc9387f15af4750"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/fdcb0262d10bc51137abcd782bc75183"
+            }
+          ]
+        },
+        {
+          "id": "B0K07ZE0FU",
+          "name": "平遥鸿运来民宿",
+          "address": "岳壁乡岳北村平孟线岳壁乡第一中学东南侧门面房",
+          "location": "112.216846,37.160430",
+          "distance": "57",
+          "type": "住宿服务;住宿服务相关;住宿服务相关",
+          "navi": {
+            "entr_location": "112.217007,37.160439",
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "Logo",
+              "url": "https://store.is.autonavi.com/showpic/c8d59858b76e4f9280762e7dc6aaefcf"
+            },
+            {
+              "title": "其他",
+              "url": "https://store.is.autonavi.com/showpic/acab028b0e7378deaa0287763688e386"
+            },
+            {
+              "title": "公共区域",
+              "url": "https://store.is.autonavi.com/showpic/1fc359850235a5b31042da598111122f"
+            }
+          ]
+        },
+        {
+          "id": "B0L14M0X7Z",
+          "name": "童梦阁摄影工作室",
+          "address": "岳北村民委员会东南侧90米",
+          "location": "112.216725,37.161425",
+          "distance": "58",
+          "type": "生活服务;摄影冲印店;摄影冲印",
+          "navi": {
+            "entr_location": "112.216923,37.161436",
+            "gridcode": "5512519711"
+          }
+        },
+        {
+          "id": "B0MUSOEZZP",
+          "name": "变妞炸货",
+          "address": "岳北村民委员会东南侧80米",
+          "location": "112.216825,37.161475",
+          "distance": "61",
+          "type": "餐饮服务;快餐厅;快餐厅",
+          "navi": {
+            "gridcode": "5512519710"
+          }
+        },
+        {
+          "id": "B016200PFX",
+          "name": "岳壁一中",
+          "address": "平孟路2号",
+          "location": "112.216301,37.160777",
+          "distance": "61",
+          "type": "科教文化服务;学校;中学",
+          "navi": {
+            "navi_poiid": "J49F035034_3",
+            "entr_location": "112.216965,37.160935",
+            "gridcode": "5512519700"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/d97c4a09aadb57108048eda0af238c73"
+            }
+          ]
+        },
+        {
+          "id": "B0FFLG2IQ5",
+          "name": "心连心蛋糕",
+          "address": "岳北村民委员会东南侧70米",
+          "location": "112.216787,37.161621",
+          "distance": "77",
+          "type": "餐饮服务;餐饮相关场所;餐饮相关",
+          "navi": {
+            "gridcode": "5512519711"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/42d47a28ad2f8db690526efc716f3bee"
+            }
+          ]
+        },
+        {
+          "id": "B0FFFRGAI7",
+          "name": "建强婚庆",
+          "address": "岳北村民委员会南侧80米",
+          "location": "112.216660,37.161616",
+          "distance": "80",
+          "type": "生活服务;生活服务场所;生活服务场所",
+          "navi": {
+            "navi_poiid": "J49F035034_420",
+            "gridcode": "5512519710"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/6270f050823e114cafc0487c03fdf3a8"
+            },
+            {
+              "title": "",
+              "url": "http://store.is.autonavi.com/showpic/51dec8608cebe9682e0fa37412fea484"
+            }
+          ]
+        }
+      ],
+      "streets": [
+        {
+          "id": "B0M0XL5FTT",
+          "name": "涛日碗秃",
+          "address": "平遥县",
+          "location": "112.216907,37.160713",
+          "distance": "25",
+          "type": "地名地址信息;自然地名;山",
+          "navi": {
+            "gridcode": "5512519701"
+          },
+          "photos": [
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/354082fa1f5a8e513bcf75444b34bb40"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/d786c54faea5a058b1a33dc5224327b2"
+            },
+            {
+              "title": "",
+              "url": "https://store.is.autonavi.com/showpic/6aea03fbeb84722f0000009516964898"
+            }
+          ]
+        },
+        {
+          "id": "BV11245579",
+          "name": "岳壁乡(公交站)",
+          "address": "平遥202路",
+          "location": "112.216866,37.162128",
+          "distance": "133",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512519711"
+          }
+        },
+        {
+          "id": "B0MD3XHOLE",
+          "name": "平遥县岳壁乡卫生院停车场",
+          "address": "岳壁派出所东侧180米",
+          "location": "112.218975,37.159725",
+          "distance": "223",
+          "type": "交通设施服务;停车场;公共停车场",
+          "navi": {
+            "gridcode": "5512519701"
+          }
+        },
+        {
+          "id": "BV11245578",
+          "name": "岳中村(公交站)",
+          "address": "平遥202路;平遥26路-1支线;平遥26路-2支线;平遥26路-3支线",
+          "location": "112.218223,37.157761",
+          "distance": "370",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512518721"
+          }
+        },
+        {
+          "id": "BV09481616",
+          "name": "岳中(公交站)",
+          "address": "平遥6019路",
+          "location": "112.218227,37.157753",
+          "distance": "371",
+          "type": "交通设施服务;公交车站;公交车站相关",
+          "navi": {
+            "gridcode": "5512518721"
+          }
+        }
+      ]
+    }
+  }
+}

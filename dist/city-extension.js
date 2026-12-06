@@ -8,5 +8,5 @@ export const cityExtensionRoads=cityExtensionData.roads.filter((r,i)=>{
  return !extensionRoadKeys.has(JSON.stringify(r[3]))&&(!m.bridge||m.bridge==='no')&&(!m.tunnel||m.tunnel==='no')&&(!m.layer||Number(m.layer)===0);
 });
 export const citySurfaceRoads=[...mapData.roads,...cityExtensionRoads];
-// The two World Heritage temples are separate destinations outside the city.
-export const cityExperienceBounds=[-5600,-9600,8500,6500];
+// Allow walking through Ninggu in the west as well as the outlying temples.
+export const cityExperienceBounds=[-11800,-9600,8500,6500];

@@ -151,3 +151,40 @@ body.scene-fullscreen #vehicle-hud{bottom:28px}
  #vehicle-view{float:none;display:block}#vehicle-speed{font-size:1.8rem}
  #street-location{top:122px}
 }
+
+/* Keep the directory and its search field together at the top of the sheet. */
+#street-dialog{overscroll-behavior:contain}
+#street-dialog-title{font-size:1.45rem;line-height:2.5rem;margin:0 0 .7rem}
+#street-dialog form[method="dialog"] button{min-width:42px;min-height:42px;padding:0;font-size:1.35rem}
+#street-dialog .search-row input{font-size:1rem}
+#street-dialog .search-row input::placeholder{color:#c3beae}
+#street-dialog .search-row button{background:#e2bf87;border-color:#f5d7a5;color:#28271d;font-weight:600}
+#street-dialog .search-row button:hover{background:#f4d8a6}
+.heritage-quick{
+  display:grid;grid-template-columns:minmax(0,3.35fr) minmax(0,2fr);gap:7px;
+  margin:0 0 1rem;padding:13px;border:1px solid #b39364;border-radius:8px;
+  background:linear-gradient(116deg,#493830,#37372c);
+}
+.heritage-quick h3{
+  grid-column:1/-1;display:flex;align-items:center;gap:8px;
+  font-size:1.08rem;letter-spacing:.08em;margin:0 0 3px;color:#ffdda7;
+}
+.heritage-quick h3::after{content:"";flex:1;height:1px;background:#dec18b4d}
+.heritage-quick div{display:grid;gap:7px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+.heritage-quick .heritage-streets{grid-template-columns:1.2fr 1fr 1fr}
+.heritage-quick .heritage-towers{grid-column:1/-1}
+.heritage-quick button{min-width:0;min-height:42px;padding:.48rem .12rem;background:#292b24;border-color:#d5b37d80}
+.heritage-quick .heritage-streets button{background:#783e2d;border-color:#d99269;color:#fff1d8}
+.heritage-quick button:is(:hover,:focus-visible){background:#e8c088;border-color:#ffdc9e;color:#2e231b}
+@media(max-width:510px){
+  #street-dialog{padding:14px;width:calc(100% - 20px);max-height:93svh}
+  #street-dialog-title{font-size:1.32rem}
+  .heritage-quick{grid-template-columns:minmax(0,1fr);padding:10px;gap:6px}
+  .heritage-quick div{gap:6px}
+  .heritage-quick button{min-height:44px;font-size:.85rem}
+  #street-dialog .detail-block-card{padding:12px}
+}
+@media(max-width:355px){
+  .heritage-quick .heritage-towers{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+  #street-dialog .search-row input{padding-inline:.45rem}
+}

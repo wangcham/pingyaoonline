@@ -36,6 +36,8 @@ modules[modules.index('school-sites.js'):modules.index('school-sites.js')]=['loc
 modules.insert(modules.index('pingyao-school.js'), 'pingyao-school-details.js')
 modules.insert(modules.index('school-sites-data.js'), 'gutao-shops-data.js')
 modules.insert(modules.index('school-sites-data.js'), 'gutao-second-data.js')
+modules.insert(modules.index('school-sites-data.js'), 'hecheng-school-data.js')
+modules.insert(modules.index('school-sites-data.js'), 'town-school-data.js')
 modules.insert(modules.index('school-sites.js'), 'campus-refinement.js')
 modules.insert(modules.index('school-sites-data.js'), 'moat-data.js')
 modules.insert(modules.index('school-sites-data.js'), 'gate-approaches.js')
@@ -55,6 +57,7 @@ modules.insert(modules.index('civic-sites.js'), 'outlets-context.js')
 modules.insert(modules.index('city.js'), 'fullscreen.js')
 modules.insert(modules.index('old-town-layout.js'), 'old-town-streets-data.js')
 modules.insert(modules.index('model.js'), 'old-town-streets.js')
+modules.insert(modules.index('old-town-streets.js'), 'old-town-life.js')
 modules.insert(modules.index('west-corridor.js'), 'jinglin-shop.js')
 modules.insert(modules.index('west-block-data.js'), 'jinglin-context-data.js')
 modules.insert(modules.index('street-detail.js'), 'jinglin-context.js')
@@ -66,6 +69,7 @@ street_data_dependencies = ['landmarks/extended-survey.js','landmarks/survey.js'
 for name in street_data_dependencies:
     modules.remove(name)
 modules[modules.index('street-detail.js'):modules.index('street-detail.js')] = street_data_dependencies
+modules.insert(modules.index('old-town-streets-data.js'), 'old-town-businesses.js')
 modules.insert(modules.index('survey-surfaces.js'),'moat-terrain.js')
 modules.insert(modules.index('urban-batch.js'),'building-lighting.js')
 modules[modules.index('south-city-survey.js'):modules.index('south-city-survey.js')] = ['south-landmark-data.js', 'south-landmarks.js']
@@ -83,6 +87,12 @@ school_street_modules = [
 modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
 modules.insert(modules.index('city.js'), 'street-character.js')
 modules[modules.index('city.js'):modules.index('city.js')] = ['car-models.js', 'driving.js']
+modules.insert(modules.index('school-sites-data.js'), 'xiguan-corridor-data.js')
+modules[modules.index('model.js'):modules.index('model.js')]=['xiguan-corridor-layout.js','xiguan-corridor.js']
+modules.insert(modules.index('campus-refinement.js'),'town-school-facades.js')
+modules[modules.index('school-sites.js'):modules.index('school-sites.js')] = [
+    'gutao-second-details.js', 'town-school-villages.js', 'town-school-streets.js',
+]
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable
 # HTML embeds the same modules as data URLs, so file:// needs no CDN or fetch.

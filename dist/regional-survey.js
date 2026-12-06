@@ -1,3 +1,4 @@
+import {isXiguanCore} from './xiguan-corridor-data.js';
 import {isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
 import {isWestNeighbourhood,westNeighbourIntersects} from './west-neighbourhood-data.js';
 import {regionalSurveyNotes} from './regional-survey-data.js';
@@ -33,7 +34,7 @@ export const guchengStationSurvey={...stationSite,estimated:true,
 export function isGuchengStationParcel(x,z,pad=0){const p=guchengStationSurvey,dx=x-p.center[0],dz=z-p.center[1],c=Math.cos(p.angle),s=Math.sin(p.angle);return stationDetailedParcel(x,z,pad)||Math.abs(dx*c-dz*s)<80+pad&&Math.abs(dx*s+dz*c)<55+pad||Math.hypot(x-p.plaza[0],z-p.plaza[1])<113+pad;}
 const regionalWallQuery=createRingQuery(mapData.wall);
 export function regionalReserved(x,z,pad=0){
- return isSchoolSite(x,z,pad)||isWestNeighbourhood(x,z,pad)||isGuchengStationParcel(x,z,pad)||regionalWallQuery.contains(x,z)||isPingyaoSchoolParcel(x,z,pad)||isWestSiteParcel(x,z,pad)||isYingxunPark(x,z,pad)||isSouthCityStudy(x,z,pad)||isWestLinkStudy(x,z,pad)||isWestInteriorStudy(x,z,pad)||isStreetDetailParcel(x,z,pad);
+ return isXiguanCore(x,z,pad)||isSchoolSite(x,z,pad)||isWestNeighbourhood(x,z,pad)||isGuchengStationParcel(x,z,pad)||regionalWallQuery.contains(x,z)||isPingyaoSchoolParcel(x,z,pad)||isWestSiteParcel(x,z,pad)||isYingxunPark(x,z,pad)||isSouthCityStudy(x,z,pad)||isWestLinkStudy(x,z,pad)||isWestInteriorStudy(x,z,pad)||isStreetDetailParcel(x,z,pad);
 }
 export const regionalSurvey={checked:'2026-11-26',imageryDate:null,crs:'WGS84',sources:regionalFrames,
  attribution:'卫星影像人工判读：高德 / DigitalGlobe & SpaceView；道路：© OpenStreetMap contributors (ODbL)',

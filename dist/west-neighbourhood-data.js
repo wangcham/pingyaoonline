@@ -1,3 +1,4 @@
+import {xiguanCoreIntersects} from './xiguan-corridor-data.js';
 import {geographicToLocal,localToGeographic} from './landmarks/coordinates.js';
 import {createRingQuery,pointInRing} from './geography.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
@@ -103,7 +104,7 @@ export const westNeighbourBlocks=neighbourhoodRaw.map(raw=>{
 // Explicit exclusion reasons remain inspectable; no silent movement away from roads.
 const neighbourhoodAccepted=[];
 for(const s of westNeighbourBlocks){s.buildings=s.buildings.filter(b=>{
- let reason=civicSiteIntersects(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1))?'existing-detailed-site':!westNeighbourRoadClearance.clear(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1.2))?'public-road':neighbourhoodAccepted.some(p=>clearancePolygonsOverlap(b.ring,p.ring))?'duplicate-roof':null;
+ let reason=xiguanCoreIntersects(b.ring)?'xiguan-detailed-replacement':civicSiteIntersects(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1))?'existing-detailed-site':!westNeighbourRoadClearance.clear(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1.2))?'public-road':neighbourhoodAccepted.some(p=>clearancePolygonsOverlap(b.ring,p.ring))?'duplicate-roof':null;
  if(reason){westNeighbourOmitted.push({...b,reason});return false;}b.query=createRingQuery(clearanceRect(b.x,b.z,b.w,b.d,b.angle,2));neighbourhoodAccepted.push(b);return true;
 });}
 export function isWestNeighbourhood(x,z,pad=0){return westNeighbourBlocks.some(b=>b.query.contains(x,z,pad)||b.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)));}

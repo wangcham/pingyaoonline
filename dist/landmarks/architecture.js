@@ -2,7 +2,8 @@ import * as T from 'three';
 import {createWindowMaterial,windowLightLevel} from '../building-lighting.js';
 import {createPavingMaterial} from '../paving.js';
 
-export const heritagePlaques=['金井古跡','古陶勝境','日昇昌記','匯通天下','平遙縣署','親民堂','二堂','大仙樓','大成殿','大成門','明倫堂','尊經閣','城隍廟','城隍殿','寢殿','財神殿','清虛觀','龍虎殿','三清殿','純陽宮','雙林寺','天王殿','釋迦殿','大雄寶殿','娘娘殿','鎮國寺','萬佛殿','三佛樓','囍','壽'];
+export const heritagePlaques=['金井古跡','古陶勝境','日昇昌記','匯通天下','平遙縣署','親民堂','二堂','大仙樓','大成殿','大成門','明倫堂','尊經閣','城隍廟','城隍殿','寢殿','財神殿','清虛觀','龍虎殿','三清殿','純陽宮','雙林寺','天王殿','釋迦殿','大雄寶殿','娘娘殿','鎮國寺','萬佛殿','三佛樓','囍','壽','櫺星門','文廟學宮','清虛仙跡','太平興國觀','敢入','紫垣樞極','明鏡高懸','天竺勝境'];
+const plaqueAtlasRows=Math.ceil(heritagePlaques.length/2);
 
 // Geometry and materials belong to one manager; release them together on dispose.
 export function createHeritageMaterials() {
@@ -30,15 +31,23 @@ export function createHeritageMaterials() {
   }
   for(let i=0;i<2400;i++){wc.fillStyle=i%3?'#675d4b15':'#e2d0ac24';wc.fillRect(i*73%512,i*127%512,2+i%7,1+i%3);}
   const wallTexture=new T.CanvasTexture(wallCanvas);wallTexture.colorSpace=T.SRGBColorSpace;wallTexture.wrapS=wallTexture.wrapT=T.RepeatWrapping;wallTexture.anisotropy=4;
-  const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=2048;
-  const ac=atlas.getContext('2d');ac.fillStyle='#213e42';ac.fillRect(0,0,1024,2048);
+  const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=plaqueAtlasRows*128;
+  const ac=atlas.getContext('2d');ac.fillStyle='#213e42';ac.fillRect(0,0,atlas.width,atlas.height);
   heritagePlaques.forEach((text,index)=>{
     const x=(index%2)*512,y=Math.floor(index/2)*128;
-    ac.fillStyle=index>=28?'#b49940':'#243d3d';ac.fillRect(x,y,512,128);
-    ac.strokeStyle='#c9b271';ac.lineWidth=3;ac.strokeRect(x+9,y+9,494,110);ac.strokeRect(x+15,y+15,482,98);
-    ac.fillStyle=index>=28?'#32594b':'#e0c383';ac.font='bold 76px "Songti SC","SimSun",serif';ac.textAlign='center';ac.textBaseline='middle';
-    if(index===8){ac.font='bold 35px "Songti SC","SimSun",serif';[...text].forEach((char,i)=>ac.fillText(char,x+256,y+28+i*36,430));}
-    else ac.fillText([...text].reverse().join(''),x+256,y+66,460);
+    const glyph=text==='囍'||text==='壽',plain=['日昇昌記','親民堂','平遙縣署'].includes(text);
+    ac.fillStyle=({'日昇昌記':'#201e19','親民堂':'#443027','平遙縣署':'#1f2523','紫垣樞極':'#1e354e','明鏡高懸':'#211f1b'})[text]??(glyph?'#b49940':'#243d3d');
+    ac.fillRect(x,y,512,128);
+    if(!plain){ac.strokeStyle='#c9b271';ac.lineWidth=3;ac.strokeRect(x+9,y+9,494,110);ac.strokeRect(x+15,y+15,482,98);}
+    ac.fillStyle=({'日昇昌記':'#bf944a','親民堂':'#c2a274'})[text]??(glyph?'#32594b':'#e0c383');ac.font='bold 76px "Songti SC","SimSun",serif';ac.textAlign='center';ac.textBaseline='middle';
+    if(text==='天竺勝境'){
+      ac.save();ac.translate(x+256,y);ac.scale(13,1);ac.font='bold 25px "Songti SC","SimSun",serif';
+      [...text].forEach((ch,i)=>ac.fillText(ch,0,24+i*26));ac.restore();
+    }else if(text==='大成殿'){
+      // The wide atlas cell is mapped onto a narrow vertical board.
+      ac.save();ac.translate(x+256,y);ac.scale(9,1);ac.font='bold 35px "Songti SC","SimSun",serif';
+      [...text].forEach((char,i)=>ac.fillText(char,0,28+i*36));ac.restore();
+    }else ac.fillText([...text].reverse().join(''),x+256,y+66,460);
   });
   const signTexture=new T.CanvasTexture(atlas);signTexture.colorSpace=T.SRGBColorSpace;signTexture.anisotropy=4;
   const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.9,...extra});
@@ -59,18 +68,20 @@ export function createHeritageMaterials() {
     wallBrick:agedWall,wallCap:material('#b7a487',{side:T.DoubleSide}),wallBase:material('#8d816b',{map:wallTexture,bumpMap:wallTexture,bumpScale:.055}),gateWood:material('#655747'),gatePaint:material('#526b65'),gateTile:material('#748574',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
     brick:material('#aeb0a9',{map:brickTexture,bumpMap:brickTexture,bumpScale:.035}),
     stone:material('#9d9e95'),paving:createPavingMaterial('yard'),wood:material('#594037'),red:material('#713c30'),
-    dark:material('#292e2c'),tile:material('#d8d9cc',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025}),
-    green:material('#547369',{roughness:.55}),gold:material('#b8994f',{roughness:.6}),
+    dark:material('#292e2c'),tile:material('#d8d9cc',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
+    green:material('#547369',{roughness:.55,side:T.DoubleSide}),gold:material('#b8994f',{roughness:.6,side:T.DoubleSide}),
+    courtBlue:material('#46658b'),
+    towerJade:material('#688c80',{roughness:.61,side:T.DoubleSide}),towerAmber:material('#ba9c64',{roughness:.59,side:T.DoubleSide}),
     plaster:material('#c2bbab'),water:material('#507b77',{roughness:.3}),
     sign:material('#ffffff',{map:signTexture,emissive:'#ffffff',emissiveMap:signTexture,emissiveIntensity:0}),paint:material('#3e6664'),ivory:material('#c8b98b'),
     grass:material('#73815a'),field:material('#969771'),sand:material('#b3ae99'),
-    leaves:material('#425c3c'),earth:material('#73674a'),bronze:material('#535e4b'),
+    leaves:material('#425c3c'),evergreen:material('#425b3e'),earth:material('#73674a'),bronze:material('#535e4b'),
     lantern:material('#ad3826',{emissive:'#f68a37',emissiveIntensity:0}),
   };
 }
 
 // Merge static parts by material and detail level: hundreds of rafters cost one draw call.
-export function createArchitecture(materials) {
+export function createArchitecture(materials,{enclosedGables=false}={}) {
   const root=new T.Group(),detail=new T.Group();root.add(detail);
   const buckets=new Map(),boxGeo=new T.BoxGeometry(1,1,1),columnGeo=new T.CylinderGeometry(.46,.5,1,10),sphereGeo=new T.SphereGeometry(1,10,7);
   const report={halls:[],plaques:[],trees:0,lanterns:0,people:0};
@@ -78,7 +89,8 @@ export function createArchitecture(materials) {
   function add(geometry,material,position=[0,0,0],scale=[1,1,1],yaw=0,fine=false,preserveUV=false) {
     transform.position.set(...position);transform.scale.set(...scale);transform.rotation.set(0,yaw,0);transform.updateMatrix();
     const geo=geometry.index?geometry.toNonIndexed():geometry.clone();geo.applyMatrix4(transform.matrix);
-    const key=material+':'+fine;
+    // Several architectural roles share the same actual finish on the wall.
+    const key=(materials[material]?.uuid??material)+':'+fine;
     if(!buckets.has(key)) buckets.set(key,{material,fine,position:[],normal:[],uv:[]});
     const b=buckets.get(key),p=geo.attributes.position,n=geo.attributes.normal;
     for(let i=0;i<p.count;i++) {
@@ -103,6 +115,8 @@ export function createArchitecture(materials) {
     const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
     const ridge=w*(hip?.31:.5),shoulderZ=hip?d*.24:0,shoulderY=hip?h*.48:h;
     const sides=hip?4:2;
+    const rp=(xx,yy,zz)=>[x+xx*Math.cos(yaw)+zz*Math.sin(yaw),y+yy,z-xx*Math.sin(yaw)+zz*Math.cos(yaw)];
+    const gables=[];
     // Curved lower planes and gently lifted corners. Upper gables remain distinct.
     for(let side=0;side<sides;side++) {
       const front=side<2,sign=side%2?1:-1;
@@ -114,6 +128,17 @@ export function createArchitecture(materials) {
         return front?[along,yy,sign*across]:[sign*across,yy,along];
       };
       for(let j=0;j<8;j++)for(let i=0;i<16;i++) quad(p(i/8-1,j/8),p((i+1)/8-1,j/8),p((i+1)/8-1,(j+1)/8),p(i/8-1,(j+1)/8));
+      if(enclosedGables&&front)for(const end of [-1,1]){
+        for(let j=0;j<4;j++)beam(rp(...p(end,j/4)),rp(...p(end,(j+1)/4)),.18,mat,false);
+        if(!hip){
+          const u=end*(1-Math.min(.9,w*.08)/(w/2));
+          for(let j=0;j<8;j++){
+            const a=p(u,j/8),b=p(u,(j+1)/8),baseA=[a[0],-.14,a[2]],baseB=[b[0],-.14,b[2]];
+            if(end*sign<0)gables.push(...baseA,...a,...b,...baseA,...b,...baseB);
+            else gables.push(...baseA,...baseB,...b,...baseA,...b,...a);
+          }
+        }
+      }
       // Raised tile rolls along the roof fall; omitted at distant LOD.
       for(let u=-.96;u<1;u+=Math.max(.065,1.4/(front?w:d)))for(let j=0;j<3;j++) {
         const rotate=v=>[x+v[0]*Math.cos(yaw)+v[2]*Math.sin(yaw),y+v[1]+.04,z-v[0]*Math.sin(yaw)+v[2]*Math.cos(yaw)];
@@ -127,11 +152,15 @@ export function createArchitecture(materials) {
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
     // Roof shells are intentionally double-sided; profiles have open undersides.
     add(geo,mat,[x,y,z],[1,1,1],yaw);geo.dispose();
-    const rp=(xx,yy,zz)=>[x+xx*Math.cos(yaw)+zz*Math.sin(yaw),y+yy,z-xx*Math.sin(yaw)+zz*Math.cos(yaw)];
+    if(gables.length){
+      const gable=new T.BufferGeometry();gable.setAttribute('position',new T.Float32BufferAttribute(gables,3));
+      gable.computeVertexNormals();add(gable,'brick',[x,y,z],[1,1,1],yaw);gable.dispose();
+    }
     beam(rp(-ridge,h+.1,0),rp(ridge,h+.1,0),.27,mat,false);
     for(const s of [-1,1]) {
-      beam(rp(s*ridge,h+.1,0),rp(s*(ridge+.35),h+.65,0),.23,mat,false);
-      for(const side of [-1,1])beam(rp(s*w/2,.24,side*d/2),rp(s*ridge,shoulderY,side*shoulderZ),.18,mat,false);
+      const tip=enclosedGables?Math.min(.65,Math.max(.21,h*.16)):.65;
+      beam(rp(s*ridge,h+.1,0),rp(s*(ridge+.35),h+tip,0),.23,mat,false);
+      if(!enclosedGables)for(const side of [-1,1])beam(rp(s*w/2,.24,side*d/2),rp(s*ridge,shoulderY,side*shoulderZ),.18,mat,false);
     }
   }
   function hall({x=0,z=0,w=18,d=10,h=5,base=.55,bays=5,hip=false,open=false,yaw=0,mat='tile',wall='brick',through=false,painted=false}={}) {
@@ -187,14 +216,14 @@ export function createArchitecture(materials) {
   function plaque(text,x,y,z,w=4,h=.9,yaw=0){
     const index=heritagePlaques.indexOf(text);if(index<0)throw new Error('Missing heritage plaque: '+text);
     const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,((index%2)+.025+uv.getX(i)*.95)/2,1-(Math.floor(index/2)+.035+(1-uv.getY(i))*.93)/16);
+    for(let i=0;i<uv.count;i++)uv.setXY(i,((index%2)+.025+uv.getX(i)*.95)/2,1-(Math.floor(index/2)+.035+(1-uv.getY(i))*.93)/plaqueAtlasRows);
     box('wood',x-Math.sin(yaw)*.08,y,z-Math.cos(yaw)*.08,w+.16,h+.14,.14,yaw);
     add(g,'sign',[x,y,z],[1,1,1],yaw,false,true);g.dispose();report.plaques.push(text);
   }
   function roofGlyph(text,y,w,d,rise,side){
     const index=heritagePlaques.indexOf(text),pos=[],uv=[];
     const point=(u,v)=>[(u-.5)*w,y+v*rise+.025,side*d*(1-v)];
-    const uvPoint=(u,v)=>[(index%2+.36+u*.28)/2,1-(Math.floor(index/2)+.17+(1-v)*.66)/16];
+    const uvPoint=(u,v)=>[(index%2+.36+u*.28)/2,1-(Math.floor(index/2)+.17+(1-v)*.66)/plaqueAtlasRows];
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){pos.push(...point(side>0?u:1-u,v));uv.push(...uvPoint(u,v));}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
     add(g,'sign',[0,0,0],[1,1,1],0,true,true);g.dispose();
@@ -244,6 +273,7 @@ export function createArchitecture(materials) {
   }
   function finish() {
     for(const {material,fine,position,normal,uv} of buckets.values()) {
+      if(!materials[material])throw new Error('Unknown heritage material: '+material);
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(position,3));
       g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));

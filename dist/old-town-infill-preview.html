@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>古城街坊与真实店面 · 平遥online</title>
+<style>body{margin:0;overflow:hidden;background:#d6dedb;font:14px system-ui}canvas{display:block}header{position:fixed;left:16px;top:16px;background:#fffffff0;border-radius:12px;padding:15px;max-width:340px;box-shadow:0 6px 25px #20382b22}h1{font-size:18px;margin:0 0 9px}select,button{font:inherit;padding:7px;margin:3px 0;border:1px solid #b7c1b5;border-radius:6px;background:white}select{width:100%}p{font-size:12px;line-height:1.6;color:#576452;margin:7px 0}#status{position:fixed;bottom:16px;left:16px;background:#ffffffe8;padding:10px;border-radius:8px}a{color:#48684c}</style>
+<header><h1>古城街坊与真实店面</h1><select id="place" aria-label="选择街坊或店铺"></select><br><button id="overview">俯瞰街坊</button> <button id="street">门前近景</button> <button id="night">日夜切换</button><br><label><input type="checkbox" id="infill" checked>显示本次补齐的院落</label><p id="note"></p><a id="source" target="_blank" rel="noopener">查看地图参考</a><p>灰瓦、院落、门窗与店内陈列为近似制作。可切换院落显示，对比补齐前后。</p></header><div id="status">正在准备街景…</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {createOldTownLayout,oldTownInfillStudies} from './old-town-layout.js';
+import {addOldTownCourtyards} from './old-town.js';
+import {addOldTownStreetDetails} from './old-town-streets.js';
+import {oldTownBusinessPlacements,oldTownFrontages,oldTownStreetRoutes} from './old-town-streets-data.js';
+import {segments,projectOnSegment} from './geography.js';
+import {localToGeographic,wgs84ToGcj02} from './landmarks/coordinates.js';
+import {createLandmarkManager} from './landmarks/LandmarkManager.js';
+import {landmarkRecords} from './landmarks/data.js';
+const select=document.getElementById('place'),allCourts=createOldTownLayout();
+const places=[...oldTownInfillStudies.map(p=>({...p,area:true})),...oldTownBusinessPlacements.map(p=>({id:p.business.id,name:p.business.name,center:[p.frontage.x,p.frontage.z],placement:p}))];
+places.forEach(p=>select.add(new Option(p.name,p.id)));
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.2,6000),renderer=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;document.body.append(renderer.domElement);
+const ambient=new T.HemisphereLight('#e5eeed','#8c8267',2),sun=new T.DirectionalLight('#fff0d7',2.5);sun.position.set(-500,900,600);scene.add(ambient,sun);
+const ground=new T.Mesh(new T.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#b6b09a',roughness:1}));ground.position.y=-.03;scene.add(ground);
+const landmarks=createLandmarkManager(scene);
+let detail,base,infill,place,night=false,mode='overview';
+function release(group){if(!group)return;const geos=new Set(),mats=new Set(),textures=new Set();group.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])textures.add(m[k]);m.dispose();}geos.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());group.removeFromParent();}
+function render(){scene.background=new T.Color(night?'#152736':'#d8e2df');ambient.intensity=night?.6:2;sun.intensity=night?.16:2.5;detail.setNight(night);landmarks.setNight(night);landmarks.update(camera);infill.visible=document.getElementById('infill').checked;detail.update(camera);renderer.render(scene,camera);document.getElementById('status').textContent=`${place.name} · ${night?'夜景':'日景'} · 本视野新增 ${infill.userData.infillCount} 处院落 · 全城本次新增 168 处院落、10 处店面`;}
+function view(){const [x,z]=place.center;if(mode==='street'&&place.placement){const p=place.placement.frontage,s=Math.sin(p.angle),c=Math.cos(p.angle);camera.position.set(x+s*(p.d/2+5.8)+c*.7,2.7,z+c*(p.d/2+5.8)-s*.7);camera.lookAt(x,2.2,z);}else{const scale=place.area?240:70;camera.position.set(x+scale*.45,scale*.82,z+scale);camera.lookAt(x,0,z);}render();}
+function load(){detail?.dispose();release(base);release(infill);place=places.find(p=>p.id===select.value);const [x,z]=place.center,radius=place.area?230:100,near=p=>Math.hypot(p[0]-x,p[1]-z)<radius;
+ for(const r of landmarkRecords.filter(r=>r.id!=='wall')){if(Math.hypot(r.position[0]-x,r.position[1]-z)<radius+120)landmarks.load(r.id);else landmarks.unload(r.id);}
+ const courts=allCourts.filter(p=>near(p.world));base=addOldTownCourtyards(scene,courts.filter(p=>!p.compact)).group;infill=addOldTownCourtyards(scene,courts.filter(p=>p.compact)).group;
+ detail=addOldTownStreetDetails(scene,{frontages:oldTownFrontages.filter(p=>near([p.x,p.z])),routes:oldTownStreetRoutes.filter(p=>segments(p[3]).some(e=>projectOnSegment([x,z],e).distance<radius))});
+ const b=place.placement?.business,geo=wgs84ToGcj02(...localToGeographic(place.center));document.getElementById('source').href=b?.source??`https://www.amap.com/ssr/embed/view?lng=${geo[0]}&lat=${geo[1]}&zoom=17&maptype=satellite&platform=pc`;
+ document.getElementById('note').textContent=b?`${b.address}。${b.positionMethod==='address-interpolation'?'按门牌街段估位。':b.evidence==='public-poi-archive'?'参考历史地图记录，当前经营未确认。':'地图点位参考，门面入口近似。'}`:'根据卫星图中低矮屋顶与院落肌理补齐残余地块；保留已有道路、文保地块、院心和绿地。';mode=place.area?'overview':'street';view();}
+select.onchange=load;document.getElementById('night').onclick=()=>{night=!night;render();};document.getElementById('infill').onchange=render;for(const m of ['overview','street'])document.getElementById(m).onclick=()=>{mode=m;view();};onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);render();};load();
+</script></html>

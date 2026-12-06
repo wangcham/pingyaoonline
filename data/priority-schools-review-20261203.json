@@ -1,0 +1,73 @@
+{
+  "checked": "2026-12-03",
+  "scope": [
+    "vocational",
+    "experimental"
+  ],
+  "evidence": [
+    {
+      "school": "平遥现代工程技术学校",
+      "poi": "B0FFH6GVWF",
+      "source": "https://www.amap.com/place/B0FFH6GVWF",
+      "satellite": "https://www.amap.com/ssr/embed/view?lng=112.182252&lat=37.179053&zoom=17&maptype=satellite&platform=pc",
+      "observed": [
+        "灰砖白字校名墙及蓝绿色英文带",
+        "深灰竖向门楼和横向金属格栅",
+        "浅色教学楼回廊",
+        "黑色两级基座景石",
+        "校内中央蓝顶建筑及东北庭院圆形景观"
+      ],
+      "changes": [
+        "补中央蓝顶附楼，校园16段楼体；相邻住宅15段保留",
+        "回廊改为1.6米近似进深的楼板、栏板与柱列",
+        "增加10米估高门楼与竖向校名牌",
+        "补景石及庭院环形铺装绿篱",
+        "学院及职业中学搜索别名保留"
+      ]
+    },
+    {
+      "school": "平遥县实验初级中学校",
+      "poi": "B01620NJTM",
+      "source": "https://www.amap.com/place/B01620NJTM",
+      "satellite": "https://www.amap.com/ssr/embed/view?lng=112.180627&lat=37.191704&zoom=18&maptype=satellite&platform=pc",
+      "observed": [
+        "不对称弧形深色雨棚和圆柱",
+        "浅色石材门卫室及红褐色窗框",
+        "竖向校名牌及棕色格栅",
+        "砖红教学楼及浅色窗框",
+        "东北横向跑道与东南球场"
+      ],
+      "changes": [
+        "雨棚改连续弧面，门卫室置右、双圆柱置左",
+        "补石材分缝、竖向铭牌、窗框及侧格栅",
+        "补教学楼浅色水平腰线及竖向分隔",
+        "门内侧黄黑路桩，保留11米入口",
+        "保留校园6段楼体和邻近街坊11段"
+      ]
+    }
+  ],
+  "limitations": [
+    "卫星拍摄日期未知，不能确定近期建设状态",
+    "楼高、雨棚尺寸、回廊宽度、景石所在小范围及植物为估算",
+    "中央蓝顶建筑用途未确认，以附楼命名",
+    "实验中学沿用662×731判读坐标，不混用本次1280×720视口",
+    "西侧职教艺墅继续作为住宅，不当成学院校舍"
+  ],
+  "visualReview": [
+    "两校校门、校园重点近景",
+    "实验中学全景与夜景",
+    "连续雨棚修改后复核校门",
+    "浏览器控制台无错误"
+  ],
+  "checks": [
+    "模块语法",
+    "32项现有单元测试",
+    "四校建筑/道路/设施避让、夜景和卸载",
+    "两校实际校门几何通行射线",
+    "新增景观确实落位、每校4个搜索机位",
+    "单文件整城启动与学校别名/近景搜索，结果见测试运行"
+  ],
+  "preview": "dist/six-schools-preview.html",
+  "standalone": "平遥online.html",
+  "supersededVocationalReview": "现代工程学校的中央蓝顶附楼、全楼回廊和门楼比例已在同日复核后修正；以 vocational-recheck-hecheng-review-20261203.json 为准。"
+}

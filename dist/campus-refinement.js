@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {townSchoolGate,townSchoolFront} from './town-school-facades.js';
+import {setWindowNight} from './building-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {pointInRing} from './geography.js';
@@ -11,6 +13,68 @@ export function createCampusRefinement(s,survey){
  const batch=createUrbanBatch(group),items={buildings:[],entrances:[],features:[],facilities:[]};
  const box=(...args)=>batch.box(...args),parts=[];
  const tube=(a,b,r=.035,color='#82918a')=>parts.push({a,b,r,color});
+ function vocationalGate(pos,put,sign){
+  // Front elevation traced in proportion to the north-gate photo. The back and
+  // absolute dimensions are estimated. All x values are across the entrance.
+  const stone='#30383e',tiles=['#374047','#394249','#363e45','#384149','#3a434a'];
+  function clad(left,right,bottom,top,front,depth,columns){
+   const height=top-bottom;
+   const width=right-left,center=(left+right)/2;
+   put(stone,center,bottom+height/2,front-depth/2,width,height,depth);
+   const rows=Math.round(height/.48),rowHeight=height/rows,tileWidth=width/columns;
+   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+    put(tiles[(row*3+col*2)%tiles.length],left+(col+.5)*tileWidth,bottom+(row+.5)*rowHeight,front+.012,tileWidth-.014,rowHeight-.014,.034);
+   }
+   put('#50575b',center,top-.028,front-depth/2,width+.04,.055,depth+.055);
+  }
+  clad(-22,-11.35,0,3.48,.32,.88,8);
+  clad(-11.4,-9.28,0,10,.36,1.25,2);
+  clad(-9.9,-5.65,0,3.55,.55,1.45,4);
+  clad(-9.9,-6.72,3.55,4.93,.55,1.45,3);
+  // The louvers fill a rectangular recess above the side wing.
+  put('#343d42',-5.75,4.24,.09,.2,1.38,.85);
+  for(let i=0;i<6;i++)put('#818c90',-6.22,3.66+i*.242,.43,1.02,.09,.29);
+  put('#242b30',-7.78,.16,.57,4.22,.32,.13);
+
+  function letterPanel(name,content,x,y,w,h,{background=null,ink='#cdd3d1',font='Kaiti SC, STKaiti, KaiTi, serif',emblem=false}={}){
+   const mesh=sign('',x,y,w,h,'#ffffff',ink);
+   const canvas=document.createElement('canvas');canvas.width=192;canvas.height=Math.round(192*h/w);
+   const ctx=canvas.getContext('2d');
+   if(background){ctx.fillStyle=background;ctx.fillRect(0,0,canvas.width,canvas.height);}
+   else {mesh.material.transparent=true;mesh.material.alphaTest=.1;}
+   ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
+   if(emblem){ctx.beginPath();ctx.arc(96,86,58,0,Math.PI*2);ctx.fill();}
+   const chars=[...content],top=emblem?166:38,step=(canvas.height-top-38)/chars.length;
+   ctx.font=`600 ${Math.min(155,step*.9)}px ${font}`;
+   chars.forEach((char,i)=>ctx.fillText(char,96,top+(i+.5)*step));
+   mesh.name=name;mesh.material.map.image=canvas;mesh.material.map.needsUpdate=true;group.add(mesh);
+  }
+  letterPanel('职中北门竖向校名',survey.mapName,-10.62,6.55,.64,4.94);
+  letterPanel('北门山西省竖字','山西省',-9.87,7.35,.46,1.84);
+  for(const x of [-10.95,-10.62,-10.29])put('#b6c0c3',x,2.17,.406,.065,3.18,.055);
+  for(const [i,width] of [.76,.62,.45].entries())put('#b8c4c9',-10.03,9.23-i*.142,.414,width,.091,.063);
+  put('#9ca7ae',-10.03,9.84,.47,.066,1.83,.065);
+  letterPanel('北门左竖牌','平遥开放大学',-9.3,2.1,.57,2.45,{background:'#d5d9db',ink:'#30383e'});
+  // The small red inscription is unresolved in the source. Reproduce its color and spacing.
+  put('#d1d6d9',-8.37,2.1,.58,.5,2.45,.04);
+  for(let i=0;i<14;i++)put('#9d5559',-8.37,3.1-i*.153,.61,.108+(i%2)*.025,.042,.009);
+  letterPanel('北门右竖牌','平遥现代工程技术学校',-7.53,2.1,.56,2.45,{background:'#d5d9db',ink:'#435063',emblem:true});
+
+  // A recognizable silver retractable leaf is parked at the right edge.
+  const metal='#b4bdbd',rail='#838d8e';
+  for(let i=0;i<10;i++){
+   const x=6.05+i*.34;
+   for(const z of [-.42,.42]){
+    put(metal,x,.93,z,.045,1.54,.06);
+    put(metal,x,1.7,0,.05,.065,.86);
+    if(i<9){tube(pos(x,.39,z),pos(x+.34,1.42,z),.022,metal);tube(pos(x,1.42,z),pos(x+.34,.39,z),.022,metal);}
+   }
+   put(rail,x,.25,0,.11,.14,.81);
+  }
+  put('#8b989c',9.52,.93,0,.53,1.62,1.01);
+  for(const z of [-.53,.53])put('#565d5b',9.52,.215,z,.26,.26,.08);
+  items.features.push({kind:'dark-vertical-gate-tower',height:10,clearWidth:11},{kind:'north-gate-stepped-stone-wing'},{kind:'north-gate-retracted-silver-leaf'});
+ }
  function building(b,p){
   if(p.neighbour)return;
   const angle=p.rotation??0,c=Math.cos(angle),sn=Math.sin(angle);
@@ -25,8 +89,12 @@ export function createCampusRefinement(s,survey){
    for(const side of [-1,1])put('#465d6a',0,h+.72,side*(b.d/2-.12),b.w,.16,.16);
    return;
   }
+  if((survey.id==='ninggu'&&p.name==='拱廊教学楼')||(survey.id==='yuebi'&&p.name==='校徽楼')){
+   townSchoolFront(s,b,{group,items,pos,put,pipe,angle});
+   return;
+  }
   // A distinct glazed doorway stays visible over the ground-floor window grid.
-  const entrySide=survey.id==='second-school'?-1:1,ez=entrySide*(b.d/2+.82);
+  const entrySide=p.entrySide??(survey.id==='second-school'?-1:1),ez=entrySide*(b.d/2+.82);
   put('#4c605b',0,1.45,ez,3.4,2.9,.22);
   put('#55727a',0,1.45,ez+entrySide*.14,3.1,2.65,.08);
   for(const x of [-1.6,0,1.6])put('#dedfd2',x,1.45,ez+entrySide*.2,.08,2.9,.12);
@@ -58,13 +126,25 @@ export function createCampusRefinement(s,survey){
   for(const dx of [-.26,.26])pipe([lx+dx,h+.25,lz],[lx+dx,h+1.9,lz],.035);
   for(let y=h+.4;y<h+1.9;y+=.3)pipe([lx-.28,y,lz],[lx+.28,y,lz],.025);
   // School-specific façade articulation from the public photographs.
-  if(survey.id==='vocational'){
-   for(const side of [-1,1])for(let f=1;f<b.levels;f++){
-    const z=side*(b.d/2+.34),y=f*storey+.38;
-    put('#e5e3d8',0,y,z,b.w-.6,.22,.3);
-    for(let x=-b.w/2+1.2;x<b.w/2;x+=3.8)put('#e9e8df',x,f*storey+1,z,.12,1.1,.16);
+  if(survey.id==='vocational'&&p.galleryFace===0){
+   for(const side of [1])for(let f=1;f<b.levels;f++){
+    const z=side*(b.d/2+.8),y=f*storey;
+    // Projecting slabs, opaque parapets and piers give the photographed galleries depth.
+    put('#e5e3d8',0,y,z,b.w-.6,.22,1.6);
+    put('#efeee5',0,y+.6,z+side*.7,b.w-.6,.95,.18);
+    put('#c4c5b9',0,y+1.12,z+side*.7,b.w-.5,.1,.26);
+    for(let x=-b.w/2+1.2;x<b.w/2;x+=3.8)put('#e9e8df',x,y+storey/2,z+side*.68,.22,storey,.22);
    }
-   items.features.push({kind:'pale-gallery-bands',building:b.id});
+   items.features.push({kind:'projecting-pale-galleries',building:b.id,depth:1.6});
+  }
+  if(survey.id==='experimental'){
+   for(const side of [-1,1]){
+    const z=side*(b.d/2+.36);
+    for(let f=1;f<b.levels;f++)put('#ede5d4',0,f*storey,z,b.w,.16,.16);
+    put('#cdbb98',0,h-.45,z,b.w,.8,.14);
+    for(let x=-b.w/2+.5;x<b.w/2;x+=7.4)put('#e6dbc8',x,h/2,z,.32,h,.18);
+   }
+   items.features.push({kind:'red-brick-cream-bands',building:b.id});
   }
   if(survey.id==='pingyao-third-school'){
    for(const side of [-1,1])for(let x=-b.w/2+1;x<b.w/2;x+=Math.max(9,b.w/4))put('#b87554',x,h/2,side*(b.d/2+.22),.65,h,.24);
@@ -101,37 +181,73 @@ export function createCampusRefinement(s,survey){
  }
  function gate(gu,gv,a){
   const c=Math.cos(a),sn=Math.sin(a),base=s.ground(gu,gv);
-  const pos=(x,y,z)=>[gu+x*c+z*sn,base+y,gv-x*sn+z*c];
+  const pos=(x,y,z)=>{if(survey.id==='experimental')x=-x;return [gu+x*c+z*sn,base+y,gv-x*sn+z*c];};
   const put=(col,x,y,z,w,h,d)=>box(col,...pos(x,y,z),w,h,d,a);
   const sign=(text,x,y,z,w,h,bg,ink)=>s.sign(text,...pos(x,y,z),w,h,a,bg,ink);
+  if(survey.id==='ninggu'||survey.id==='yuebi'){
+   townSchoolGate(survey.id,{batch,group,pos,put,sign,tube,items});
+   return;
+  }
+  if(survey.id==='vocational'){
+   vocationalGate(pos,put,(text,x,y,w,h,bg,ink)=>sign(text,x,y,.626,w,h,bg,ink));
+   return;
+  }
+  const verticalSign=(text,x,y,z,w,h,bg,ink)=>{
+   const mesh=sign('',x,y,z,w,h,bg,ink),canvas=document.createElement('canvas');canvas.width=192;canvas.height=1536;
+   const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,192,1536);ctx.fillStyle=ink;ctx.font='bold 112px "PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   [...text].forEach((char,i)=>ctx.fillText(char,96,80+(i+.5)*1376/text.length));mesh.material.map.image=canvas;mesh.material.map.needsUpdate=true;
+  };
   // Gate leaves are folded at the edge; retain the central eleven metre passage.
   for(let x=5.9;x<7.4;x+=.24){
    tube(pos(x,.4,0),pos(x+.2,1.7,0),.025);tube(pos(x+.2,.4,0),pos(x,1.7,0),.025);
    put('#76847b',x,.21,0,.13,.24,.18);
   }
   if(survey.id==='experimental'){
-   // Curved dark metal canopy, four tall round posts and a stone gatehouse.
-   for(const x of [-7.5,7.5])for(const z of [-.55,.55])batch.part('stem','#a8aaa1',...pos(x,3.7,z),.48,7.4,.48);
-   for(let x=-10;x<10;x+=.65){const y=6.1+.013*x*x;put('#515f61',x+.325,y,0,.69,.28,2.6);put('#9dadae',x+.325,y+.16,0,.69,.035,2.65);}
+   // Swept, asymmetric canopy: high at the paired columns, low over the gatehouse.
+   const roofY=x=>5.9+1.8*Math.sin((x+12)/23*Math.PI*.83)+.12*x;
+   for(const z of [-.7,.7])batch.part('stem','#a8aaa1',...pos(7.5,roofY(7.5)/2,z),.52,roofY(7.5),.52);
+   const canopyVertices=[],quad=(a,b,c,d)=>{for(const p of [a,b,c,a,c,d])canopyVertices.push(...p);};
+   for(let x=-15;x<10;x+=.25){
+    const a=x,b=x+.25,ya=roofY(a),yb=roofY(b);
+    for(const z of [-1.8,1.8])quad(pos(a,ya-.12,z),pos(b,yb-.12,z),pos(b,yb+.16,z),pos(a,ya+.16,z));
+    for(const h of [-.12,.16])quad(pos(a,ya+h,-1.8),pos(b,yb+h,-1.8),pos(b,yb+h,1.8),pos(a,ya+h,1.8));
+   }
+   for(const x of [-15,10]){const y=roofY(x);quad(pos(x,y-.12,-1.8),pos(x,y+.16,-1.8),pos(x,y+.16,1.8),pos(x,y-.12,1.8));}
+   const canopyGeometry=new T.BufferGeometry();canopyGeometry.setAttribute('position',new T.Float32BufferAttribute(canopyVertices,3));canopyGeometry.computeVertexNormals();
+   const canopy=new T.Mesh(canopyGeometry,new T.MeshStandardMaterial({color:'#586666',roughness:.7,side:T.DoubleSide}));canopy.name='实验中学连续弧形雨棚';canopy.castShadow=true;canopy.receiveShadow=true;group.add(canopy);
    put('#d3cdbf',-12,1.8,-2.5,6,3.6,5);
    put('#774637',-12,2.05,.04,4.3,2.1,.16);put('#526b73',-12,2.05,.14,4,1.85,.08);
    for(const x of [-13,-11])put('#864f3d',x,2.05,.22,.08,1.9,.08);
    for(let y=.45;y<3.6;y+=.5)put('#b0ac9f',-12,y,.05,6,.018,.02);
    put('#ece6d6',-12,3.7,-2.5,6.3,.2,5.3);
-   sign('平遥县实验初级中学校',-12,3.15,.22,5.5,.48,'#d3cdbf','#514d45');
-   items.features.push({kind:'curved-entrance-canopy'});
+   for(let x=-14.5;x<-9;x+=.65)put('#b0ac9f',x,1.8,.055,.018,3.6,.02);
+   for(let x=-17.5;x<-15.1;x+=.24)put('#9c7052',x,2,-.2,.12,4,.3);
+   verticalSign('平遥县实验初级中学校',-9.65,1.9,.25,.48,3.25,'#deddd1','#292e2c');
+   for(const x of [-6.4,6.4])for(const z of [-4,-7]){put('#343a35',x,.52,z,.22,.85,.22);put('#dbb74f',x,.65,z,.24,.16,.24);}
+   items.features.push({kind:'asymmetric-entrance-canopy',span:25,clearWidth:11},{kind:'stone-gatehouse-vertical-plaque'});
+  }else if(survey.id==='hecheng'){
+   // Southern entrance: red name wall on a grey stone base, beside a brick gatehouse.
+   put('#737970',-12, .48,0,11,.95,1.1);put('#c47762',-12,2,0,11,2.1,1.1);
+   for(let y=.2;y<1;y+=.25)put('#bcc0b4',-12,y,.56,11,.018,.02);
+   for(let x=-17.2;x<-6.6;x+=.7)put('#a6ada2',x,.5,.57,.018,.9,.02);
+   sign('平遥和诚中学',-12,2.2,.59,9.5,1.1,'#c47762','#e1c589');
+   put('#a45b4c',10,1.8,-1.8,6.2,3.6,4.8);put('#737970',10,.45,.64,6.25,.9,.1);
+   put('#d0c7b6',10,3.7,-1.8,6.5,.18,5.1);
+   for(const x of [8.2,10.7]){put('#343f40',x,2,.66,2,1.65,.14);put('#638087',x,2,.76,1.8,1.47,.07);put('#8e978d',x,2,.81,.06,1.5,.06);}
+   for(let y=1.05;y<3.5;y+=.3)put('#bd8270',10,y,.67,6.2,.018,.02);
+   // Raised barrier and folded leaves keep the entrance traversable.
+   put('#d2a340',6.05,.65,-2,.4,1.3,.4);put('#d8ba61',6.05,2.6,-2,.1,3.5,.1);
+   batch.part('stem','#c5cdc5',...pos(-19,4.9,-1.4),.11,9.8,.11);
+   put('#b54336',-18.1,9,-1.4,1.7,.95,.03);
+   items.features.push({kind:'hecheng-red-stone-name-wall',clearWidth:11},{kind:'hecheng-brick-gatehouse'});
   }else{
    for(const side of [-1,1]){put('#b8b5a6',side*8,1.8,0,1.05,3.6,1.1);put('#dbd6c7',side*8,3.65,0,1.3,.16,1.35);}
-   const black=survey.id==='gutao-second',voc=survey.id==='vocational';
-   const wall=voc?'#8a8d83':black?'#343e3d':'#adae99';
+   const black=survey.id==='gutao-second';
+   const wall=black?'#343e3d':'#adae99';
    put(wall,-16,1.6,-.2,13,3.2,.65);
    for(let y=.25;y<3.2;y+=.32)put('#b0afa3',-16,y,.14,13,.018,.018);
-   if(voc){
-    for(let x=-22;x<-10;x+=.65)for(let y=.3;y<3.1;y+=.64)put('#b1b2a5',x,y,.15,.018,.32,.02);
-    sign(survey.mapName,-16,2.15,.2,12,.9,wall,'#f4f1e9');
-    sign('PINGYAO MODERN ENGINEERING TECHNOLOGY SCHOOL',-16,1.2,.2,12,.36,'#3f6468','#e6e7db');
-   }else sign(survey.name,-16,1.9,.2,11.7,1,wall,black?'#d6b56d':'#cfaa58');
-   items.features.push({kind:voc?'grey-brick-name-wall':black?'black-name-wall':'school-name-wall'});
+   sign(survey.name,-16,1.9,.2,11.7,1,wall,black?'#d6b56d':'#cfaa58');
+   items.features.push({kind:black?'black-name-wall':'school-name-wall'});
   }
  }
  function facilities(boundary,buildings,occupied,gatePass){
@@ -151,13 +267,13 @@ export function createCampusRefinement(s,survey){
   }
  }
  function finish(){
-  batch.finish();
+  const fittings=batch.finish();
   if(parts.length){
    const geo=new T.CylinderGeometry(1,1,1,6),mat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.75}),mesh=new T.InstancedMesh(geo,mat,parts.length),o=new T.Object3D(),up=new T.Vector3(0,1,0),color=new T.Color();
    parts.forEach((p,i)=>{const a=new T.Vector3(...p.a),b=new T.Vector3(...p.b),d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.clone().normalize());o.scale.set(p.r,d.length(),p.r);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,color.set(p.color));});mesh.castShadow=true;mesh.computeBoundingSphere();group.add(mesh);
   }
   s.root.userData.campusRefinement={...items,approximate:true};
-  return {update(camera){const distance=Math.hypot(camera.position.x-survey.origin[0],camera.position.z-survey.origin[1]);group.visible=stableDetailVisibility(group.visible,distance,900,1000)&&camera.position.y<(group.visible?700:600);}};
+  return {setNight(value){setWindowNight(fittings,value);},update(camera){const distance=Math.hypot(camera.position.x-survey.origin[0],camera.position.z-survey.origin[1]);group.visible=stableDetailVisibility(group.visible,distance,900,1000)&&camera.position.y<(group.visible?700:600);}};
  }
  return {building,gate,facilities,finish};
 }

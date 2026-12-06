@@ -12,6 +12,7 @@ class Element extends EventTarget{
 }
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const ids=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
+for(const [,id,label] of html.matchAll(/<button id="(visit-[^"]+)"[^>]*>([^<]+)<\/button>/g))ids.get(id).textContent=label;
 ids.get('landmark-label-toggle').checked=true;
 const doc=new Element();doc.body=new Element();doc.pointerLockElement=null;doc.getElementById=id=>ids.get(id)??null;doc.createElement=()=>new Element();doc.querySelectorAll=()=>[];doc.querySelector=selector=>ids.get(selector.replace(/^#/,''))??null;
 doc.documentElement=new Element();
@@ -44,6 +45,8 @@ testRenderer.frame(performance.now()+1);
 assert.ok(testRenderer.scene.getObjectByName('古城四面护城河与河岸绿化'),'moat module must be present in both module and standalone boots');
 assert.ok(testRenderer.scene.getObjectByName('城外主干道沿街店面').userData.shops.length>900);
 assert.ok(testRenderer.scene.getObjectByName('小南门石桥'));
+assert.equal(testRenderer.scene.getObjectByName('古城内部连续院落（布局示意）').userData.infillCount,168);
+assert.equal(testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport.businesses.length,10);
 assert.ok(testRenderer.scene.getObjectByName('护城河下切地形与县城地面'));
 assert.ok(testRenderer.scene.getObjectByName('人工湖石岸与亲水步道'));
 assert.ok(testRenderer.scene.getObjectByName('高铁站周边与绿化').userData.trees.length>300);
@@ -151,8 +154,24 @@ function openStreetDirectory(){
  ids.get('minimap-streets').click();
  assert.ok(ids.get('street-dialog').open);
 }
-openStreetDirectory();
 const streetQuery=ids.get('street-query');
+const {cityCornerTowerStops:bootCornerStops}=await import('../dist/landmarks/PingyaoCityWall.js');
+const {streetStops:bootStreetStops}=await import('../dist/street-detail.js');
+for(const key of ['gutown-market','gutown-lacquer','gutown-lane','shuanglin','zhenguo','corner-nw','corner-ne','corner-sw','corner-se']){
+ const button=ids.get('visit-'+key);
+ const stop=[...bootCornerStops,...bootStreetStops].find(p=>p.id===key||p.photoLandmark===key);
+ assert(stop&&button?.textContent&&!button.hidden,key+' is available on the street directory');
+ openStreetDirectory();
+ assert(!ids.get('street-directory').hidden&&ids.get('street-dialog').scrollTop===0,'shortcuts are visible on re-opening');
+ streetQuery.value=button.textContent;streetQuery.dispatchEvent(new Event('input'));
+ assert(ids.get('street-directory').hidden,'search results precede the directory cards');
+ assert(ids.get('street-results').children.some(row=>row.children[0].textContent===stop.name),button.textContent+' is searchable');
+ streetQuery.value='';streetQuery.dispatchEvent(new Event('input'));
+ assert(!ids.get('street-directory').hidden);
+ button.click();
+ assert(!ids.get('street-dialog').open&&testRenderer.camera.position.distanceTo(new JT.Vector3(...stop.eye))<.01,key+' opens its intended viewpoint');
+}
+openStreetDirectory();
 streetQuery.value='康明眼科';streetQuery.dispatchEvent(new Event('input'));
 assert.ok(ids.get('street-results').children.some(choice=>choice.children[0].textContent==='平遥康明眼科医院'));
 const {southLandmarkStops:bootSouthStops}=await import('../dist/south-landmark-data.js');
@@ -226,11 +245,45 @@ function checkSecondSchoolGate(scene,camera){
   assert.ok(!obstruction,`pedestrian passage at ${u} m is blocked by ${obstruction?.object.name}`);
  }
 }
-for(const [query,name] of [['一中北门','平遥中学 · 北门'],['实验中学','平遥实验中学 · 校门'],['古陶一中','古陶一中 · 校门'],['古陶二中','古陶二中 · 校门'],['职业中学','平遥县职业中学 · 校门'],['平遥二中','平遥二中'],['平遥二中 主楼','平遥二中 · 主教学楼'],['平遥三中','平遥三中 · 东南门']]){
+// The two names must lead to the photo-based gate and its clear street approach.
+const {schoolSites:bootGateSites,schoolGatePoint:bootGatePoint,schoolWorld:bootGateWorld}=await import('../dist/school-sites-data.js');
+function checkVocationalGate(scene,camera){
+ const campus=scene.getObjectByName('平遥现代工程技术学校');
+ const plaque=campus?.getObjectByName('职中北门竖向校名');
+ assert.ok(plaque?.isMesh,'the new stepped gate has its vertical school name');
+ scene.updateMatrixWorld(true);
+ camera.updateMatrixWorld(true);
+ const meshes=[];
+ scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible!==false)meshes.push(o);});
+ function trace(start,end,margin=0){
+  const direction=end.clone().sub(start);
+  return new JT.Raycaster(start,direction.clone().normalize(),0,direction.length()+margin).intersectObjects(meshes,false)[0];
+ }
+ const nameFace=plaque.getWorldPosition(new JT.Vector3());
+ const screen=nameFace.clone().project(camera);
+ assert.ok(Math.abs(screen.x)<.7&&Math.abs(screen.y)<.85,'the school-name plane is framed by the search camera');
+ const foreground=trace(camera.position,nameFace,.012)?.object;
+ assert.equal(foreground?.name,plaque.name,`north-gate name is unobstructed from the search camera (hit ${foreground?.parent?.name}, ${foreground?.geometry?.type})`);
+ const survey=bootGateSites.find(s=>s.id==='vocational');
+ const at=(x,z)=>{const [u,v]=bootGateWorld(survey,...bootGatePoint(survey,x,z));return new JT.Vector3(u,bootGround(u,v)+1.5,v);};
+ for(const x of [-4,0,4]){
+  const hit=trace(at(x,25.4),at(x,-6));
+  assert.ok(!hit,`north-gate approach at ${x} m is blocked by ${hit?.object.name||hit?.object.parent?.name}`);
+ }
+}
+for(const [query,name] of [['一中北门','平遥中学 · 北门'],['和诚中学','平遥和诚中学 · 校门'],['实验中学','平遥实验中学 · 校门'],['古陶一中','古陶一中 · 校门'],['古陶二中','古陶二中 · 校门'],['古陶二中街景','古陶二中 · 校门街景'],['宁固中学','宁固中学 · 校门'],['宁固初级中学','宁固中学 · 校门'],['岳壁中学','岳壁中学 · 校门'],['岳壁一中','岳壁中学 · 校门'],['宁固中学周边','宁固中学 · 222省道街景'],['岳壁中学周边','岳壁中学 · 平孟路街景'],['文渊书店','宁固中学 · 文渊书店'],['百科书店','岳壁中学 · 百科书店'],['职业中学','平遥现代工程技术学校 · 校门'],['职业中学大门','平遥现代工程技术学校 · 校门'],['平遥现代工程学校北门','平遥现代工程技术学校 · 校门'],['平遥现代工程职业技术学院','平遥现代工程技术学校 · 校门'],['回廊教学楼','平遥现代工程技术学校 · 回廊教学楼'],['砖红教学楼','平遥实验中学 · 砖红教学楼'],['平遥二中','平遥二中'],['平遥二中 主楼','平遥二中 · 主教学楼'],['平遥三中','平遥三中 · 东南门']]){
  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(choice=>choice.children[0].textContent===name);assert.ok(result,query+' campus searchable');result.click();testRenderer.frame(performance.now()+950);
  assert.equal(ids.get('intro').hidden,true,'school selection enters the experience');
  if(name==='平遥二中')checkSecondSchoolGate(testRenderer.scene,testRenderer.camera);
+ if(query==='平遥现代工程学校北门')checkVocationalGate(testRenderer.scene,testRenderer.camera);
+}
+for(const site of bootGateSites.filter(s=>['ninggu','yuebi'].includes(s.id))){
+ const campus=testRenderer.scene.getObjectByName(site.name);
+ assert.ok(campus.userData.townStreet.shops.length>=35);
+ openStreetDirectory();ids.get('school-'+site.id).click();testRenderer.frame(performance.now()+980);
+ const [x,z]=bootGateWorld(site,...site.gate);
+ assert.ok(Math.hypot(testRenderer.camera.position.x-x,testRenderer.camera.position.z-z)<20,site.name+' gate remains within travel bounds');
 }
 assert.ok(testRenderer.scene.getObjectByName('古陶二中'),'Gutao No.2 is present in complete city');
 const {campusCommerceShops:bootCampusShops,campusCommerceInfill:bootCampusInfill}=await import('../dist/campus-commerce-data.js');
@@ -254,7 +307,7 @@ console.log(`Campus shop integration: ${bootCampusShops.length} names, all seven
 const {schoolSites}=await import('../dist/school-sites-data.js');
 const {civicSiteSurveys}=await import('../dist/civic-sites-data.js');
 const {westNeighbourBlocks}=await import('../dist/west-neighbourhood-data.js');
-assert.equal(ids.get('landmark-list').children.length,12+schoolSites.length+civicSiteSurveys.length+westNeighbourBlocks.length,'all registered schools and neighbourhoods appear alongside existing landmarks');
+assert.equal(ids.get('landmark-list').children.length,13+schoolSites.length+civicSiteSurveys.length+westNeighbourBlocks.length,'all registered schools and neighbourhoods appear alongside existing landmarks');
 for(const name of ['平遥城隍庙','清虚观','双林寺','镇国寺']){
  openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(c=>c.children[0].textContent===name+' · 地标近景');assert.ok(result,name+' searchable');result.click();
@@ -275,6 +328,17 @@ for(const [query,name]of [['品牌内街','尚特奥特莱斯 · 品牌内街'],
  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const choice=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(choice,query+' search');choice.click();testRenderer.frame(performance.now()+1700);
 }
+for(const name of ['洪武记饭店','天元奎饭店','永隆号','一得客栈','春旺客栈','武庙酒楼','协同庆商馆','翔升客栈','汾酒','杏花村老酒坊','北部街坊 · 院落补齐','县衙西侧街坊 · 院落补齐','东部街坊 · 院落补齐']){
+ openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
+ const result=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(result,name+' searchable in full city');result.click();testRenderer.frame(performance.now()+1750);
+}
+const {xiguanStops:bootXiguanStops}=await import('../dist/xiguan-corridor-data.js');
+const {xiguanShopStops:bootXiguanShopStops}=await import('../dist/xiguan-corridor-layout.js');
+for(const {name} of [...bootXiguanStops,...bootXiguanShopStops]){
+ openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
+ const result=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(result,name+' searchable in full city');result.click();testRenderer.frame(performance.now()+1800);
+}
+const bootXiguan=testRenderer.scene.getObjectByName('西关小学至绿色都城、田森与永安街');assert.equal(bootXiguan.userData.newBuildings,175);assert.equal(bootXiguan.userData.namedShops.length,8);
 const streetRefinement=testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport;
 assert.equal(streetRefinement.people,0);assert.equal(streetRefinement.courtyardEntrances.filter(p=>['东大街','北大街'].includes(p.street)).length,34);
 for(const street of ['西大街','城隍庙街','文庙街','照壁南街']){assert.ok(streetRefinement.refinedStreets[street]>0);assert.ok(streetRefinement.courtyardDetails.some(p=>p.street===street));}

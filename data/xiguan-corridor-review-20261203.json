@@ -1,0 +1,7964 @@
+{
+  "checked": "2026-12-03",
+  "scope": "绿色都城、西关小学、上西关街至田森，紫悦城连接段与永安街",
+  "accuracy": "2026-12-03 查看公开卫星地图；楼排按屋顶判读，影像日期未知。屋顶定位、层数、分户和门面均含近似，非实测。",
+  "sources": [
+    {
+      "id": "green",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc"
+    },
+    {
+      "id": "school",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=18&maptype=satellite&platform=pc"
+    },
+    {
+      "id": "east",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.168&lat=37.196&zoom=17&maptype=satellite&platform=pc"
+    },
+    {
+      "id": "connection",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=17&maptype=satellite&platform=pc"
+    },
+    {
+      "id": "yongan-south",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.16639742187213&lat=37.19053409620401&zoom=17&maptype=satellite&platform=pc"
+    },
+    {
+      "id": "cainiao",
+      "url": "https://www.amap.com/place/B0FFLDFT7E"
+    },
+    {
+      "id": "school",
+      "url": "https://www.amap.com/place/B0FFH7BVC0",
+      "evidence": "existing-project-poi-and-public-satellite-view"
+    }
+  ],
+  "counts": {
+    "newBuildingSections": 175,
+    "greenResidential": 22,
+    "schoolBuildings": 3,
+    "westernFrontageCandidates": 193,
+    "namedShops": 8,
+    "areaStops": 11,
+    "omittedCandidates": 136
+  },
+  "buildings": [
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        307,
+        509,
+        163,
+        22
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-1",
+      "x": -2628.449130609427,
+      "z": 993.888872605505,
+      "w": 155.42565951288452,
+      "d": 20.977696375972144,
+      "ring": [
+        [
+          -2706.816239786263,
+          996.6988626998374
+        ],
+        [
+          -2553.6310773834916,
+          970.4035845181605
+        ],
+        [
+          -2550.082021432591,
+          991.0788825111725
+        ],
+        [
+          -2703.267183835362,
+          1017.3741606928494
+        ]
+      ],
+      "coordinate": [
+        112.15185528350447,
+        37.19507178519039
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2628.449130609427,
+      "v": 993.888872605505,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        304,
+        474,
+        151,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-2",
+      "x": -2631.312833220091,
+      "z": 960.6165593821211,
+      "w": 143.9831911933531,
+      "d": 19.070621350112994,
+      "ring": [
+        [
+          -2703.879859444778,
+          963.3984096891621
+        ],
+        [
+          -2561.972219513583,
+          939.0389951769083
+        ],
+        [
+          -2558.7458069954037,
+          957.83470907508
+        ],
+        [
+          -2700.653446926599,
+          982.1941235873338
+        ]
+      ],
+      "coordinate": [
+        112.15182298550371,
+        37.19537067409826
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2631.312833220091,
+      "v": 960.6165593821211,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        279,
+        439,
+        177,
+        21
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-3",
+      "x": -2655.1541054295103,
+      "z": 927.3895651836807,
+      "w": 168.77411563440515,
+      "d": 20.02404761764129,
+      "ring": [
+        [
+          -2740.0185618453525,
+          931.798667704138
+        ],
+        [
+          -2573.67736442745,
+          903.2450663594044
+        ],
+        [
+          -2570.289649013668,
+          922.9804626632234
+        ],
+        [
+          -2736.6308464315707,
+          951.534064007957
+        ]
+      ],
+      "coordinate": [
+        112.15155409395572,
+        37.195669155900255
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2655.1541054295103,
+      "v": 927.3895651836807,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        240,
+        404,
+        109,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-4",
+      "x": -2692.3444946492887,
+      "z": 894.1912045481473,
+      "w": 103.93347911227032,
+      "d": 19.070363139866114,
+      "ring": [
+        [
+          -2745.1753059585535,
+          893.5853299145642
+        ],
+        [
+          -2642.740052173587,
+          876.0016197716448
+        ],
+        [
+          -2639.513683340024,
+          894.7970791817304
+        ],
+        [
+          -2741.94893712499,
+          912.3807893246499
+        ]
+      ],
+      "coordinate": [
+        112.1511346456461,
+        37.19596738048376
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2692.3444946492887,
+      "v": 894.1912045481473,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        220,
+        364,
+        104,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-5",
+      "x": -2711.41833221099,
+      "z": 856.1999212402886,
+      "w": 99.16545993994767,
+      "d": 19.070280757682244,
+      "ring": [
+        [
+          -2761.899493019162,
+          855.1907548620333
+        ],
+        [
+          -2664.1635262987693,
+          838.4137094030838
+        ],
+        [
+          -2660.9371714028175,
+          857.209087618544
+        ],
+        [
+          -2758.6731381232103,
+          873.9861330774935
+        ]
+      ],
+      "coordinate": [
+        112.15091952316173,
+        37.196308660427235
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2711.41833221099,
+      "v": 856.1999212402886,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        211,
+        325,
+        104,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-6",
+      "x": -2720.0034020961602,
+      "z": 819.1371051469037,
+      "w": 99.16526636406454,
+      "d": 19.070243531550872,
+      "ring": [
+        [
+          -2770.4844643626093,
+          818.127940738591
+        ],
+        [
+          -2672.7486884276586,
+          801.3509280292642
+        ],
+        [
+          -2669.522339829711,
+          820.1462695552163
+        ],
+        [
+          -2767.258115764662,
+          836.9232822645431
+        ]
+      ],
+      "coordinate": [
+        112.15082269725787,
+        37.19664159984597
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2720.0034020961602,
+      "v": 819.1371051469037,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        195,
+        285,
+        110,
+        21
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-7",
+      "x": -2735.263095437278,
+      "z": 781.1378789069338,
+      "w": 104.88597230442748,
+      "d": 20.023685621754336,
+      "ring": [
+        [
+          -2788.6439308053828,
+          780.1427867331597
+        ],
+        [
+          -2685.269914239641,
+          762.3979315545207
+        ],
+        [
+          -2681.8822600691733,
+          782.1329710807079
+        ],
+        [
+          -2785.256276634915,
+          799.8778262593469
+        ]
+      ],
+      "coordinate": [
+        112.15065059224064,
+        37.19698295114169
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2735.263095437278,
+      "v": 781.1378789069338,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        179,
+        246,
+        106,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-8",
+      "x": -2750.5226463914632,
+      "z": 744.0895475528603,
+      "w": 101.07158010208258,
+      "d": 19.07010945322313,
+      "ring": [
+        [
+          -2801.9431142066396,
+          743.2417065354546
+        ],
+        [
+          -2702.328504490548,
+          726.1421791898713
+        ],
+        [
+          -2699.102178576287,
+          744.937388570266
+        ],
+        [
+          -2798.7167882923786,
+          762.0369159158492
+        ]
+      ],
+      "coordinate": [
+        112.15047848882931,
+        37.19731576044239
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2750.5226463914632,
+      "v": 744.0895475528603,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        436,
+        457,
+        104,
+        22
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-9",
+      "x": -2505.4468644595336,
+      "z": 944.1794855860505,
+      "w": 99.16986248355289,
+      "d": 20.978240140751574,
+      "ring": [
+        [
+          -2556.091591332838,
+          942.230463772212
+        ],
+        [
+          -2458.3512855325325,
+          925.4526734805936
+        ],
+        [
+          -2454.802137586229,
+          946.128507399889
+        ],
+        [
+          -2552.5424433865346,
+          962.9062976915075
+        ]
+      ],
+      "coordinate": [
+        112.15324255300338,
+        37.19551833016901
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2505.4468644595336,
+      "v": 944.1794855860505,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        432,
+        418,
+        108,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-10",
+      "x": -2509.2645494571266,
+      "z": 907.1062857093278,
+      "w": 102.984009131647,
+      "d": 19.07111280215685,
+      "ring": [
+        [
+          -2561.627532606435,
+          906.4197248670325
+        ],
+        [
+          -2460.1280619710087,
+          888.9966482858035
+        ],
+        [
+          -2456.901566307818,
+          907.7928465516231
+        ],
+        [
+          -2558.4010369432444,
+          925.2159231328521
+        ]
+      ],
+      "coordinate": [
+        112.15319949560192,
+        37.19585136286643
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2509.2645494571266,
+      "v": 907.1062857093278,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        421,
+        378,
+        101,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-11",
+      "x": -2519.7571838552158,
+      "z": 869.0969986629483,
+      "w": 96.3089143034596,
+      "d": 19.07107213929893,
+      "ring": [
+        [
+          -2568.8307276746364,
+          867.8458037473608
+        ],
+        [
+          -2473.910128819548,
+          851.5520353894094
+        ],
+        [
+          -2470.683640035795,
+          870.3481935785358
+        ],
+        [
+          -2565.6042388908836,
+          886.6419619364872
+        ]
+      ],
+      "coordinate": [
+        112.15308115541097,
+        37.1961928045395
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2519.7571838552158,
+      "v": 869.0969986629483,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        422,
+        338,
+        105,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-12",
+      "x": -2518.8071921328155,
+      "z": 831.062897956027,
+      "w": 100.1231492811607,
+      "d": 19.07107605355442,
+      "ring": [
+        [
+          -2569.7603622290653,
+          830.1343517282347
+        ],
+        [
+          -2471.0805114825416,
+          813.1952821368624
+        ],
+        [
+          -2467.8540220365658,
+          831.9914441838192
+        ],
+        [
+          -2566.5338727830895,
+          848.9305137751916
+        ]
+      ],
+      "coordinate": [
+        112.15309186980333,
+        37.19653446911646
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2518.8071921328155,
+      "v": 831.062897956027,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        394,
+        295,
+        91,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-13",
+      "x": -2545.510386113908,
+      "z": 790.2368309669572,
+      "w": 86.7729186851322,
+      "d": 19.070971139589496,
+      "ring": [
+        [
+          -2589.8846553802746,
+          788.1790247535566
+        ],
+        [
+          -2504.3625885439264,
+          773.4985785350066
+        ],
+        [
+          -2501.136116847542,
+          792.2946371803578
+        ],
+        [
+          -2586.65818368389,
+          806.9750833989078
+        ]
+      ],
+      "coordinate": [
+        112.15279070033961,
+        37.19690121423853
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2545.510386113908,
+      "v": 790.2368309669572,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        395,
+        252,
+        91,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-14",
+      "x": -2544.5606667543175,
+      "z": 749.3506978159877,
+      "w": 86.77293683933846,
+      "d": 19.070975129524935,
+      "ring": [
+        [
+          -2588.934945304452,
+          747.2928911720629
+        ],
+        [
+          -2503.4128605755946,
+          732.6124418821415
+        ],
+        [
+          -2500.186388204183,
+          751.4085044599125
+        ],
+        [
+          -2585.7084729330404,
+          766.0889537498339
+        ]
+      ],
+      "coordinate": [
+        112.15280141166015,
+        37.197268498941646
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2544.5606667543175,
+      "v": 749.3506978159877,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        388,
+        211,
+        93,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-15",
+      "x": -2551.2391359993508,
+      "z": 710.3829182672774,
+      "w": 88.67991186030747,
+      "d": 19.070948787162894,
+      "ring": [
+        [
+          -2596.553155086926,
+          708.4864378614978
+        ],
+        [
+          -2509.151584826524,
+          693.4833620579169
+        ],
+        [
+          -2505.9251169117756,
+          712.279398673057
+        ],
+        [
+          -2593.3266871721776,
+          727.282474476638
+        ]
+      ],
+      "coordinate": [
+        112.15272608917242,
+        37.19761855085998
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2551.2391359993508,
+      "v": 710.3829182672774,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        373,
+        170,
+        98,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-16",
+      "x": -2565.5459402062165,
+      "z": 671.4318716162356,
+      "w": 93.44736986627638,
+      "d": 19.07089180944416,
+      "ring": [
+        [
+          -2613.209321467761,
+          669.9387041609059
+        ],
+        [
+          -2521.109017219796,
+          654.1290586127968
+        ],
+        [
+          -2517.882558944672,
+          672.9250390715654
+        ],
+        [
+          -2609.982863192637,
+          688.7346846196745
+        ]
+      ],
+      "coordinate": [
+        112.15256473122574,
+        37.19796845246482
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2565.5459402062165,
+      "v": 671.4318716162356,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        373,
+        129,
+        94,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-17",
+      "x": -2565.5495894760084,
+      "z": 632.4499068194771,
+      "w": 89.6331923332876,
+      "d": 19.070891985805872,
+      "ring": [
+        [
+          -2611.333373115071,
+          630.6340935198427
+        ],
+        [
+          -2522.9922641419075,
+          615.4697394865234
+        ],
+        [
+          -2519.7658058369457,
+          634.2657201191114
+        ],
+        [
+          -2608.106914810109,
+          649.4300741524307
+        ]
+      ],
+      "coordinate": [
+        112.15256469006779,
+        37.19831863181082
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2565.5495894760084,
+      "v": 632.4499068194771,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        289,
+        275,
+        74,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-21",
+      "x": -2645.6334571406305,
+      "z": 771.4377651980868,
+      "w": 70.56108098056374,
+      "d": 19.07056242717939,
+      "ring": [
+        [
+          -2682.018621690918,
+          768.008782002273
+        ],
+        [
+          -2612.474695139802,
+          756.0710925692748
+        ],
+        [
+          -2609.248292590343,
+          774.8667483939006
+        ],
+        [
+          -2678.792219141459,
+          786.8044378268988
+        ]
+      ],
+      "coordinate": [
+        112.15166147169269,
+        37.197070088347125
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2645.6334571406305,
+      "v": 771.4377651980868,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        281,
+        237,
+        70,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-22",
+      "x": -2653.2650401524534,
+      "z": 735.3241614885692,
+      "w": 66.74685676424308,
+      "d": 19.070530504069453,
+      "ring": [
+        [
+          -2687.770581359736,
+          731.5725443178281
+        ],
+        [
+          -2621.9858960938036,
+          720.2801542976152
+        ],
+        [
+          -2618.759498945171,
+          739.0757786593102
+        ],
+        [
+          -2684.544184211103,
+          750.3681686795231
+        ]
+      ],
+      "coordinate": [
+        112.15157539960092,
+        37.19739450088494
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2653.2650401524534,
+      "v": 735.3241614885692,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        268,
+        198,
+        68,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-23",
+      "x": -2665.6643100777146,
+      "z": 698.2701571371064,
+      "w": 64.83962596601324,
+      "d": 19.070478225298015,
+      "ring": [
+        [
+          -2699.229978051816,
+          694.3572308356171
+        ],
+        [
+          -2635.3250304076,
+          683.3875106020615
+        ],
+        [
+          -2632.098642103613,
+          702.1830834385956
+        ],
+        [
+          -2696.003589747829,
+          713.1528036721512
+        ]
+      ],
+      "coordinate": [
+        112.15143555560036,
+        37.19772736114681
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2665.6643100777146,
+      "v": 698.2701571371064,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        260,
+        158,
+        67,
+        20
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-24",
+      "x": -2673.2960377205395,
+      "z": 660.2552508330496,
+      "w": 63.88599392837043,
+      "d": 19.070445948767293,
+      "ring": [
+        [
+          -2706.391760359563,
+          656.2616715830518
+        ],
+        [
+          -2643.426697924884,
+          645.4532890577702
+        ],
+        [
+          -2640.2003150815162,
+          664.2488300830473
+        ],
+        [
+          -2703.165377516195,
+          675.0572126083289
+        ]
+      ],
+      "coordinate": [
+        112.15134948187738,
+        37.1980688532983
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2673.2960377205395,
+      "v": 660.2552508330496,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "绿色都城",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        183,
+        182,
+        75,
+        19
+      ],
+      "angle": 0.64,
+      "id": "xiguan-roof-26",
+      "x": -2746.714330961814,
+      "z": 683.2311110416176,
+      "w": 71.51297503584438,
+      "d": 18.11662034241391,
+      "ring": [
+        [
+          -2780.8040394574737,
+          697.3190902245268
+        ],
+        [
+          -2723.443785547537,
+          654.6118675348579
+        ],
+        [
+          -2712.6246224661545,
+          669.1431318587084
+        ],
+        [
+          -2769.984876376091,
+          711.8503545483774
+        ]
+      ],
+      "coordinate": [
+        112.15052144055697,
+        37.1978624585785
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -2746.714330961814,
+      "v": 683.2311110416176,
+      "rotation": 0.64
+    },
+    {
+      "frame": "school",
+      "zone": "西关小学",
+      "levels": 3,
+      "type": "public",
+      "pixels": [
+        580,
+        236,
+        276,
+        50
+      ],
+      "angle": 0.28,
+      "id": "xiguan-roof-28",
+      "x": -2444.03224495778,
+      "z": 1114.9465937453078,
+      "w": 131.59237782272362,
+      "d": 23.83919888092819,
+      "ring": [
+        [
+          -2510.560078765161,
+          1121.6743463402101
+        ],
+        [
+          -2384.0925084183873,
+          1085.3080494209173
+        ],
+        [
+          -2377.5044111503994,
+          1108.2188411504055
+        ],
+        [
+          -2503.971981497173,
+          1144.5851380696984
+        ]
+      ],
+      "coordinate": [
+        112.15393521201763,
+        37.193984310153205
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 9.3,
+      "u": -2444.03224495778,
+      "v": 1114.9465937453078,
+      "rotation": 0.28
+    },
+    {
+      "frame": "school",
+      "zone": "西关小学",
+      "levels": 3,
+      "type": "public",
+      "pixels": [
+        480,
+        365,
+        30,
+        110
+      ],
+      "angle": 0.28,
+      "id": "xiguan-roof-29",
+      "x": -2491.7045624517264,
+      "z": 1176.3797539309653,
+      "w": 14.303383739858303,
+      "d": 52.44574037948045,
+      "ring": [
+        [
+          -2505.8245731149427,
+          1153.1545323720431
+        ],
+        [
+          -2492.078228385506,
+          1149.201711481953
+        ],
+        [
+          -2477.58455178851,
+          1199.6049754898875
+        ],
+        [
+          -2491.3308965179467,
+          1203.5577963799776
+        ]
+      ],
+      "coordinate": [
+        112.15339754426506,
+        37.19343244921011
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 9.3,
+      "u": -2491.7045624517264,
+      "v": 1176.3797539309653,
+      "rotation": 0.28
+    },
+    {
+      "frame": "school",
+      "zone": "西关小学",
+      "levels": 3,
+      "type": "public",
+      "pixels": [
+        806,
+        349,
+        26,
+        86
+      ],
+      "angle": 0.31,
+      "id": "xiguan-roof-30",
+      "x": -2336.2731979475193,
+      "z": 1168.4307030107118,
+      "w": 12.396635779965761,
+      "d": 41.004256810655974,
+      "ring": [
+        [
+          -2348.430415486491,
+          1150.7966882799715
+        ],
+        [
+          -2336.624683079583,
+          1147.0149874724493
+        ],
+        [
+          -2324.115980408548,
+          1186.0647177414521
+        ],
+        [
+          -2335.9217128154555,
+          1189.8464185489743
+        ]
+      ],
+      "coordinate": [
+        112.15515056230204,
+        37.19350385642283
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=18&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 9.3,
+      "u": -2336.2731979475193,
+      "v": 1168.4307030107118,
+      "rotation": 0.31
+    },
+    {
+      "frame": "connection",
+      "zone": "紫悦城连接段",
+      "levels": 2,
+      "type": "commercial",
+      "pixels": [
+        341,
+        309,
+        83,
+        19
+      ],
+      "angle": -1.02,
+      "id": "xiguan-roof-32",
+      "x": -2700.533649704643,
+      "z": 1125.96234838083,
+      "w": 79.14185538335472,
+      "d": 18.11681026847879,
+      "ring": [
+        [
+          -2713.524986236955,
+          1087.5027826388693
+        ],
+        [
+          -2672.104833810425,
+          1154.9401924829824
+        ],
+        [
+          -2687.5423131723305,
+          1164.4219141227907
+        ],
+        [
+          -2728.9624655988605,
+          1096.9845042786776
+        ]
+      ],
+      "coordinate": [
+        112.15104228503043,
+        37.193885354398304
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.160824&lat=37.194105&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2700.533649704643,
+      "v": 1125.96234838083,
+      "rotation": -1.02
+    },
+    {
+      "frame": "green",
+      "zone": "上西关街西段",
+      "levels": 2,
+      "type": "commercial",
+      "pixels": [
+        585,
+        483,
+        106,
+        15
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-36",
+      "x": -2363.36301734952,
+      "z": 968.5881900286842,
+      "w": 101.07976687609688,
+      "d": 14.303740595674087,
+      "ring": [
+        [
+          -2414.3843268046558,
+          970.0898718098442
+        ],
+        [
+          -2314.7616483288048,
+          952.9889594066019
+        ],
+        [
+          -2312.341707894384,
+          967.0865082475241
+        ],
+        [
+          -2411.964386370235,
+          984.1874206507664
+        ]
+      ],
+      "coordinate": [
+        112.15484503231984,
+        37.19529906404933
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2363.36301734952,
+      "v": 968.5881900286842,
+      "rotation": 0.17
+    },
+    {
+      "frame": "green",
+      "zone": "上西关街西段",
+      "levels": 2,
+      "type": "commercial",
+      "pixels": [
+        1099,
+        397,
+        113,
+        16
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-40",
+      "x": -1873.2105486441408,
+      "z": 885.7138410088282,
+      "w": 107.76305145283632,
+      "d": 15.25848516146355,
+      "ring": [
+        [
+          -1927.6060927993542,
+          887.3103788319105
+        ],
+        [
+          -1821.3964708517476,
+          869.078772644492
+        ],
+        [
+          -1818.8150044889273,
+          884.117303185746
+        ],
+        [
+          -1925.024626436534,
+          902.3489093731645
+        ]
+      ],
+      "coordinate": [
+        112.16037317087316,
+        37.196043533587776
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1873.2105486441408,
+      "v": 885.7138410088282,
+      "rotation": 0.17
+    },
+    {
+      "frame": "east",
+      "zone": "永安街连接段",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        553,
+        191,
+        103,
+        19
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-85",
+      "x": -1860.5915719825814,
+      "z": 801.073781936029,
+      "w": 98.22665419615973,
+      "d": 18.119479900262476,
+      "ring": [
+        [
+          -1910.5296671093947,
+          800.4537482979666
+        ],
+        [
+          -1813.7189730291666,
+          783.8355322000688
+        ],
+        [
+          -1810.653476855768,
+          801.6938155740914
+        ],
+        [
+          -1907.4641709359962,
+          818.3120316719893
+        ]
+      ],
+      "coordinate": [
+        112.16051549281549,
+        37.196803864696946
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.168&lat=37.196&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -1860.5915719825814,
+      "v": 801.073781936029,
+      "rotation": 0.17
+    },
+    {
+      "frame": "east",
+      "zone": "永安街连接段",
+      "levels": 6,
+      "type": "residential",
+      "pixels": [
+        556,
+        117,
+        124,
+        19
+      ],
+      "angle": 0.17,
+      "id": "xiguan-roof-89",
+      "x": -1857.7371817507267,
+      "z": 730.7086316271946,
+      "w": 118.25349177186565,
+      "d": 18.119486642463286,
+      "ring": [
+        [
+          -1917.5443504698646,
+          731.7826883793475
+        ],
+        [
+          -1800.9955103456487,
+          711.7762848560085
+        ],
+        [
+          -1797.9300130315887,
+          729.6345748750416
+        ],
+        [
+          -1914.4788531558047,
+          749.6409783983806
+        ]
+      ],
+      "coordinate": [
+        112.16054768578746,
+        37.19743596270547
+      ],
+      "footprintSource": "https://www.amap.com/ssr/embed/view?lng=112.168&lat=37.196&zoom=17&maptype=satellite&platform=pc",
+      "heightSource": "satellite-morphology-estimate",
+      "estimated": true,
+      "footprintEstimated": true,
+      "confidence": 0.3,
+      "base": 0.18,
+      "height": 18.6,
+      "u": -1857.7371817507267,
+      "v": 730.7086316271946,
+      "rotation": 0.17
+    },
+    {
+      "id": "xiguan-edge-30",
+      "zone": "永安北路",
+      "x": -2057.897490325771,
+      "z": 443.201271829128,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2060.9386620582304,
+          452.7930013130995
+        ],
+        [
+          -2063.7461708734722,
+          435.0132967527774
+        ],
+        [
+          -2054.8563185933112,
+          433.6095423451565
+        ],
+        [
+          -2052.0488097780694,
+          451.3892469054786
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2057.897490325771,
+      "v": 443.201271829128,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-31",
+      "zone": "永安北路",
+      "x": -2028.0772452169763,
+      "z": 462.78986498053627,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2025.0360734845167,
+          453.19813549656476
+        ],
+        [
+          -2022.2285646692749,
+          470.97784005688686
+        ],
+        [
+          -2031.1184169494359,
+          472.38159446450777
+        ],
+        [
+          -2033.9259257646777,
+          454.60188990418567
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2028.0772452169763,
+      "v": 462.78986498053627,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-32",
+      "zone": "永安北路",
+      "x": -2054.154145238782,
+      "z": 466.9075445762242,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2057.1953169712415,
+          476.4992740601957
+        ],
+        [
+          -2060.0028257864833,
+          458.7195694998736
+        ],
+        [
+          -2051.1129735063223,
+          457.3158150922527
+        ],
+        [
+          -2048.3054646910805,
+          475.0955196525748
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2054.154145238782,
+      "v": 466.9075445762242,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-33",
+      "zone": "永安北路",
+      "x": -2024.3339001299873,
+      "z": 486.4961377276324,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2021.2927283975278,
+          476.9044082436609
+        ],
+        [
+          -2018.485219582286,
+          494.684112803983
+        ],
+        [
+          -2027.375071862447,
+          496.0878672116039
+        ],
+        [
+          -2030.1825806776887,
+          478.3081626512818
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2024.3339001299873,
+      "v": 486.4961377276324,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-34",
+      "zone": "永安北路",
+      "x": -2050.410800151793,
+      "z": 490.61381732332035,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2053.4519718842525,
+          500.20554680729185
+        ],
+        [
+          -2056.2594806994944,
+          482.42584224696975
+        ],
+        [
+          -2047.3696284193334,
+          481.02208783934884
+        ],
+        [
+          -2044.5621196040915,
+          498.80179239967094
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2050.410800151793,
+      "v": 490.61381732332035,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-35",
+      "zone": "永安北路",
+      "x": -2020.5905550429984,
+      "z": 510.20241047472865,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2017.5493833105388,
+          500.61068099075715
+        ],
+        [
+          -2014.741874495297,
+          518.3903855510792
+        ],
+        [
+          -2023.631726775458,
+          519.7941399587002
+        ],
+        [
+          -2026.4392355906998,
+          502.01443539837805
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2020.5905550429984,
+      "v": 510.20241047472865,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-36",
+      "zone": "永安北路",
+      "x": -2046.667455064804,
+      "z": 514.3200900704165,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2049.7086267972636,
+          523.9118195543881
+        ],
+        [
+          -2052.5161356125054,
+          506.13211499406594
+        ],
+        [
+          -2043.6262833323444,
+          504.72836058644504
+        ],
+        [
+          -2040.8187745171026,
+          522.5080651467672
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2046.667455064804,
+      "v": 514.3200900704165,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-37",
+      "zone": "永安北路",
+      "x": -2016.8472099560092,
+      "z": 533.9086832218248,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2013.8060382235496,
+          524.3169537378533
+        ],
+        [
+          -2010.9985294083078,
+          542.0966582981755
+        ],
+        [
+          -2019.8883816884688,
+          543.5004127057964
+        ],
+        [
+          -2022.6958905037106,
+          525.7207081454742
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2016.8472099560092,
+      "v": 533.9086832218248,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-38",
+      "zone": "永安北路",
+      "x": -2042.9241099778149,
+      "z": 538.0263628175127,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2045.9652817102744,
+          547.6180923014842
+        ],
+        [
+          -2048.7727905255165,
+          529.838387741162
+        ],
+        [
+          -2039.8829382453553,
+          528.4346333335411
+        ],
+        [
+          -2037.0754294301134,
+          546.2143378938633
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2042.9241099778149,
+      "v": 538.0263628175127,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-39",
+      "zone": "永安北路",
+      "x": -2013.1038648690203,
+      "z": 557.614955968921,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2010.0626931365607,
+          548.0232264849494
+        ],
+        [
+          -2007.255184321319,
+          565.8029310452716
+        ],
+        [
+          -2016.14503660148,
+          567.2066854528925
+        ],
+        [
+          -2018.9525454167217,
+          549.4269808925703
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2013.1038648690203,
+      "v": 557.614955968921,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-40",
+      "zone": "永安北路",
+      "x": -2039.180764890826,
+      "z": 561.7326355646088,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2042.2219366232855,
+          571.3243650485804
+        ],
+        [
+          -2045.0294454385273,
+          553.5446604882582
+        ],
+        [
+          -2036.1395931583663,
+          552.1409060806373
+        ],
+        [
+          -2033.3320843431245,
+          569.9206106409595
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2039.180764890826,
+      "v": 561.7326355646088,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-41",
+      "zone": "永安北路",
+      "x": -2009.3605197820314,
+      "z": 581.3212287160171,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2006.3193480495718,
+          571.7294992320456
+        ],
+        [
+          -2003.51183923433,
+          589.5092037923678
+        ],
+        [
+          -2012.401691514491,
+          590.9129581999887
+        ],
+        [
+          -2015.2092003297328,
+          573.1332536396665
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2009.3605197820314,
+      "v": 581.3212287160171,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-42",
+      "zone": "永安北路",
+      "x": -2035.437419803837,
+      "z": 585.438908311705,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2038.4785915362966,
+          595.0306377956765
+        ],
+        [
+          -2041.2861003515384,
+          577.2509332353543
+        ],
+        [
+          -2032.3962480713774,
+          575.8471788277334
+        ],
+        [
+          -2029.5887392561356,
+          593.6268833880556
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2035.437419803837,
+      "v": 585.438908311705,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-43",
+      "zone": "永安北路",
+      "x": -2005.6171746950422,
+      "z": 605.0275014631134,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -2002.5760029625826,
+          595.4357719791418
+        ],
+        [
+          -1999.7684941473408,
+          613.215476539464
+        ],
+        [
+          -2008.6583464275018,
+          614.6192309470849
+        ],
+        [
+          -2011.4658552427436,
+          596.8395263867627
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2005.6171746950422,
+      "v": 605.0275014631134,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-44",
+      "zone": "永安北路",
+      "x": -2031.6940747168478,
+      "z": 609.1451810588012,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2034.7352464493074,
+          618.7369105427728
+        ],
+        [
+          -2037.5427552645492,
+          600.9572059824505
+        ],
+        [
+          -2028.6529029843882,
+          599.5534515748296
+        ],
+        [
+          -2025.8453941691464,
+          617.3331561351519
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2031.6940747168478,
+      "v": 609.1451810588012,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-45",
+      "zone": "永安北路",
+      "x": -2001.8738296080533,
+      "z": 628.7337742102096,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -1998.8326578755937,
+          619.142044726238
+        ],
+        [
+          -1996.0251490603519,
+          636.9217492865603
+        ],
+        [
+          -2004.9150013405128,
+          638.3255036941812
+        ],
+        [
+          -2007.7225101557547,
+          620.545799133859
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2001.8738296080533,
+      "v": 628.7337742102096,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-46",
+      "zone": "永安北路",
+      "x": -2027.9507296298589,
+      "z": 632.8514538058974,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2030.9919013623185,
+          642.443183289869
+        ],
+        [
+          -2033.7994101775603,
+          624.6634787295468
+        ],
+        [
+          -2024.9095578973993,
+          623.2597243219259
+        ],
+        [
+          -2022.1020490821575,
+          641.0394288822481
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2027.9507296298589,
+      "v": 632.8514538058974,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-47",
+      "zone": "永安北路",
+      "x": -1998.1304845210643,
+      "z": 652.4400469573058,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141841857177129,
+      "ring": [
+        [
+          -1995.0893127886047,
+          642.8483174733342
+        ],
+        [
+          -1992.281803973363,
+          660.6280220336564
+        ],
+        [
+          -2001.171656253524,
+          662.0317764412773
+        ],
+        [
+          -2003.9791650687657,
+          644.2520718809551
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1998.1304845210643,
+      "v": 652.4400469573058,
+      "rotation": -1.4141841857177129,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-48",
+      "zone": "永安北路",
+      "x": -2024.20738454287,
+      "z": 656.5577265529936,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7274084678720805,
+      "ring": [
+        [
+          -2027.2485562753295,
+          666.1494560369651
+        ],
+        [
+          -2030.0560650905713,
+          648.3697514766429
+        ],
+        [
+          -2021.1662128104103,
+          646.965997069022
+        ],
+        [
+          -2018.3587039951685,
+          664.7457016293442
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2024.20738454287,
+      "v": 656.5577265529936,
+      "rotation": 1.7274084678720805,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-49",
+      "zone": "永安北路",
+      "x": -1990.256848617628,
+      "z": 702.3236940403726,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1987.213964189571,
+          692.7325077551685
+        ],
+        [
+          -1984.409630246299,
+          710.5127133539407
+        ],
+        [
+          -1993.2997330456851,
+          711.9148803255767
+        ],
+        [
+          -1996.1040669889571,
+          694.1346747268045
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1990.256848617628,
+      "v": 702.3236940403726,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-50",
+      "zone": "永安北路",
+      "x": -2016.3344834958273,
+      "z": 706.4367171571719,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -2019.3773679238843,
+          716.027903442376
+        ],
+        [
+          -2022.1817018671563,
+          698.2476978436038
+        ],
+        [
+          -2013.2915990677702,
+          696.8455308719678
+        ],
+        [
+          -2010.4872651244982,
+          714.62573647074
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2016.3344834958273,
+      "v": 706.4367171571719,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-51",
+      "zone": "永安北路",
+      "x": -1986.5177366932653,
+      "z": 726.0306348387356,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1983.4748522652083,
+          716.4394485535315
+        ],
+        [
+          -1980.6705183219362,
+          734.2196541523037
+        ],
+        [
+          -1989.5606211213224,
+          735.6218211239398
+        ],
+        [
+          -1992.3649550645944,
+          717.8416155251675
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1986.5177366932653,
+      "v": 726.0306348387356,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-52",
+      "zone": "永安北路",
+      "x": -2012.5953715714645,
+      "z": 730.1436579555349,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -2015.6382559995216,
+          739.734844240739
+        ],
+        [
+          -2018.4425899427936,
+          721.9546386419668
+        ],
+        [
+          -2009.5524871434075,
+          720.5524716703308
+        ],
+        [
+          -2006.7481532001354,
+          738.332677269103
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2012.5953715714645,
+      "v": 730.1436579555349,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-53",
+      "zone": "永安北路",
+      "x": -2008.8562596471018,
+      "z": 753.8505987538979,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -2011.8991440751588,
+          763.441785039102
+        ],
+        [
+          -2014.7034780184308,
+          745.6615794403298
+        ],
+        [
+          -2005.8133752190447,
+          744.2594124686938
+        ],
+        [
+          -2003.0090412757727,
+          762.039618067466
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2008.8562596471018,
+      "v": 753.8505987538979,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-54",
+      "zone": "永安北路",
+      "x": -1979.0395128445396,
+      "z": 773.4445164354617,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1975.9966284164825,
+          763.8533301502575
+        ],
+        [
+          -1973.1922944732105,
+          781.6335357490298
+        ],
+        [
+          -1982.0823972725966,
+          783.0357027206658
+        ],
+        [
+          -1984.8867312158686,
+          765.2554971218935
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1979.0395128445396,
+      "v": 773.4445164354617,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-55",
+      "zone": "永安北路",
+      "x": -2005.1171477227388,
+      "z": 777.5575395522609,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -2008.1600321507958,
+          787.148725837465
+        ],
+        [
+          -2010.9643660940678,
+          769.3685202386928
+        ],
+        [
+          -2002.0742632946817,
+          767.9663532670568
+        ],
+        [
+          -1999.2699293514097,
+          785.746558865829
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2005.1171477227388,
+      "v": 777.5575395522609,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-56",
+      "zone": "永安北路",
+      "x": -1975.3004009201768,
+      "z": 797.1514572338245,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1972.2575164921197,
+          787.5602709486204
+        ],
+        [
+          -1969.4531825488477,
+          805.3404765473927
+        ],
+        [
+          -1978.3432853482338,
+          806.7426435190287
+        ],
+        [
+          -1981.1476192915059,
+          788.9624379202564
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1975.3004009201768,
+      "v": 797.1514572338245,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-57",
+      "zone": "永安北路",
+      "x": -1971.5612889958138,
+      "z": 820.8583980321876,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1968.5184045677568,
+          811.2672117469834
+        ],
+        [
+          -1965.7140706244847,
+          829.0474173457557
+        ],
+        [
+          -1974.6041734238709,
+          830.4495843173917
+        ],
+        [
+          -1977.4085073671429,
+          812.6693787186194
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1971.5612889958138,
+      "v": 820.8583980321876,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-58",
+      "zone": "永安北路",
+      "x": -1997.638923874013,
+      "z": 824.9714211489868,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -2000.68180830207,
+          834.5626074341909
+        ],
+        [
+          -2003.486142245342,
+          816.7824018354187
+        ],
+        [
+          -1994.596039445956,
+          815.3802348637827
+        ],
+        [
+          -1991.791705502684,
+          833.1604404625549
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1997.638923874013,
+      "v": 824.9714211489868,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-59",
+      "zone": "永安北路",
+      "x": -1967.822177071451,
+      "z": 844.5653388305506,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1964.779292643394,
+          834.9741525453464
+        ],
+        [
+          -1961.974958700122,
+          852.7543581441187
+        ],
+        [
+          -1970.865061499508,
+          854.1565251157547
+        ],
+        [
+          -1973.6693954427801,
+          836.3763195169824
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1967.822177071451,
+      "v": 844.5653388305506,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-60",
+      "zone": "永安北路",
+      "x": -1993.8998119496503,
+      "z": 848.6783619473498,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -1996.9426963777073,
+          858.2695482325539
+        ],
+        [
+          -1999.7470303209793,
+          840.4893426337817
+        ],
+        [
+          -1990.8569275215932,
+          839.0871756621457
+        ],
+        [
+          -1988.0525935783212,
+          856.8673812609179
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1993.8998119496503,
+      "v": 848.6783619473498,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-61",
+      "zone": "永安北路",
+      "x": -1964.083065147088,
+      "z": 868.2722796289135,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1961.040180719031,
+          858.6810933437093
+        ],
+        [
+          -1958.235846775759,
+          876.4612989424816
+        ],
+        [
+          -1967.1259495751451,
+          877.8634659141176
+        ],
+        [
+          -1969.9302835184171,
+          860.0832603153453
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1964.083065147088,
+      "v": 868.2722796289135,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-62",
+      "zone": "永安北路",
+      "x": -1990.1607000252873,
+      "z": 872.3853027457127,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -1993.2035844533443,
+          881.9764890309168
+        ],
+        [
+          -1996.0079183966163,
+          864.1962834321446
+        ],
+        [
+          -1987.1178155972302,
+          862.7941164605086
+        ],
+        [
+          -1984.3134816539582,
+          880.5743220592808
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1990.1607000252873,
+      "v": 872.3853027457127,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-63",
+      "zone": "永安北路",
+      "x": -1960.3439532227253,
+      "z": 891.9792204272766,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4143627503961367,
+      "ring": [
+        [
+          -1957.3010687946683,
+          882.3880341420725
+        ],
+        [
+          -1954.4967348513962,
+          900.1682397408447
+        ],
+        [
+          -1963.3868376507824,
+          901.5704067124807
+        ],
+        [
+          -1966.1911715940544,
+          883.7902011137085
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1960.3439532227253,
+      "v": 891.9792204272766,
+      "rotation": -1.4143627503961367,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-64",
+      "zone": "永安北路",
+      "x": -1986.4215881009245,
+      "z": 896.0922435440758,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7272299031936567,
+      "ring": [
+        [
+          -1989.4644725289816,
+          905.6834298292799
+        ],
+        [
+          -1992.2688064722536,
+          887.9032242305077
+        ],
+        [
+          -1983.3787036728675,
+          886.5010572588717
+        ],
+        [
+          -1980.5743697295954,
+          904.2812628576439
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1986.4215881009245,
+      "v": 896.0922435440758,
+      "rotation": 1.7272299031936567,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-65",
+      "zone": "永安北路",
+      "x": -1951.754202535142,
+      "z": 946.4210274060796,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141944498128822,
+      "ring": [
+        [
+          -1948.7129323524182,
+          936.8293291374894
+        ],
+        [
+          -1945.905606029904,
+          954.6090625134127
+        ],
+        [
+          -1954.7954727178658,
+          956.0127256746698
+        ],
+        [
+          -1957.60279904038,
+          938.2329922987465
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1951.754202535142,
+      "v": 946.4210274060796,
+      "rotation": -1.4141944498128822,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-66",
+      "zone": "永安北路",
+      "x": -1977.8311448198294,
+      "z": 950.538439345767,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7273982037769111,
+      "ring": [
+        [
+          -1980.8724150025532,
+          960.1301376143572
+        ],
+        [
+          -1983.6797413250674,
+          942.3504042384338
+        ],
+        [
+          -1974.7898746371056,
+          940.9467410771767
+        ],
+        [
+          -1971.9825483145914,
+          958.7264744531001
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1977.8311448198294,
+      "v": 950.538439345767,
+      "rotation": 1.7273982037769111,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-67",
+      "zone": "永安北路",
+      "x": -1948.0111007717899,
+      "z": 970.1273385739772,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141944498128822,
+      "ring": [
+        [
+          -1944.969830589066,
+          960.535640305387
+        ],
+        [
+          -1942.1625042665519,
+          978.3153736813103
+        ],
+        [
+          -1951.0523709545137,
+          979.7190368425674
+        ],
+        [
+          -1953.8596972770279,
+          961.9393034666441
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1948.0111007717899,
+      "v": 970.1273385739772,
+      "rotation": -1.4141944498128822,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-68",
+      "zone": "永安北路",
+      "x": -1944.2679990084375,
+      "z": 993.833649741875,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4141944498128822,
+      "ring": [
+        [
+          -1941.2267288257137,
+          984.2419514732848
+        ],
+        [
+          -1938.4194025031995,
+          1002.0216848492081
+        ],
+        [
+          -1947.3092691911613,
+          1003.4253480104652
+        ],
+        [
+          -1950.1165955136755,
+          985.6456146345419
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1944.2679990084375,
+      "v": 993.833649741875,
+      "rotation": -1.4141944498128822,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-69",
+      "zone": "永安北路",
+      "x": -1936.1510337017949,
+      "z": 1045.2178327793101,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4139928627758263,
+      "ring": [
+        [
+          -1933.111697142887,
+          1035.6255216249697
+        ],
+        [
+          -1930.300786713667,
+          1053.4046887190407
+        ],
+        [
+          -1939.1903702607028,
+          1054.8101439336506
+        ],
+        [
+          -1942.0012806899226,
+          1037.0309768395796
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1936.1510337017949,
+      "v": 1045.2178327793101,
+      "rotation": -1.4139928627758263,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-70",
+      "zone": "永安北路",
+      "x": -1939.7398620060085,
+      "z": 1191.573838161402,
+      "w": 18,
+      "d": 9,
+      "angle": 1.727599790813967,
+      "ring": [
+        [
+          -1942.7791985649164,
+          1201.1661493157424
+        ],
+        [
+          -1945.5901089941362,
+          1183.3869822216714
+        ],
+        [
+          -1936.7005254471005,
+          1181.9815270070615
+        ],
+        [
+          -1933.8896150178807,
+          1199.7606941011325
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1939.7398620060085,
+      "v": 1191.573838161402,
+      "rotation": 1.727599790813967,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-71",
+      "zone": "永安北路",
+      "x": -1935.9919814337156,
+      "z": 1215.2793942868302,
+      "w": 18,
+      "d": 9,
+      "angle": 1.727599790813967,
+      "ring": [
+        [
+          -1939.0313179926236,
+          1224.8717054411707
+        ],
+        [
+          -1941.8422284218434,
+          1207.0925383470997
+        ],
+        [
+          -1932.9526448748077,
+          1205.6870831324898
+        ],
+        [
+          -1930.1417344455879,
+          1223.4662502265608
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1935.9919814337156,
+      "v": 1215.2793942868302,
+      "rotation": 1.727599790813967,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-72",
+      "zone": "永安北路",
+      "x": -1932.2441008614226,
+      "z": 1238.9849504122585,
+      "w": 18,
+      "d": 9,
+      "angle": 1.727599790813967,
+      "ring": [
+        [
+          -1935.2834374203305,
+          1248.577261566599
+        ],
+        [
+          -1938.0943478495503,
+          1230.798094472528
+        ],
+        [
+          -1929.2047643025146,
+          1229.392639257918
+        ],
+        [
+          -1926.3938538732948,
+          1247.171806351989
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1932.2441008614226,
+      "v": 1238.9849504122585,
+      "rotation": 1.727599790813967,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-73",
+      "zone": "永安北路",
+      "x": -1928.4962202891297,
+      "z": 1262.6905065376866,
+      "w": 18,
+      "d": 9,
+      "angle": 1.727599790813967,
+      "ring": [
+        [
+          -1931.5355568480377,
+          1272.282817692027
+        ],
+        [
+          -1934.3464672772575,
+          1254.503650597956
+        ],
+        [
+          -1925.4568837302218,
+          1253.0981953833461
+        ],
+        [
+          -1922.645973301002,
+          1270.8773624774171
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1928.4962202891297,
+      "v": 1262.6905065376866,
+      "rotation": 1.727599790813967,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-74",
+      "zone": "永安北路",
+      "x": -1898.6722279788657,
+      "z": 1282.2733940335927,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4139928627758263,
+      "ring": [
+        [
+          -1895.6328914199578,
+          1272.6810828792522
+        ],
+        [
+          -1892.821980990738,
+          1290.4602499733232
+        ],
+        [
+          -1901.7115645377737,
+          1291.8657051879331
+        ],
+        [
+          -1904.5224749669935,
+          1274.0865380938621
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1898.6722279788657,
+      "v": 1282.2733940335927,
+      "rotation": -1.4139928627758263,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-75",
+      "zone": "永安北路",
+      "x": -1924.7483397168369,
+      "z": 1286.396062663115,
+      "w": 18,
+      "d": 9,
+      "angle": 1.727599790813967,
+      "ring": [
+        [
+          -1927.7876762757448,
+          1295.9883738174553
+        ],
+        [
+          -1930.5985867049646,
+          1278.2092067233843
+        ],
+        [
+          -1921.709003157929,
+          1276.8037515087744
+        ],
+        [
+          -1918.8980927287091,
+          1294.5829186028454
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1924.7483397168369,
+      "v": 1286.396062663115,
+      "rotation": 1.727599790813967,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-76",
+      "zone": "永安北路",
+      "x": -1889.896194130466,
+      "z": 1336.9628648488222,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1886.7688058947151,
+          1327.3988989965783
+        ],
+        [
+          -1884.1214543901215,
+          1345.2031549487692
+        ],
+        [
+          -1893.023582366217,
+          1346.526830701066
+        ],
+        [
+          -1895.6709338708106,
+          1328.722574748875
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1889.896194130466,
+      "v": 1336.9628648488222,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-77",
+      "zone": "永安北路",
+      "x": -1916.009102860346,
+      "z": 1340.8456470555595,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7184068712597662,
+      "ring": [
+        [
+          -1919.136491096097,
+          1350.4096129078034
+        ],
+        [
+          -1921.7838426006906,
+          1332.6053569556125
+        ],
+        [
+          -1912.8817146245951,
+          1331.2816812033157
+        ],
+        [
+          -1910.2343631200015,
+          1349.0859371555066
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1916.009102860346,
+      "v": 1340.8456470555595,
+      "rotation": 1.7184068712597662,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-78",
+      "zone": "永安北路",
+      "x": -1886.366392124341,
+      "z": 1360.7018727850766,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1883.23900388859,
+          1351.1379069328327
+        ],
+        [
+          -1880.5916523839965,
+          1368.9421628850237
+        ],
+        [
+          -1889.493780360092,
+          1370.2658386373205
+        ],
+        [
+          -1892.1411318646856,
+          1352.4615826851295
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1886.366392124341,
+      "v": 1360.7018727850766,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-79",
+      "zone": "永安北路",
+      "x": -1882.836590118216,
+      "z": 1384.4408807213313,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1879.709201882465,
+          1374.8769148690874
+        ],
+        [
+          -1877.0618503778715,
+          1392.6811708212783
+        ],
+        [
+          -1885.963978353967,
+          1394.0048465735752
+        ],
+        [
+          -1888.6113298585606,
+          1376.2005906213842
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1882.836590118216,
+      "v": 1384.4408807213313,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-80",
+      "zone": "永安北路",
+      "x": -1879.306788112091,
+      "z": 1408.1798886575857,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1876.17939987634,
+          1398.6159228053418
+        ],
+        [
+          -1873.5320483717464,
+          1416.4201787575328
+        ],
+        [
+          -1882.434176347842,
+          1417.7438545098296
+        ],
+        [
+          -1885.0815278524356,
+          1399.9395985576386
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1879.306788112091,
+      "v": 1408.1798886575857,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-81",
+      "zone": "永安北路",
+      "x": -1875.776986105966,
+      "z": 1431.9188965938404,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1872.649597870215,
+          1422.3549307415965
+        ],
+        [
+          -1870.0022463656214,
+          1440.1591866937874
+        ],
+        [
+          -1878.904374341717,
+          1441.4828624460843
+        ],
+        [
+          -1881.5517258463105,
+          1423.6786064938933
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1875.776986105966,
+      "v": 1431.9188965938404,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-82",
+      "zone": "永安北路",
+      "x": -1872.247184099841,
+      "z": 1455.6579045300948,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1869.11979586409,
+          1446.093938677851
+        ],
+        [
+          -1866.4724443594964,
+          1463.8981946300419
+        ],
+        [
+          -1875.374572335592,
+          1465.2218703823387
+        ],
+        [
+          -1878.0219238401855,
+          1447.4176144301478
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1872.247184099841,
+      "v": 1455.6579045300948,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-83",
+      "zone": "永安北路",
+      "x": -1868.717382093716,
+      "z": 1479.3969124663492,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1865.589993857965,
+          1469.8329466141054
+        ],
+        [
+          -1862.9426423533714,
+          1487.6372025662963
+        ],
+        [
+          -1871.8447703294669,
+          1488.9608783185931
+        ],
+        [
+          -1874.4921218340605,
+          1471.1566223664022
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1868.717382093716,
+      "v": 1479.3969124663492,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-84",
+      "zone": "永安北路",
+      "x": -1865.187580087591,
+      "z": 1503.135920402604,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4231857823300271,
+      "ring": [
+        [
+          -1862.06019185184,
+          1493.57195455036
+        ],
+        [
+          -1859.4128403472464,
+          1511.376210502551
+        ],
+        [
+          -1868.3149683233419,
+          1512.6998862548478
+        ],
+        [
+          -1870.9623198279355,
+          1494.8956303026569
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1865.187580087591,
+      "v": 1503.135920402604,
+      "rotation": -1.4231857823300271,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-85",
+      "zone": "永安北路",
+      "x": -1857.4997315350365,
+      "z": 1554.866366002588,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1854.370210856625,
+          1545.3030977158883
+        ],
+        [
+          -1851.726829312724,
+          1563.107943517337
+        ],
+        [
+          -1860.6292522134481,
+          1564.4296342892876
+        ],
+        [
+          -1863.272633757349,
+          1546.624788487839
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1857.4997315350365,
+      "v": 1554.866366002588,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-86",
+      "zone": "永安北路",
+      "x": -1853.975222809835,
+      "z": 1578.6061604045194,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1850.8457021314234,
+          1569.0428921178197
+        ],
+        [
+          -1848.2023205875225,
+          1586.8477379192684
+        ],
+        [
+          -1857.1047434882466,
+          1588.169428691219
+        ],
+        [
+          -1859.7481250321475,
+          1570.3645828897704
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1853.975222809835,
+      "v": 1578.6061604045194,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-87",
+      "zone": "永安北路",
+      "x": -1850.4507140846338,
+      "z": 1602.345954806451,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1847.3211934062222,
+          1592.7826865197512
+        ],
+        [
+          -1844.6778118623213,
+          1610.5875323212
+        ],
+        [
+          -1853.5802347630454,
+          1611.9092230931506
+        ],
+        [
+          -1856.2236163069463,
+          1594.104377291702
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1850.4507140846338,
+      "v": 1602.345954806451,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-88",
+      "zone": "永安北路",
+      "x": -1846.9262053594323,
+      "z": 1626.0857492083824,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1843.7966846810207,
+          1616.5224809216827
+        ],
+        [
+          -1841.1533031371198,
+          1634.3273267231314
+        ],
+        [
+          -1850.055726037844,
+          1635.649017495082
+        ],
+        [
+          -1852.6991075817448,
+          1617.8441716936334
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1846.9262053594323,
+      "v": 1626.0857492083824,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-89",
+      "zone": "永安北路",
+      "x": -1843.4016966342308,
+      "z": 1649.825543610314,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1840.2721759558192,
+          1640.2622753236144
+        ],
+        [
+          -1837.6287944119183,
+          1658.067121125063
+        ],
+        [
+          -1846.5312173126424,
+          1659.3888118970137
+        ],
+        [
+          -1849.1745988565433,
+          1641.583966095565
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1843.4016966342308,
+      "v": 1649.825543610314,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-90",
+      "zone": "永安北路",
+      "x": -1832.8281704586266,
+      "z": 1721.0449268161085,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1829.698649780215,
+          1711.4816585294088
+        ],
+        [
+          -1827.055268236314,
+          1729.2865043308575
+        ],
+        [
+          -1835.9576911370382,
+          1730.6081951028082
+        ],
+        [
+          -1838.601072680939,
+          1712.8033493013595
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1832.8281704586266,
+      "v": 1721.0449268161085,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-91",
+      "zone": "永安北路",
+      "x": -1829.303661733425,
+      "z": 1744.78472121804,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1826.1741410550135,
+          1735.2214529313403
+        ],
+        [
+          -1823.5307595111126,
+          1753.026298732789
+        ],
+        [
+          -1832.4331824118367,
+          1754.3479895047396
+        ],
+        [
+          -1835.0765639557376,
+          1736.543143703291
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1829.303661733425,
+      "v": 1744.78472121804,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-92",
+      "zone": "永安北路",
+      "x": -1855.41743557555,
+      "z": 1748.6616808157614,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7181838967683731,
+      "ring": [
+        [
+          -1858.5469562539615,
+          1758.224949102461
+        ],
+        [
+          -1861.1903377978624,
+          1740.4201033010124
+        ],
+        [
+          -1852.2879148971383,
+          1739.0984125290618
+        ],
+        [
+          -1849.6445333532374,
+          1756.9032583305104
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1855.41743557555,
+      "v": 1748.6616808157614,
+      "rotation": 1.7181838967683731,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-93",
+      "zone": "永安北路",
+      "x": -1825.7791530082236,
+      "z": 1768.5245156199715,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1822.649632329812,
+          1758.9612473332718
+        ],
+        [
+          -1820.006250785911,
+          1776.7660931347204
+        ],
+        [
+          -1828.9086736866352,
+          1778.0877839066711
+        ],
+        [
+          -1831.552055230536,
+          1760.2829381052225
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1825.7791530082236,
+      "v": 1768.5245156199715,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-94",
+      "zone": "永安北路",
+      "x": -1822.2546442830221,
+      "z": 1792.2643100219032,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1819.1251236046105,
+          1782.7010417352035
+        ],
+        [
+          -1816.4817420607096,
+          1800.5058875366522
+        ],
+        [
+          -1825.3841649614337,
+          1801.8275783086028
+        ],
+        [
+          -1828.0275465053346,
+          1784.0227325071542
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1822.2546442830221,
+      "v": 1792.2643100219032,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-95",
+      "zone": "永安北路",
+      "x": -1848.368418125147,
+      "z": 1796.1412696196246,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7181838967683731,
+      "ring": [
+        [
+          -1851.4979388035586,
+          1805.7045379063243
+        ],
+        [
+          -1854.1413203474594,
+          1787.8996921048756
+        ],
+        [
+          -1845.2388974467353,
+          1786.578001332925
+        ],
+        [
+          -1842.5955159028344,
+          1804.3828471343736
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1848.368418125147,
+      "v": 1796.1412696196246,
+      "rotation": 1.7181838967683731,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-96",
+      "zone": "永安北路",
+      "x": -1818.7301355578209,
+      "z": 1816.0041044238346,
+      "w": 18,
+      "d": 9,
+      "angle": -1.4234087568214202,
+      "ring": [
+        [
+          -1815.6006148794092,
+          1806.440836137135
+        ],
+        [
+          -1812.9572333355084,
+          1824.2456819385836
+        ],
+        [
+          -1821.8596562362325,
+          1825.5673727105343
+        ],
+        [
+          -1824.5030377801334,
+          1807.7625269090856
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1818.7301355578209,
+      "v": 1816.0041044238346,
+      "rotation": -1.4234087568214202,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-97",
+      "zone": "永安北路",
+      "x": -1844.8439093999457,
+      "z": 1819.881064021556,
+      "w": 18,
+      "d": 9,
+      "angle": 1.7181838967683731,
+      "ring": [
+        [
+          -1847.9734300783573,
+          1829.4443323082558
+        ],
+        [
+          -1850.6168116222582,
+          1811.639486506807
+        ],
+        [
+          -1841.714388721534,
+          1810.3177957348564
+        ],
+        [
+          -1839.0710071776332,
+          1828.122641536305
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1844.8439093999457,
+      "v": 1819.881064021556,
+      "rotation": 1.7181838967683731,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-98",
+      "zone": "上西关街",
+      "x": -2741.9300596516564,
+      "z": 1047.1057210994363,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2751.550188111982,
+          1044.1556145917266
+        ],
+        [
+          -2733.797897369293,
+          1041.1796822358015
+        ],
+        [
+          -2732.3099311913306,
+          1050.055827607146
+        ],
+        [
+          -2750.06222193402,
+          1053.0317599630712
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2741.9300596516564,
+      "v": 1047.1057210994363,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-99",
+      "zone": "上西关街",
+      "x": -2718.2603386614046,
+      "z": 1043.1378112915359,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2727.8804671217304,
+          1040.1877047838261
+        ],
+        [
+          -2710.128176379041,
+          1037.211772427901
+        ],
+        [
+          -2708.640210201079,
+          1046.0879177992456
+        ],
+        [
+          -2726.392500943768,
+          1049.0638501551707
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2718.2603386614046,
+      "v": 1043.1378112915359,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-100",
+      "zone": "上西关街",
+      "x": -2713.8956378727144,
+      "z": 1069.1745043808128,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2704.2755094123886,
+          1072.1246108885225
+        ],
+        [
+          -2722.027800155078,
+          1075.1005432444476
+        ],
+        [
+          -2723.51576633304,
+          1066.224397873103
+        ],
+        [
+          -2705.763475590351,
+          1063.248465517178
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2713.8956378727144,
+      "v": 1069.1745043808128,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-101",
+      "zone": "上西关街",
+      "x": -2694.5906176711524,
+      "z": 1039.1699014836356,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2704.210746131478,
+          1036.2197949759259
+        ],
+        [
+          -2686.458455388789,
+          1033.2438626200008
+        ],
+        [
+          -2684.9704892108266,
+          1042.1200079913453
+        ],
+        [
+          -2702.722779953516,
+          1045.0959403472705
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2694.5906176711524,
+      "v": 1039.1699014836356,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-102",
+      "zone": "上西关街",
+      "x": -2690.225916882462,
+      "z": 1065.2065945729125,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2680.6057884221364,
+          1068.1567010806223
+        ],
+        [
+          -2698.3580791648255,
+          1071.1326334365474
+        ],
+        [
+          -2699.846045342788,
+          1062.2564880652028
+        ],
+        [
+          -2682.0937546000987,
+          1059.2805557092777
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2690.225916882462,
+      "v": 1065.2065945729125,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-103",
+      "zone": "上西关街",
+      "x": -2670.9208966809006,
+      "z": 1035.2019916757354,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2680.5410251412263,
+          1032.2518851680256
+        ],
+        [
+          -2662.788734398537,
+          1029.2759528121005
+        ],
+        [
+          -2661.300768220575,
+          1038.152098183445
+        ],
+        [
+          -2679.053058963264,
+          1041.1280305393702
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2670.9208966809006,
+      "v": 1035.2019916757354,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-104",
+      "zone": "上西关街",
+      "x": -2666.5561958922103,
+      "z": 1061.2386847650123,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2656.9360674318846,
+          1064.188791272722
+        ],
+        [
+          -2674.6883581745738,
+          1067.1647236286472
+        ],
+        [
+          -2676.176324352536,
+          1058.2885782573026
+        ],
+        [
+          -2658.424033609847,
+          1055.3126459013774
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2666.5561958922103,
+      "v": 1061.2386847650123,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-105",
+      "zone": "上西关街",
+      "x": -2647.251175690649,
+      "z": 1031.234081867835,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2656.8713041509745,
+          1028.2839753601252
+        ],
+        [
+          -2639.1190134082854,
+          1025.3080430042
+        ],
+        [
+          -2637.631047230323,
+          1034.1841883755446
+        ],
+        [
+          -2655.383337973012,
+          1037.1601207314698
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2647.251175690649,
+      "v": 1031.234081867835,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-106",
+      "zone": "上西关街",
+      "x": -2642.8864749019585,
+      "z": 1057.2707749571118,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2633.266346441633,
+          1060.2208814648216
+        ],
+        [
+          -2651.018637184322,
+          1063.1968138207467
+        ],
+        [
+          -2652.5066033622843,
+          1054.320668449402
+        ],
+        [
+          -2634.754312619595,
+          1051.344736093477
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2642.8864749019585,
+      "v": 1057.2707749571118,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-107",
+      "zone": "上西关街",
+      "x": -2623.581454700397,
+      "z": 1027.2661720599347,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2633.2015831607227,
+          1024.316065552225
+        ],
+        [
+          -2615.4492924180336,
+          1021.3401331962999
+        ],
+        [
+          -2613.9613262400712,
+          1030.2162785676444
+        ],
+        [
+          -2631.7136169827604,
+          1033.1922109235695
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2623.581454700397,
+      "v": 1027.2661720599347,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-108",
+      "zone": "上西关街",
+      "x": -2619.2167539117067,
+      "z": 1053.3028651492116,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2609.596625451381,
+          1056.2529716569213
+        ],
+        [
+          -2627.34891619407,
+          1059.2289040128464
+        ],
+        [
+          -2628.8368823720325,
+          1050.3527586415019
+        ],
+        [
+          -2611.0845916293433,
+          1047.3768262855767
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2619.2167539117067,
+      "v": 1053.3028651492116,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-109",
+      "zone": "上西关街",
+      "x": -2599.911733710145,
+      "z": 1023.2982622520344,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2609.531862170471,
+          1020.3481557443248
+        ],
+        [
+          -2591.779571427782,
+          1017.3722233883997
+        ],
+        [
+          -2590.2916052498194,
+          1026.2483687597442
+        ],
+        [
+          -2608.0438959925086,
+          1029.2243011156693
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2599.911733710145,
+      "v": 1023.2982622520344,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-110",
+      "zone": "上西关街",
+      "x": -2595.547032921455,
+      "z": 1049.3349553413113,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2585.926904461129,
+          1052.285061849021
+        ],
+        [
+          -2603.6791952038184,
+          1055.2609942049462
+        ],
+        [
+          -2605.1671613817807,
+          1046.3848488336016
+        ],
+        [
+          -2587.4148706390915,
+          1043.4089164776765
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2595.547032921455,
+      "v": 1049.3349553413113,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-111",
+      "zone": "上西关街",
+      "x": -2576.2420127198934,
+      "z": 1019.330352444134,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2585.862141180219,
+          1016.3802459364243
+        ],
+        [
+          -2568.10985043753,
+          1013.4043135804992
+        ],
+        [
+          -2566.6218842595677,
+          1022.2804589518436
+        ],
+        [
+          -2584.374175002257,
+          1025.2563913077688
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2576.2420127198934,
+      "v": 1019.330352444134,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-112",
+      "zone": "上西关街",
+      "x": -2571.877311931203,
+      "z": 1045.3670455334109,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2562.2571834708774,
+          1048.3171520411206
+        ],
+        [
+          -2580.0094742135666,
+          1051.2930843970457
+        ],
+        [
+          -2581.497440391529,
+          1042.4169390257011
+        ],
+        [
+          -2563.7451496488397,
+          1039.441006669776
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2571.877311931203,
+      "v": 1045.3670455334109,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-113",
+      "zone": "上西关街",
+      "x": -2552.5722917296416,
+      "z": 1015.3624426362337,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2562.1924201899674,
+          1012.4123361285241
+        ],
+        [
+          -2544.440129447278,
+          1009.436403772599
+        ],
+        [
+          -2542.952163269316,
+          1018.3125491439433
+        ],
+        [
+          -2560.704454012005,
+          1021.2884814998685
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2552.5722917296416,
+      "v": 1015.3624426362337,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-114",
+      "zone": "上西关街",
+      "x": -2548.2075909409514,
+      "z": 1041.3991357255106,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2538.5874624806256,
+          1044.3492422332204
+        ],
+        [
+          -2556.339753223315,
+          1047.3251745891455
+        ],
+        [
+          -2557.827719401277,
+          1038.449029217801
+        ],
+        [
+          -2540.075428658588,
+          1035.4730968618758
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2548.2075909409514,
+      "v": 1041.3991357255106,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-115",
+      "zone": "上西关街",
+      "x": -2528.90257073939,
+      "z": 1011.3945328283335,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2538.5226991997156,
+          1008.4444263206238
+        ],
+        [
+          -2520.7704084570264,
+          1005.4684939646987
+        ],
+        [
+          -2519.282442279064,
+          1014.3446393360431
+        ],
+        [
+          -2537.0347330217533,
+          1017.3205716919682
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2528.90257073939,
+      "v": 1011.3945328283335,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-116",
+      "zone": "上西关街",
+      "x": -2524.5378699506996,
+      "z": 1037.4312259176104,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2514.917741490374,
+          1040.3813324253201
+        ],
+        [
+          -2532.670032233063,
+          1043.3572647812452
+        ],
+        [
+          -2534.1579984110253,
+          1034.4811194099007
+        ],
+        [
+          -2516.405707668336,
+          1031.5051870539755
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2524.5378699506996,
+      "v": 1037.4312259176104,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-117",
+      "zone": "上西关街",
+      "x": -2505.232849749138,
+      "z": 1007.4266230204331,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2514.852978209464,
+          1004.4765165127235
+        ],
+        [
+          -2497.1006874667746,
+          1001.5005841567984
+        ],
+        [
+          -2495.6127212888123,
+          1010.3767295281427
+        ],
+        [
+          -2513.3650120315015,
+          1013.3526618840679
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2505.232849749138,
+      "v": 1007.4266230204331,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-118",
+      "zone": "上西关街",
+      "x": -2500.868148960448,
+      "z": 1033.4633161097101,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2491.248020500122,
+          1036.4134226174199
+        ],
+        [
+          -2509.000311242811,
+          1039.389354973345
+        ],
+        [
+          -2510.4882774207736,
+          1030.5132096020004
+        ],
+        [
+          -2492.7359866780844,
+          1027.5372772460753
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2500.868148960448,
+      "v": 1033.4633161097101,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-119",
+      "zone": "上西关街",
+      "x": -2481.563128758886,
+      "z": 1003.4587132125328,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2491.1832572192116,
+          1000.5086067048231
+        ],
+        [
+          -2473.4309664765224,
+          997.532674348898
+        ],
+        [
+          -2471.94300029856,
+          1006.4088197202424
+        ],
+        [
+          -2489.695291041249,
+          1009.3847520761675
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2481.563128758886,
+      "v": 1003.4587132125328,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-120",
+      "zone": "上西关街",
+      "x": -2477.1984279701956,
+      "z": 1029.4954063018097,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2467.57829950987,
+          1032.4455128095194
+        ],
+        [
+          -2485.330590252559,
+          1035.4214451654445
+        ],
+        [
+          -2486.8185564305213,
+          1026.5452997941
+        ],
+        [
+          -2469.066265687832,
+          1023.5693674381749
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2477.1984279701956,
+      "v": 1029.4954063018097,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-121",
+      "zone": "上西关街",
+      "x": -2453.5287069799438,
+      "z": 1025.5274964939094,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2443.908578519618,
+          1028.4776030016192
+        ],
+        [
+          -2461.660869262307,
+          1031.4535353575443
+        ],
+        [
+          -2463.1488354402695,
+          1022.5773899861998
+        ],
+        [
+          -2445.3965446975803,
+          1019.6014576302747
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2453.5287069799438,
+      "v": 1025.5274964939094,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-122",
+      "zone": "上西关街",
+      "x": -2429.858985989692,
+      "z": 1021.5595866860091,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2420.238857529366,
+          1024.5096931937187
+        ],
+        [
+          -2437.9911482720554,
+          1027.4856255496438
+        ],
+        [
+          -2439.4791144500177,
+          1018.6094801782995
+        ],
+        [
+          -2421.7268237073285,
+          1015.6335478223743
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2429.858985989692,
+      "v": 1021.5595866860091,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-123",
+      "zone": "上西关街",
+      "x": -2410.5539657881304,
+      "z": 991.5549837888319,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2420.174094248456,
+          988.6048772811223
+        ],
+        [
+          -2402.421803505767,
+          985.6289449251972
+        ],
+        [
+          -2400.9338373278047,
+          994.5050902965415
+        ],
+        [
+          -2418.686128070494,
+          997.4810226524667
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2410.5539657881304,
+      "v": 991.5549837888319,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-124",
+      "zone": "上西关街",
+      "x": -2386.8842447978786,
+      "z": 987.5870739809316,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2396.5043732582044,
+          984.636967473222
+        ],
+        [
+          -2378.752082515515,
+          981.6610351172968
+        ],
+        [
+          -2377.264116337553,
+          990.5371804886412
+        ],
+        [
+          -2395.016407080242,
+          993.5131128445663
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2386.8842447978786,
+      "v": 987.5870739809316,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-125",
+      "zone": "上西关街",
+      "x": -2363.214523807627,
+      "z": 983.6191641730312,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2372.8346522679526,
+          980.6690576653216
+        ],
+        [
+          -2355.0823615252634,
+          977.6931253093965
+        ],
+        [
+          -2353.594395347301,
+          986.5692706807408
+        ],
+        [
+          -2371.3466860899903,
+          989.545203036666
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2363.214523807627,
+      "v": 983.6191641730312,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-126",
+      "zone": "上西关街",
+      "x": -2358.8498230189366,
+      "z": 1009.6558572623081,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2349.229694558611,
+          1012.6059637700178
+        ],
+        [
+          -2366.9819853013,
+          1015.5818961259429
+        ],
+        [
+          -2368.4699514792624,
+          1006.7057507545985
+        ],
+        [
+          -2350.717660736573,
+          1003.7298183986734
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2358.8498230189366,
+      "v": 1009.6558572623081,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-127",
+      "zone": "上西关街",
+      "x": -2339.544802817375,
+      "z": 979.651254365131,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16609217606415372,
+      "ring": [
+        [
+          -2349.164931277701,
+          976.7011478574213
+        ],
+        [
+          -2331.4126405350116,
+          973.7252155014962
+        ],
+        [
+          -2329.9246743570493,
+          982.6013608728406
+        ],
+        [
+          -2347.6769650997385,
+          985.5772932287657
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2339.544802817375,
+      "v": 979.651254365131,
+      "rotation": 0.16609217606415372,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-128",
+      "zone": "上西关街",
+      "x": -2335.180102028685,
+      "z": 1005.6879474544079,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9755004775256397,
+      "ring": [
+        [
+          -2325.559973568359,
+          1008.6380539621175
+        ],
+        [
+          -2343.3122643110482,
+          1011.6139863180426
+        ],
+        [
+          -2344.8002304890106,
+          1002.7378409466983
+        ],
+        [
+          -2327.0479397463214,
+          999.7619085907731
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2335.180102028685,
+      "v": 1005.6879474544079,
+      "rotation": -2.9755004775256397,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-129",
+      "zone": "上西关街",
+      "x": -2295.131227586208,
+      "z": 972.2045842339892,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16616519548889877,
+      "ring": [
+        [
+          -2304.751571435967,
+          969.2551801903898
+        ],
+        [
+          -2286.999498041473,
+          966.2779515803414
+        ],
+        [
+          -2285.5108837364487,
+          975.1539882775886
+        ],
+        [
+          -2303.2629571309426,
+          978.1312168876369
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2295.131227586208,
+      "v": 972.2045842339892,
+      "rotation": 0.16616519548889877,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-130",
+      "zone": "上西关街",
+      "x": -2290.764625624803,
+      "z": 998.240958545914,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9754274581008944,
+      "ring": [
+        [
+          -2281.144281775044,
+          1001.1903625895134
+        ],
+        [
+          -2298.896355169538,
+          1004.1675911995619
+        ],
+        [
+          -2300.3849694745622,
+          995.2915545023147
+        ],
+        [
+          -2282.6328960800683,
+          992.3143258922662
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2290.764625624803,
+      "v": 998.240958545914,
+      "rotation": -2.9754274581008944,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-131",
+      "zone": "上西关街",
+      "x": -2271.461796393549,
+      "z": 968.234946087258,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16616519548889877,
+      "ring": [
+        [
+          -2281.082140243308,
+          965.2855420436586
+        ],
+        [
+          -2263.330066848814,
+          962.3083134336102
+        ],
+        [
+          -2261.8414525437897,
+          971.1843501308574
+        ],
+        [
+          -2279.5935259382836,
+          974.1615787409057
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2271.461796393549,
+      "v": 968.234946087258,
+      "rotation": 0.16616519548889877,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-132",
+      "zone": "上西关街",
+      "x": -2267.095194432144,
+      "z": 994.2713203991829,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9754274581008944,
+      "ring": [
+        [
+          -2257.474850582385,
+          997.2207244427822
+        ],
+        [
+          -2275.226923976879,
+          1000.1979530528307
+        ],
+        [
+          -2276.7155382819033,
+          991.3219163555835
+        ],
+        [
+          -2258.9634648874094,
+          988.344687745535
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2267.095194432144,
+      "v": 994.2713203991829,
+      "rotation": -2.9754274581008944,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-133",
+      "zone": "上西关街",
+      "x": -2231.3235864058825,
+      "z": 961.5120251581077,
+      "w": 18,
+      "d": 9,
+      "angle": 0.1656873737173393,
+      "ring": [
+        [
+          -2240.9425198680024,
+          958.5580246416366
+        ],
+        [
+          -2223.189025915434,
+          955.5892786982945
+        ],
+        [
+          -2221.7046529437625,
+          964.4660256745788
+        ],
+        [
+          -2239.458146896331,
+          967.4347716179209
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2231.3235864058825,
+      "v": 961.5120251581077,
+      "rotation": 0.1656873737173393,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-134",
+      "zone": "上西关街",
+      "x": -2226.9694256889807,
+      "z": 987.5504829552083,
+      "w": 18,
+      "d": 9,
+      "angle": -2.975905279872454,
+      "ring": [
+        [
+          -2217.3504922268608,
+          990.5044834716794
+        ],
+        [
+          -2235.1039861794293,
+          993.4732294150215
+        ],
+        [
+          -2236.5883591511006,
+          984.5964824387372
+        ],
+        [
+          -2218.834865198532,
+          981.6277364953951
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2226.9694256889807,
+      "v": 987.5504829552083,
+      "rotation": -2.975905279872454,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-135",
+      "zone": "上西关街",
+      "x": -2207.652261135791,
+      "z": 957.5536972336516,
+      "w": 18,
+      "d": 9,
+      "angle": 0.1656873737173393,
+      "ring": [
+        [
+          -2217.271194597911,
+          954.5996967171806
+        ],
+        [
+          -2199.5177006453423,
+          951.6309507738384
+        ],
+        [
+          -2198.033327673671,
+          960.5076977501227
+        ],
+        [
+          -2215.7868216262395,
+          963.4764436934648
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2207.652261135791,
+      "v": 957.5536972336516,
+      "rotation": 0.1656873737173393,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-136",
+      "zone": "上西关街",
+      "x": -2203.298100418889,
+      "z": 983.5921550307522,
+      "w": 18,
+      "d": 9,
+      "angle": -2.975905279872454,
+      "ring": [
+        [
+          -2193.679166956769,
+          986.5461555472233
+        ],
+        [
+          -2211.4326609093378,
+          989.5149014905654
+        ],
+        [
+          -2212.917033881009,
+          980.6381545142812
+        ],
+        [
+          -2195.1635399284405,
+          977.669408570939
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2203.298100418889,
+      "v": 983.5921550307522,
+      "rotation": -2.975905279872454,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-137",
+      "zone": "上西关街",
+      "x": -2183.9809358656994,
+      "z": 953.5953693091956,
+      "w": 18,
+      "d": 9,
+      "angle": 0.1656873737173393,
+      "ring": [
+        [
+          -2193.5998693278193,
+          950.6413687927245
+        ],
+        [
+          -2175.846375375251,
+          947.6726228493824
+        ],
+        [
+          -2174.3620024035795,
+          956.5493698256666
+        ],
+        [
+          -2192.115496356148,
+          959.5181157690088
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2183.9809358656994,
+      "v": 953.5953693091956,
+      "rotation": 0.1656873737173393,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-138",
+      "zone": "上西关街",
+      "x": -2179.6267751487976,
+      "z": 979.6338271062962,
+      "w": 18,
+      "d": 9,
+      "angle": -2.975905279872454,
+      "ring": [
+        [
+          -2170.0078416866777,
+          982.5878276227672
+        ],
+        [
+          -2187.761335639246,
+          985.5565735661094
+        ],
+        [
+          -2189.2457086109175,
+          976.6798265898251
+        ],
+        [
+          -2171.492214658349,
+          973.711080646483
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2179.6267751487976,
+      "v": 979.6338271062962,
+      "rotation": -2.975905279872454,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-139",
+      "zone": "上西关街",
+      "x": -2128.7324908202395,
+      "z": 944.3033547911423,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16624416720827317,
+      "ring": [
+        [
+          -2138.353067559508,
+          941.354710491834
+        ],
+        [
+          -2120.601229337232,
+          938.3760799793123
+        ],
+        [
+          -2119.111914080971,
+          947.2519990904506
+        ],
+        [
+          -2136.863752303247,
+          950.2306296029723
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2128.7324908202395,
+      "v": 944.3033547911423,
+      "rotation": 0.16624416720827317,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-140",
+      "zone": "上西关街",
+      "x": -2124.363832735208,
+      "z": 970.3393841838144,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9753484863815203,
+      "ring": [
+        [
+          -2114.7432559959393,
+          973.2880284831227
+        ],
+        [
+          -2132.4950942182154,
+          976.2666589956444
+        ],
+        [
+          -2133.9844094744763,
+          967.3907398845062
+        ],
+        [
+          -2116.2325712522,
+          964.4121093719845
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2124.363832735208,
+      "v": 970.3393841838144,
+      "rotation": -2.9753484863815203,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-141",
+      "zone": "上西关街",
+      "x": -2105.0633731905377,
+      "z": 940.3318474411135,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16624416720827317,
+      "ring": [
+        [
+          -2114.683949929806,
+          937.3832031418052
+        ],
+        [
+          -2096.93211170753,
+          934.4045726292835
+        ],
+        [
+          -2095.4427964512693,
+          943.2804917404218
+        ],
+        [
+          -2113.1946346735454,
+          946.2591222529435
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2105.0633731905377,
+      "v": 940.3318474411135,
+      "rotation": 0.16624416720827317,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-142",
+      "zone": "上西关街",
+      "x": -2100.694715105506,
+      "z": 966.3678768337857,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9753484863815203,
+      "ring": [
+        [
+          -2091.0741383662375,
+          969.3165211330939
+        ],
+        [
+          -2108.8259765885136,
+          972.2951516456156
+        ],
+        [
+          -2110.3152918447745,
+          963.4192325344774
+        ],
+        [
+          -2092.5634536224984,
+          960.4406020219557
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2100.694715105506,
+      "v": 966.3678768337857,
+      "rotation": -2.9753484863815203,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-143",
+      "zone": "上西关街",
+      "x": -2081.3942555608355,
+      "z": 936.3603400910847,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16624416720827317,
+      "ring": [
+        [
+          -2091.014832300104,
+          933.4116957917764
+        ],
+        [
+          -2073.262994077828,
+          930.4330652792547
+        ],
+        [
+          -2071.773678821567,
+          939.308984390393
+        ],
+        [
+          -2089.525517043843,
+          942.2876149029147
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2081.3942555608355,
+      "v": 936.3603400910847,
+      "rotation": 0.16624416720827317,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-144",
+      "zone": "上西关街",
+      "x": -2077.025597475804,
+      "z": 962.3963694837569,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9753484863815203,
+      "ring": [
+        [
+          -2067.4050207365353,
+          965.3450137830652
+        ],
+        [
+          -2085.1568589588114,
+          968.3236442955869
+        ],
+        [
+          -2086.6461742150723,
+          959.4477251844486
+        ],
+        [
+          -2068.894335992796,
+          956.4690946719269
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2077.025597475804,
+      "v": 962.3963694837569,
+      "rotation": -2.9753484863815203,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-145",
+      "zone": "上西关街",
+      "x": -2039.9238215438622,
+      "z": 929.4117960764021,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16570208078923293,
+      "ring": [
+        [
+          -2049.5427984496396,
+          926.4579370265964
+        ],
+        [
+          -2031.7893481605513,
+          923.4889299816635
+        ],
+        [
+          -2030.3048446380847,
+          932.3656551262078
+        ],
+        [
+          -2048.0582949271734,
+          935.3346621711406
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2039.9238215438622,
+      "v": 929.4117960764021,
+      "rotation": 0.16570208078923293,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-146",
+      "zone": "上西关街",
+      "x": -2035.5692778779608,
+      "z": 955.450189833732,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9758905728005605,
+      "ring": [
+        [
+          -2025.9503009721832,
+          958.4040488835377
+        ],
+        [
+          -2043.7037512612717,
+          961.3730559284705
+        ],
+        [
+          -2045.1882547837383,
+          952.4963307839263
+        ],
+        [
+          -2027.4348044946498,
+          949.5273237389935
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2035.5692778779608,
+      "v": 955.450189833732,
+      "rotation": -2.9758905728005605,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-147",
+      "zone": "上西关街",
+      "x": -2016.2525544917441,
+      "z": 925.4531200164917,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16570208078923293,
+      "ring": [
+        [
+          -2025.8715313975217,
+          922.4992609666859
+        ],
+        [
+          -2008.1180811084332,
+          919.5302539217531
+        ],
+        [
+          -2006.6335775859666,
+          928.4069790662974
+        ],
+        [
+          -2024.387027875055,
+          931.3759861112302
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2016.2525544917441,
+      "v": 925.4531200164917,
+      "rotation": 0.16570208078923293,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-148",
+      "zone": "上西关街",
+      "x": -2011.8980108258427,
+      "z": 951.4915137738216,
+      "w": 18,
+      "d": 9,
+      "angle": -2.9758905728005605,
+      "ring": [
+        [
+          -2002.279033920065,
+          954.4453728236273
+        ],
+        [
+          -2020.0324842091536,
+          957.4143798685601
+        ],
+        [
+          -2021.5169877316202,
+          948.5376547240159
+        ],
+        [
+          -2003.7635374425317,
+          945.568647679083
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2011.8980108258427,
+      "v": 951.4915137738216,
+      "rotation": -2.9758905728005605,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-149",
+      "zone": "上西关街",
+      "x": -1992.581287439626,
+      "z": 921.4944439565811,
+      "w": 18,
+      "d": 9,
+      "angle": 0.16570208078923293,
+      "ring": [
+        [
+          -2002.2002643454036,
+          918.5405849067754
+        ],
+        [
+          -1984.4468140563151,
+          915.5715778618426
+        ],
+        [
+          -1982.9623105338485,
+          924.4483030063868
+        ],
+        [
+          -2000.715760822937,
+          927.4173100513196
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1992.581287439626,
+      "v": 921.4944439565811,
+      "rotation": 0.16570208078923293,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-150",
+      "zone": "上西关街",
+      "x": -1908.332129070955,
+      "z": 932.0197986011672,
+      "w": 18,
+      "d": 9,
+      "angle": -3.020027559616312,
+      "ring": [
+        [
+          -1898.8528519940148,
+          935.3951957775893
+        ],
+        [
+          -1916.7200130582567,
+          937.577981956866
+        ],
+        [
+          -1917.8114061478952,
+          928.6444014247451
+        ],
+        [
+          -1899.9442450836534,
+          926.4616152454684
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1908.332129070955,
+      "v": 932.0197986011672,
+      "rotation": -3.020027559616312,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-151",
+      "zone": "上西关街",
+      "x": -1887.7106673815722,
+      "z": 902.9042474679101,
+      "w": 18,
+      "d": 9,
+      "angle": 0.12156509397348096,
+      "ring": [
+        [
+          -1897.1899444585124,
+          899.528850291488
+        ],
+        [
+          -1879.3227833942706,
+          897.3460641122113
+        ],
+        [
+          -1878.231390304632,
+          906.2796446443322
+        ],
+        [
+          -1896.0985513688738,
+          908.4624308236089
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1887.7106673815722,
+      "v": 902.9042474679101,
+      "rotation": 0.12156509397348096,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-152",
+      "zone": "上西关街",
+      "x": -1884.509247651966,
+      "z": 929.109417028798,
+      "w": 18,
+      "d": 9,
+      "angle": -3.020027559616312,
+      "ring": [
+        [
+          -1875.0299705750258,
+          932.4848142052201
+        ],
+        [
+          -1892.8971316392676,
+          934.6676003844968
+        ],
+        [
+          -1893.9885247289062,
+          925.7340198523759
+        ],
+        [
+          -1876.1213636646644,
+          923.5512336730992
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1884.509247651966,
+      "v": 929.109417028798,
+      "rotation": -3.020027559616312,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-153",
+      "zone": "上西关街",
+      "x": -1863.8877859625832,
+      "z": 899.993865895541,
+      "w": 18,
+      "d": 9,
+      "angle": 0.12156509397348096,
+      "ring": [
+        [
+          -1873.3670630395234,
+          896.6184687191189
+        ],
+        [
+          -1855.4999019752815,
+          894.4356825398422
+        ],
+        [
+          -1854.408508885643,
+          903.3692630719631
+        ],
+        [
+          -1872.2756699498848,
+          905.5520492512399
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1863.8877859625832,
+      "v": 899.993865895541,
+      "rotation": 0.12156509397348096,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-154",
+      "zone": "上西关街",
+      "x": -1860.686366232977,
+      "z": 926.199035456429,
+      "w": 18,
+      "d": 9,
+      "angle": -3.020027559616312,
+      "ring": [
+        [
+          -1851.2070891560368,
+          929.5744326328511
+        ],
+        [
+          -1869.0742502202786,
+          931.7572188121278
+        ],
+        [
+          -1870.1656433099172,
+          922.8236382800069
+        ],
+        [
+          -1852.2984822456754,
+          920.6408521007302
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1860.686366232977,
+      "v": 926.199035456429,
+      "rotation": -3.020027559616312,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-155",
+      "zone": "上西关街",
+      "x": -1810.0298715080637,
+      "z": 893.418543300592,
+      "w": 18,
+      "d": 9,
+      "angle": 0.12132448722679891,
+      "ring": [
+        [
+          -1819.508336167293,
+          890.0408654438771
+        ],
+        [
+          -1801.6406504271542,
+          887.8623782872374
+        ],
+        [
+          -1800.5514068488344,
+          896.7962211573068
+        ],
+        [
+          -1818.4190925889732,
+          898.9747083139465
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1810.0298715080637,
+      "v": 893.418543300592,
+      "rotation": 0.12132448722679891,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-156",
+      "zone": "上西关街",
+      "x": -1806.8347570116587,
+      "z": 919.6244823861288,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1797.3562923524294,
+          923.0021602428436
+        ],
+        [
+          -1815.2239780925681,
+          925.1806473994833
+        ],
+        [
+          -1816.313221670888,
+          916.2468045294139
+        ],
+        [
+          -1798.4455359307492,
+          914.0683173727742
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1806.8347570116587,
+      "v": 919.6244823861288,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-157",
+      "zone": "上西关街",
+      "x": -1783.0111760248071,
+      "z": 916.7198328439425,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1773.5327113655778,
+          920.0975107006574
+        ],
+        [
+          -1791.4003971057166,
+          922.275997857297
+        ],
+        [
+          -1792.4896406840364,
+          913.3421549872277
+        ],
+        [
+          -1774.6219549438977,
+          911.163667830588
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1783.0111760248071,
+      "v": 916.7198328439425,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-158",
+      "zone": "上西关街",
+      "x": -1759.1875950379556,
+      "z": 913.8151833017562,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1749.7091303787263,
+          917.192861158471
+        ],
+        [
+          -1767.576816118865,
+          919.3713483151107
+        ],
+        [
+          -1768.666059697185,
+          910.4375054450413
+        ],
+        [
+          -1750.7983739570461,
+          908.2590182884016
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1759.1875950379556,
+      "v": 913.8151833017562,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-159",
+      "zone": "上西关街",
+      "x": -1735.364014051104,
+      "z": 910.91053375957,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1725.8855493918747,
+          914.2882116162848
+        ],
+        [
+          -1743.7532351320135,
+          916.4666987729245
+        ],
+        [
+          -1744.8424787103334,
+          907.5328559028551
+        ],
+        [
+          -1726.9747929701946,
+          905.3543687462154
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1735.364014051104,
+      "v": 910.91053375957,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-160",
+      "zone": "上西关街",
+      "x": -1711.5404330642523,
+      "z": 908.0058842173837,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1702.061968405023,
+          911.3835620740986
+        ],
+        [
+          -1719.9296541451617,
+          913.5620492307382
+        ],
+        [
+          -1721.0188977234816,
+          904.6282063606689
+        ],
+        [
+          -1703.1512119833428,
+          902.4497192040292
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1711.5404330642523,
+      "v": 908.0058842173837,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-161",
+      "zone": "上西关街",
+      "x": -1687.7168520774007,
+      "z": 905.1012346751975,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1678.2383874181714,
+          908.4789125319123
+        ],
+        [
+          -1696.1060731583102,
+          910.657399688552
+        ],
+        [
+          -1697.19531673663,
+          901.7235568184826
+        ],
+        [
+          -1679.3276309964913,
+          899.545069661843
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1687.7168520774007,
+      "v": 905.1012346751975,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-162",
+      "zone": "上西关街",
+      "x": -1663.8932710905492,
+      "z": 902.1965851330112,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1654.41480643132,
+          905.5742629897261
+        ],
+        [
+          -1672.2824921714587,
+          907.7527501463658
+        ],
+        [
+          -1673.3717357497785,
+          898.8189072762964
+        ],
+        [
+          -1655.5040500096397,
+          896.6404201196567
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1663.8932710905492,
+      "v": 902.1965851330112,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-163",
+      "zone": "上西关街",
+      "x": -1640.0696901036977,
+      "z": 899.2919355908249,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1630.5912254444684,
+          902.6696134475397
+        ],
+        [
+          -1648.4589111846071,
+          904.8481006041794
+        ],
+        [
+          -1649.548154762927,
+          895.91425773411
+        ],
+        [
+          -1631.6804690227882,
+          893.7357705774704
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1640.0696901036977,
+      "v": 899.2919355908249,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-164",
+      "zone": "上西关街",
+      "x": -1616.246109116846,
+      "z": 896.3872860486387,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1606.7676444576166,
+          899.7649639053535
+        ],
+        [
+          -1624.6353301977554,
+          901.9434510619932
+        ],
+        [
+          -1625.7245737760752,
+          893.0096081919238
+        ],
+        [
+          -1607.8568880359364,
+          890.8311210352841
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1616.246109116846,
+      "v": 896.3872860486387,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-165",
+      "zone": "上西关街",
+      "x": -1592.4225281299944,
+      "z": 893.4826365064524,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1582.944063470765,
+          896.8603143631673
+        ],
+        [
+          -1600.8117492109038,
+          899.038801519807
+        ],
+        [
+          -1601.9009927892237,
+          890.1049586497376
+        ],
+        [
+          -1584.033307049085,
+          887.9264714930979
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1592.4225281299944,
+      "v": 893.4826365064524,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-166",
+      "zone": "上西关街",
+      "x": -1568.5989471431428,
+      "z": 890.5779869642662,
+      "w": 18,
+      "d": 9,
+      "angle": -3.0202681663629942,
+      "ring": [
+        [
+          -1559.1204824839135,
+          893.955664820981
+        ],
+        [
+          -1576.9881682240523,
+          896.1341519776207
+        ],
+        [
+          -1578.0774118023721,
+          887.2003091075513
+        ],
+        [
+          -1560.2097260622334,
+          885.0218219509117
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -1568.5989471431428,
+      "v": 890.5779869642662,
+      "rotation": -3.0202681663629942,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-167",
+      "zone": "紫悦城连接路",
+      "x": -2674.6837255766923,
+      "z": 1174.2742087475478,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2675.500233566059,
+          1164.245085420791
+        ],
+        [
+          -2666.1705221216666,
+          1179.6384763521087
+        ],
+        [
+          -2673.8672175873257,
+          1184.3033320743048
+        ],
+        [
+          -2683.196929031718,
+          1168.909941142987
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2674.6837255766923,
+      "v": 1174.2742087475478,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-168",
+      "zone": "紫悦城连接路",
+      "x": -2662.2441103175024,
+      "z": 1194.7987299893048,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2663.060618306869,
+          1184.7696066625479
+        ],
+        [
+          -2653.730906862477,
+          1200.1629975938656
+        ],
+        [
+          -2661.427602328136,
+          1204.8278533160617
+        ],
+        [
+          -2670.757313772528,
+          1189.434462384744
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2662.2441103175024,
+      "v": 1194.7987299893048,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-169",
+      "zone": "紫悦城连接路",
+      "x": -2649.8044950583126,
+      "z": 1215.3232512310617,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2650.621003047679,
+          1205.2941279043048
+        ],
+        [
+          -2641.291291603287,
+          1220.6875188356225
+        ],
+        [
+          -2648.987987068946,
+          1225.3523745578186
+        ],
+        [
+          -2658.317698513338,
+          1209.9589836265009
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2649.8044950583126,
+      "v": 1215.3232512310617,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-170",
+      "zone": "紫悦城连接路",
+      "x": -2637.3648797991227,
+      "z": 1235.8477724728186,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2638.1813877884892,
+          1225.8186491460617
+        ],
+        [
+          -2628.851676344097,
+          1241.2120400773795
+        ],
+        [
+          -2636.548371809756,
+          1245.8768957995755
+        ],
+        [
+          -2645.8780832541484,
+          1230.4835048682578
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2637.3648797991227,
+      "v": 1235.8477724728186,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-171",
+      "zone": "紫悦城连接路",
+      "x": -2624.925264539933,
+      "z": 1256.3722937145756,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2625.7417725292994,
+          1246.3431703878186
+        ],
+        [
+          -2616.4120610849072,
+          1261.7365613191364
+        ],
+        [
+          -2624.1087565505663,
+          1266.4014170413325
+        ],
+        [
+          -2633.4384679949585,
+          1251.0080261100147
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2624.925264539933,
+      "v": 1256.3722937145756,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-172",
+      "zone": "紫悦城连接路",
+      "x": -2612.485649280743,
+      "z": 1276.8968149563325,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2613.3021572701095,
+          1266.8676916295756
+        ],
+        [
+          -2603.9724458257174,
+          1282.2610825608933
+        ],
+        [
+          -2611.6691412913765,
+          1286.9259382830894
+        ],
+        [
+          -2620.9988527357687,
+          1271.5325473517717
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2612.485649280743,
+      "v": 1276.8968149563325,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-173",
+      "zone": "紫悦城连接路",
+      "x": -2600.046034021553,
+      "z": 1297.4213361980894,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2600.8625420109197,
+          1287.3922128713325
+        ],
+        [
+          -2591.5328305665275,
+          1302.7856038026503
+        ],
+        [
+          -2599.2295260321866,
+          1307.4504595248463
+        ],
+        [
+          -2608.559237476579,
+          1292.0570685935286
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2600.046034021553,
+      "v": 1297.4213361980894,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    },
+    {
+      "id": "xiguan-edge-174",
+      "zone": "紫悦城连接路",
+      "x": -2550.2875729847938,
+      "z": 1379.5194211651171,
+      "w": 18,
+      "d": 9,
+      "angle": -1.0259141857838305,
+      "ring": [
+        [
+          -2551.1040809741603,
+          1369.4902978383602
+        ],
+        [
+          -2541.774369529768,
+          1384.883688769678
+        ],
+        [
+          -2549.4710649954272,
+          1389.548544491874
+        ],
+        [
+          -2558.8007764398194,
+          1374.1551535605563
+        ]
+      ],
+      "type": "commercial",
+      "levels": 2,
+      "footprintMethod": "observed-street-row-infill-estimate",
+      "footprintSource": "既有卫星判读楼排与2026-12-03沿线地图复核",
+      "confidence": 0.2,
+      "base": 0.18,
+      "height": 6.2,
+      "u": -2550.2875729847938,
+      "v": 1379.5194211651171,
+      "rotation": -1.0259141857838305,
+      "estimated": true
+    }
+  ],
+  "shops": [
+    {
+      "x": -2553.1399125025814,
+      "z": 941.6933491820038,
+      "w": 5.2,
+      "angle": 3.311592653589793,
+      "base": 0.18,
+      "buildingId": "xiguan-roof-9",
+      "road": "绿色都城院内",
+      "distance": 7.709571487961932,
+      "name": "菜鸟驿站（绿色都城店）",
+      "coordinate": [
+        112.159275,
+        37.196125
+      ],
+      "source": "https://www.amap.com/place/B0FFLDFT7E",
+      "address": "绿色都城4号楼第13间车库",
+      "core": "green",
+      "color": "#3860ae",
+      "anchor": [
+        -2553.1128001637285,
+        949.4028729966811
+      ],
+      "estimated": true
+    },
+    {
+      "x": -2662.235443906048,
+      "z": 1010.3307826084716,
+      "w": 5.300916411174456,
+      "angle": 0.1699999999999994,
+      "base": 0.18,
+      "buildingId": "xiguan-roof-1",
+      "road": "上西关街",
+      "variant": 1,
+      "estimated": true,
+      "distance": 3.685192395185461,
+      "name": "亲亲花艺",
+      "frame": "green",
+      "pixels": [
+        275,
+        528
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#6b6451",
+      "anchor": [
+        -2658.9602760259713,
+        1012.0201370256516
+      ]
+    },
+    {
+      "x": -2584.2421257781666,
+      "z": 1055.1319065523728,
+      "w": 5.356814764602385,
+      "angle": -2.961592653589793,
+      "base": 0.18,
+      "buildingId": "C04-10-12",
+      "road": "上西关街",
+      "variant": 7,
+      "estimated": true,
+      "distance": 4.220806936354865,
+      "name": "国大药房",
+      "frame": "green",
+      "pixels": [
+        357,
+        571
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#567358",
+      "anchor": [
+        -2580.766900617425,
+        1052.7364898295184
+      ]
+    },
+    {
+      "x": -2276.6348470392013,
+      "z": 973.6653739725643,
+      "w": 5.749999999999889,
+      "angle": 0.16616519548889552,
+      "base": 0.18,
+      "buildingId": "xiguan-edge-131",
+      "road": "上西关街",
+      "variant": 2,
+      "estimated": true,
+      "distance": 9.257503068991264,
+      "name": "任记烤肉",
+      "frame": "green",
+      "pixels": [
+        674,
+        479
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#713c30",
+      "anchor": [
+        -2278.4940724186426,
+        964.5964906862482
+      ]
+    },
+    {
+      "x": -2175.104188889415,
+      "z": 952.1109963375245,
+      "w": 8.750000000000005,
+      "angle": 1.7364837005122666,
+      "base": 0.18,
+      "buildingId": "xiguan-edge-137",
+      "road": "上西关街",
+      "variant": 8,
+      "estimated": true,
+      "distance": 3.010969017072426,
+      "name": "辣飘香",
+      "frame": "green",
+      "pixels": [
+        783,
+        463
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#8b382b",
+      "anchor": [
+        -2174.5527326715337,
+        949.150957408468
+      ]
+    },
+    {
+      "x": -1955.2633604382847,
+      "z": 953.0494367786825,
+      "w": 5.750000000000033,
+      "angle": -1.4141944498128818,
+      "base": 0.18,
+      "buildingId": "xiguan-edge-65",
+      "road": "永安北路",
+      "variant": 5,
+      "estimated": true,
+      "distance": 8.556600868857677,
+      "name": "赵一鸣零食",
+      "frame": "green",
+      "pixels": [
+        1004,
+        467
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#b83c32",
+      "anchor": [
+        -1963.800815481762,
+        952.4773530352129
+      ]
+    },
+    {
+      "x": -1947.7771569115803,
+      "z": 1000.4620591144779,
+      "w": 5.750000000000033,
+      "angle": -1.4141944498128818,
+      "base": 0.18,
+      "buildingId": "xiguan-edge-68",
+      "road": "永安北路",
+      "variant": 5,
+      "estimated": true,
+      "distance": 2.533118030252774,
+      "name": "明旺电器",
+      "frame": "green",
+      "pixels": [
+        1023,
+        519
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#355b78",
+      "anchor": [
+        -1945.6769848973488,
+        1001.8783798641073
+      ]
+    },
+    {
+      "x": -1827.1999746426857,
+      "z": 885.5566405163316,
+      "w": 5.421739550149277,
+      "angle": 0.1700000000000009,
+      "base": 0.18,
+      "buildingId": "xiguan-roof-40",
+      "road": "上西关街",
+      "variant": 3,
+      "estimated": true,
+      "distance": 2.827508192678344,
+      "name": "牛牛麻辣拌",
+      "frame": "green",
+      "pixels": [
+        1145,
+        395
+      ],
+      "source": "https://www.amap.com/ssr/embed/view?lng=112.162&lat=37.197&zoom=17&maptype=satellite&platform=pc",
+      "address": "上西关街沿线 · 地图店名参考，门面近似",
+      "color": "#9b4b32",
+      "anchor": [
+        -1829.3425810977878,
+        883.7116364084181
+      ]
+    }
+  ],
+  "omitted": [
+    {
+      "id": "xiguan-roof-18",
+      "reason": "existing-building",
+      "zone": "绿色都城"
+    },
+    {
+      "id": "xiguan-roof-19",
+      "reason": "existing-building",
+      "zone": "绿色都城"
+    },
+    {
+      "id": "xiguan-roof-20",
+      "reason": "existing-building",
+      "zone": "绿色都城"
+    },
+    {
+      "id": "xiguan-roof-25",
+      "reason": "existing-building",
+      "zone": "绿色都城"
+    },
+    {
+      "id": "xiguan-roof-27",
+      "reason": "road-or-lane",
+      "zone": "绿色都城"
+    },
+    {
+      "id": "xiguan-roof-31",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接段"
+    },
+    {
+      "id": "xiguan-roof-33",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接段"
+    },
+    {
+      "id": "xiguan-roof-34",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接段"
+    },
+    {
+      "id": "xiguan-roof-35",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接段"
+    },
+    {
+      "id": "xiguan-roof-37",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-38",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-39",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-41",
+      "reason": "existing-site",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-42",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-43",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-44",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-45",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-46",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-47",
+      "reason": "road-or-lane",
+      "zone": "上西关街西段"
+    },
+    {
+      "id": "xiguan-roof-48",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-49",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-50",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-51",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-52",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-53",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-54",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-55",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-56",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-57",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-58",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-59",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-60",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-61",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-62",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-63",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-64",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-65",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-66",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-67",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-68",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-69",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-70",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-71",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-72",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-73",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-74",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-75",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-76",
+      "reason": "road-or-lane",
+      "zone": "绿色都城东侧街坊"
+    },
+    {
+      "id": "xiguan-roof-77",
+      "reason": "existing-building",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-78",
+      "reason": "existing-site",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-79",
+      "reason": "existing-site",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-80",
+      "reason": "existing-site",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-81",
+      "reason": "road-or-lane",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-82",
+      "reason": "road-or-lane",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-83",
+      "reason": "road-or-lane",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-84",
+      "reason": "road-or-lane",
+      "zone": "上西关街东段"
+    },
+    {
+      "id": "xiguan-roof-86",
+      "reason": "existing-site",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-87",
+      "reason": "existing-site",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-88",
+      "reason": "existing-site",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-90",
+      "reason": "existing-site",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-91",
+      "reason": "existing-site",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-92",
+      "reason": "existing-building",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-93",
+      "reason": "road-or-lane",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-94",
+      "reason": "road-or-lane",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-95",
+      "reason": "road-or-lane",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-96",
+      "reason": "road-or-lane",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-roof-97",
+      "reason": "existing-building",
+      "zone": "永安街连接段"
+    },
+    {
+      "id": "xiguan-edge-57",
+      "reason": "road-or-lane",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-65",
+      "reason": "road-or-lane",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-65",
+      "reason": "road-or-lane",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-68",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-69",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-70",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-71",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-72",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-73",
+      "reason": "existing-building",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-79",
+      "reason": "open-ground",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-80",
+      "reason": "open-ground",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-81",
+      "reason": "open-ground",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-82",
+      "reason": "open-ground",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-85",
+      "reason": "open-ground",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-86",
+      "reason": "road-or-lane",
+      "zone": "永安北路"
+    },
+    {
+      "id": "xiguan-edge-99",
+      "reason": "road-or-lane",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-124",
+      "reason": "road-or-lane",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-125",
+      "reason": "road-or-lane",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-150",
+      "reason": "existing-building",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-150",
+      "reason": "existing-building",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-157",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-158",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-159",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-160",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-161",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-162",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-163",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-164",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-165",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-166",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-site",
+      "zone": "上西关街"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-building",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-building",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-building",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "existing-building",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-167",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-168",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-169",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-170",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-171",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-172",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-173",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-174",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-174",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-174",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-174",
+      "reason": "existing-building",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-174",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-175",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-175",
+      "reason": "existing-site",
+      "zone": "紫悦城连接路"
+    },
+    {
+      "id": "xiguan-edge-175",
+      "reason": "road-or-lane",
+      "zone": "紫悦城连接路"
+    }
+  ],
+  "limitations": [
+    "屋顶轮廓人工近似判读；沿街补建低楼采用既有建成楼排与道路间缺口估算，不是逐户测绘。",
+    "小区6层、小学校舍3层与其他铺房2层均为形态估算，未取得逐栋实测层数或立面照片。",
+    "7处商户名来自当前公开地图标签，菜鸟驿站另核对公开POI；实际门面陈设和营业状态未逐店确认。",
+    "西段193个是补充传给统一商铺层的候选门面数，渲染时仍避让已有校园实名商铺和住宅入口。",
+    "保留永安街南段地图所示农田及既有学校、商场，不把这些开敞地填成建筑。"
+  ],
+  "validation": [
+    "现有32项单元测试通过",
+    "175栋或段楼体道路及相邻建筑相交检查、校门通行射线、材质昼夜和卸载通过",
+    "单文件整城启动及19处新搜索入口跳转通过",
+    "浏览器查看绿色都城全景、西关小学校园、上西关街地面与永安街地面，控制台无错误",
+    "原有西城住宅街坊检查通过，152段楼体，道路相交为0"
+  ],
+  "existingTestIssue": {
+    "test": "tests/west-link.mjs",
+    "assertion": "draws <= 40",
+    "actual": {
+      "draws": 172,
+      "triangles": 3976022
+    },
+    "baseline": "使用 git HEAD 中未改动的 west-link-district.js 与现有共享依赖复核，绘制次数和三角形数完全相同；本轮默认渲染未增加此项开销。",
+    "status": "旧阈值失败仍保留，未放宽断言"
+  }
+}

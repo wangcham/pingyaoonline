@@ -1,18 +1,42 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {addOldTownStreetDetails} from '../dist/old-town-streets.js';
-import {oldTownFrontages,wuTemple,oldTownDetailIntersects} from '../dist/old-town-streets-data.js';
+import {oldTownFrontages,wuTemple,oldTownDetailIntersects,oldTownDetailStops} from '../dist/old-town-streets-data.js';
+import {heritageStops} from '../dist/landmarks/data.js';
 import {createOldTownLayout,townWorld} from '../dist/old-town-layout.js';
-import {clearanceRect,clearancePolygonsOverlap,buildingRoadClearance} from '../dist/road-clearance.js';
+import {mapData} from '../dist/map-data.js';
+import {createRoadClearance,clearanceRect,clearancePolygonsOverlap,buildingRoadClearance} from '../dist/road-clearance.js';
 const noop=()=>{},ctx=new Proxy({measureText:()=>({width:100})},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({getContext:()=>ctx})};
 for(const p of [...oldTownFrontages,wuTemple])assert.ok(buildingRoadClearance.clear(p.ring),'frontage crosses a mapped road');
 for(let i=0;i<oldTownFrontages.length;i++)for(const p of oldTownFrontages.slice(i+1))assert.ok(!clearancePolygonsOverlap(oldTownFrontages[i].ring,p.ring));
 for(const p of createOldTownLayout())assert.equal(oldTownDetailIntersects(clearanceRect(...townWorld(p.x,p.z),p.w,p.d,p.angle)),false,'legacy courtyard overlaps detailed frontage');
 const scene=new T.Scene(),detail=addOldTownStreetDetails(scene);scene.updateMatrixWorld(true);
+for(const stop of [heritageStops.find(stop=>stop.name==='日昇昌票号 · 地标近景'),oldTownDetailStops.find(stop=>stop.name==='武庙 · 书院街')]){
+ const eye=new T.Vector3(...stop.eye),target=new T.Vector3(...stop.target);
+ const sightline=new T.Raycaster(eye,target.sub(eye).normalize(),0,8);
+ assert.equal(sightline.intersectObject(detail.root,true).length,0,stop.name+' must have a clear view from the public street');
+}
 assert.ok(detail.report.frontages>3000);for(const street of ['南大街','衙门街','书院街','东大街','西大街','北大街','城隍庙街','海子街','北海街'])assert.ok(detail.report.streets[street]>15);
 assert.ok(detail.report.latticePanels>300&&detail.report.drains>50);
 assert.equal(detail.report.people,0);
+const walkways=createRoadClearance(mapData.roads.map(([,w,name,path])=>['residential',w,name,path]));
+const furniture=oldTownFrontages.filter(p=>p.fitting);
+assert.ok(furniture.length>1500);
+for(const kind of ['table','cart','cycle','planter','vat','hitch','lacquer','silks','jars','basket','bench']){
+ const count=furniture.filter(p=>p.fitting.kind===kind).length;
+ assert.ok(count>20&&count===detail.report.streetLife[kind],kind+' street furniture is batched');
+}
+for(const p of furniture){
+ assert.ok(walkways.clear(p.fitting.ring),'street props stay off mapped roads, alleys and footpaths');
+ assert.ok(Math.abs(p.fitting.u)>2,'doorway stays clear');
+}
+for(const id of ['market','cart','silks','lacquer','lane','tea']){
+ const stop=oldTownDetailStops.find(s=>s.id==='gutown-'+id);
+ assert.ok(stop&&stop.eye.concat(stop.target).every(Number.isFinite),id+' needs a pedestrian viewpoint');
+ const eye=new T.Vector3(...stop.eye),dir=new T.Vector3(...stop.target).sub(eye).normalize();
+ assert.equal(new T.Raycaster(eye,dir,0,1.7).intersectObject(detail.root,true).length,0,stop.name+' starts in open space');
+}
 for(const street of ['东大街','北大街','西大街','城隍庙街','文庙街','照壁南街']){
  const rows=oldTownFrontages.filter(p=>p.street===street);
  assert.equal(detail.report.refinedStreets[street],rows.length);
@@ -46,4 +70,4 @@ detail.setNight(false);assert.ok(panes.every(m=>m.material.emissiveIntensity===0
 camera.position.set(5000,150,5000);detail.update(camera);assert.equal(scene.getObjectByName('古城木匾文字').visible,false);
 assert.ok(windows.visible&&windows.children.every(m=>m.visible),'distant views retain window lights when fine joinery is culled');
 const disposed=new Set();maps.forEach(t=>t.addEventListener('dispose',()=>disposed.add(t)));detail.dispose();assert.equal(detail.root.parent,null);assert.equal(disposed.size,maps.size);
-console.log(JSON.stringify({...detail.report,courtyardEntrances:detail.report.courtyardEntrances.length,mingqingDisplays:detail.report.mingqingDisplays.length,draws,triangles,textures:maps.size,clearance:'passed',lod:'passed',dispose:'passed'}));
+console.log(JSON.stringify({...detail.report,courtyardDetails:detail.report.courtyardDetails.length,courtyardEntrances:detail.report.courtyardEntrances.length,mingqingDisplays:detail.report.mingqingDisplays.length,draws,triangles,textures:maps.size,clearance:'passed',lod:'passed',dispose:'passed'}));

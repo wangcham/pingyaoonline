@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import * as T from 'three';
-import {schoolSites,schoolSiteIntersects,schoolClearance,schoolDetailBlocks} from '../dist/school-sites-data.js';
+import {schoolSites,schoolSiteIntersects,schoolClearance,schoolDetailBlocks,schoolSiteStops} from '../dist/school-sites-data.js';
 import {addSchoolSite} from '../dist/school-sites.js';
 import {createWestLinkLayout} from '../dist/west-link-survey.js';
 import {createSouthCityLayout} from '../dist/south-city-survey.js';
 import {createRegionalLayout} from '../dist/regional-survey.js';
+import {westGroundHeight} from '../dist/west-terrain.js';
 import {pointInRing} from '../dist/geography.js';
 import {geographicToLocal} from '../dist/landmarks/coordinates.js';
 import {clearanceRect,clearancePolygonsOverlap} from '../dist/road-clearance.js';
@@ -19,10 +20,11 @@ for(const survey of schoolSites){
  for(const p of [...d.paths,...d.sports.map(s=>s.ring)])assert.ok(!buildings.some(b=>clearancePolygonsOverlap(b,p)),`${survey.id}: path/sport through building`);
  for(const path of d.paths)assert.ok(!d.sports.some(p=>clearancePolygonsOverlap(path,p.ring)), 'circulation avoids sports fields');
  for(const p of d.furniture)assert.ok(!buildings.some(b=>clearancePolygonsOverlap(b,p.ring)),`${survey.id}: furniture through building`);
- assert.ok(d.sports.some(p=>p.kind==='track'),`${survey.id}: track must render`);
+ if(survey.track)assert.ok(d.sports.some(p=>p.kind==='track'),`${survey.id}: track must render`);
+ if(survey.id==='hecheng'){assert.equal(d.sports.filter(p=>p.kind==='open-ground').length,2,'both traced open grounds remain unbuilt');assert.ok(!d.sports.some(p=>p.kind==='track'),'do not invent an unverified running track');assert.equal(survey.rejected.length,0);assert.equal(survey.buildings.length,7);assert.equal(new Set(d.connections.map(p=>p.buildingId).filter(Boolean)).size,6,'all six main wings have a connected doorway');}
  assert.ok(d.paths.length&&d.trees.length&&d.green.length&&d.sports.length&&d.gates.length);
  assert.ok(d.enclosures.length>100&&(!survey.contextBoundaries.length||d.enclosures.some(p=>p.parcel>0)),'campus and surrounding compounds have fences');
- assert.ok(d.connections.length>=(survey.id==='gutao-second'?2:11)&&d.gardenBeds.length>=(survey.id==='gutao-second'?5:6),'building entrances connect into landscaped grounds');
+ assert.ok(d.connections.length>=(survey.id==='gutao-second'?2:survey.id==='hecheng'?6:11)&&d.gardenBeds.length>=(['gutao-second','hecheng'].includes(survey.id)?5:6),'building entrances connect into landscaped grounds');
  assert.ok(d.amenities.some(p=>p.kind==='cycle-shelter')&&d.parking.length,'neighbourhood transport facilities render');
  for(const fence of [...d.enclosures,...d.sportsFences]){
   assert.ok(d.compoundGates.every(g=>!clearancePolygonsOverlap(fence.ring,g.ring)),'fence must leave every compound entrance open');
@@ -31,6 +33,25 @@ for(const survey of schoolSites){
  const fencedParcels=new Set(d.enclosures.map(p=>p.parcel));
  for(const parcel of fencedParcels)assert.ok(d.compoundGates.some(g=>g.parcel===parcel),'every fenced parcel needs an opening');
  const gate=d.gates[0],pass=clearanceRect(...gate.position,gate.clearWidth,6,gate.facing);assert.ok(!buildings.some(b=>clearancePolygonsOverlap(b,pass)),'gate passage remains open');
+ if(['vocational','experimental'].includes(survey.id)){
+  assert.equal(schoolSiteStops.filter(p=>p.name.startsWith(survey.name)).length,4,'priority campuses expose gate, panorama and two close views');
+  const refinement=c.root.userData.campusRefinement;
+  if(survey.id==='vocational'){
+   assert.ok(schoolSiteStops.some(p=>p.keywords.includes('平遥现代工程职业技术学院')),'user name remains searchable');
+   const hall=survey.buildings.find(b=>b.name==='中央圆弧楼');assert.equal(hall.footprintShape,'ellipse');assert.equal(hall.levels,3);
+   assert.ok(c.root.getObjectByName('圆弧楼体')&&c.root.getObjectByName('圆弧楼蓝色屋面'),'round hall uses curved geometry and an inset roof');
+   assert.equal(refinement.features.filter(p=>p.kind==='projecting-pale-galleries').length,5,'galleries are limited to the evidenced courtyard wings');
+   assert.ok(d.furniture.some(p=>p.kind==='scholar-stone-plaza')&&d.furniture.some(p=>p.kind==='courtyard-ring-garden'),'priority garden features are placed, not rejected by clearance');
+   assert.ok(refinement.features.some(p=>p.kind==='dark-vertical-gate-tower'));
+  }else assert.ok(c.root.getObjectByName('实验中学连续弧形雨棚'));
+  // Ray-test the actual gate at walking height, catching posts/fences that metadata misses.
+  c.root.updateMatrixWorld(true);const gateGroup=c.root.getObjectByName('校园近景建筑细部'),a=survey.facing,worldGate=c.root.localToWorld(new T.Vector3(gate.position[0],0,gate.position[1])),base=westGroundHeight(worldGate.x,worldGate.z);
+  for(const x of [-5,-2,0,2,5]){
+   const local=new T.Vector3(gate.position[0]+x*Math.cos(a)+2*Math.sin(a),base+1.5,gate.position[1]-x*Math.sin(a)+2*Math.cos(a));
+   const origin=c.root.localToWorld(local),direction=new T.Vector3(-Math.sin(a+survey.angle),0,-Math.cos(a+survey.angle));
+   assert.equal(new T.Raycaster(origin,direction,0,4).intersectObject(gateGroup,true).length,0,'gate geometry leaves walking passage clear');
+  }
+ }
  assert.ok(c.root.userData.schoolAppearance.openings>20,'articulated window frames are present');
  const textured=[];c.root.traverse(o=>{if(o.isMesh&&o.name.startsWith('校园立面'))textured.push(o);});assert.ok(textured.length>=3&&textured.every(o=>o.material.map&&o.material.bumpMap),'facades have repeatable material and relief');
  scene.updateMatrixWorld(true);let meshes=0,triangles=0;

@@ -1,4 +1,4 @@
-import {schoolLocal,schoolWorld,schoolClearance,schoolRoads} from './school-sites-data.js';
+import {schoolLocal,schoolWorld,schoolGateForecourt,schoolClearance,schoolRoads} from './school-sites-data.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {pointInRing,segments,projectOnSegment} from './geography.js';
 
@@ -14,6 +14,10 @@ export function planSchoolGroundDetails(survey,existing){
  const laneRings=laneSegments.map(e=>clearanceRect((e.start[0]+e.end[0])/2,(e.start[1]+e.end[1])/2,e.length,e.width+.5,-Math.atan2(e.end[1]-e.start[1],e.end[0]-e.start[0])));
  const out={connections:[],entries:[],gates:[],gatePosts:[],fences:[],beds:[],planting:[],amenities:[],parking:[],sportsFences:[]};
  const exactGate=clearanceRect(...survey.gate,14,48,survey.facing);
+ const forecourt=schoolGateForecourt(survey);
+ if(forecourt)occupied.push(forecourt);
+ // Name walls replace fence panels instead of being hidden behind another railing.
+ const wall=survey.gateWall,wallFenceGap=wall?clearanceRect(survey.gate[0]+wall.offset*Math.cos(survey.facing),survey.gate[1]-wall.offset*Math.sin(survey.facing),wall.width,40,survey.facing):null;
  const conflicts=(r,others)=>others.some(p=>clearancePolygonsOverlap(r,p));
  function baseSafe(r,parcel=null){return r.every(p=>parcel?pointInRing(...p,parcel):parcels.some(b=>pointInRing(...p,b)))&&!conflicts(r,buildings.map(b=>b.ring))&&!conflicts(r,sports)&&schoolClearance.clear(r.map(p=>schoolWorld(survey,...p)));}
  const pathRing=(a,b,w)=>clearanceRect((a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1]),w,-Math.atan2(b[1]-a[1],b[0]-a[0]));
@@ -27,7 +31,7 @@ export function planSchoolGroundDetails(survey,existing){
   if(b.type==='shed')continue;
   const parcel=parcels.find(p=>pointInRing(b.u,b.v,p));if(!parcel)continue;
   for(const side of [1,-1]){
-   if(side<0&&!b.neighbour)continue;
+   if(!b.neighbour&&side!==(b.entrySide??1))continue;
    for(const dx of b.w>65?[-b.w*.28,0,b.w*.28]:[0]){
     const a=[b.u+dx,b.v+side*(b.d/2+1.5)];
     const candidates=laneSegments.map(e=>{const hit=projectOnSegment(a,e);return {e,hit};}).filter(p=>p.hit.distance<60).sort((a,b)=>a.hit.distance-b.hit.distance);
@@ -93,6 +97,7 @@ export function planSchoolGroundDetails(survey,existing){
    for(let i=0;i<n;i++){
     const u=e.start[0]+dx*(i+.5)*length+nx*1.3,v=e.start[1]+dz*(i+.5)*length+nz*1.3,angle=-Math.atan2(dz,dx),ring=clearanceRect(u,v,length+.26,.62,angle);
     if(survey.id==='gutao'&&index===2)continue; // Open retail frontage; only residential compounds are fenced.
+    if(index===0&&wallFenceGap&&clearancePolygonsOverlap(ring,wallFenceGap))continue;
     if(!free(ring,parcel))continue;
     const p={u,v,length,angle,ring,parcel:index,height:index===0?2.25:1.9,style:index===0?'school':'residential'};
     out.fences.push(p);
@@ -124,6 +129,20 @@ export function planSchoolGroundDetails(survey,existing){
   for(let v=Math.min(...zs)+3,row=0;v<Math.max(...zs)-2;v+=9,row++)for(let u=Math.min(...xs)+3+(row%2)*4;u<Math.max(...xs)-2;u+=10){
    const r=clearanceRect(u,v,3.8,3.8);if(!r.every(p=>pointInRing(...p,ring)))continue;
    const p=reserve('plant-cluster',u,v,3.8,3.8);if(p)out.planting.push(p);
+  }
+ }
+ // Narrow plots between the village houses have no space for ten-metre beds.
+ // Use small planted pockets along the edges of the existing paths instead.
+ if(survey.id==='ninggu'||survey.id==='yuebi'){
+  for(const e of laneSegments){
+   const dx=(e.end[0]-e.start[0])/e.length,dz=(e.end[1]-e.start[1])/e.length;
+   for(let t=4;t<e.length-3&&out.beds.length<9;t+=10)for(const side of [-1,1]){
+    if(out.beds.length>=9)break;
+    const offset=e.width/2+2.35,u=e.start[0]+dx*t-dz*side*offset,v=e.start[1]+dz*t+dx*side*offset;
+    if(Math.hypot(u-survey.gate[0],v-survey.gate[1])<16)continue;
+    const p=reserve('garden',u,v,4.2,2.6,0,{residential:!pointInRing(u,v,parcels[0])});
+    if(p)out.beds.push(p);
+   }
   }
  }
  // Roadside parking and bike shelters stay wholly off traced circulation.

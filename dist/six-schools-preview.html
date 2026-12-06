@@ -1,10 +1,10 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>六所校园 · 细节预览</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>校园建筑 · 细节预览</title>
 <style>body{margin:0;overflow:hidden;background:#dce4e6;font:14px system-ui}canvas{display:block}header{position:fixed;left:18px;top:18px;background:#fffffff0;border:1px solid #d6dfda;border-radius:12px;padding:14px;box-shadow:0 5px 20px #233c4520}h1{font-size:18px;margin:0 0 10px}button,select{font:inherit;padding:7px;border:1px solid #b3c3bc;border-radius:6px;background:white;margin:2px}p{margin:8px 0 0;color:#4d6158;font-size:12px;max-width:370px}#status{position:fixed;bottom:18px;left:18px;background:#ffffffe8;border-radius:8px;padding:10px}</style>
-<header><h1>六所校园 · 细节预览</h1><select id="school" aria-label="选择学校"></select><br><button id="overview">校园全景</button><button id="gate">校门</button><button id="building">教学楼近景</button><button id="sports">运动场</button><button id="night">日夜切换</button><p>依据高德地图与公开照片制作；尺寸、门窗及内部设施含近似。无人物场景。</p></header><div id="status">正在准备校园…</div>
+<header><h1>校园建筑 · 细节预览</h1><select id="school" aria-label="选择学校"></select><br><button id="overview">校园全景</button><button id="gate">校门</button><button id="building">教学楼近景</button><button id="sports">运动场</button><button id="streets">校外街景</button><button id="focus">校园重点</button><button id="photo">圆弧楼与回廊</button><button id="night">日夜切换</button><p>依据高德地点、卫星图与公开照片制作；尺寸、门窗及内部设施含近似。无人物场景。</p></header><div id="status">正在准备校园…</div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as T from 'three';
-import {schoolSites,schoolWorld,schoolLocal} from './school-sites-data.js';
+import {schoolSites,schoolGatePoint,schoolLocal,schoolSiteStops} from './school-sites-data.js';
 import {addSchoolSite} from './school-sites.js';
 import {addSecondSchool,secondSchoolSurvey} from './second-school.js';
 import {addPingyaoThirdSchool} from './pingyao-third-school.js';
@@ -12,6 +12,7 @@ import {thirdSchoolSurvey,thirdSchoolGate,siteToWorld} from './west-sites-data.j
 import {westGroundHeight} from './west-terrain.js';
 const all=[...schoolSites,secondSchoolSurvey,thirdSchoolSurvey],select=document.querySelector('#school');
 all.forEach(s=>select.add(new Option(s.name,s.id)));
+const params=new URLSearchParams(location.search),requested=params.get('school');if(all.some(s=>s.id===requested))select.value=requested;
 const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,logarithmicDepthBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;document.body.append(renderer.domElement);
 const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.3,4000),sun=new T.DirectionalLight('#fff3da',3),ambient=new T.HemisphereLight('#ddefff','#838969',2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:1000});sun.shadow.bias=-.0001;sun.shadow.normalBias=.15;scene.add(sun,sun.target,ambient);
 let controller,survey,night=false;
@@ -19,18 +20,36 @@ const floor=new T.Mesh(new T.PlaneGeometry(2000,2000,100,100).rotateX(-Math.PI/2
 function view(mode){
  const records=controller.root.userData.heightRecords,gate=survey.gate??(survey.id==='second-school'?[0,0]:thirdSchoolGate),face=survey.facing??(survey.id==='second-school'?Math.PI:0);
  const toWorld=p=>siteToWorld(survey,...p),look=(eye,target)=>{const a=toWorld([eye[0],eye[2]]),b=toWorld([target[0],target[2]]);camera.position.set(a[0],eye[1]+westGroundHeight(...a),a[1]);camera.lookAt(b[0],target[1]+westGroundHeight(...b),b[1]);};
- if(mode==='gate')look([gate[0]+Math.sin(face)*40,5.5,gate[1]+Math.cos(face)*40],[gate[0],3,gate[1]]);
+ const stop=schoolSiteStops.find(r=>r.name.startsWith(survey.name+' · ')&&r.name.endsWith('街景'));
+ if(mode==='gate'&&survey.id==='gutao-second'){
+  const gateStop=schoolSiteStops.find(p=>p.id==='school-gutao-second-gate');camera.position.fromArray(gateStop.eye);camera.lookAt(...gateStop.target);
+ }else if(mode==='streets'&&stop){
+  camera.position.fromArray(stop.eye);camera.lookAt(...stop.target);
+ }else if(mode==='gate'&&survey.gateProfile){
+  const position=([side,height,outward])=>{
+   const [u,v]=schoolGatePoint(survey,side,outward);
+   return [u,height,v];
+  };
+  look(position(survey.gateProfile.eye),position(survey.gateProfile.target));
+ }else if(mode==='gate')look([gate[0]+Math.sin(face)*40,5.5,gate[1]+Math.cos(face)*40],[gate[0],3,gate[1]]);
  else if(mode==='building'){
-  const b=records.find(b=>b.name==='南教学主楼')??records.find(b=>b.id.endsWith('main-south'))??records.find(b=>b.id==='pingyao-third-school-south')??records.find(b=>!b.neighbour&&b.levels>=3)??records[0];
-  const side=survey.id==='second-school'?-1:1;look([b.u+14,b.height*.52,b.v+side*(b.d/2+38)],[b.u,b.height*.5,b.v]);
+  const b=records.find(b=>['南教学主楼','拱廊教学楼','校徽楼'].includes(b.name))??records.find(b=>b.id.endsWith('main-south'))??records.find(b=>b.id==='pingyao-third-school-south')??records.find(b=>!b.neighbour&&b.levels>=3)??records[0];
+  const side=survey.id==='second-school'?-1:1;if(survey.imagery)look([b.u-4,3.8,b.v+b.d/2+29],[b.u,4.3,b.v+b.d/2]);else look([b.u+14,b.height*.52,b.v+side*(b.d/2+38)],[b.u,b.height*.5,b.v]);
+ }else if(mode==='photo'&&survey.id==='vocational'){
+  const e=schoolLocal(survey,[614,352]),t=schoolLocal(survey,[640,285]);look([e[0],4.5,e[1]],[t[0],5.5,t[1]]);
+ }else if(mode==='focus'&&['vocational','experimental'].includes(survey.id)){
+  const p=schoolLocal(survey,survey.id==='vocational'?[588,230]:[397,334]);look([p[0]+25,38,p[1]+68],[p[0],1,p[1]]);
+ }else if(mode==='sports'&&survey.imagery){
+  const r=schoolSiteStops.find(p=>p.name.startsWith(survey.name+' · ')&&p.keywords.includes('球场'));camera.position.fromArray(r.eye);camera.lookAt(...r.target);
  }else if(mode==='sports'){
-  const p=survey.track?schoolLocal(survey,survey.track):survey.id==='second-school'?[133,94]:[-10,-70];look([p[0]+55,34,p[1]+65],[p[0],0,p[1]]);
+  const p=survey.track?schoolLocal(survey,survey.track):survey.id==='hecheng'?schoolLocal(survey,[540,451]):survey.id==='second-school'?[133,94]:[-10,-70];look([p[0]+55,34,p[1]+65],[p[0],0,p[1]]);
  }else{
+  if(survey.imagery||survey.id==='gutao-second'){const r=schoolSiteStops.find(p=>p.name===survey.name+' · 校园与周边全景');camera.position.fromArray(r.eye);camera.lookAt(...r.target);render();return;}
   const box=new T.Box3().setFromObject(controller.root),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),scale=Math.max(size.x,size.z);camera.position.set(center.x+scale*.52,scale*.82,center.z+scale*(survey.id==='second-school'?-.95:.95));camera.lookAt(center.x,0,center.z);
  }
  render();
 }
 function render(){scene.background=new T.Color(night?'#182735':'#dbe5e7');sun.intensity=night?.12:3;ambient.intensity=night?.7:2;controller.setNight(night);controller.update(camera);renderer.render(scene,camera);document.querySelector('#status').textContent=survey.name+' · '+(night?'夜景':'日景')+' · '+controller.root.userData.heightRecords.length+' 段楼体';}
-function load(){controller?.dispose();survey=all.find(s=>s.id===select.value);controller=survey.id==='second-school'?addSecondSchool(scene):survey.id==='pingyao-third-school'?addPingyaoThirdSchool(scene):addSchoolSite(scene,survey);sun.position.set(survey.origin[0]-190,350,survey.origin[1]+180);sun.target.position.set(survey.origin[0],0,survey.origin[1]);floor.position.set(survey.origin[0],0,survey.origin[1]);const fp=floor.geometry.attributes.position;for(let i=0;i<fp.count;i++)fp.setY(i,westGroundHeight(fp.getX(i)+survey.origin[0],fp.getZ(i)+survey.origin[1])-1);fp.needsUpdate=true;floor.geometry.computeVertexNormals();view('overview');}
-select.onchange=load;for(const id of ['overview','gate','building','sports'])document.getElementById(id).onclick=()=>view(id);document.getElementById('night').onclick=()=>{night=!night;render();};onresize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();};load();
+function load(mode='overview'){controller?.dispose();survey=all.find(s=>s.id===select.value);document.getElementById('streets').hidden=!['ninggu','yuebi','gutao-second'].includes(survey.id);document.getElementById('focus').hidden=!['vocational','experimental'].includes(survey.id);document.getElementById('photo').hidden=survey.id!=='vocational';controller=survey.id==='second-school'?addSecondSchool(scene):survey.id==='pingyao-third-school'?addPingyaoThirdSchool(scene):addSchoolSite(scene,survey);sun.position.set(survey.origin[0]-190,350,survey.origin[1]+180);sun.target.position.set(survey.origin[0],0,survey.origin[1]);floor.position.set(survey.origin[0],0,survey.origin[1]);const fp=floor.geometry.attributes.position;for(let i=0;i<fp.count;i++)fp.setY(i,westGroundHeight(fp.getX(i)+survey.origin[0],fp.getZ(i)+survey.origin[1])-1);fp.needsUpdate=true;floor.geometry.computeVertexNormals();view(mode);}
+select.onchange=()=>load();for(const id of ['overview','gate','building','sports','streets','focus','photo'])document.getElementById(id).onclick=()=>view(id);document.getElementById('night').onclick=()=>{night=!night;render();};onresize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();};load(params.get('view')||'overview');
 </script></html>

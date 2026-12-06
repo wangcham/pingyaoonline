@@ -77,9 +77,23 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
     const names={main:'北部主体',link:'连接楼体',south:'南侧楼',north:'北侧楼',west:'西侧楼',east:'东侧楼',middle:'中部楼',southeast:'东南侧附楼','east-link':'东侧连接楼','northwest-annex':'西北附属用房','west-annex':'西侧附属用房'};
     const record={...p,...resolved,id:`${survey.id}-${p.id}`,name:p.name??`${survey.name} · ${names[p.id]??'周边楼房'}`,x,z,w,d,angle:survey.angle+rotation,estimated:true,approximate:true,base};
     heightRecords.push(record);
+    if(p.footprintShape==='ellipse'){
+      // The photographed round hall is a distinct mass, not a box with curved decoration.
+      const ellipse=(col,y,height,ww=w,dd=d)=>{const mesh=new T.Mesh(new T.CylinderGeometry(1,1,1,72),new T.MeshStandardMaterial({color:col,roughness:.88}));mesh.position.set(u,y,v);mesh.scale.set(ww/2,height,dd/2);mesh.rotation.y=rotation;mesh.castShadow=true;mesh.receiveShadow=true;mesh.name='圆弧楼体';root.add(mesh);};
+      ellipse('#888a83',base-.1,.5,w+.3,d+.3);ellipse(color,base+h/2,h);ellipse(p.roofColor??'#7d817c',base+h+.14,.28,w+.2,d+.2);
+      for(let level=1;level<floors;level++)for(let i=0;i<28;i++){
+        const a=i*Math.PI/14,px=u+Math.sin(a)*(w/2+.05),pz=v+Math.cos(a)*(d/2+.05),face=Math.atan2(Math.sin(a)/(w/2),Math.cos(a)/(d/2));
+        box('#e0e0d6',px,base+level*h/floors+1.65,pz,1.6,1,.1,face);
+        glass('#56656c',px+Math.sin(face)*.08,base+level*h/floors+1.65,pz+Math.cos(face)*.08,1.35,.73,.07,face);
+      }
+      // Recessed blue roof panel follows the observed inset, not a gable roof.
+      const roofShape=new T.Shape([[-.32,-.12],[-.3,.27],[.05,.38],[.34,.18],[.25,-.25],[-.1,-.3]].map(([x,z])=>new T.Vector2(x*w,-z*d)));
+      const roofGeo=new T.ShapeGeometry(roofShape);roofGeo.rotateX(-Math.PI/2);const roofMesh=new T.Mesh(roofGeo,new T.MeshStandardMaterial({color:'#4f6d99',roughness:.8,side:T.DoubleSide}));roofMesh.name='圆弧楼蓝色屋面';roofMesh.position.set(u,base+h+.29,v);roofMesh.rotation.y=rotation;root.add(roofMesh);
+      return {...record,u,v,h,base};
+    }
     box('#8e8a80',u,base-.12,v,w+.35,.6,d+.35);
     box(color,u,base+h/2,v,w,h,d);
-    if(type==='public')box('#a47662',u,base+.38,v,w+.08,.76,d+.08);
+    if(type==='public')box(p.plinthColor??'#a47662',u,base+.38,v,w+.08,.76,d+.08);
     box(p.roofColor??'#717975',u,base+h+.1,v,w+.15,.2,d+.15);
     for(const side of [-1,1]){
       box(p.trimColor??'#c6c2b0',u,base+h+.45,v+side*(d/2-.1),w,.7,.22);

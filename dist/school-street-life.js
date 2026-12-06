@@ -3,6 +3,19 @@ import {createSurveySurfaces} from './survey-surfaces.js';
 import {addPingnanFurniture} from './pingnan-street-furniture.js';
 import {addSchoolStreetApproaches} from './school-street-approaches.js';
 import {schoolStreetFixtures,schoolStreetPaving} from './school-street-layout.js';
+import {schoolGateForecourt,schoolSites,schoolWorld} from './school-sites-data.js';
+import {clearancePolygonsOverlap,clearanceRect} from './road-clearance.js';
+
+const schoolStreetVocationalSite=schoolSites.find(site=>site.id==='vocational');
+const schoolStreetVocationalApron=schoolGateForecourt(schoolStreetVocationalSite).map(point=>schoolWorld(schoolStreetVocationalSite,...point));
+
+function schoolStreetFixtureVisible(fixture) {
+  if(fixture.school!=='vocational'||fixture.shopId)return true;
+  // The planted pit is narrower than the rendered crown. Use the canopy's
+  // envelope when checking if a generic tree encroaches on the entrance.
+  const footprint=fixture.kind==='tree'?clearanceRect(fixture.x,fixture.z,5.2,5.2):fixture.ring;
+  return !clearancePolygonsOverlap(footprint,schoolStreetVocationalApron);
+}
 
 // Tile size in the world is 3.0 m for poured concrete and .96 m for brick.
 // Each clay paver measures .24 x .12 m, with alternating half-brick offsets.
@@ -50,7 +63,7 @@ export function addSchoolStreetLife(parent) {
       paving.polygon(p.ring,colors[p.kind],p.kind==='edge-line'?.156:.18,p.kind);
     }
     surfaces.push(paving.finish());
-    controllers.push(addPingnanFurniture(group,schoolStreetFixtures.filter(p=>p.school===school)));
+    controllers.push(addPingnanFurniture(group,schoolStreetFixtures.filter(p=>p.school===school&&schoolStreetFixtureVisible(p))));
   }
   const approaches=addSchoolStreetApproaches(root);
   let disposed=false;

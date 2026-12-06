@@ -1,0 +1,65 @@
+import {createModernSite} from './modern-site.js';
+import {createSurveySurfaces} from './survey-surfaces.js';
+import {xiguanBuildings,xiguanNamedShops,xiguanRoadClearance,isXiguanBuilding,xiguanOmitted} from './xiguan-corridor-layout.js';
+import {xiguanCores,xiguanImage,xiguanSchoolGround,xiguanAccuracy,xiguanSource} from './xiguan-corridor-data.js';
+import {clearanceRect} from './road-clearance.js';
+import {segments,sample,pointInRing} from './geography.js';
+
+export function addXiguanCorridor(scene){
+ const survey={id:'xiguan-corridor',name:'西关小学至绿色都城、田森与永安街',origin:[0,0],angle:0,accuracy:xiguanAccuracy};
+ const s=createModernSite(scene,survey,{leafDensity:12,chunkSize:180}),ground=createSurveySurfaces(s.root),{box,glass}=s;
+ const buildings=[],paving=[],trees=[],gates=[];
+ const safe=(x,z,w,d,a=0)=>!isXiguanBuilding(x,z,Math.hypot(w,d)/2)&&xiguanRoadClearance.clear(clearanceRect(x,z,w,d,a));
+ for(const [i,p] of xiguanBuildings.entries()){
+  const b=s.building({...p,name:`${p.zone} · ${p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true});buildings.push(b);
+  const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,b.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
+  if(p.type==='residential'){
+   for(let u=-p.w/2+7;u<p.w/2-3;u+=13){
+    at(glass,'#354b51',u,1.25,p.d/2+.25,1.8,2.5,.1);at(box,'#a5a797',u,2.7,p.d/2+.7,2.7,.18,1.4);
+    for(let f=1;f<p.levels;f++){at(box,'#ccc6ae',u,f*3.1+.45,p.d/2+.43,3,.16,.8);at(glass,'#80928b',u,f*3.1+1.35,p.d/2+.72,2.8,1.6,.08);}
+   }
+   for(let u=-p.w/2+8;u<p.w/2;u+=18){at(glass,'#476673',u,b.h+.7,-p.d*.18,2.8,.13,1.8);at(box,'#c3c8be',u,b.h+1,-p.d*.18-.8,2.7,.38,.42);}
+  }
+  for(const side of [-1,1])for(let u=-p.w/2+2;u<p.w/2-2;u+=4){
+   const x=p.x+u*c+side*(p.d/2+1.6)*sn,z=p.z-u*sn+side*(p.d/2+1.6)*c;
+   if(!safe(x,z,3.7,2.2,p.angle))continue;
+   const ring=clearanceRect(x,z,3.7,2.2,p.angle);ground.polygon(ring,'#b5af9d',.23,'paving');paving.push(ring);
+  }
+ }
+ // Paths between the observed green-estate rows. Public roads and roof envelopes
+ // remain authoritative, so the yard ground never covers a carriageway.
+ const greenPaths=[[[334,121],[394,514]],[[492,106],[516,493]],[[199,293],[330,502]],[[191,343],[488,294]],[[210,384],[498,337]],[[229,426],[505,380]],[[246,469],[512,425]],[[190,535],[512,481]]];
+ for(const pixels of greenPaths){const path=pixels.map(p=>xiguanImage('green',...p));for(const line of segments(path)){const n=Math.ceil(line.length/3);for(let i=0;i<n;i++){
+  const a=sample(line,i/n),b=sample(line,(i+1)/n),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,angle=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+  if(!safe(x,z,line.length/n,4,angle)||!pointInRing(x,z,xiguanCores[0].ring))continue;
+  ground.strip(a,b,4,'#92958b',.21,'asphalt');paving.push(clearanceRect(x,z,3,4,angle));
+  if(i%12===4){const nx=Math.sin(angle)*5,nz=Math.cos(angle)*5;if(safe(x+nx,z+nz,4,4)){s.trees.tree({x:x+nx,z:z+nz,height:5.8,crown:3.8,base:.2},i);trees.push([x+nx,z+nz]);}}
+ }}}
+ // School yard and a separate running field, not commercial infill.
+ ground.polygon(xiguanSchoolGround.court,'#b8b09d',.2,'paving');
+ const track=xiguanSchoolGround.track,c=Math.cos(track.angle),sn=Math.sin(track.angle),at=(u,v)=>[track.center[0]+u*c+v*sn,track.center[1]-u*sn+v*c];
+ const oval=(rx,rz)=>Array.from({length:81},(_,i)=>at(Math.cos(i*Math.PI/40)*rx,Math.sin(i*Math.PI/40)*rz));
+ ground.polygon(oval(track.w/2,track.d/2),'#a87760',.23,'ground');
+ ground.polygon(oval(track.w*.35,track.d*.33),'#768b65',.25,'ground');
+ for(const inset of [2.5,4.5,6.5])for(const e of segments(oval(track.w/2-inset,track.d/2-inset)))ground.strip(e.start,e.end,.12,'#ddd7bc',.27,'paving');
+ for(const e of segments([...xiguanSchoolGround.boundary,xiguanSchoolGround.boundary[0]])){
+  const n=Math.ceil(e.length/2);for(let i=0;i<n;i++){const a=sample(e,i/n),b=sample(e,(i+1)/n),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+   if(Math.hypot(x-xiguanSchoolGround.gate[0],z-xiguanSchoolGround.gate[1])<8||!safe(x,z,1,1))continue;
+   s.line('#969485',a,b,.22,.5,.32);box('#77817b',x,s.ground(x,z)+1.16,z,.07,1.6,.07);s.line('#77817b',a,b,.06,.07,1.9);
+  }
+ }
+ const [gx,gz]=xiguanSchoolGround.gate,ga=1.23,gc=Math.cos(ga),gs=Math.sin(ga),base=s.ground(gx,gz);
+ for(const side of [-1,1]){const x=gx+side*5.8*gc,z=gz-side*5.8*gs;box('#bcb7a5',x,base+1.8,z,.8,3.6,.8,ga);gates.push([x,z]);}
+ s.sign('西关小学',gx,base+3.5,gz,9,.9,ga,'#b9b4a0','#93483a');
+ const greenGate=xiguanImage('green',402,516),gbase=s.ground(...greenGate);s.sign('绿色都城',greenGate[0],gbase+3.5,greenGate[1],6.5,.85,.17,'#b3b6a1','#3e6252');
+ for(const p of xiguanNamedShops){
+  const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,p.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
+  at(box,'#d1c9b5',0,1.55,.08,p.w,3.1,.16);at(glass,'#536d74',0,1.4,.2,p.w-.3,2.6,.08);
+  for(const u of [-p.w/2+.15,-p.w*.15,p.w*.15,p.w/2-.15])at(box,'#d5d0be',u,1.4,.27,.075,2.6,.1);
+  s.sign(p.name,p.x+sn*.32,p.base+3.05,p.z+c*.32,p.w,.64,p.angle,p.color,'#f1ead6');
+  at(box,p.color,0,2.68,.6,p.w,.12,1);
+  for(let i=0;i<3;i++)at(box,p.name.includes('花')?'#869758':p.name.includes('菜鸟')?'#ae9069':'#c29864',-p.w*.31+i*.45,.65,.32,.32,.65,.25);
+ }
+ ground.finish();const controller=s.finish();controller.root.userData={...controller.root.userData,newBuildings:xiguanBuildings.length,namedShops:xiguanNamedShops,paving,trees,gates,omitted:xiguanOmitted,schoolGround:xiguanSchoolGround};
+ const focus=xiguanImage('green',338,485);controller.record={id:survey.id,name:survey.name,position:focus,height:5,scale:1,view:[30,120,200],approximate:true,accuracy:xiguanAccuracy,description:'上西关街与永安街连续街景，含绿色都城楼排、西关小学和紫悦城连接段。',sources:[xiguanSource('green'),xiguanSource('school'),xiguanSource('east')]};return controller;
+}

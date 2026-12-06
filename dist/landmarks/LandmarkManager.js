@@ -2,7 +2,7 @@ import * as T from 'three';
 import {stableDetailVisibility} from '../render-stability.js';
 import {landmarkRecords} from './data.js';
 import {createHeritageMaterials} from './architecture.js';
-import {createPingyaoCityWall} from './PingyaoCityWall.js';
+import {createPingyaoCityWall,cityCornerTowerStops} from './PingyaoCityWall.js';
 import {createPingyaoBellTower} from './PingyaoBellTower.js';
 import {createRishengchang} from './Rishengchang.js';
 import {createPingyaoCountyYamen} from './PingyaoCountyYamen.js';
@@ -11,7 +11,6 @@ import {createHeritageTemple} from './HeritageTemples.js';
 
 export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
   const materials=createHeritageMaterials(),entries=new Map(),raycaster=new T.Raycaster();
-  for(const key of ['tile','green','gold'])materials[key].side=T.DoubleSide;
   const factories={wall:createPingyaoCityWall,tower:createPingyaoBellTower,rishengchang:createRishengchang,yamen:createPingyaoCountyYamen,temple:createPingyaoConfucianTemple,chenghuang:createHeritageTemple,qingxu:createHeritageTemple,shuanglin:createHeritageTemple,zhenguo:createHeritageTemple};
   let disposed=false;
   function load(id) {
@@ -68,7 +67,7 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
   return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
     materials.lantern.emissiveIntensity=enabled?1.65:0;materials.sign.emissiveIntensity=enabled?.65:0;
     for(const material of Object.values(materials))if(material.userData.windowBrightness!==undefined)material.emissiveIntensity=enabled?material.userData.windowBrightness:0;
-    for(const key of ['wood','paint','gold','green']){materials[key].emissive.set('#aa713b');materials[key].emissiveIntensity=enabled?(key==='gold'?.55:.12):0;}
+    for(const key of ['wood','paint','gold','green','towerJade','towerAmber']){materials[key].emissive.set('#aa713b');materials[key].emissiveIntensity=enabled?(key==='gold'||key==='towerAmber'?.55:.12):0;}
   },loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
 }
 
@@ -92,7 +91,8 @@ export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,ground
     const coordinate=document.getElementById('landmark-coordinate');
     coordinate.textContent=`WGS84 经纬度：${record.coordinate.map(n=>n.toFixed(6)+'°').join(', ')} · 模型单位：米`;
     const sources=document.getElementById('landmark-sources');sources.replaceChildren();
-    record.sources.forEach((url,index)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=`资料 ${index+1}`;sources.append(a);});
+    const links=[...(record.photoView?.photos??[]).map(([name,url])=>['实拍 · '+name,url]),...record.sources.map((url,i)=>['资料 '+(i+1),url])];
+    for(const [text,url] of links){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=text;sources.append(a);}
     pause();if(!dialog.open)dialog.showModal();
   }
   for(const {record} of manager.entries.values()) {
@@ -107,7 +107,10 @@ export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,ground
     const altitude=camera.position.y-groundHeight(camera.position.x,camera.position.z);
     // Separate thresholds keep the signs from flickering during small height changes.
     aboveStreet=aboveStreet?altitude>=8:altitude>=12;
-    layer.hidden=!toggle.checked||!aboveStreet;
+    // The walk on the wall is above the normal street label threshold. Keep
+    // distant place names off the roofs and round windows at the four corners.
+    const nearTower=altitude<25&&cityCornerTowerStops.some(({target:[x,,z]})=>Math.hypot(camera.position.x-x,camera.position.z-z)<38);
+    layer.hidden=!toggle.checked||!aboveStreet||nearTower;
   }
   toggle.addEventListener('change',updateLabelVisibility);
   canvas.addEventListener('pointerdown',event=>{if(event.isPrimary && event.button===0)down={id:event.pointerId,x:event.clientX,y:event.clientY,moved:0};});
