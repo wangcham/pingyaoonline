@@ -1,0 +1,34 @@
+{
+  "name": "下西关街二中北门以东 · 晨光文具与新光钟表眼镜",
+  "district": "C02 下西关街与二中",
+  "checked": "2026-12-10",
+  "references": [
+    {"place":"https://www.amap.com/place/B0FFFRK5XX","photo":"https://store.is.autonavi.com/showpic/859932e8e583150fc7873c1925f0993e","description":"眼镜铺正面，左侧玻璃门、右侧带浅色下挡的橱窗，窗门各有独立的深蓝罩盒，棕橙墙面和灰褐色檐带。画面左缘有文具店。"},
+    {"place":"https://www.amap.com/place/B0FFFRK5XX","photo":"https://store.is.autonavi.com/showpic/c76f912033483ecc071165f2966ab469","description":"另一季节的眼镜铺正照，可见相同招牌、红色门联、双扇门和橱窗下挡。"},
+    {"place":"https://www.amap.com/place/B0FFH6U4Y3","photo":"https://store.is.autonavi.com/showpic/2cc219c7e8ab05ab35c0e1eee3e5d444","description":"闭店视角，晨光文具为一个卷帘开间，右边眼镜铺为两个卷帘开间。两店属于同一排低檐，字牌下缘有浅色折线饰带。"},
+    {"place":"https://www.amap.com/place/B0FFGBUFKJ","photo":"https://store.is.autonavi.com/showpic/cfede4425ad51fa7038e026f3e489d05","description":"另一个晨光文具条目的相册中这张实拍同时收入眼镜店和文具店。可见文具店蓝色门框、入口两旁的陈列和白色“晨光文具”字牌。该条目相册另含惠达通讯旁的红玲晨光文具，不能将整个相册当作同一间店。"},
+    {"place":"https://www.amap.com/place/B0FFH6U4Y3","photo":"https://store.is.autonavi.com/showpic/75987c5187176420b4864dab9064f0b7","description":"另一个时期的街对面视角。文具与眼镜的开间顺序相同，眼镜店上方改为绿色招牌。公开相册未注明哪张拍摄在后。"}
+  ],
+  "photoDates": null,
+  "modelState": "采用眼镜铺两张灰褐招牌正照共同显示的开门状态。文具铺只使用照片中清晰可读的“晨光文具”四字；项目搜索保留高德正式店名“鑫君晨光文具(平遥二中店)”。",
+  "coordinateSystem": "高德主点为GCJ-02；新旧门面中心和门洞均为项目本地米制[x,z]。",
+  "shops": [
+    {
+      "poi": "B0FFH6U4Y3", "name": "鑫君晨光文具(平遥二中店)", "longitudeLatitude": [112.167618,37.20324],
+      "old": {"width":8.161,"center":[-1807.347,136.592],"door":[-1809.700,136.848],"description":"独立暗红招牌、侧门、大橱窗及通用图书展示。"},
+      "new": {"width":3.4,"center":[-1809.714,136.850],"door":[-1809.714,136.850],"clearDoor":1.26,"description":"一个蓝框开间，中门与两侧小型文具陈列，檐下可见卷帘罩。字牌贴在与眼镜店相连的灰褐色板带上。"},
+      "poiToNewCenterMetres":19.41
+    },
+    {
+      "poi": "B0FFFRK5XX", "name": "新光钟表眼镜(下西关街店)", "longitudeLatitude": [112.167563,37.203235],
+      "old": {"width":8.161,"center":[-1815.580,137.488],"door":[-1817.933,137.744],"description":"独立米白招牌、偏右入口，左边通用眼镜陈列。"},
+      "new": {"width":6.2,"center":[-1814.605,137.382],"door":[-1813.156,137.224],"clearDoor":1.67,"description":"赭黄色墙，面向店看左边是配红色门联的双扇玻璃门，右边是带浅色下挡的固定窗。两侧各有深蓝卷帘罩。灰褐招牌上的店名用铜色字表现。"},
+      "poiToNewCenterMetres":19.44
+    }
+  ],
+  "limits": "相邻关系和三个开间可从不同角度核对。两间合计总宽、门宽、窗宽、檐线及平台尺寸均为照片比例估算。按原有街道方向、街侧和两店相接处校正，未实测门线坐标。模型门洞间距由约8.28米调整为3.46米。照片中车辆和树木遮挡部分地面，浅台和门槛高度仅作近似。",
+  "eye": [-1812.739,4.4,125.309],
+  "target": [-1811.463,3.91,137.04],
+  "verification": "tests/campus-commerce.mjs 用射线检查共缝两侧的檐带在同一标高，眼镜店右窗下挡颜色明显浅于上窗，并在新左门位置击中玻璃。生成的520处实名登记中只有这两个记录调整了开间、中心和照片核对状态。",
+  "lightingCorrection": "同机位复查发现在文具铺左侧、眼镜门与右窗之间各有一块约3.97×1.85米的不透明旧橱窗灯板。全城场景的像素射线追溯到下西关街照明图层。仅对这两个宿主取消通用灯板，专用玻璃仍参与昼夜照明。修正后在960×600图上，像素[240,414]首先命中原有沿街建筑的砖墙，[628,413]首先命中眼镜铺按实拍绘制的赭色墙。文具铺左侧邻店的真实租户和墙面材质仍未知。tests/west-experience.mjs 已在昼夜两种状态检查对应店面范围。"
+}

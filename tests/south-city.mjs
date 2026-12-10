@@ -29,7 +29,27 @@ assert.ok(data.heightRecords.every(r=>r.estimated&&r.confidence<=.4&&r.heightSou
 assert.ok(data.drawnAlleys.length>1000,'interior alleys');assert.ok(data.forecourtSamples.length>500,'building aprons');
 let draws=0,triangles=0;scene.traverse(o=>{if(!o.isMesh)return;draws++;const g=o.geometry;assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));triangles+=(g.index?.count??g.attributes.position.count)/3*(o.count??1);});
 assert.ok(draws<20&&triangles<1500000,`${draws} draws ${triangles} triangles`);
-result.setNight(true);assert.ok(result.root.children.some(o=>o.material?.emissiveIntensity===.24));result.setNight(false);
+function checkNightLighting(controller,expectSigns){
+ const windows=new Set(),signs=new Set();
+ controller.root.traverse(object=>{
+  if(!object.isMesh)return;
+  for(const material of Array.isArray(object.material)?object.material:[object.material]){
+   if(material.userData.windowBrightness!==undefined)windows.add(material);
+   else if(material.map&&material.emissiveMap===material.map)signs.add(material);
+  }
+ });
+ const name=controller.root.name,levels=new Set([...windows].map(m=>m.userData.windowBrightness));
+ assert.ok(levels.has(0)&&[...levels].filter(level=>level>0).length>=2,name+' has unlit rooms and varied occupied windows');
+ if(expectSigns)assert.ok(signs.size>0,name+' has textured illuminated signs');
+ const litMaterials=[...windows,...signs];
+ for(const material of litMaterials)assert.equal(material.emissiveIntensity,0,name+' daylight');
+ controller.setNight(true);
+ for(const window of windows)assert.equal(window.emissiveIntensity,window.userData.windowBrightness,name+' room occupancy at night');
+ for(const sign of signs)assert.ok(sign.emissiveIntensity>0,name+' lit sign at night');
+ controller.setNight(false);
+ for(const material of litMaterials)assert.equal(material.emissiveIntensity,0,name+' returns to daylight');
+}
+checkNightLighting(result,false);
 const landmarkRoads=createRoadClearance([...citySurfaceRoads,...southCityAlleys.map(p=>['service',p.width,'内部巷道',p.points])]);
 const landmarks=addSouthLandmarks(scene);
 assert.equal(landmarks.length,4);
@@ -40,9 +60,7 @@ for(const [i,site] of southLandmarkSites.entries()){
  const controller=landmarks[i],records=controller.root.userData.heightRecords;
  assert.equal(records.length,site.buildings.length);
  for(const r of records)assert.ok(landmarkRoads.clear(clearanceRect(r.x,r.z,r.w,r.d,r.angle,1.3)),r.name);
- assert.ok(controller.root.children.some(o=>o.isMesh&&o.material?.emissiveMap),'readable signs');
- controller.setNight(true);
- assert.ok(controller.root.children.some(o=>o.material?.emissiveIntensity===.35),'night signs and windows');
+ checkNightLighting(controller,true);
  controller.dispose();
  assert.equal(controller.root.parent,null);
 }

@@ -1,0 +1,21 @@
+{
+  "name": "华风荟·昌禾林",
+  "poiName": "华风荟昌禾林",
+  "district": "F03 东北片",
+  "address": "育才街古陶二中东100米",
+  "checked": "2026-12-09",
+  "poi": "B0MAUDS2ZX",
+  "place": "https://www.amap.com/place/B0MAUDS2ZX",
+  "source": "https://store.is.autonavi.com/showpic/80fd2a9edb66c447425ec39ca91ae553",
+  "sourceType": "高德地点相册一张街侧正面实拍",
+  "photoDate": null,
+  "observed": "横向红底黄字招牌下方可辨“快餐 便利 特产 折扣”。一楼浅色砖面与蓝灰色墙脚之间，两扇矩形窗都装有外置竖向防护栏和横撑。中央入口带上亮玻璃、浅色竖条门帘，门楣上有较深的横向金属罩。二层可见大面积连续金属框玻璃窗。门前有低矮缘石，车身遮住了入口下半部。",
+  "before": "侧置通用门、单橱窗、室外餐饮陈列、暗红色通用招牌与三组分散的二层窗。",
+  "after": "红底黄字招牌与白色副行、中央带帘入口、两侧防护格窗、浅砖墙裙、入口上方横罩及连续二层窗带。",
+  "dimensions": {"unit": "m", "reference": "均按已有7.2米店宽及照片比例估算", "frontage": 7.2, "fascia": [6.55, 1.16], "entranceFrameWidth": 1.71, "curtainedOpeningWidth": 1.15, "guardedWindow": [1.53, 0.96], "approachCurbHeight": 0.1},
+  "position": {"crs": "GCJ-02", "poi": [112.205503,37.214437], "navigationEntrance": [112.20544572717432,37.214577664464684], "facadeLocalMetres": [1555.618,-1097.197]},
+  "limits": "已有米制店面锚点与高德店铺主点重合。高德导航入口另在其北偏西约16.45米，实际门线未实测。玻璃分格、栏杆间距、门帘条数、招牌图案细节均有简化。照片未确定中央门槛和实际台阶级数，模型仅表现街沿低台。上层窗带顶部和后墙未能由照片完整核实。",
+  "eye": [1552.076,2.55,-1106.613],
+  "target": [1555.618,2.02,-1097.197],
+  "verification": "tests/campus-commerce.mjs 核对两扇防护窗的栏杆突出量、杆间空隙及玻璃，核对二层窗带中部及两端的实体玻璃。道路、校园边界及各店前沿互不侵占。"
+}

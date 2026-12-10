@@ -1,0 +1,67 @@
+{
+  "district": "G01 城区至古城站连接片区",
+  "site": "G5 京昆高速平遥收费站，高速引道",
+  "checked": "2026-12-10",
+  "location": {
+    "projectMetres": [-129.38, 3549.54],
+    "wgs84": [112.18004080, 37.17211409],
+    "gcj02": [112.18653941, 37.17270334],
+    "basis": "城侧两条单行主路与互通两条单行匝道在 OSM 收费站节点1378899971、1378899975对接，原点为两节点中点，两点相距约20.3米。模型横向轴与东西轴夹角约19度。"
+  },
+  "sources": [
+    {
+      "name": "冯赣勇《山西旅游：两次平遥古城行（图）》",
+      "url": "https://you.ctrip.com/travels/365/4082584.html",
+      "image": "https://dimg04.c-ctrip.com/images/0103612000a73qb8z195C_W_1024_0_Q90.jpg?proc=autoorient",
+      "mirrorImageViewed": "https://image1.xinjiapo.news/2022/11/a7feb0353a3b61f80c2d651558a420e399eaccf7.jpeg",
+      "date": "文章记载此次车队在2005年9月2日抵达平遥；照片有作者与地点题注，无独立的拍摄时刻或相机定位。",
+      "observed": "原文图注为“平遥收费站（摄影：冯赣勇）”。从车队一侧能看见棚檐上分立的金色平、遥两字及支架，平直红檐、敞开的三角桁架、数座银灰色玻璃收费亭和红黄斜纹防撞岛头。图中临时宣传牌、彩旗、车辆与通道开闭灯未建。金字、红檐、桁架式样与防撞斜纹采用历史形态，需要当代地面近照复核。"
+    },
+    {
+      "name": "高德卫星影像",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.18653941&lat=37.17270334&zoom=18&maptype=satellite&platform=pc",
+      "tile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212763&y=101876&z=18",
+      "captureDate": null,
+      "observed": "分别查看17、18级影像。收费棚为横跨广场的蓝色长矩形，东半侧路面和岛列向互通方向伸出，棚西邻站区房屋。南缘可辨9条平行分隔，其中靠西的2条较短。站前大片浅色路面与两端深色路面界线清楚。"
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101877/212759",
+      "captureDate": null,
+      "observed": "两套影像的植被与阴影不同。Esri同样可辨蓝色横棚、9条南伸岛形、左侧2条较短、站前斜向渐宽的铺面。按18级地面像素约0.476米换算，两源棚边位置相差约1至2米。19级Esri为无数据占位，未采用。"
+    },
+    {
+      "name": "OpenStreetMap 收费节点及道路",
+      "urls": [
+        "https://www.openstreetmap.org/node/1378899971",
+        "https://www.openstreetmap.org/node/1378899975",
+        "https://www.openstreetmap.org/way/123740442",
+        "https://www.openstreetmap.org/way/229950811",
+        "https://www.openstreetmap.org/way/229950806",
+        "https://www.openstreetmap.org/way/229950807"
+      ],
+      "observed": "两处节点同为 barrier=toll_booth，与向南接G5的匝道共端点。模型使用站棚照片及可见岛列细分通道。"
+    }
+  ],
+  "before": "旧版未画站棚、分隔岛与局部加宽的广场；上一批虽补齐两股匝道的窄路带，但中间及两侧仍是地形。施工前的场景射线在棚下横向0、21、32米处都只命中标高-0.13米的地面。",
+  "after": "在原收费节点处补上横跨路面的蓝色浅坡顶、金字、红檐、通透钢桁架、收费岛与岗亭。整块浅色广场衔接城侧两幅道路和互通侧两条匝道。切掉专用广场下原道路的重叠路片，保留场外原道路与标线。实体岛、岗亭和支柱均避开通行中心，站前可从双向驶入。",
+  "estimatedDimensions": {
+    "roofSpanM": 58,
+    "roofDepthM": 18,
+    "canopyRidgeModelYApproxM": 8.2,
+    "lowestTrussModelYApproxM": 5.85,
+    "roadModelY": 0.1075,
+    "concreteApronLengthM": 158,
+    "visibleIslandSeparators": 9,
+    "approxIslandPitchM": 5.4,
+    "modelIslandWidthM": 1.72,
+    "roadTransitionRunM": [-170,110],
+    "notes": "棚宽、深度、岛距及铺面边线来自俯视估算。显露的隔岛可形成10个几何通行空隙，但不能由此断言当前开通多少车道、ETC分配或哪些有人工。内侧岗亭以历史照片可见的4座作示意。净空、桁架分格、支柱断面、岛高、岗亭位置和棚顶接缝均为估算。两端以渐变接回现有道路宽度。"
+  },
+  "cameras": [
+    {"name": "从G5互通侧看平遥收费站", "eye": [-110,2.1,3604], "target": [-129.4,4.2,3549.5]},
+    {"name": "城侧斜俯瞰平遥收费广场", "eye": [-186,28,3504], "target": [-129.4,2.0,3549.5]}
+  ],
+  "roadsideCorrection": "在两源俯视可辨的站前铺面及渐变包络内，沿旧窄路的程序行道树和人行道与实景不符。正式全城相机的像素射线追溯到南城街坊；其中前景和棚前树冠实高约5–6米，树下还有同一生成器的铺砖。按树冠半径或铺砖单元外接范围排除14棵程序树与222段旧路侧铺砖。未发现独立的树池构件。其余416棵南城树保留原位置与原外观种子。",
+  "verification": "tests/pingyao-toll-plaza.test.mjs 沿4条衔接道路以不大于0.65米间距、横向3列下投，检查接缝与铺面标高。10条通行中心在1.6米和4.8米高处射线通过，地面每0.5米采样可走。2条示例通道使用正常驾驶入口双向各行驶约83.8米，车辆保持完好。专项再检查正常南城街坊成品的所有树冠中心及铺砖采样，经删改的前景坐标下投射线不再命中普通路侧铺砖。"
+}

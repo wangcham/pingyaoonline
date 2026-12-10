@@ -1,0 +1,33 @@
+{
+  "name": "迎薰门城楼 · 城南三重檐与四省通衢匾",
+  "district": "A04 / B02",
+  "checked": "2026-12-10",
+  "position": {"centreXZ":[-69.6,629.05],"centreWGS84":[112.18071502,37.19834917],"angle":0.291,"deckY":10.70,"axis":"内门券洞两端[-71.5,622.7]和[-67.7,635.4]的中点。+v指向南偏东的瓮城、+u沿主墙向东偏北。外面另一道较低的券洞单独定位，不将其当作城楼楼座。"},
+  "sources": [
+    {"url":"https://commons.wikimedia.org/wiki/File:20250606_Yingxun_Men.jpg","author":"Yumeto","photographed":"2025-06-06T10:06:09+08:00","observed":"站在外瓮城南面看向北，外墙挡住楼体下半。上层可见蓝底金字匾、绿色剪边及两端卷形正脊。蓝匾与下面的外门石额是两块不同匾额。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:76657-Pingyao_(49215396848).jpg","author":"Xiquinho Silva","photographed":"2019-12-09T14:36:58+08:00","license":"CC BY 2.0","licenseURL":"https://creativecommons.org/licenses/by/2.0/","observed":"站在外瓮城的南侧拍摄。匾面从画面左向右为「衢通省四」，读作「四省通衢」。其下部两侧为内凹的深色直棂圆窗，中心有木格。夹层斗拱、青绿琉璃脊与灰瓦区别清楚。","adaptation":"只用原图原尺寸的243×121像素匾额局部。把蓝底四角透视校正到192×64，按金蓝色差提取四个字的311段连续墨迹并用平面几何重新绘制，保留原字序；原始新闻与照片均未作为场景贴图。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:76637-Pingyao_(49217095273).jpg","author":"Xiquinho Silva","photographed":"2019-12-09T14:28:02+08:00","observed":"楼体较窄侧的重檐均有翼角，能见顶部山花。第二层侧廊木柱、板栏、青蓝及灰绿相间的斗拱、绿瓦端头和连续脊板可辨。侧壁有褪色彩绘，题材与朝向未据此复原。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:Pingyao_2009_558.jpg","author":"G41rn8","photographed":"2009","observed":"从墙顶正对楼体，两侧外间最窄，中间开间最宽。下层的木柱下有浅石础；白粉墙配深砖裙墙，中门可看到另一侧的光线。上廊两面圆窗夹正中深色格栅，栏板多为不透明木板，上留一条窄缝。2009拍摄时这面檐下未见当代蓝匾。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:Pingyao_2009_559.jpg","author":"G41rn8","photographed":"2009","observed":"沿墙顶斜向近摄，能见石柱础、柱间通透、向后退的白灰外墙、前后对齐的门洞。二层栏板下的挑出平台与下檐之间另有一排斗拱。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:Pingyao_Yingxun_Gate.jpg","author":"Bairuilong","photographed":"2016-09-28T06:46:19+08:00","observed":"从遗址铺地看向城楼，见白色侧墙和关闭的中扇门，二层两侧圆窗、中心深格子户。此面未见四字蓝匾。模型采用前后贯通的开门状态，开门状态有其他日期记录。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:South_Entrance_(6238772729).jpg","photographed":"2011-10-12T06:01:58","observed":"遗址方向侧视。三重出檐与板栏平台清楚可辨，外柱有纵向木色与灰褐色差，端部翘角分离。"},
+    {"url":"https://minjin.changzhou.gov.cn/content/suitable/show?catid=36481&id=2048","title":"陈东夫《平遥看古城》，2006-08-31","observed":"南门登楼一节记楼高16.14米、面阔五间、进深四间，二层三重檐、七檩歇山回廊和绿琉璃剪边。该尺寸用作全楼估算基准。"}
+  ],
+  "before": "原南城楼与其余通用楼门共用三座自下而上缩小的厅堂，每一层有完整屋顶、重复的栏杆、列柱和封闭木墙，朝向广场的四字蓝匾、上廊成对圆窗及可看穿的首层门廊均缺失。",
+  "after": "重做为两层三重檐，底层柱网分五开间、中央宽于两侧，中门与前后廊之间保持实空。灰白抹面、深色砖裙墙、木框门叶、石柱础、板栏、四道斗拱层、四个有深度的直棂圆窗、灰瓦和青绿琉璃脊、歇山山花与双端卷脊对应照片可辨部分。蓝底金字原字形仅施于外瓮城方向的上廊。",
+  "estimates": ["定位沿用主城墙和路网配准，未取得实地柱网测绘。台面10.70米为工程标高。约13.93米长、10.02米深的下层外柱中心线以及14.45×10.58米的底台来自图片比例估算。","檐口标高为台面上4.94、11.18和13.32米，脊饰最高16.18米。出檐深度、斗拱数量、各层单材尺度、栏杆分格、圆窗直径及瓦垄间距均由实拍估算。","斗拱与檐脊采用实拍所见的青绿、蓝灰、木色和少量赭金。未有足够近照逐个核识滴水、走兽及彩画，保留概化轮廓。2019后北侧是否也加匾未核实。"],
+  "views": [
+    {"name":"瓮城墙顶看三重檐","eye":[-59.48,12.60,649.61],"target":[-69.60,18.65,629.05]},
+    {"name":"南面上廊蓝匾和圆窗","eye":[-63.89,13.20,648.11],"target":[-68.51,20.85,632.69]}
+  ],
+  "test": {
+    "entry":"tests/yingxun-tower.test.mjs",
+    "rays":"9条横向位置和高度不同的视线可从南廊穿过首层房间到达北廊。12个外柱位置、四圆窗的木棂/深处/实墙、三道出檐的高程和蓝匾朝向分别校验。",
+    "ink":{"sampleRuns":311,"goldVertices":1866,"blueBackingVertices":36,"sampledStrokeSightlines":18,"blocked":0},
+    "isolated":{"meshes":7,"triangles":71626,"heightAboveDeckM":16.18},
+    "combinedGeometry":{"entry":"tests/geometry.mjs","cityWallTriangles":423894,"nineLandmarkTriangles":1472042,"nineLandmarkMeshes":229,"lifecycle":"passed","picking":"passed","passage":"passed"},
+    "regression":{"command":"npm test","passed":113,"failed":0,"northTower":"北门原木柱在新合批材质下逐通道保持原色。"},
+    "productionView":{"entry":"dist/index.html","readyRegionalTiles":13,"method":"正常启动游戏，区域加载后检查和首层通廊空间包围盒相交的全部可见网格。相对台面0.75、1.66、2.78米三档高度，中心及左右各0.87米，从南廊外缘到北廊外缘13.8米直射。","nearbyRenderedMeshes":19,"throughRays":9,"contacts":0,"browserPageErrors":0},
+    "batching":"城墙木构与彩画共用按顶点着色的两级细节材质。北门既有木色作为逐点默认值，南门瓦面、斗拱和匾额分别保存本色。上部瓦面保留外面的灰瓦色和檐内的暗木色。"
+  }
+}

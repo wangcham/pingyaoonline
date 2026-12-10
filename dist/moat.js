@@ -6,6 +6,7 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch,createTreeDistanceLOD} from './vegetation.js';
 import {westGroundHeight} from './west-terrain.js';
 import {addSmallSouthBridge} from './small-south-bridge.js';
+import {addYingxunMoatBridge,yingxunMoatBankWeight,yingxunMoatOpenApron} from './yingxun-moat-bridge.js';
 
 export function moatTexture(kind){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const c=canvas.getContext('2d');
@@ -74,6 +75,7 @@ export function addMoatLandscape(scene){
   });
   const slopePositions=[],slopeUV=[],slopeColors=[],waterPositions=[],waterColors=[];
   const wetStone=new T.Color('#676c53'),dampStone=new T.Color('#968c72'),dryStone=new T.Color('#c9bea6');
+  const yingxunBankShades=['#797f7c','#8c928d','#9da39c','#c0beb2'].map(v=>new T.Color(v));
   const shallowWater=new T.Color('#738977'),deepWater=new T.Color('#486e66');
   function surfaceQuad(points,colors,positions,tints,uv){
     for(const i of [0,1,2,0,2,3]){
@@ -84,7 +86,11 @@ export function addMoatLandscape(scene){
   let bankSections=0;
   for(let i=0;i<points.length;i++){
     const j=(i+1)%points.length,a=points[i],b=points[j],length=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(length/4),half=widths[i]/2;
-    const at=(t,offset)=>[a[0]+(b[0]-a[0])*t+(joins[i][0]*(1-t)+joins[j][0]*t)*offset,a[1]+(b[1]-a[1])*t+(joins[i][1]*(1-t)+joins[j][1]*t)*offset];
+    const blendAt=t=>yingxunMoatBankWeight(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);
+    const at=(t,offset)=>{
+      const shift=offset+Math.max(-1,Math.min(1,offset/half))*.52*blendAt(t);
+      return [a[0]+(b[0]-a[0])*t+(joins[i][0]*(1-t)+joins[j][0]*t)*shift,a[1]+(b[1]-a[1])*t+(joins[i][1]*(1-t)+joins[j][1]*t)*shift];
+    };
     const strip=(lo,hi,t0,t1,color,y,kind)=>surfaces.polygon([at(t0,lo),at(t1,lo),at(t1,hi),at(t0,hi)],color,y,kind);
     for(let k=0;k<steps;k++){
       const t0=k/steps,t1=(k+1)/steps,mid=(t0+t1)/2;
@@ -96,31 +102,37 @@ export function addMoatLandscape(scene){
         surfaceQuad([waterPoint(t0,lo),waterPoint(t1,lo),waterPoint(t1,hi),waterPoint(t0,hi)],[near,near,far,far],waterPositions,waterColors);
       }
       for(const side of [-1,1]){
-        const p=at(mid,side*(half+3.5));
+        const weight=blendAt(mid),coping=t=>at(t,side*(half+3.5-3.32*blendAt(t)));
+        const p=coping(mid);
         const crossing=isGateApproach(...p,1.35)||!moatRoadClear(...p,1.4)||plan.bridges.some(q=>Math.hypot(q.x-p[0],q.z-p[1])<q.width/2+1.2);
         if(!crossing){
-          const u=at(t0,side*(half+3.5)),v=at(t1,side*(half+3.5)),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
-          bank.box('#727b68',...[(u[0]+v[0])/2,.22,(u[1]+v[1])/2,len+.025,.34,.58,yaw]);
-          bank.box('#b1b2a0',(u[0]+v[0])/2,.43,(u[1]+v[1])/2,len+.04,.12,.72,yaw);bankSections++;
+          const u=coping(t0),v=coping(t1),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
+          bank.box('#727b68',(u[0]+v[0])/2,.22-.13*weight,(u[1]+v[1])/2,len+.025,.34-.13*weight,.58-.15*weight,yaw);
+          bank.box('#b1b2a0',(u[0]+v[0])/2,.43-.22*weight,(u[1]+v[1])/2,len+.04,.12,.72-.21*weight,yaw);bankSections++;
           // Low parapet at the upper path, above the recessed sloping bank.
           bank.box('#59695c',(u[0]+v[0])/2,.09,(u[1]+v[1])/2,len,.06,.61,yaw);
-          for(const t of [.2,.55,.9]){const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];furniture.box('#7b8272',q[0],.497,q[1],.022,.012,.7,yaw);}
+          for(const t of [.2,.55,.9]){const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];furniture.box('#7b8272',q[0],.497-.22*weight,q[1],.022,.012,.7-.21*weight,yaw);}
         }
         // Waterline, sloping stone revetment and the upper path occupy
         // different elevations, including below road bridges.
-        const xyz=(t,off,y)=>{const q=at(t,side*(half+off));return [q[0],ground(...q)+y,q[1]];};
+        const xyz=(t,off,y)=>{
+          const w=blendAt(t),inner=off===3.8?3.8:off*.035;
+          const q=at(t,side*(half+off+(inner-off)*w));
+          return [q[0],ground(...q)+y,q[1]];
+        };
         const levels=[[0,moatSection.waterLevel-.22,wetStone],[.85,moatSection.waterLevel*.76,dampStone],[3.15,-.03,dryStone],[3.8,.10,dryStone]];
+        if(weight)levels.forEach((level,index)=>{level[2]=level[2].clone().lerp(yingxunBankShades[index],weight);});
         for(let b=0;b<levels.length-1;b++){
           const [lo,y,near]=levels[b],[hi,top,far]=levels[b+1];
           surfaceQuad([xyz(t0,lo,y),xyz(t1,lo,y),xyz(t1,hi,top),xyz(t0,hi,top)],[near,near,far,far],slopePositions,slopeColors,slopeUV);
         }
         const walk=at(mid,side*(half+5));
-        if(!isGateApproach(...walk,2)&&moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+7.4)),.1)){
+        if(!yingxunMoatOpenApron(...walk)&&!isGateApproach(...walk,2)&&moatRoadClear(...walk,.2)&&moatPlantClear(...at(mid,side*(half+7.4)),.1)){
           strip(side*(half+3.8),side*(half+6.2),t0,t1,'#b6b6a4',.08,'paving');
           const grass=at(mid,side*(half+8));
           if(moatPlantClear(...grass,.8))strip(side*(half+6.35),side*(half+9.6),t0,t1,k%3?'#7c8962':'#87926a',.062,'grass');
         }
-        if(!crossing&&k%9===3){
+        if(!crossing&&weight<.5&&k%9===3){
           const p=at(mid,side*(half-.2));
           for(let reed=0;reed<7;reed++){
             const x=p[0]+Math.sin(reed*2.4)*.34,z=p[1]+Math.cos(reed*2.4)*.34,height=.34+(reed%4)*.14;
@@ -137,6 +149,7 @@ export function addMoatLandscape(scene){
   const waterTime={value:0},waterNight={value:0},water=new T.Mesh(waterGeo,moatWaterMaterial(waterTime,waterNight));water.name='连续护城河水面';water.receiveShadow=true;root.add(water);
   const lenses=[];
   for(const b of plan.bridges){
+    if(b.yingxun){addYingxunMoatBridge(root,ground,slopeMap);continue;}
     const yaw=-Math.atan2(b.dz,b.dx),nx=-b.dz,nz=b.dx;
     const p=(along,side)=>[b.x+b.dx*along+nx*side,b.z+b.dz*along+nz*side];
     // Clear deck with rails on the sides only, no posts across the approaches.
@@ -160,7 +173,7 @@ export function addMoatLandscape(scene){
       const g=new T.BufferGeometry(),corners=[a,c,d,e];g.setAttribute('position',new T.Float32BufferAttribute(corners.flatMap((q,i)=>[q[0],ground(...q)+(i===0||i===3?moatBridgeDeckLift:moatBridgeLandingLift),q[1]]),3));g.setIndex(side===1?[0,2,1,0,3,2]:[0,1,2,0,2,3]);g.computeVertexNormals();const ramp=new T.Mesh(g,new T.MeshStandardMaterial({color:'#a7a897',roughness:.95,side:T.DoubleSide}));ramp.receiveShadow=true;root.add(ramp);
     }
   }
-  for(const [i,p]of plan.trees.entries())trees.tree({...p,form:i%4===1?'willow':'broadleaf'},i);
+  for(const p of plan.trees)trees.tree({...p,form:p.seed%4===1?'willow':'broadleaf'},p.seed);
   for(const p of plan.shrubs)trees.shrub(p.x,p.z,p.width,p.height,.08);
   for(const {x,z,angle,dx,dz} of plan.furniture){
     if(isGateApproach(x,z,3.4))continue;
@@ -173,7 +186,7 @@ export function addMoatLandscape(scene){
     const bin=local(-2.6,.18);furniture.box('#596b59',bin[0],.48,bin[1],.5,.85,.5,angle);furniture.box('#a7aa95',bin[0],.94,bin[1],.56,.08,.56,angle);
   }
   surfaces.finish();bank.finish();furniture.finish();
-  const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,ground,chunkSize);
+  const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,ground,chunkSize,p=>p.seed);
   const lightMaterial=new T.MeshStandardMaterial({color:'#e8d9b0',emissive:'#ffce83',emissiveIntensity:0}),lightMesh=new T.InstancedMesh(new T.BoxGeometry(.22,.17,.22),lightMaterial,lenses.length),matrix=new T.Matrix4();
   lenses.forEach((p,i)=>{matrix.makeTranslation(...p);lightMesh.setMatrixAt(i,matrix);});lightMesh.name='沿河低位灯';detail.add(lightMesh);
   root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections,section:moatSection};

@@ -36,7 +36,9 @@
   <div><strong id="vehicle-name"></strong><span id="vehicle-view"></span></div>
   <div class="speed-row"><b id="vehicle-gear">P</b><strong id="vehicle-speed">0</strong><small>km/h</small></div>
   <div class="speed-track"><i id="vehicle-meter"></i></div>
-  <small>W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 刹停</small>
+  <div class="condition-row"><span>耐久</span><div class="condition-track"><i id="vehicle-condition"></i></div><b id="vehicle-health">100%</b></div>
+  <small id="vehicle-controls">W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 刹停</small>
+  <div id="vehicle-wreck" hidden>车辆已炸毁 · F 下车 / Tab 换车</div>
 </aside>
 <div id="vehicle-notice" role="status" hidden></div>
 <dialog id="vehicle-dialog" aria-labelledby="vehicle-title">
@@ -52,7 +54,7 @@
 </dialog>
 <aside id="instruments" hidden><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><button id="minimap-streets" type="button" aria-label="通过小地图选择街景地点" title="打开街景地点"><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></button></aside>
 <div id="touch" hidden aria-label="移动方向"><button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyA" aria-label="左移">←</button><button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="右移">→</button><button id="touch-space" data-key="Space" aria-label="上升">＋</button><button data-key="KeyQ" aria-label="下降">－</button></div>
-<footer><div id="help"><kbd>W A S D</kbd> 移动 <kbd>空格 / Q</kbd> 升降 <kbd>Shift</kbd> 加速 <kbd>O</kbd> 奶娃 <kbd>T</kbd> 灭霸 <kbd>Esc</kbd> 暂停</div><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span></footer>
+<footer><div id="help"><kbd>W A S D</kbd> 移动 <kbd>空格 / Q</kbd> 升降 <kbd>Shift</kbd> 加速 <kbd>O</kbd> 奶娃 <kbd>T</kbd> 灭霸 <kbd>Esc</kbd> 暂停</div><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://doi.org/10.14459/2025mp1782307" target="_blank" rel="noopener">建筑轮廓 © Zhu 等</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></span></footer>
 <dialog id="street-dialog" aria-labelledby="street-dialog-title">
 <form method="dialog"><button aria-label="关闭街景搜索">×</button></form>
 <h2 id="street-dialog-title">街景与校园</h2>
@@ -88,7 +90,7 @@
 <section class="detail-block-card" aria-label="铁北至柳根花园沿街街景"><strong>铁北 · 下西关街 · 柳根花园</strong><p>选一段进入街景，小地图显示串联路线。</p><button id="west-shopping-0" type="button">铁北</button> <button id="west-shopping-1" type="button">下西关街</button> <button id="west-shopping-2" type="button">永安北路</button> <button id="west-shopping-3" type="button">上西关街</button> <button id="west-shopping-4" type="button">柳根花园</button></section>
 <section class="detail-block-card" aria-label="南城曙光街街景"><strong>南城 · 曙光街</strong><p>沿街建筑与院落按现有资料估算。</p><button id="south-old-court" type="button">旧法院楼</button> <button id="south-old-hospital" type="button">旧人民医院</button> <button id="south-traffic" type="button">交警大队</button> <button id="south-eye-hospital" type="button">康明眼科</button></section>
 </div>
-<p class="map-lookup"><a id="amap-lookup" href="https://www.amap.com/ssr/embed/search?keyword=%E6%99%AF%E6%9E%97%E6%B1%9F%E7%B1%B3%E6%B2%B9%E7%B3%95&amp;city=140728" target="_blank" rel="noopener">在高德核对</a> <button id="shuncheng-guide" type="button">顺城路各路口</button></p>
+<p class="map-lookup"><a id="amap-lookup" href="https://www.amap.com/ssr/embed/search?keyword=%E6%99%AF%E6%9E%97%E6%B1%9F%E7%B1%B3%E6%B2%B9%E7%B3%95&amp;city=140728" target="_blank" rel="noopener">在高德核对</a> <button id="shuncheng-guide" type="button">顺城路各路口</button> <button id="street-review-guide" type="button">街道验收</button></p>
 <div id="street-results"></div>
 </dialog>
 <dialog id="landmark-dialog">
@@ -98,6 +100,8 @@
 <label class="landmark-option"><input id="landmark-label-toggle" type="checkbox" checked> 显示地标名称</label>
 <div id="landmark-list"></div>
 <section id="landmark-card" hidden><p id="landmark-description"></p><p id="landmark-accuracy"></p><small id="landmark-coordinate"></small><p id="landmark-sources"></p><button id="landmark-visit" class="primary">前往这里</button></section>
+<p><small>古城站屋顶五字轮廓据 <a href="https://commons.wikimedia.org/wiki/File:20250606_Pingyaogucheng_Zhan.jpg" target="_blank" rel="noopener">Yumeto 摄于 2025 年的照片</a>描绘及挤出，以 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 提供。</small></p>
+<p><small>迎薰门外券石额和城楼蓝匾取自 <a href="https://commons.wikimedia.org/wiki/File:76657-Pingyao_(49215396848).jpg" target="_blank" rel="noopener">Xiquinho Silva 摄于 2019 年的照片</a>。石额经裁切和透视校正，蓝匾提取金字轮廓。原照采用 <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>。</small></p>
 </dialog>
 </main>
 <script type="module">

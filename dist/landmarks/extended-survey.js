@@ -11,6 +11,13 @@ export const additionalHeritageSurvey=[{"name":"平遥城隍庙","poi":"B016200S
  const ring=site.pixels.map(project);
  const context=site.context.map(([kind,pixels])=>({kind,ring:pixels.map(project)}));
  const center=ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]);
+ // Join the mapped street forecourt (OSM way 712045883) to the existing
+ // hand-traced rear compound. Its original coordinate frame remains fixed.
+ if(site.id==='chenghuang'){
+  site.originalStreetRing=ring.slice();
+  site.entryExtension=[[112.71,249.69],[115.1,260.7],[83.5,267.7],[80.37,256.52]];
+  ring.splice(3,0,...site.entryExtension);
+ }
  // Fit the Qingxu model west of a mapped lane; retain the traced parcel.
  if(site.id==='qingxu'){center[0]-=4*Math.cos(site.angle);center[1]+=4*Math.sin(site.angle);site.w=48;}
  return {...site,ring,center,context,outside:site.id==='shuanglin'||site.id==='zhenguo'};

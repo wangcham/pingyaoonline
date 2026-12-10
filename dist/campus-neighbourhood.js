@@ -8,11 +8,21 @@ import {westGroundHeight} from './west-terrain.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {addSchoolStreetLife} from './school-street-life.js';
 import {schoolStreetViews} from './school-street-views.js';
+import {xingpingView} from './xingping-entrance.js';
+import {changyuanSidewalkPlan,isChangyuanShopParcel} from './changyuan-shop-row.js';
+import {yonganSidewalkPlan,yonganReserved} from './yongan-crossing.js';
+import {liugenReplacesRoadside} from './liugen-underpass.js';
+import {yuebiGateStop} from './yuebi-school-gate.js';
+import {shuguangGardenView,shuguangGardenStreet,shuguangGardenShopStops,addShuguangGardenFront,gardenSidewalkPlan,gardenReplacesFixture,gardenWestLane,gardenEntryLinks} from './shuguang-garden-front.js';
 
 export const campusNeighbourhoodStops=campusNeighbourhoodData.zones.map(z=>{
  const p=campusNeighbourhoodData.facades.find(p=>p.school===z.id),x=p?.x??z.anchors[0][0],v=p?.z??z.anchors[0][1],a=p?.angle??0;
  return {id:'school-neighbourhood-'+z.id,name:z.name+'周边街区',keywords:`${z.name} 街道 小区 巷子 住宅 街区`,address:'街道与住宅细节 · 地图及照片参考，细部近似',eye:p?.view??[x+Math.sin(a)*10,3.4,v+Math.cos(a)*10],target:[x,4,v]};
-}).concat(campusNeighbourhoodData.places.map(p=>({id:'neighbourhood-poi-'+p.id,name:p.name+' · 周边街坊',keywords:`${p.name} ${campusNeighbourhoodData.zones.find(z=>z.id===p.school).name} 住宅 小区`,address:p.address+' · 地图位置，边界未测绘',eye:[p.x+40,75,p.z+75],target:[p.x,3,p.z]})),schoolStreetViews);
+}).concat(campusNeighbourhoodData.places.map(p=>{
+ const stop={id:'neighbourhood-poi-'+p.id,name:p.name+' · 周边街坊',keywords:`${p.name} ${campusNeighbourhoodData.zones.find(z=>z.id===p.school).name} 住宅 小区`,address:p.address+' · 地图位置，边界未测绘',eye:[p.x+40,75,p.z+75],target:[p.x,3,p.z]};
+ if(p.id==='B0FFFEV70N')return {...stop,name:'曙光花园 · 北门',address:shuguangGardenStreet.address,...shuguangGardenView};
+ return p.id==='B0FFGAMFPI'?{...stop,name:'兴平家园 · 上西关街正门',address:'上西关街南侧 · 高德实拍及屋檐复核，尺寸估算',...xingpingView}:stop;
+}),schoolStreetViews,yuebiGateStop,shuguangGardenStreet,shuguangGardenShopStops);
 
 export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
  const root=new T.Group();root.name='七校周边街道与住宅细节';scene.add(root);
@@ -25,7 +35,11 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
  tex:(kind,color,u,y,v,w,h,d)=>kind==='glass'?batch.box(color,...at(u,y,v),w,h,d,p.angle||0):skin.box(kind,color,...at(u,y,v),w,h,d,p.angle||0),
  window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
- for(const [i,p] of data.sidewalks.entries()){
+ const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
+ const lanes=hasGarden?data.lanes.map(gardenWestLane):data.lanes,links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
+ for(const [i,part] of data.sidewalks.entries())for(const p of changyuanSidewalkPlan(part).flatMap(yonganSidewalkPlan).flatMap(p=>hasGarden?gardenSidewalkPlan(p):[p])){
+  if(p.road==='柳根街'&&liugenReplacesRoadside(p.x,p.z,2.4))continue;
+  sidewalks.push(p);
   surface(p,'#bdb7a6',.225);const {box}=tools(p);
   // Segmented kerbs follow local terrain. Yellow guidance stays within paving;
   // the cleared breaks at roads, school gates and shop aprons remain open.
@@ -35,8 +49,8 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
   for(const v of [-.1,0,.1])box('#d2bd7b',0,.253,p.side*.22+v,p.w,.012,.025);
   if(i%7===0){box('#56615a',0,.24,-p.side*1.06,.72,.018,.28);for(let u=-.28;u<=.3;u+=.11)box('#8b9185',u,.255,-p.side*1.06,.035,.012,.26);}
  }
- for(const p of data.lanes){surface(p,'#92958b',.19,'asphalt');const {box}=tools(p);for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);}
- for(const p of data.links){const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;surface({...p,x,z},'#c9c0a9',.235);}
+ for(const p of lanes){surface(p,'#92958b',.19,'asphalt');const {box}=tools(p);for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);}
+ for(const p of links){const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;surface({...p,x,z},'#c9c0a9',.235);}
  for(const [i,p] of data.facades.entries()){
   const {box,tex,part,window}=tools(p),low=p.kind==='lane-house',trim=low?'#b8b0a0':'#d2cdbb';
   const wall=low?['#b4a48b','#bcae97','#b49c83'][i%3]:['#c4b9a4','#b4b7a8','#cab89f'][i%3];
@@ -83,6 +97,11 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
   box(color,u,.61,v,.10,.10,1.0);box(color,u,.69,v+.43,.07,.63,.07);box('#4e6055',u,.93,v-.2,.30,.08,.29);box('#738577',u,1.03,v+.43,.63,.045,.06);
  }
  for(const [i,p] of data.details.entries()){
+  if(hasGarden&&gardenReplacesFixture(p))continue;
+  if(yonganReserved(p.x,p.z))continue;
+  if(liugenReplacesRoadside(p.x,p.z))continue;
+  if(p.kind==='cycle-rack'&&isChangyuanShopParcel(p.x,p.z))continue;
+  details.push(p);
   const t=tools(p),{box,tex,part}=t;
   if(p.kind==='parking'){
    surface(p,'#a1a293',.165,'asphalt');
@@ -115,12 +134,13 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
  }
  for(const surfaces of chunks.values())surfaces.finish();batch.finish();const materials=skin.finish(),meshes=[];
  root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
- root.userData={details:data.details,facades:data.facades,sidewalks:data.sidewalks,links:data.links,lanes:data.lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
+ root.userData={details,facades:data.facades,sidewalks,links,lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
+ const garden=hasGarden?addShuguangGardenFront(root):null;
  const streetLife=data===campusNeighbourhoodData?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
  return {root,
    setNight(value){
-     materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);
+     materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
    },
    update(camera){
      let changed=streetLife?.update(camera)??false;
@@ -136,6 +156,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
      if(disposed)return;
      disposed=true;
      streetLife?.dispose();
+     garden?.root.traverse(o=>{if(o.isMesh)meshes.push(o);});
      const gs=new Set(),ms=new Set(),ts=new Set();
      for(const mesh of meshes){
        gs.add(mesh.geometry);

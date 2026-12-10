@@ -274,6 +274,8 @@ export function createCarModel(id){
     }
     geometry.setIndex(indices);
     const mesh=new T.Mesh(geometry,material);
+    // Only these batches have their vertices directly in body coordinates.
+    mesh.userData.carPanel=group===root||group===windows;
     mesh.receiveShadow=true;group.add(mesh);
   }
   for(const unit of wheels){
@@ -294,11 +296,11 @@ export function createCarModel(id){
       unit.tire.rotation.x-=speed*dt/r;
     }
     wheel.rotation.z=steer*2.2;
-    head.emissiveIntensity=night?3.5:.61;
-    tail.emissiveIntensity=braking?3.8:night?1.53:.31;
+    head.emissiveIntensity=root.userData.wrecked?0:night?3.5:.61;
+    tail.emissiveIntensity=root.userData.wrecked?0:braking?3.8:night?1.53:.31;
   }
   update(0,0,false,0,false);
-  return {root,eye,update,setCockpit(enabled){
+  return {root,eye,halfWidth:w,halfLength:l,update,setCockpit(enabled){
     windows.visible=!enabled;cockpit.visible=enabled;
   }};
 }

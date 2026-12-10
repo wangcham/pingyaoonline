@@ -1,0 +1,85 @@
+{
+  "name": "凤仪门（下西门）西大街街口、内门道与城楼",
+  "district": "B01 西城墙外缘",
+  "checked": "2026-12-10",
+  "sources": [
+    {
+      "page": "https://www.amap.com/place/B0FFGMX44W",
+      "type": "高德下西门地点档案",
+      "gcj02LonLat": [112.175038,37.203715],
+      "address": "晋中市平遥县西大街与西马道街交叉口西北100米",
+      "note": "用于确认门名和街口。地点页没有提供可核对拍摄时间的完整连续街景。"
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:20250606_Fengyi_Men.jpg",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/8/81/20250606_Fengyi_Men.jpg",
+      "author": "Yumeto",
+      "license": "CC BY-SA 4.0",
+      "taken": "2025-06-06T09:30",
+      "cameraWgs84LatLon": [37.203541,112.168747],
+      "cameraApproxXZ": [-1130.7,51.1],
+      "observed": "从西大街一侧面向城门，灰色小砖下有一带大块浅色条石。深券洞右边有一个高于地面、带弧形罩顶的铁栅龛。可辨洞壁与远口的亮暗差，铺石中路颜色较深。上有两道大檐，三间木格窗处在端部敞口之间。"
+    },
+    {
+      "page": "https://commons.wikimedia.org/wiki/File:76531-Pingyao_(49215394638).jpg",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/7/7d/76531-Pingyao_%2849215394638%29.jpg",
+      "author": "xiquinhosilva",
+      "license": "CC BY 2.0",
+      "taken": "2019-12-09T11:30",
+      "observed": "同一正面在叶落季节可看清右侧小龛、通券、灰砖和石脚，两道屋檐独立，上层三开间内退。",
+      "locationCaution": "照片的 EXIF 位置换算后偏至西北侧，与最新照片和同立面特征不一致，仅用于交叉核对外观。"
+    },
+    {
+      "page": "https://mt.sohu.com/20180126/n529327193.shtml",
+      "wide": "https://5b0988e595225.cdn.sohucs.com/images/20180126/7441a1eb56574b8eb9a0ec16e410dfe3.jpeg",
+      "close": "https://5b0988e595225.cdn.sohucs.com/images/20180126/0086b1368f48486a84ad09ec35d6b624.jpeg",
+      "author": "梁生仁",
+      "published": "2018-01-26",
+      "taken": null,
+      "observed": "两张署名凤仪门的雪后航拍能辨别瓮城内外。两层城楼坐在内门长门道上，首层四面出廊、柱础、台阶，木构内有红褐面。上层有绕廊和山花。上层楼身向内收进，下层屋面绕楼布置。西侧院墙前另见窄瓦顶房。"
+    },
+    {
+      "type": "OSM 通道、街道与院界",
+      "node": "https://www.openstreetmap.org/node/2495017560",
+      "cityToCourt": "https://www.openstreetmap.org/way/792886896",
+      "cityApproach": "https://www.openstreetmap.org/way/240524880",
+      "westStreet": "https://www.openstreetmap.org/way/87994741",
+      "crossStreet": "https://www.openstreetmap.org/way/792886928",
+      "court": "https://www.openstreetmap.org/way/792886922",
+      "wall": "https://www.openstreetmap.org/relation/11006263",
+      "note": "内门两端和北马道街取实绘线位。OSM 西端另标一段穿墙线，其开放状态与实际通行用途待证。"
+    },
+    {
+      "type": "城门走向的规划与地方资料",
+      "page": "https://www.sxghy.cn/detail/index/21?detailId=234",
+      "supplement": "https://www.weather.com.cn/shanxi/sxsy/tygjmls/09/1970009.shtml",
+      "observed": "山西省城乡规划设计研究院的保护详规介绍，下西门外城门向南而开。以此和航拍为据保留院内南转，不把 OSM 西端线认作可径直穿过外墙的常开出口。"
+    }
+  ],
+  "placement": {
+    "cityMouthXZ": [-1148.0,62.6],
+    "courtMouthXZ": [-1166.4,64.6],
+    "towerCentreXZ": [-1157.2,63.6],
+    "tunnelLengthM": 18.51,
+    "streetJunctionXZ": [-1142.6,57.5],
+    "outerSouthGateXZ": [-1175,82.5],
+    "localAxes": "场景 x 向东，z 向南。建筑局部正深度朝西大街。站在街上面向城门，带栅小龛位于正面右侧。"
+  },
+  "model": {
+    "before": "通用城楼叠作三层厅，中心位于内门东端。门洞宽10.9米，筒长12米，浅色圈拱外沿，没有街面条石基和右侧小龛。北马道街一间程序店面伸进实际门道。",
+    "after": "重建照片可见的五开间两层门楼、首层绕廊、红褐色内壁、上层深木格扇与两端敞口、腰檐及歇山顶。校正门楼所在门道和两端朝向。砖石街面按灰砖、五至六层浅色大条石和多圈券砖分层，右侧栅龛建出实际浅凹进深。临街补浅灰铺石，两侧翼与较深的进门通道相接。门洞和洞内铺石随距两口的距离变化明暗。",
+    "frontageCollisionRemovedXZ": [-1150.82,66.80],
+    "dimensionBasis": "保留工程既有墙台高10.5米。2025年正面墙台约408像素、门洞净宽约178像素，由此估为4.6米，现取4.64米。起拱高3.32米。龛净宽约1.58米、进深0.47米、底高1.65米。屋檐、柱距和高程来自两组实拍的比例，均未经现场测量。",
+    "limits": "西大街相邻商铺、瓮城西端瓦房内部、城内树池及树种尚缺准确位置和近照。墙砖缝、瓦脊、格扇纹样按可见尺度概括。2018年照片中的雪、游客和临时设施未作为常设物件。"
+  },
+  "verification": {
+    "tests": ["tests/fengyi-gate.test.mjs","tests/landscape.mjs","tests/geometry.mjs","tests/gongji-passages.mjs","tests/old-town-streets.mjs"],
+    "tunnel": "按2.12米左右侧移以及多种眼高从两端测通。2.48米侧移处击中实墙，中央仰视射线命中5.64米券顶。右龛、栅栏、单层前庭铺面、两道檐及上层敞开端间分别用射线验过。",
+    "fullScene": "本地游戏完整载入所有片区后，按1.77米眼高，从西大街端，经内门、南转与外门至护城河岸分8段射线，零命中。对同一路线每0.30米调用角色碰撞检查，无阻塞点。",
+    "straightSightline": "从城内沿内门轴线看向正西，首个实体命中点为[-1186.59,1.77,66.80]，属于瓮城西侧实墙。实际建模动线在院内转向南侧外门。"
+  },
+  "cameras": [
+    {"name":"西大街临街全景","eye":[-1113.4,2.0,51.6],"target":[-1157.2,9.7,63.6],"id":"fengyi-street"},
+    {"name":"城墙步道侧前","eye":[-1145.8,14.2,38.5],"target":[-1156.8,16.6,63.25],"id":"fengyi-walk"}
+  ]
+}

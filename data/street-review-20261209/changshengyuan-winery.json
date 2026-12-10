@@ -1,0 +1,17 @@
+{
+  "site": "A02 市楼西南侧，南大街41号长升源黄酒庄",
+  "checked": "2026-12-10",
+  "sources": [
+    {"author":"Yumeto","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:20250606_Changshengyuan.jpg","original":"https://upload.wikimedia.org/wikipedia/commons/f/f7/20250606_Changshengyuan.jpg","captured":"2025-06-06 10:56:34","cameraWGS84":[112.179054,37.203648],"cameraProjectXZ":[-216.875,39.185],"observed":"正面高分辨率照片。五开间、四盏红灯、黑木门柱和浅石础，中央匾从右向左读「長昇源」。门楣方格、花板、红边彩绘梁、蓝绿色斗形木件、灰筒瓦、砖石踏步及侧边的独立石碑都可见。中央开间内有柜台，两侧有敞开的陈列位与酒坛。"},
+    {"author":"Yumeto","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:20250606_Pingyao_Shilou.jpg","captured":"2025-06-06","observed":"正对市楼南立面的同日照片左边就是同一间店。四盏带字红灯、黑底金字店匾、竖联、灰碑及最北端一条砖墙垛依次通向市楼西南墩脚。位于街西，店门向东略偏北。"},
+    {"url":"https://news.sina.com.cn/o/2020-07-25/doc-iivhvpwx7352717.shtml","published":"2020-07-25","supports":"报道点明店铺在市楼南侧。"},
+    {"url":"https://zh.wikipedia.org/wiki/长升源黄酒庄","supports":"地点条目列南大街41号及文保名称，门牌号属于文字资料。"},
+    {"url":"https://www.openstreetmap.org/way/1420388662","supports":"市楼平面定位。"},
+    {"url":"https://www.openstreetmap.org/way/180972563","supports":"南大街轴线及南侧支巷的路口边界。"}
+  ],
+  "before":{"street":"古城巷道","centreXZ":[-232.322,38.824],"angleRad":0.213317,"bodyMetres":[12.8,7.8],"description":"旧程序把这块地朝向市楼南面那条横巷；南大街只看到无店门的实体山墙。"},
+  "after":{"frontCentreXZ":[-226.582,36.84],"estimatedFrontCentreWGS84":[112.1789445,37.2036691],"southToNorthDoorLineXZ":[[-225.2975,43.0179],[-227.8665,30.6621]],"storefrontFacingDegreesClockwiseFromNorth":78.25,"angleRad":1.7757963,"estimatedWidthDepthMetres":[12.62,10.12],"approximateEavesRidgeMetres":[5.23,6.16],"estimation":"在工程市楼坐标系中，门线距街轴约5米，柜面沿街由南侧支巷北边缘附近延伸至西南砖墩。柜深、檐高、开间宽、门槛、石阶级高均依照片和这两处边界估算。相片的经纬度用于区分拍摄位置，店面中心由相对几何推定。","modelled":"五开间、六根柱位，四只题字红灯，五组方格上窗或牌匾、卷草花板和檐部彩绘。三道石阶、刻槽门槛、分块石板带、石碑及五只酒坛。实际碰撞记录覆盖门柱、石碑、酒坛、后柜、实体墙；玩家从街面可经各开间入内。","tablet":"照片标识中能读出「县级重点文物保护单位」与「长升源炉食铺旧址」。碑下风化细字与南侧竖联最下方遮住的末字留空。"},
+  "reviewView":{"id":"changshengyuan","eye":[-217.40,2.12,36.85],"target":[-226.58,2.95,36.84]},
+  "verification":{"allLoadedRegionalDistricts":13,"streetToInteriorRoutes":5,"pointsPerRoute":46,"bodyOffsetsPerPoint":5,"pavementBlockages":0,"bodyBlockages":0,"clearEyeHeightRays":5,"firstVisibleSignLanternsCoupletsTablet":8,"sampledSurfaceYMetres":[0.173,0.586],"notes":"第二个开间的行走线绕开实拍可见的独立石碑与酒坛。老门面相邻房线和市楼南口通道保留。"},
+  "limits":"无建筑测绘和最新经营实况。原图左侧截断，最南开间外缘及陈列深处只能估算。内柜后方仅按可见深浅建模；酒坛数量位置对应拍摄时布置，现状可变。彩绘花纹为程序近似纹样，未直接使用照片像素。"
+}

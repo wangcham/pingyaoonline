@@ -27,7 +27,9 @@ const roadClear=createRoadClearance([...citySurfaceRoads,...[...southCityAlleys,
 // Remove 1 cm from generated boundaries to ignore serialization / shared-edge
 // rounding. This still catches buildings, blocked doors and lanes at human scale.
 function inset(ring){const x=ring.reduce((s,p)=>s+p[0],0)/ring.length,z=ring.reduce((s,p)=>s+p[1],0)/ring.length;return ring.map(p=>{const l=Math.hypot(p[0]-x,p[1]-z),f=Math.max(0,1-.01/l);return [x+(p[0]-x)*f,z+(p[1]-z)*f];});}
-for(const p of [...data.details,...data.sidewalks,...data.links,...data.lanes,...data.facades]){
+// The photographed 昌源西街 shop row replaces pieces of three estimated
+// sidewalks and one bike rack. Check the actual surviving pavement polygons.
+for(const p of [...root.userData.details,...root.userData.sidewalks,...root.userData.links,...root.userData.lanes,...data.facades]){
  const ring=inset(p.ring);assert(ring.flat().every(Number.isFinite));
  const hit=near(ring).find(b=>b.key!==p.hostId&&clearancePolygonsOverlap(ring,inset(b.ring)));
  assert(!hit,`${p.school} ${p.kind} overlaps building ${hit?.key}`);

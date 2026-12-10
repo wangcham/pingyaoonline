@@ -3,7 +3,7 @@ import {westGroundHeight} from './west-terrain.js';
 
 // One draw per surface family, world-space UVs and opaque textures. Thousands
 // of small polygons do not become thousands of meshes or transparent layers.
-export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:customTileScale=null,textureFactory=null,maxEdge=0,refineNear=null,detailEdge=2}={}){
+export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:customTileScale=null,textureFactory=null,maxEdge=0,refineNear=null,detailEdge=2,clipFace=null}={}){
   const buffers=new Map(),materials=[],surfaceColor=new T.Color();
   function polygon(ring,color,y=.02,kind='ground',holes=[]){
     if(ring.length<3)return;
@@ -30,6 +30,17 @@ export function createSurveySurfaces(root,{ground=westGroundHeight,tileScale:cus
       }
       for(let i=0;i<indices.length;i+=3)refine(vertices[indices[i]],vertices[indices[i+1]],vertices[indices[i+2]]);
       vertices=refined;indices=triangles;
+    }
+    if(clipFace){
+      const clipped=[],triangles=[];
+      for(let i=0;i<indices.length;i+=3){
+        const tri=[vertices[indices[i]],vertices[indices[i+1]],vertices[indices[i+2]]];
+        for(const piece of clipFace(tri)){
+          const n=clipped.length;clipped.push(...piece);
+          for(let k=1;k<piece.length-1;k++)triangles.push(n,n+k,n+k+1);
+        }
+      }
+      vertices=clipped;indices=triangles;
     }
     if(!buffers.has(kind))buffers.set(kind,{positions:[],colors:[],uv:[],indices:[]});
     const b=buffers.get(kind),base=b.positions.length/3,c=surfaceColor.set(color);

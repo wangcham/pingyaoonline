@@ -1,0 +1,237 @@
+{
+  "name": "迎薰门城内侧 · 南马道街、考古展示铺地和西侧小砖券",
+  "district": "A04",
+  "reviewDate": "2026-12-10",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Yingxun_Gate.jpg",
+      "author": "Bairuilong",
+      "date": "2016-09-28T06:46:19+08:00",
+      "note": "从城内朝南。画面左（东）有低矮的几何形植篱、石凳和树；画面右（西）有平行和垂直的低矮砖基。双坡小砖建筑在主门西侧，北端为无门山墙，侧面可辨小拱券，主洞和短巷敞开。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:South_Entrance_(6238772729).jpg",
+      "date": "2011-10-12T06:01:58",
+      "note": "斜看主洞及西侧小建筑，东檐面朝主洞。照片原文件可区分凹入的拱门、砖券拱石、深色小匾、突出的水平砖饰、连续檐砖和曲面灰瓦；门前考古展示的是零散低矮砖基。两字小匾未获可靠释文，保留凹槽。",
+      "author": "摄影者署名见原图页面"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/792886903",
+      "note": "连接南马道街与内门口的步道。用工程坐标[-73.49,615.67]至[-71.49,622.69]把模型与真实通行轴叠合。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/240521712",
+      "note": "南马道街路面及转角作为保留通行边界。两处移除的宅院都是程序模板，原始OSM建筑快照没有这两处闭合房屋。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/792886904",
+      "note": "内券通道的中线用于定义 +u 向东、+v 向南的局部坐标。"
+    },
+    {
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212764&y=101852&z=18",
+      "note": "高德影像18级，左上瓦片[212763,101851]，拼接768×768像素，GCJ-02配准。相同原图观察五个南大街模型基底均落在开敞展示地和轴向石板步道，北、东侧已有屋面。影像成像日期未知。"
+    },
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101853/212759",
+      "note": "Esri World Imagery，18级，左上瓦片[212758,101852]，拼接768×768像素，WGS84配准。五个模板底部落在砖基、铺面、树冠和步道，既有东西树列、西侧残墙与中央通道整体位置可复查。影像成像日期未知，19级独立请求无成像。"
+    }
+  ],
+  "before": {
+    "anonymousFrontages": 3568,
+    "removed": [
+      {
+        "street": "南马道街",
+        "x": -63.55637055,
+        "z": 622.73128997,
+        "w": 12.8,
+        "d": 7.8,
+        "yaw": -2.9554606975
+      },
+      {
+        "street": "南马道街",
+        "x": -81.74804103,
+        "z": 630.6914248,
+        "w": 12.8,
+        "d": 7.8,
+        "yaw": -2.3689597542
+      },
+      {
+        "street": "南大街",
+        "x": -96.61950856778,
+        "z": 608.50643395249,
+        "w": 8.35,
+        "d": 9.3,
+        "yaw": 1.85893952393,
+        "figure": "J",
+        "esriCentrePixels": [
+          328,
+          274
+        ],
+        "amapCentrePixels": [
+          260,
+          389
+        ]
+      },
+      {
+        "street": "南大街",
+        "x": -76.96465837284,
+        "z": 602.68089845656,
+        "w": 8.35,
+        "d": 9.3,
+        "yaw": 5.00053217752,
+        "figure": "H",
+        "esriCentrePixels": [
+          369,
+          262
+        ],
+        "amapCentrePixels": [
+          301,
+          377
+        ]
+      },
+      {
+        "street": "南大街",
+        "x": -99.23389522937,
+        "z": 599.68572069427,
+        "w": 8.35,
+        "d": 9.3,
+        "yaw": 1.85893952393,
+        "figure": "G",
+        "esriCentrePixels": [
+          323,
+          256
+        ],
+        "amapCentrePixels": [
+          255,
+          370
+        ]
+      },
+      {
+        "street": "南大街",
+        "x": -79.57904503442,
+        "z": 593.86018519835,
+        "w": 8.35,
+        "d": 9.3,
+        "yaw": 5.00053217752,
+        "figure": "F",
+        "esriCentrePixels": [
+          364,
+          244
+        ],
+        "amapCentrePixels": [
+          296,
+          358
+        ]
+      },
+      {
+        "street": "南大街",
+        "x": -101.84828189095,
+        "z": 590.86500743605,
+        "w": 8.35,
+        "d": 9.3,
+        "yaw": 1.85893952393,
+        "figure": "E",
+        "esriCentrePixels": [
+          317,
+          237
+        ],
+        "amapCentrePixels": [
+          249,
+          351
+        ]
+      }
+    ],
+    "description": "东侧模板院墙、格窗、黄灯笼和盆栽凸到主洞中，西侧模板屋檐和卖场街饰贴到城台面上。原有小段石质护墙在短巷两边。 城内再向北，五个南大街匿名模板完全盖住两套影像共同显示的考古展示地和门前步道。"
+  },
+  "after": {
+    "remainingFrontages": 3561,
+    "hashOfRemainingBeforeAndAfter": "e3ac42f8d8529f42154dd8070263511119530c49f74f9b79865bf0bc87543651",
+    "hashFields": "按原生成次序对七栋以外的3561项 [x,z,w,d,height,angle,street,detailSeed,variant,lifeSeed,fitting,business.id] JSON计算 SHA-256。新旧摘要完全相同。",
+    "geometry": "南马道街短巷西侧小砖券、近侧残墙、东侧植篱和石凳，与南大街最南端的开放展示地相接。依据旋正卫星格网和2011/2016地照，加入轴向浅色石板、向南马道街渐近的路缘、21道错开的可见低砖基、6块裁剪植篱、四张石凳和六株树冠。穿过展示地的OSM南大街及横向街口连续。"
+  },
+  "accuracy": {
+    "sideBuildingCentreXZ": [
+      -78.03,
+      623.36
+    ],
+    "sideBuildingWidthM": 2.9,
+    "sideBuildingDepthM": 3.55,
+    "sideBuildingMaxHeightM": 7.655,
+    "visibleEastRecessM": 0.79,
+    "estimated": "西侧小砖券及街边设施尺寸由两张照片参照主券比例估算。可见砖带、坡屋顶、拱券和残墙有影像证据，小屋用途、匾文字、内部和精确砖基平面待勘。西部砖基线、东北树篱和浅色主步道按18级影像及地照进行米级估计，窄墙厚度、高度、边石和树冠形状均无法逐件实测。"
+  },
+  "test": {
+    "entry": "tests/yingxun-inner-lane.test.mjs",
+    "footprintsClearOfRoadsAndEachOther": 8,
+    "additionalFixtureRingsClearOfRoads": 34,
+    "production": {
+      "entry": "dist/index.html，通过实际城市场景和角色地面与碰撞函数复核",
+      "regionalTilesReady": 13,
+      "pageErrors": 0,
+      "innerStreet": {"parallelOffsetsM": [-0.84, 0, 0.84], "samplesPerLine": 157, "maxWalkingHeightM": 0.1800, "blocked": 0},
+      "arch": {"eyeHeightRays": 9, "obstructed": 0},
+      "archaeologicalSquare": {"parallelOffsetsM": [-0.6, 0, 0.6], "samplesPerLine": 259, "pavementHeightRangeM": [0.1340, 0.2175], "blocked": 0},
+      "otherOldTownFrontagesIdentical": 3561,
+      "otherOldTownFrontagesSha256": "e3ac42f8d8529f42154dd8070263511119530c49f74f9b79865bf0bc87543651",
+      "testFiles": ["tests/yingxun-inner-lane.test.mjs", "tests/south-street-width.test.mjs", "tests/old-town-streets.mjs"],
+      "result": "去除7处模板后，8处短巷构件及34处展示地构件避开测绘道路。两份 node:test 专项3个用例通过；旧城街坊专项通过。"
+    }
+  },
+  "registration": {
+    "unit": "m",
+    "tilesZoom": 18,
+    "localOriginXZ": [
+      -69.595,
+      629.05
+    ],
+    "angle": 0.2895804886765557,
+    "note": "按原影像坐标系分别配准到工程WGS84米制基准。保留东、北边有真实屋盖的D、B、C及西南邻接一座小建筑的M，展示地位置保守圈定。原屋面轮廓和广场中的真实店名不据此推断。",
+    "analysisImages": [
+      "yingxun-inner-verified-esri.jpg",
+      "yingxun-inner-verified-amap.jpg",
+      "yingxun-court-dimensions-esri.jpg",
+      "yingxun-court-dimensions-amap.jpg"
+    ]
+  },
+  "views": [
+    {
+      "name": "迎薰门北侧沿实际铺石主步道看全楼",
+      "eye": [
+        -77.92,
+        1.78,
+        592.71
+      ],
+      "target": [
+        -70.03,
+        9.7,
+        626.88
+      ]
+    },
+    {
+      "name": "内门短巷与西侧小砖券",
+      "eye": [
+        -74.97,
+        1.8,
+        610.18
+      ],
+      "target": [
+        -70.33,
+        5.2,
+        625.8
+      ]
+    },
+    {
+      "name": "小券东檐、植篱与石凳斜向近景",
+      "eye": [
+        -65.55,
+        1.84,
+        605.27
+      ],
+      "target": [
+        -73.66,
+        4.28,
+        622.24
+      ]
+    }
+  ]
+}

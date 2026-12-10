@@ -1,0 +1,65 @@
+{
+  "name": "文景大道 · 道路两侧田块、田埂、两个进田口和地头",
+  "district": "G02",
+  "checked": "2026-12-10",
+  "model": "dist/wenjing-fields.js",
+  "sources": [
+    {
+      "provider": "高德卫星底图",
+      "imageryDate": null,
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.144887&lat=37.169044&zoom=18&maptype=satellite&platform=pc",
+      "westEntranceTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212733&y=101880&z=18",
+      "eastEntranceTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212733&y=101879&z=18",
+      "observed": "少叶影像可辨西口、岔路、斜向长条和两条田间路肩；东口向东扩大为裸土地头，北侧细路接近院落。"
+    },
+    {
+      "provider": "Esri World Imagery",
+      "imageryDate": null,
+      "westEntranceTile": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101880/212728",
+      "eastEntranceTile": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101880/212729",
+      "observed": "有叶影像可辨西侧田间分叉与各条纹理不同的耕地、东侧地头和向北路迹。东侧路旁连续树带在这里开口，田地与裸土地头分开；东侧小屋周边情况不明。"
+    }
+  ],
+  "registration": {
+    "worldSystem": "工程WGS84米制 XZ，x向东，z向南",
+    "originXZ": [-3832.3,3836],
+    "positiveVDirectionXZ": [102,373.7],
+    "positiveUDirectionXZ": [373.7,-102],
+    "imageSize": [620,1260],
+    "metresPerRectifiedPixel": 0.5,
+    "pixelToLocalMetres": "u=(x-310)/2, v=(y-230)/2；两向量均归一化",
+    "method": "Esri按WGS84，高德按GCJ-02后分别登记18级瓦片，投影到同一局部方向再目视交叉判读。0.5米是输出采样间距，不能当作绝对定位误差。",
+    "reviewImageNames": ["wenjing-fields-ortho-amap.jpg","wenjing-fields-ortho-esri.jpg","wenjing-fields-both.jpg"]
+  },
+  "modelled": {
+    "westVisibleParcels": 16,
+    "eastVisibleParcels": 3,
+    "combinedVisibleAreaM2": 44310.625,
+    "westParcelAreasM2": [3337.875,1551,4294,2042,2095,2171.875,854.75,3006,2031.875,2041,1731.25,1484.5,1616.5,2093.5,2094.125,2327.875],
+    "eastParcelAreasM2": [2177,1902.25,5458.25],
+    "bundCount": 14,
+    "westFieldMargins": "在西侧田头与铺面外沿之间，按两个影像勾出两段窄长的草土地表，随地块边缘变化，在西口处分开。细小植被和地面起伏概化处理。",
+    "eastBareHeadlandM2": 899.375,
+    "centrelineLengthM": 404.251,
+    "tracks": [
+      {"id":"west-entry","lengthM":107.815,"representativeWidthM":3.1,"startXZ":[-3830.629,3964.598],"endXZ":[-3918.389,4023.796]},
+      {"id":"west-north-fork","lengthM":28.411,"representativeWidthM":2.45,"startXZ":[-3918.389,4023.796],"endXZ":[-3944.571,4013.32]},
+      {"id":"west-south-fork","lengthM":81.731,"representativeWidthM":2.75,"startXZ":[-3918.389,4023.796],"endXZ":[-3919.425,4105.45]},
+      {"id":"east-entry","lengthM":65.507,"representativeWidthM":3.45,"startXZ":[-3781.57,3903.94],"endXZ":[-3718.315,3890.924]},
+      {"id":"east-inner-track","lengthM":120.787,"representativeWidthM":1.85,"startXZ":[-3765.499,3902.248],"endXZ":[-3782.976,3783.147]}
+    ],
+    "shape": "西入口先平后斜向西南，路向西绕田分成南北两支；西南十块为沿较缓斜线展开的条带。东入口穿树带，接较宽浅色地头后向东；其北向支线保留房屋外的通路。"
+  },
+  "limits": "按卫星影像绘制可辨边缘并于图幅处截断；面积是近似建模多边形的计算值，地块编号均只用于核查。坡度、路宽、田埂剖面、土色、纹理间距和季节覆盖强度属估计。未知具体作物、房屋归属、完整户界及产权；未补画不清楚的住户。其他田地沿用基础场景。本段无已查明日期的地面街景。",
+  "verification": {
+    "test": "tests/wenjing-fields.test.mjs",
+    "parcelMeshes": 1, "bankAndWestFieldMarginMeshes": 1, "trackAndEastHeadlandMeshes": 1, "triangles": 875,
+    "production": {"entry":"dist/index.html","regionalTilesReady":13,"sampleSpacingMaxM":0.75,"crossOffsetsM":[-0.55,0,0.55],"samplesPerRoute":[468,120,333,297,498],"samplesTotal":1716,"blocked":0,"surfaceHeightM":[0.113,0.150],"runtimeErrors":0},
+    "checks": "19个地块不互叠，全部避开场景登记房屋、卫星住宅组团、区域道路与水轨避让线；上向三角面积与原轮廓面积之差小于0.25㎡。正式生产地面采样器同时加载田间路及路旁构件，以0.75米以内间距检查两侧入口、两个岔口与全部五段中心、左右0.55米共1716点。"
+  },
+  "views": [
+    {"name":"西侧田间入口与分岔","eye":[-3826.22,1.82,3960.80],"target":[-3877.17,0.92,3994.41]},
+    {"name":"两侧田界与绿带斜鸟瞰","eye":[-3874.96,82,4108.86],"target":[-3803.33,0.8,3987.73]},
+    {"name":"从东侧地头斜看进田路、北向支线与路旁林带缺口","eye":[-3730.46,19,3924.30],"target":[-3771.68,0.6,3902.38]}
+  ]
+}

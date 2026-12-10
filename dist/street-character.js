@@ -3,13 +3,16 @@ import {makeGrid,pointInRing} from './geography.js';
 
 export function createAvatarClearance(buildings,ground) {
   const grid=makeGrid(24);
-  for(const [footprint,height] of buildings){
+  for(const [footprint,height,holes=[],holeHeights=[]] of buildings){
     if(!footprint||footprint.length<3||!Number.isFinite(height)||height<.5)continue;
     const x=footprint.map(point=>point[0]),z=footprint.map(point=>point[1]);
-    grid.add({footprint,height},Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z));
+    grid.add({footprint,height,holes,holeHeights},Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z));
   }
-  return (x,y,z)=>y<ground(x,z)+.35||grid.at(x,z).some(({footprint,height})=>
-    y<ground(x,z)+height+.35&&pointInRing(x,z,footprint));
+  return (x,y,z)=>y<ground(x,z,y)+.35||grid.at(x,z).some(({footprint,height,holes,holeHeights})=>{
+    const base=ground(x,z);
+    return y>=base-.04&&y<base+height+.35&&pointInRing(x,z,footprint)&&
+      !holes.some((ring,i)=>y<base+(holeHeights[i]??Infinity)&&pointInRing(x,z,ring));
+  });
 }
 
 const avatarCache=new Map();
@@ -19,15 +22,31 @@ const avatarCache=new Map();
 export function createPavementSampler(scene,terrain) {
   const area=new T.Box3(),bounds=new T.Box3(),sphere=new T.Sphere();
   const matrix=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  let cells,stairs,obstacles,centerX=Infinity,centerZ=Infinity;
-  function cacheGeometry(geometry,transform,isStair=false){
+  let cells,stairs,obstacles,carEdges,bumperY,centerX=Infinity,centerZ=Infinity;
+  // A horizontal cut through the rendered geometry picks up long walls, thin
+  // rails and parked cars even when an entire block shares one batched mesh.
+  function cacheCarEdge(){
+    if(bounds.min.y>bumperY||bounds.max.y<=bumperY)return;
+    let first=a,second=b,third=c;
+    if((a.y>bumperY)===(b.y>bumperY)){first=c;third=a;}
+    else if((a.y>bumperY)===(c.y>bumperY)){first=b;second=a;}
+    const t=(bumperY-first.y)/(second.y-first.y),u=(bumperY-first.y)/(third.y-first.y);
+    const ax=first.x+(second.x-first.x)*t,az=first.z+(second.z-first.z)*t;
+    const bx=first.x+(third.x-first.x)*u,bz=first.z+(third.z-first.z)*u;
+    if((ax-bx)**2+(az-bz)**2<1e-8)return;
+    // Index by car centre so that one lookup covers all four corners.
+    const x0=Math.max(area.min.x,Math.min(ax,bx)-3),x1=Math.min(area.max.x,Math.max(ax,bx)+3);
+    const z0=Math.max(area.min.z,Math.min(az,bz)-3),z1=Math.min(area.max.z,Math.max(az,bz)+3);
+    if(x0<=x1&&z0<=z1)carEdges.add({ax,az,bx,bz},x0,z0,x1,z1);
+  }
+  function cacheGeometry(geometry,transform,isStair=false,hasDetailedCollider=false){
     if(!geometry.boundingBox)geometry.computeBoundingBox();
     if(!bounds.copy(geometry.boundingBox).applyMatrix4(transform).intersectsBox(area))return;
     const bottom=bounds.min.y;
     // Small opaque fixtures (trunks, tree guards, bins, benches) are absent
     // from the building inventory. Cache their bounds alongside pavement.
     const floor=terrain((bounds.min.x+bounds.max.x)/2,(bounds.min.z+bounds.max.z)/2);
-    if(!isStair&&bounds.max.x-bounds.min.x<8&&bounds.max.z-bounds.min.z<8&&
+    if(!isStair&&!hasDetailedCollider&&bounds.max.x-bounds.min.x<8&&bounds.max.z-bounds.min.z<8&&
        bounds.max.y-bounds.min.y>.25&&bounds.max.y>floor+.30&&bounds.min.y<floor+1.65){
       const obstacle=bounds.clone();
       obstacles.add(obstacle,bounds.min.x-.28,bounds.min.z-.28,bounds.max.x+.28,bounds.max.z+.28);
@@ -40,6 +59,7 @@ export function createPavementSampler(scene,terrain) {
       c.fromBufferAttribute(position,index?index.getX(i+2):i+2).applyMatrix4(transform);
       bounds.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c);
       if(!bounds.intersectsBox(area))continue;
+      cacheCarEdge();
       const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z;
       const det=bx*cz-bz*cx;
       if(det>=-1e-8)continue;
@@ -51,12 +71,13 @@ export function createPavementSampler(scene,terrain) {
   }
   function collect(x,z,base){
     centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
+    carEdges=makeGrid(3);bumperY=base+.78;
     area.min.set(x-8,base-5,z-8);area.max.set(x+8,base+5,z+8);
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
       mesh.updateWorldMatrix(true,false);
       const isStair=mesh.userData.walkableStairs===true;
-      if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair);return;}
+      if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
       if(!mesh.boundingSphere)mesh.computeBoundingSphere();
       if(!area.intersectsSphere(sphere.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld)))return;
       for(let i=0;i<mesh.count;i++){
@@ -72,7 +93,8 @@ export function createPavementSampler(scene,terrain) {
     return t.y+u*t.by+v*t.cy;
   }
   function stepHeight(x,z,feetY){
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7)collect(x,z,terrain(x,z));
+    const base=terrain(x,z,feetY);
+    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     let highest=-Infinity;
     for(const t of stairs.at(x,z)){
       const y=surfaceAt(t,x,z);
@@ -81,8 +103,8 @@ export function createPavementSampler(scene,terrain) {
     return highest===-Infinity?undefined:highest;
   }
   const sample=(x,z,feetY)=>{
-    const base=terrain(x,z);
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7)collect(x,z,base);
+    const base=terrain(x,z,feetY);
+    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     let top=-Infinity;
     for(const t of cells.at(x,z)){
       const y=surfaceAt(t,x,z);
@@ -98,12 +120,18 @@ export function createPavementSampler(scene,terrain) {
     return obstacles.at(x,z).some(b=>x>b.min.x-.15&&x<b.max.x+.15&&z>b.min.z-.15&&z<b.max.z+.15&&y>b.min.y-.15&&y<b.max.y+.15);
   };
   sample.invalidate=()=>{centerX=Infinity;centerZ=Infinity;};
-  sample.blocked=(x,z,feetY=terrain(x,z))=>{
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7)collect(x,z,terrain(x,z));
+  sample.carEdges=(x,z,feetY)=>{
+    const base=terrain(x,z,feetY);
+    if(Math.abs(x-centerX)>4.2||Math.abs(z-centerZ)>4.2||Math.abs(base+.78-bumperY)>.20)collect(x,z,base);
+    return carEdges.at(x,z);
+  };
+  sample.blocked=(x,z,feetY=terrain(x,z),padding=.28)=>{
+    const base=terrain(x,z,feetY);
+    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     // A tall riser stops a sideways approach. The raised landing has a clear
     // passage below it, so its ceiling must not block someone on the ground.
     if(stairs.at(x,z).some(t=>t.bottom<feetY+1.7&&surfaceAt(t,x,z)>feetY+.36))return true;
-    return obstacles.at(x,z).some(b=>x>b.min.x-.28&&x<b.max.x+.28&&z>b.min.z-.28&&z<b.max.z+.28);
+    return obstacles.at(x,z).some(b=>x>b.min.x-padding&&x<b.max.x+padding&&z>b.min.z-padding&&z<b.max.z+padding);
   };
   return sample;
 }
@@ -286,10 +314,10 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
   }
   const footWorld=new T.Vector3();
   const bodyBlocked=(x,z,feetY=ground(x,z))=>blocked(x,feetY+1,z)||pavement.blocked?.(x,z,feetY)||
-    [[.27,0],[-.27,0],[0,.27],[0,-.27]].some(([dx,dz])=>blocked(x+dx,ground(x,z)+1,z+dz));
+    [[.27,0],[-.27,0],[0,.27],[0,-.27]].some(([dx,dz])=>blocked(x+dx,feetY+1,z+dz));
   const cameraBlocked=(x,y,z)=>blocked(x,y,z)||pavement.occluded?.(x,y,z);
-  function cameraRoom(x,z,angle){
-    const floor=pavement(x,z),length=followRadius*Math.cos(.24);
+  function cameraRoom(x,z,angle,feetY){
+    const floor=pavement(x,z,feetY),length=followRadius*Math.cos(.24);
     for(let step=1;step<=24;step++){
       const t=step/24,cx=x+length*Math.sin(angle)*t,cz=z+length*Math.cos(angle)*t;
       if(cameraBlocked(cx,floor+followHeight+followRadius*Math.sin(.24)*t,cz))return Math.max(.5,followRadius*(t-.06));
@@ -341,16 +369,17 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
       for(let direction=0;direction<(radius?16:1);direction++){
         const turn=Math.ceil(direction/2)*Math.PI/8*(direction%2?1:-1),angle=facing+turn;
         const cx=startX+Math.sin(angle)*radius,cz=startZ+Math.cos(angle)*radius;
-        if(bodyBlocked(cx,cz))continue;
+        const level=ground(cx,cz,eye[1]);
+        if(bodyBlocked(cx,cz,level))continue;
         fallback??=[cx,cz];
-        if(!exact&&cameraRoom(cx,cz,preferredOrbit)<3.8&&radius<6)continue;
+        if(!exact&&cameraRoom(cx,cz,preferredOrbit,level)<3.8&&radius<6)continue;
         [x,z]=[cx,cz];break search;
       }
       if(radius===6&&fallback){[x,z]=fallback;break;}
     }
     if(bodyBlocked(x,z))return false;
     onStair=false;
-    root.position.set(x,ground(x,z),z);
+    root.position.set(x,ground(x,z,eye[1]),z);
     root.rotation.y=Math.atan2(at[0]-startX,at[2]-startZ);
     orbit=root.rotation.y+Math.PI;
     elevation=firstPerson?0:.24;
@@ -377,7 +406,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     const z=T.MathUtils.clamp(start.z+Math.cos(root.rotation.y)*distance,min.z,max.z);
     const currentFloor=pavement(start.x,start.z,start.y);
     const stepY=pavement.stepHeight?.(x,z,currentFloor);
-    const y=stepY??ground(x,z);
+    const y=stepY??ground(x,z,currentFloor);
     let delta=y-start.y;
     if(stepY!==undefined)delta=stepY-currentFloor;
     else if(onStair)delta=pavement(x,z,currentFloor)-currentFloor;
@@ -477,7 +506,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
     const length=radius*Math.cos(elevation);
     cameraOffset.set(length*Math.sin(orbit),radius*Math.sin(elevation),length*Math.cos(orbit));
     const x=target.x+cameraOffset.x,z=target.z+cameraOffset.z;
-    cameraOffset.y=Math.max(cameraOffset.y,ground(x,z)+.45-target.y);
+    cameraOffset.y=Math.max(cameraOffset.y,ground(x,z,root.position.y)+.45-target.y);
     let fraction=1;
     for(let step=1;step<=16;step++){
       const t=step/16;

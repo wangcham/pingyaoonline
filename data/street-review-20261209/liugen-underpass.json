@@ -1,0 +1,76 @@
+{
+  "place": "柳根街下穿康宁路、迎薰公园南缘广场与南关大路步行轴（城外）",
+  "reviewedLocalDate": "2026-12-10",
+  "sources": [
+    {
+      "url": "https://www.zhaotoubiaowang.com/project/0-0-121009-1146-58.html",
+      "kind": "2015年建设项目信息转载，非竣工图",
+      "observation": "柳根街与康宁路交叉口通行便捷化工程公布主下穿段465米、引道段合计370.924米。两向OSM长洞长度与公布数吻合。此口径不能用于确定新增东侧步行盖板长度、今日坡口终点或净空。"
+    },
+    {
+      "url": "https://www.sohu.com/a/588325951_121123761",
+      "kind": "当地报道，文末标注爱平遥，2022-09-27发布",
+      "captureDate": null,
+      "photos": [
+        "https://p8.itc.cn/q_70/images03/20220927/452fbaaeb7fb418e9d025bb8d54a9ffc.png",
+        "https://p7.itc.cn/q_70/images03/20220927/9bc309a5a3cb4caf9e35b28102a23d87.png",
+        "https://p2.itc.cn/q_70/images03/20220927/9691c10ca68a40ceb6b116b3a6c80ac1.png"
+      ],
+      "observation": "照片与正文记录南侧匝道修路后的现场。第一张可见顺坡上升的窄铺面、路侧抬高的挡墙与护栏；第二张可见开敞下坡口与石护栏；正文提到电动车。照片不定位某一机动车洞口，不用于推定主隧道内墙、柱位或交通控制。"
+    },
+    {
+      "url": "https://www.sohu.com/a/768877128_121123761",
+      "kind": "2024年转述平遥县住建局市政管理股工作",
+      "observation": "记载柳根路隧道石护栏维修及电气维护，另提小南门外非机动车道维修。可佐证建成后的使用。"
+    },
+    {
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.183150&lat=37.195314&zoom=18&maptype=satellite&platform=pc",
+      "kind": "高德公开卫星17、18级，GCJ-02",
+      "captureDate": null,
+      "otherDetailLinks": [
+        "https://www.amap.com/ssr/embed/view?lng=112.181167&lat=37.194967&zoom=18&maptype=satellite&platform=pc",
+        "https://www.amap.com/ssr/embed/view?lng=112.186316&lat=37.195723&zoom=18&maptype=satellite&platform=pc",
+        "https://www.amap.com/ssr/embed/view?lng=112.187795&lat=37.195952&zoom=18&maptype=satellite&platform=pc"
+      ],
+      "observation": "西端坡口在康宁路路口西侧。主洞上方有路口、广场、六组矩形花坛、中央绿灰色圆形铺地及朝北的红色扇区。向东从长段出洞后，车道露天，直至南关大路步行轴的另一块短盖板。其东侧重新敞开。"
+    },
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101856/212756",
+      "kind": "Esri World Imagery 17、18级，相邻图块按WGS84换算",
+      "captureDate": null,
+      "otherDetailLinks": [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101856/212755",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101856/212758",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101855/212759",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101855/212760"
+      ],
+      "observation": "叶季与高德画面不同，四处盖板端部、长广场中央圆面、东西各三组花坛、短盖板中央南北向步行通道和两侧矩形花池仍可对应。坡道具体起坡、洞内高程及装饰无法从俯视判定。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/749951300",
+      "kind": "2026-12-09本地OSM节点快照，© OpenStreetMap contributors (ODbL)",
+      "longTunnelWayIds": [749951300,749951372],
+      "shortTunnelWayIds": [749951296,749951299],
+      "openBetweenWays": [749951373,749951377],
+      "directionalApproaches": [28605751,749951330,749951273,749951269],
+      "northSideBranchWayIds": [749951352,945644404,945644403],
+      "squareArea": "https://www.openstreetmap.org/way/792911129",
+      "overheadPedestrianAxis": "https://www.openstreetmap.org/way/421654438",
+      "observation": "四条主线封闭段均标layer=-1、tunnel=yes、单向双车道。另有短盖板旁的一条单向支道945644404。其西接北侧749951352、东接945644403。保留西侧城市路口地面的康宁路、南侧地面支路以及上层南关大路。"
+    }
+  ],
+  "localMeters": {
+    "mainWestPortalXZ": [-607.15,1073.70],
+    "mainEastPortalXZ": [-149.45,988.55],
+    "shortWestPortalXZ": [-18.05,962.80],
+    "shortEastPortalXZ": [30.65,953.30],
+    "longCoveredM": 465.55,
+    "openCutBetweenCoversM": 133.90,
+    "shortCoveredM": 49.62,
+    "sourcesOfLength": "两条单向中心线端部取平均桩号。各向沿线长约465.3/465.9米、49.4/49.8米。",
+    "estimatedGeometry": "以现有双向道路轴线为基准。宽度、土建断面、挡墙厚度、约5.05米的模型内净空和整条纵坡均为估算。模型低位路面Y=-5.7425，原路面Y=0.1075。西外坡约247米，东外坡约168米，按东西各自可见敞口渐顺衔接，与2015施工摘要中的引道统计不是同一边界。北侧支道单独升降，短盖板旁与主路保持横向间隔。"
+  },
+  "before": "旧场景按标记排序画面材质，长短两段主路的实际铺面仍都在地面。改前实射：西引道(-718,1096)、长段中部(-430,1043)、两盖板之间(-90,975)、东引道(70,944)，均命中Y=0.1075的通用沥青；短盖板中部(2,958)只见普通步行砖；现有校园周边自动人行道穿过卫星可辨的广场圆面。",
+  "after": "两向四车道随开敞坡口下沉，主洞在康宁路横向道路和长广场下通过，随后经历明挖敞口、短盖板、东侧上坡。开放地段剪去重叠县城地形、公园草皮、旧道路和不合位置的路缘设施。上层按独立的OSM广场轮廓和双源俯视重建广场铺地、浅色圈带、绿色与红色扇区、六组绿地和短盖板步行铺装。洞内保留简化的沥青、素色侧墙和平顶。",
+  "verification": "tests/liugen-underpass.test.mjs 分别核对主路、支道、地形开口、保留的上层路面、两向驾驶和人物步行。常规整城场景13个街坊全部加载后，原车控双向连续行驶约1.06公里，两次均穿过长短盖板并回到原路面，健康值均为100。整城射线另查到西坡、两盖板间和东坡内不再叠加旧沥青、公园草皮或旧县城地面。"
+}

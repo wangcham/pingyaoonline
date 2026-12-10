@@ -27,6 +27,7 @@ for source_file in ['data/campus-shop-pois.json','data/three-school-shop-evidenc
 # First photo actually inspected in the reference gallery, excluding food/logo-only
 # images and two visibly mismatched/old signs. Colours are approximate samples.
 reviewed={
+'B0FFFRK5XX':('#665f56','#bf8a58'),'B0FFH6U4Y3':('#665f56','#e2e1d6'),
 'B0FFKMLYKQ':('#b34a40','#f5e8d5'),
 'B0LAHAHTEU':('#833d2f','#f6d68a'),'B0FFHYM0T0':('#483b32','#ede7d0'),'B0GKPZW4JA':('#493b35','#eee7dc'),'B0JUAKIC7W':('#483b32','#ebc842'),
 'B0LK95AMUU':('#e7dfcf','#776554'),'B0ID4HOQ8U':('#bb342b','#f6ecda'),'B0FFICI6NA':('#4a3330','#f3e7ce'),'B0FFL1QFO9':('#dfcf8f','#493e35'),
@@ -58,6 +59,20 @@ for i,p in enumerate(layout['placements']):
  for key in ['hostIndex','hostHeight','hostRing']:p.pop(key,None)
 for p in layout['infill']:
  p.update(shortName='',subtitle='',role='context',tone='#716f63',ink='#ded7c5',facadePhotoReviewed=False,appearanceEstimated=True,levels={'pingyao':3,'vocational':3,'third-school':3,'experimental':2,'gutao':3,'gutao-second':2}[p['school']])
+for evidence in ['chunlei-noodle.json','xuefu-shop-pair.json','shuanglin-market-pair.json','chunlei-grocers.json','yongan-corner-shops.json']:
+ review=json.loads((Path('data/street-review-20261209')/evidence).read_text(encoding='utf8'))
+ surveyed=review['catalogueOverrides']
+ if review.get('removedInfill'):
+  kept=[];skipped=0
+  for p in layout['infill']:
+   if p['id'] in review['removedInfill']:
+    skipped+=1+p.get('precedingMergedBays',0)
+    continue
+   if skipped:p['precedingMergedBays']=p.get('precedingMergedBays',0)+skipped;skipped=0
+   kept.append(p)
+  layout['infill']=kept
+ for shop in layout['placements']+layout['infill']:
+  if shop['id'] in surveyed:shop.update(surveyed[shop['id']])
 Path('dist/campus-commerce-data.js').write_text('// Public Amap POIs checked '+layout['checked']+'; dimensions/interiors estimated. Context bays have no claimed tenant.\nexport const campusCommerceShops='+json.dumps(layout['placements'],ensure_ascii=False,separators=(',',':'))+';\nexport const campusCommerceInfill='+json.dumps(layout['infill'],ensure_ascii=False,separators=(',',':'))+';\n')
 Path('data/campus-commerce-layout.json').write_text(json.dumps(layout,ensure_ascii=False,indent=2)+'\n')
 print('Catalogue:',len(layout['placements']),'photo-reviewed facades:',sum(p['facadePhotoReviewed'] for p in layout['placements']))

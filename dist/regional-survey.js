@@ -18,6 +18,7 @@ import {isWestSiteParcel} from './west-sites-data.js';
 import {civicSiteIntersects} from './civic-sites-data.js';
 import {isYingxunPark} from './yingxun-park-data.js';
 import {stationSite,stationDetailedParcel} from './gucheng-station-data.js';
+import {yuebiTrimRegionalEstimate} from './yuebi-school-gate.js';
 
 export const regionalFrames=regionalSurveyNotes.frames;
 const regionalFrameLookup=new Map(regionalFrames.map(f=>[f.id,f]));
@@ -65,6 +66,14 @@ export function createRegionalLayout(){
  for(const [index,p] of raw.entries()){
   const [x,z]=regionalImagePoint(p.frame,p.u,p.v),a=regionalImagePoint(p.frame,p.u+p.w/2,p.v),b=regionalImagePoint(p.frame,p.u,p.v+p.d/2);
   const item={...p,id:`regional-${p.frame}-${index}`,x,z,w:Math.hypot(a[0]-x,a[1]-z)*2,d:Math.hypot(b[0]-x,b[1]-z)*2,coordinate:localToGeographic([x,z]),crs:'WGS84',estimated:true,footprintEstimated:true,footprintSource:frames.get(p.frame).url,levelsEstimateRange:p.levels>=10?[Math.max(8,p.levels-3),p.levels+4]:[Math.max(1,p.levels-1),p.levels+1]};
+  // The former continuous low-rise rows start inside two surveyed yards at
+  // Licun. Keep their eastern sections beyond the retraced street frontage.
+  if(item.id==='regional-northwest-edge-1912'||item.id==='regional-northwest-edge-1914'){
+    const cut=25;
+    item.x+=cut/2*Math.cos(item.angle);item.z-=cut/2*Math.sin(item.angle);
+    item.w-=cut;item.coordinate=localToGeographic([item.x,item.z]);
+  }
+  yuebiTrimRegionalEstimate(item);
   if(!pointInRing(x,z,cityPlanScope.boundary)||regionalReserved(x,z,2)){omitted.push({id:item.id,reason:'existing-or-scope'});continue;}
   const nearby=regionalRoadEdges.filter(e=>Math.max(e.line.start[0],e.line.end[0])+e.width+item.w+item.d>x&&Math.min(e.line.start[0],e.line.end[0])-e.width-item.w-item.d<x&&Math.max(e.line.start[1],e.line.end[1])+e.width+item.w+item.d>z&&Math.min(e.line.start[1],e.line.end[1])-e.width-item.w-item.d<z);
   const pieces=splitSurveyRoof(item,nearby);if(!pieces.length)omitted.push({id:item.id,reason:'road'});

@@ -1,0 +1,164 @@
+{
+  "place": "山西省平遥牛肉集团有限公司 · 冠云厂门",
+  "region": "F02",
+  "address": "平遥古城北门外中都东路23号",
+  "surveyDate": "2026-12-10",
+  "basis": "两张相隔24秒的1月夜景有相机位置和方位。厂名前石、两侧翼墙底和后方屋顶均可在两套校正后的航片核对。",
+  "ground": [
+    {
+      "author": "N509FZ",
+      "license": "CC BY-SA 4.0",
+      "dateTimeOriginal": "2026-01-29 19:25:12",
+      "directionFromNorthDeg": 110.1878,
+      "WGS84": [
+        112.181069,
+        37.2164
+      ],
+      "eyeXZ": [
+        -38.21,
+        -1380.37
+      ],
+      "link": "https://commons.wikimedia.org/wiki/File:Shanxi_Pingyao_Beef_Group_(20260129192512).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Shanxi_Pingyao_Beef_Group_%2820260129192512%29.jpg",
+      "read": "从厂门西南斜看。近翼内侧竖牌可读「中国共产党平遥牛肉集团委员会」。背后另见浅墙方窗门房、米色斜向厂房长排窗、暖白檐线，照片最左有一面排挂红灯笼的墙。"
+    },
+    {
+      "author": "N509FZ",
+      "license": "CC BY-SA 4.0",
+      "dateTimeOriginal": "2026-01-29 19:25:36",
+      "directionFromNorthDeg": 170.99,
+      "WGS84": [
+        112.181275,
+        37.216489
+      ],
+      "eyeXZ": [
+        -19.95,
+        -1390.28
+      ],
+      "link": "https://commons.wikimedia.org/wiki/File:Shanxi_Pingyao_Beef_Group_(20260129192536).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Shanxi_Pingyao_Beef_Group_%2820260129192536%29.jpg",
+      "read": "向南近正面。画面左即东北翼，竖牌为「山西省平遥牛肉集团有限公司」。中央灰石略上窄下宽，六个青绿大字为「平遥牛肉集团」。矮多边花池在石前，旗杆在石后。两路均有栅门，左侧门贴「平遥牛肉 中国冠云」。门前黄框内地字可辨「消防车道 禁止占用」，中部是黄网格。右侧白房外有雨棚和两扇深色高窗。"
+    }
+  ],
+  "identity": [
+    {
+      "link": "https://www.py-guanyun.com/?lanmu=2&p=about_list",
+      "read": "集团官网公布总部地址；城区另有同品牌门店，此处为厂门。"
+    }
+  ],
+  "overhead": [
+    {
+      "source": "高德公开卫星图",
+      "crs": "GCJ-02",
+      "zoom": 18,
+      "links": [
+        "https://webst01.is.autonavi.com/appmaptile?style=6&x=212764&y=101835&z=18",
+        "https://webst01.is.autonavi.com/appmaptile?style=6&x=212764&y=101836&z=18"
+      ],
+      "imageryDate": null
+    },
+    {
+      "source": "Esri World Imagery",
+      "crs": "WGS84 Web Mercator",
+      "zoom": 18,
+      "links": [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101836/212759",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101836/212760"
+      ],
+      "imageryDate": null
+    }
+  ],
+  "registration": {
+    "originXZ": [
+      -23,
+      -1374.7
+    ],
+    "yawRadians": 0.525,
+    "axes": "+u沿中都东街向东北，+v向东南入院。西南翼位于面向厂门者右手。",
+    "observed": "两图的道路南侧有相同喇叭口，前方是分向道路，门线两端贴西南米灰屋顶、东北红屋顶，厂内另有斜放长屋顶。已用相机经纬度分别校正GCJ-02与WGS84。",
+    "stoneFrontXZ": [
+      -21.989,
+      -1374.65
+    ],
+    "stoneFrontWGS84": [
+      112.181252,
+      37.2163486
+    ],
+    "wingEndpointsXZ": [
+      [
+        -35.283,
+        -1365.898
+      ],
+      [
+        -7.973,
+        -1381.717
+      ]
+    ],
+    "estimatedMetres": {
+      "fullFrontWidth": 31.56,
+      "wingHeight": 4.92,
+      "wingDepth": 0.9,
+      "stoneWidth": 7.82,
+      "stoneHeight": 2.82,
+      "curbSetback": [
+        12,
+        14
+      ],
+      "poleAbovePaving": 10
+    },
+    "uncertainty": "门线可由双图相对定位到约数米。立面、门房和门扇尺寸按透视、相对人高与双图量取，没有实测或工程图。白天颜色推估自夜照；院内厂房背面和内部未实勘。"
+  },
+  "comparison": {
+    "before": "通车的双幅中都路和西南邻楼的遥感体量已存在。这个院口未见厂名、中央门石花池、双翼门、值班窗或地坪标识。",
+    "after": "新增镂空双弧翼、双闸与厂名石，旗杆、门前花池与消防标线分开。铺装接回原路缘，保留原遥感邻楼 atlas-1841。夜间可见檐口灯带、两处局部暖光与红灯笼。",
+    "nightLighting": "N509FZ于2026年1月29日19:25:12与19:25:36的两张实拍显示，翼墙与值班室外沿发暖光，照亮两道闸和道路边缘的黄框。正面原片中的厂内路灯笼透红，斜照也可见东北展示墙的红灯。模型据此让暖光从两侧闸前向外渐弱，并校正展示墙原先橙黄的发光色。局部材质的衰减半径17米，由夜景照片相对明暗估算，实际照度、灯具位置、现场曝光均未实测。光照只作用于厂门构件，不添加实时点光、投影或碰撞体。",
+    "retained": "厂区属于生产场所，两张原片均显示两个车闸关闭。门前横向人行路线、每侧到闸前的路面均可走，门闸与石屏有实体阻挡。未增加未经实拍的店铺及后院游览路径。"
+  },
+  "photoMatch": {
+    "author": "N509FZ",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shanxi_Pingyao_Beef_Group_(20260129192536).jpg",
+    "sourceOriginalPx": [3954, 2636],
+    "equivalentFocalLengthMm": 26,
+    "renderTime": "冬季19:25",
+    "renderPx": [960, 640],
+    "verticalFovDeg": 49.55,
+    "eye": [-21.90, 1.80, -1391.89],
+    "target": [-19.51, 4.27, -1372.19],
+    "registration": "以石屏四角、两翼尖和旗杆复核近照透视，眼点与原片EXIF相机坐标在地面相距约2.53米，拍摄眼高为估算。采用原片3:2画幅和等效26毫米推算视角。统一日间新旧机位保持原有坐标和56度视场。",
+    "limits": "原片的相机曝光、当夜环境杂光和右后邻栋细部没有实测。局部材质重现暖光落区和红灯笼，仅用作夜间外观对照。"
+  },
+  "reviewViews": [
+    {
+      "id": "guanyun-factory-front",
+      "eye": [
+        -32.045,
+        1.75,
+        -1394.307
+      ],
+      "target": [
+        -22.007,
+        2,
+        -1374.582
+      ]
+    },
+    {
+      "id": "guanyun-factory-oblique",
+      "eye": [
+        -47.315,
+        1.85,
+        -1381.764
+      ],
+      "target": [
+        -21.793,
+        1.95,
+        -1374.012
+      ]
+    }
+  ],
+  "check": {
+    "normalEntry": "buildCity 正式入口13组街区均加载，失败0组。两机位厂名和双牌共6条射线首先命中对应原字面。10个实体注册。1325脚点的路面高程0.165、0.172、0.177米，6625个体宽点均通过。全城昼夜灯带实测1.65/0。",
+    "unit": "node --test tests/guanyun-factory-gate.test.mjs",
+    "nightCheck": "Chrome实际WebGL编译无着色器错误。专项场景中三处闸前地坪与两座门房在夜间变暖，108盏展示墙红灯发光。昼间局部光照强度归零，直接切换回原始日间材质值的像素相同。仍为10个碰撞体，新增点光源和投影均为零。",
+    "coverage": "原西邻轮廓不相交、车道与路缘衔接、两翼真正镂空、三块主要文字两机位投影和射线、两侧关闭道闸、灯带昼夜、三条横向和两条进场路线1325脚点6625体宽点。"
+  }
+}

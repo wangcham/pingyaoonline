@@ -1,0 +1,17 @@
+{
+  "site":"A02 南大街，市楼（金井楼）南口及楼下",
+  "checked":"2026-12-10",
+  "position":{"projectCentreXZ":[-224.225,23.664],"scale":"工程本地米制","basis":"采用现有市楼建筑四角、朝向和南大街中心线，铺装片到交叉巷口为止。"},
+  "sources":[
+    {"url":"https://www.openstreetmap.org/way/1420388662","kind":"建筑平面与层级","observation":"layer=1；南大街横穿建筑，楼体沿用独立文保地标中的模型。"},
+    {"url":"https://www.openstreetmap.org/way/180972563","kind":"道路","observation":"南大街方向和南侧支巷路口。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:20250606_Pingyao_Shilou.jpg","kind":"有日期的正面地面照片","photoDate":"2025-06-06","observation":"南面柱脚两侧有浅石阶，西侧有高出踏步的小石构。原图地面局部可辨大块矩形石板的接缝以及沿街方向细密的凿刻纹，可同时识别三块平齐的矩形盖板。照片的GPS与实际街心存在横向差异，故未用摄影定位当作建筑位置。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:Pingyao_Shilou_2013.08.26_13-21-52.jpg","kind":"旧实拍","photoDate":"2013-08-26 13:21:52","observation":"南立面、沿街商铺、楼底中央贯通方向可辨；人流和遮阳伞遮住了局部地面。"},
+    {"url":"https://www.wenyuankui.com/attractions/pingyaogushilou.html","kind":"地方资料","observation":"南北主通道，两侧各有券门。"}
+  ],
+  "before":"开工前画面已经能看见市楼下面透出的街景，但角色系统仍将OSM楼体四角全部当成不可穿越的实体。楼南普遍铺设通用大板，柱脚缺少照片中的侧踏步。",
+  "after":"按原有砖墩、券腹和柱架建立通行边界。保留南北主通道、东西侧券。两个侧边落脚处接上石阶，在南口13.57米路面上按照片生成灰石板、凿纹和三块盖板。相邻巷口按原道路留空。",
+  "estimated":"13.57米是两条已编入工程的道路边线之间的模型长度。踏步、盖板的绝对位置、纹理深浅与石板分缝按图估算。三块盖板的铭文无法辨认。两侧券洞和上层内外结构仍以现有地标模型尺度为准。",
+  "normalEntryChecks":{"fullyLoadedDistricts":13,"mainRouteSamples":219,"sideRouteSamples":132,"unobstructedRays":6,"solidPierSamples":4,"topSurfaceTests":5},
+  "view":"shilou-street-stone"
+}

@@ -12,6 +12,8 @@ import {westSiteIntersectsRing} from './west-sites-data.js';
 import {mapData} from './map-data.js';
 import {campusCommerceShops,campusCommerceInfill} from './campus-commerce-data.js';
 import {westGroundHeight} from './west-terrain.js';
+import {xingpingCourtIntersects,splitXingpingRow} from './xingping-entrance.js';
+import {yonganConflictingRow} from './yongan-crossing.js';
 
 export const xiguanRoadClearance=createRoadClearance([...citySurfaceRoads,...regionalAlleys.filter(p=>!p.points.some(q=>isXiguanCore(...q,6))).map(p=>['service',p.width,'巷道',p.points]),...westLinkAlleys.map(p=>['service',p.width,'巷道',p.points]),['service',5,'学校入口通道',xiguanSchoolGround.approach]]);
 const xiguanNearby=p=>p.x> -3300&&p.x< -1300&&p.z>150&&p.z<2350;
@@ -41,6 +43,14 @@ for(const [,width,road,path] of xiguanRouteRoads)for(const line of segments(path
   if([...campusCommerceShops,...campusCommerceInfill].some(p=>Math.hypot(x-p.x,z-p.z)<15))continue;
   xiguanAccept({id:`xiguan-edge-${xiguanBuildings.length}`,zone:road,x,z,w,d,angle,ring,type:'commercial',levels:2,footprintMethod:'observed-street-row-infill-estimate',footprintSource:'既有卫星判读楼排与2026-12-03沿线地图复核',confidence:.2});
  }
+}
+// The photographed compound entrance interrupts the inferred two-storey street row.
+const yonganReplacedRows=xiguanBuildings.filter(yonganConflictingRow);
+for(let i=xiguanBuildings.length-1;i>=0;i--){
+ const p=xiguanBuildings[i];
+ if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
+ else if(p.footprintMethod==='observed-street-row-infill-estimate'&&xingpingCourtIntersects(p.ring))
+  xiguanBuildings.splice(i,1,...splitXingpingRow(p,-11.6,13));
 }
 export const xiguanHostBuildings=[...xiguanExisting,...xiguanBuildings];
 const xiguanRoadEdges=xiguanRouteRoads.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
@@ -74,6 +84,9 @@ export function xiguanNamedFaceReserved(p){return xiguanNamedShops.some(q=>Math.
 // The original commerce planner owns x >= -2200. Supply only its western gap.
 export const xiguanWestFrontages=xiguanFrontages.filter(p=>p.x< -2200&&!xiguanNamedFaceReserved(p));
 export function xiguanBuildingIntersects(ring){return xiguanBuildings.some(p=>clearancePolygonsOverlap(ring,p.ring));}
-export function isXiguanBuilding(x,z,pad=0){return xiguanBuildings.some(p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;});}
+export function isXiguanBuilding(x,z,pad=0,preserveInfillSeed=false){
+ const inside=p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;};
+ return xiguanBuildings.some(inside)||(preserveInfillSeed&&yonganReplacedRows.some(inside));
+}
 
 export const xiguanShopStops=xiguanNamedShops.map(p=>({name:p.name,keywords:'西城 绿色都城 上西关街 店面',address:p.address+' · 门面近似',eye:[p.x+Math.sin(p.angle)*8,3,p.z+Math.cos(p.angle)*8],target:[p.x,2.5,p.z]}));

@@ -1,0 +1,56 @@
+{
+  "name": "全季酒店（平遥古城北门酒店）",
+  "district": "F02 北门外",
+  "address": "中都东街333号，平遥汽车站东侧",
+  "reviewed": "2026-12-10",
+  "poi": {
+    "id": "B0K1S9V00Q",
+    "page": "https://www.amap.com/place/B0K1S9V00Q",
+    "gcj02": [112.183954,37.215692],
+    "localXZ": [-359.6415,-1232.5943],
+    "addressCorroboration": "https://hotels.ctrip.com/hotels/122921359.html",
+    "sourceRecord": "../pingyao-north-gate-pois.json"
+  },
+  "observations": [
+    {
+      "source": "高德地点公开外观全景",
+      "url": "https://store.is.autonavi.com/showpic/9ee36a134206310940be83863f5e3bfc",
+      "shot": null,
+      "visible": "长立面朝街，首层上方有四排客房窗。可辨七组双列窄窗，中间为竖向格扇。深灰板面、金色分缝和窗下浅色回纹板并列。最右端为宽灰板，再向右接低矮邻铺。左部可见一个凸出的小瓦篷。"
+    },
+    {
+      "source": "高德地点公开入口近照",
+      "url": "https://store.is.autonavi.com/showpic/d8e6aa8892d8d9b410024127254b8bdb",
+      "shot": null,
+      "visible": "带竖纹的招牌在门口两侧收窄，深底白字“全季酒店”、圆圈H和下排“JI HOTEL”清楚可读。深色玻璃门框后能看到暖色门厅，两侧各有展窗、矮石台及小石饰。由街面登三道踏步至门槛。"
+    },
+    {
+      "source": "高德卫星18级和Esri World Imagery 18级",
+      "amapTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212761&y=101837&z=18",
+      "esriTile": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101837/212757",
+      "imageryDates": null,
+      "mosaics": [
+        {"source":"高德","crs":"GCJ-02","topLeftTile":[212760,101836],"poiPixel":[477,354]},
+        {"source":"Esri","crs":"WGS84","topLeftTile":[212756,101836],"poiPixel":[287,499]}
+      ],
+      "visible": "两幅768×768、北向上的拼图独立显示同一斜向临街褐灰屋顶。POI落在屋檐外沿与前场交界，东北接明显浅色屋顶，西侧后方是客运场地。按临街檐口走向落位。影像未给旅馆西侧产权分界或大门中心的测绘坐标。"
+    }
+  ],
+  "registration": {
+    "before": "冻结版同机位可见空地、一棵树和街边铺装，缺少旅馆立面。35米内无已渲染的独立OSM楼体，100米内无区域街坊宿主。GlobalBuildingAtlas 11461合并了约271米宽的邻房与街背体量，在现有资料中标记为不渲染。",
+    "after": "只在屋顶东北端和POI处对应的临街区段补一栋五层酒店。街边灰石铺面接三道踏步，至独立门槛、玻璃门和约两米深的门厅。透过入口可见的米色台面、墙上暖光灯槽，以及两侧橱窗内的桌椅和绿植按实拍轮廓定位。院内建筑及沿街其余屋顶未据此推成酒店。",
+    "evidenceFootprint": "https://doi.org/10.14459/2025mp1782307",
+    "frontXZ": [[-379.233,-1222.459],[-345.218,-1243.314]],
+    "backCornersXZ": [[-352.431,-1255.079],[-386.446,-1234.224]],
+    "streetFacing": "临中都东街西北侧，立面朝东南，局部+x沿街向东北。地图道路数据在该段标注“东南线”。",
+    "recessedDoorXZ": [-360.750,-1234.402],
+    "apronCurbXZ": [[-365.271,-1201.955],[-333.011,-1223.623]],
+    "localMeters": {"frontage":39.9,"depth":13.8,"roofSlab":15.95,"parapet":16.09,"doorRecessFromUpperFront":0.52,"upperWindowCount":56},
+    "estimateLimits": "楼层与窗列、招牌、三个踏步有实拍。西端取立面比例估算的保守截点，楼深、酒店与相邻商户的产权界线、单间开间、檐高、踏步高度与铺面纹理均待实测。背面和室内功能房间未取得定向照片。"
+  },
+  "comparisonViews": [
+    {"name":"中都东街看整面窗带","eye":[-332.244,3.3,-1204.935],"target":[-362.183,8.4,-1232.913]},
+    {"name":"步道看中英文门头与踏步","eye":[-351.827,2.04,-1224.248],"target":[-360.765,3.2,-1234.427]}
+  ],
+  "checks": "tests/north-gate-hotel.test.mjs 检查楼体和前场距道路边界、56块窗的落点、三阶踏步实高、玻璃门后净深、中英文门牌正面可见和昼夜切换。"
+}

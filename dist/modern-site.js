@@ -64,7 +64,7 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
     const mat=new T.MeshStandardMaterial({map,roughness:.65,emissive:'#fff0ce',emissiveMap:map,emissiveIntensity:0});litMaterials.push(mat);
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);mesh.position.set(u,y,v);mesh.rotation.y=angle;root.add(mesh);return mesh;
   }
-  function building(p,{windows=true,photoLevels=false}={}){
+  function building(p,{windows=true,photoLevels=false,customFront=false}={}){
     const {u,v,w,d,type='public',color='#d2bc82',rotation=0}=p,[x,z]=siteToWorld(survey,u,v);
     const rc=Math.cos(rotation),rs=Math.sin(rotation);
     const rotate=(fn)=>(color,px,y,pz,ww,hh,dd,a=0)=>fn(color,u+(px-u)*rc+(pz-v)*rs,y,v-(px-u)*rs+(pz-v)*rc,ww,hh,dd,a+rotation);
@@ -101,6 +101,7 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
     }
     // Each elevation has windows/frames/recesses, not a single textured cuboid.
     if(windows)for(let face=0;face<4;face++){
+      if(face===0&&customFront)continue;
       const a=face*Math.PI/2,span=face%2?d:w,depth=face%2?w:d,c=Math.cos(a),s=Math.sin(a);
       const f=(fn,col,dx,y,ww,hh,dd,off=.08)=>fn(col,u+dx*c+(depth/2+off)*s,base+y,v-dx*s+(depth/2+off)*c,ww,hh,dd,a);
       const bay=span/Math.max(1,Math.round(span/3.8)),storey=h/floors;

@@ -1,0 +1,29 @@
+{
+  "place": "家家利超市（平遥店）",
+  "address": "顺城路25号",
+  "poi": "B0FFIFQ2QW",
+  "map": "https://ditu.amap.com/place/B0FFIFQ2QW",
+  "albumRecord": "data/current-four-site-amap.json",
+  "checked": "2026-12-09",
+  "sourceType": "高德地点相册的三张普通照片",
+  "exterior": {
+    "url": "https://aos-comment.amap.com/B0FFIFQ2QW/comment/7E362BDD_05C6_40D5_8919_F4BD1A04958E_L0_001_975_110_1768807251089_57869623.jpg",
+    "visible": "照片从正面仰拍屋顶。主店名为宽体红色独立字，右侧的店别字较小，字间能看见天空，后方有细横梁和支杆。屋檐下是一条灰绿色玻璃带，深色竖框分成窄幅窗格。开业活动横幅遮住下部立面。末字接近照片右边界，店名和店别同时参考 POI 名称。",
+    "bannerDate": "2025-11-09",
+    "captureDate": null
+  },
+  "interiors": [
+    {
+      "url": "https://store.is.autonavi.com/showpic/09c8fcf9551f809dd1f2716891231434",
+      "visible": "货架间的通道、方砖地面和条形顶灯。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/a674e34318109223d0a63c63ca645b34",
+      "visible": "生鲜区柜台、吊灯和条形顶灯。"
+    }
+  ],
+  "model": "dist/shuncheng.js",
+  "change": "在已有建筑正面重做独立红字、小号店别、屋顶固定架和连续分格玻璃带。商标字形用本地字体近似。",
+  "limitations": "照片未提供尺寸或完整街面视角。字高、构件数量和颜色依据画面比例估计。横幅上的日期指开业活动，照片拍摄日期未知。店内两张相片不能推断货架与街门的相对位置。",
+  "camera": {"eye": [-1594,2.7,-119], "target": [-1581.2,4.7,-110]}
+}

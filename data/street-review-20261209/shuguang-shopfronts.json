@@ -1,0 +1,38 @@
+{
+  "district": "C03 三中与田森片区",
+  "location": "曙光街，三中西侧既有沿街楼的一层",
+  "checked": "2026-12-10",
+  "provider": "高德地图公开地点实拍；原始地点条目保存在 ../three-school-shop-evidence-20261202.json",
+  "photoDate": null,
+  "views": [
+    {
+      "place": "https://www.amap.com/place/B0L3FH63I0",
+      "photo": "https://store.is.autonavi.com/showpic/ce8cc8fe89fe249c4d6370b0e0e5aafc",
+      "observation": "站在街上看，绿色中财管道紧接在蓝色沐言造型左手。两店之间是一根灰色方形石材包柱。沐言门头有厚蓝色凸框、深色下檐、金色边框玻璃门与通长上亮，右柱上装有螺纹理发灯。中财门头下方收有一卷金属卷帘。"
+    },
+    {
+      "place": "https://www.amap.com/place/B0FFGN5990",
+      "photo": "https://store.is.autonavi.com/showpic/75c6f6fce395c11688a4ed8e18beffc5",
+      "observation": "同样的绿色招牌配白色圆形记号、白字和小字下行。两侧灰石包柱，入口有金色门框、上亮和两级灰石阶。"
+    },
+    {
+      "place": "https://www.amap.com/place/B0LA6UBBAK",
+      "photo": "https://store.is.autonavi.com/showpic/d299a1acb83b7ac2ead504b6c57779d1",
+      "observation": "酒红色竖纹门头有白色一烟酒鼎、棋牌室和右侧竖排烟酒茶字样。灰石柱、浅色过梁、金边门扇、深色台面及其邻铺形式与这排商铺一致。最右边缘露出一小段青绿色招牌，画面未收入邻店字样。一烟酒鼎位于中财左侧仅为临时排位。"
+    }
+  ],
+  "sceneChoice": {
+    "before": "街上正视从左至右为沐言造型、一烟酒鼎、中财管道。三个6.4米通用门面采用单一居中门和左右陈列窗。",
+    "after": "在同一楼面保留整排约22.93米的原外界。从街上正看，一烟酒鼎、中财管道、沐言造型从左至右排列。后两店的次序和直接相邻关系有同框证明。各铺约7.62米，原摆位的空隙分入共用的石材柱带。位置更正传递到游戏搜索、门前避让和夜间外观。",
+    "host": "regional-hospital-west-126",
+    "metricCentres": [[-2089.993575,1915.971596],[-2097.552579,1917.114028],[-2105.111584,1918.25646]],
+    "metricEstimate": "开间按原宿主外沿平分。包柱、开口和招牌按正面照片比例估算。招牌高约1.15米、外挑约1.20米。第一级踏高0.135米、最上一级较门前基准高0.29米，最外沿距原墙面1.26米。中财正面可辨两级；另外两铺的踏步连续性与精确高程待现场量测。绝对门位未实测。",
+    "excluded": [
+      {"photo":"https://store.is.autonavi.com/showpic/0452c5b54a8d34a2530a9876edfdab76","reason":"另一中财照片为横纹双色招牌和蓝卷帘，与双店同框视角建筑不匹配。"},
+      {"photo":"https://store.is.autonavi.com/showpic/9fb187862fe771fe22ee5bbc724e1dec","reason":"另张中财照片贴着油酥饼店，有外置长石梯；无法确定是否同一时期、同一铺位。"},
+      {"photo":"https://store.is.autonavi.com/showpic/bd088b7610a58894ffc829d2c472ca24","reason":"为沐言室内照，本次只还原街面。"}
+    ]
+  },
+  "camera": {"eye":[-2103.42,2.50,1903.84],"target":[-2101.33,2.30,1917.69]},
+  "tests": "tests/shuguang-shopfronts.test.mjs 检查三个门牌的正常导航、门前与行车面净空，街区完整加载后从街上核对门头、柱间玻璃、卷帘和理发灯，在踏面取样核对两级高度。另从建议机位在整城实景中向三家门头、包柱及门窗各投5道视线，15个最前交点均属于对应商业门面层。"
+}

@@ -1,0 +1,22 @@
+{
+  "name":"迎薰门外广场东侧 · 世界文化遗产石碑与旅游全景导览板",
+  "district":"A04 / B02",
+  "checked":"2026-12-10",
+  "sources":[
+    {"url":"https://commons.wikimedia.org/wiki/File:20250606_Yingxun_Men.jpg","photographer":"Yumeto","capturedLocal":"2025-06-06 10:06:09","resolution":[4096,3072],"observation":"从南朝北的正照中，右侧低碑与导览板同框。低碑有层叠浅灰石基、深色碑面和两个并列的徽记区域，顶行可读“世界文化遗产 平遥古城”。导览板宽窄两面共用三根深棕色方柱与矮石脚；大面上为标题，下为地图与窄栏，中央有“平遥古城欢迎您”竖栏，右面有两块说明区、上部斜向格栅。按可辨内容自行绘制示意，不使用照片像素或虚构细小文字。"},
+    {"url":"https://commons.wikimedia.org/wiki/File:76657-Pingyao_(49215396848).jpg","photographer":"Xiquinho Silva","capturedLocal":"2019-12-09 14:36:58","observation":"此斜照中城门左边另立纪念碑，金字和石基样式与2025年门右的遗产标识有别。没有据此把两块碑认作同一物件。"},
+    {"url":"https://www.sohu.com/a/454312350_208685","photographer":"贺子毅","capturedLocal":"2021-02-26","observation":"航拍可核外门、广场、长方绿篱和右侧开放铺地的相对方向，分辨率不足以复核两件2025标识的位置及版面。"},
+    {"url":"https://www.openstreetmap.org/way/240628385","observation":"限定在外城门至桥北的已知步行广场内，保留从外券至桥的4.14米通路线。"}
+  ],
+  "registration":{"basis":"按2025正照，以外券约4.38米宽为比例参照。1050像素宽审阅图上的门洞约x465–569，门前地面y565；黑碑约x713–789、y503–584；导览牌约x852–1044、y377–640。高板近侧脚更低、近端略向右，两件位于门东侧。单幅照片不能反求精确深度，落位按相对前后关系和行走净宽约束。","heightAndWidthBasis":"照片同框游人、外券和铺地边缘的相对尺度。广场为无固定分道的开放铺装。","unknown":"缺少实测纵距、背面照片、确切框厚与细部释文。小图例和文字区用线与色块概化，布置代表2025年拍摄状态。"},
+  "objects":[
+    {"id":"heritage","centerXZ":[-54.609,655.172],"basisRelativeToOuterLipUV":[7.65,4.10],"estimatedWidthHeightDepthM":[2.25,2.08,0.70]},
+    {"id":"guide","centerXZ":[-49.082,659.644],"basisRelativeToOuterLipUV":[11.86,9.83],"estimatedWidthHeightDepthM":[4.10,3.54,0.48],"estimatedLocalAxisUV":[1.5,3.5],"registrationNote":"从外券朝河桥看，实拍将导览板放在通行带东侧；据实际北桥落脚将单图估计位置向东侧外法线调整2.80米。"}
+  ],
+  "test":"tests/yingxun-visitor-signs.test.mjs",
+  "checks":{"routeSource":"gateApproaches.find(s=>s.name==='迎薰门').points.slice(deckSegment-2,deckSegment)，生产场景按实际桥台生成的北引道","testedEndpointsXZ":[[-63.05,653.15],[-46.868393,665.527422]],"centerlineToNearestSignCornerM":{"heritage":2.419,"guide":2.577},"walkwayWidthM":4.14,"freeSpaceBeyondWalkwayEdgeM":{"heritage":0.349,"guide":0.507},"minimumFreeSpaceBeyondWalkwayEdgeM":0.349,"bridgeToGateTest":{"sideOffsetsM":[-1.5,-0.84,0,0.84,1.5],"sampleCount":715,"blocked":0},"existingTests":["tests/yingxun-court.test.mjs","tests/yingxun-moat-bridge.test.mjs"],"result":"正式北引道专项通过；牌面共用的绘图面按各牌独立实体检测碰撞，石基、板体、立柱仍会阻挡，牌与牌间的广场仍可通行。"},
+  "production":"dist/yingxun-square.js",
+  "finalCharacterCheck":{"entry":"dist/index.html","regionalTilesReady":13,"route":"沿原验收折线从南马道街入内券、出外券、过广场、北桥台和桥南引道，原路返回","lateralOffsetsM":[0,-0.8,0.8],"legsCompletedPerRoute":[18,18,18],"actualTravelledM":[173.677,171.046,176.232],"actualTotalM":520.955,"largestFrameHeightChangeM":0.1093,"finalGateApproachSamples":[143,143,143,143,143],"finalGateApproachBlocked":[0,0,0,0,0],"runtimeErrors":0},
+  "priorApproachCheck":{"entry":"dist/index.html","regionalTilesReady":13,"placementAndPavementCollisionsDetectedForBothSigns":true,"closeViewFeetM":0.0104,"closeViewUnblocked":true,"scope":"早版715点使用未被北引道采用的中间数据尾点，不能证明现行端点；以checks和最终真实人物检查为准。"},
+  "recommendedCloseView":{"eye":[-54.54,2.05,669.01],"target":[-51.5,1.85,660.8]}
+}

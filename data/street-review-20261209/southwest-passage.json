@@ -1,0 +1,84 @@
+{
+  "name": "南街 · 古城西南居民巷穿楼通道",
+  "district": "A03 古城西南片",
+  "checked": "2026-12-10",
+  "coordinates": {
+    "centreXZ": [-830.4, 840.75],
+    "centreWGS84": [112.1721344, 37.1964474],
+    "centreGCJ02Approx": [112.17865, 37.19707],
+    "westMouthXZ": [-832.6, 841.5],
+    "eastMouthXZ": [-828.2, 840],
+    "buildingXZ": [[-833.4, 839.3], [-828.9, 837.8], [-828.2, 840], [-827.4, 842.3], [-831.9, 843.8], [-832.6, 841.5]],
+    "wayIdsWestToEast": [751432145, 751432144, 180972557],
+    "individualLengthsM": [203.092, 4.649, 102.763],
+    "wholeLaneM": 310.504,
+    "identity": "该路在上西门街以南，西至内城壕，东接罗汉庙街。高德在楼址西侧标为南街。其东北方向另有南大街市楼，西北方向的县衙过街楼也有独立地点和模型。"
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap 原始踏查更改集 77794289",
+      "url": "https://www.openstreetmap.org/changeset/77794289",
+      "api": "https://api.openstreetmap.org/api/0.6/changeset/77794289",
+      "contributor": "and_y3",
+      "date": "2019-12-02T00:45:36Z",
+      "observed": "原始元数据注明 source=survey、comment=add tower。记录了闭合六节点建筑和穿楼路，其中两端共用节点7024641567、7024641568。绘制时间已知，当地踏查日期和尺寸测法未附。"
+    },
+    {
+      "title": "OpenStreetMap 建筑与穿楼道路",
+      "building": "https://www.openstreetmap.org/way/751432146",
+      "passage": "https://www.openstreetmap.org/way/751432144",
+      "westLeg": "https://www.openstreetmap.org/way/751432145",
+      "eastLeg": "https://www.openstreetmap.org/way/180972557",
+      "observed": "楼身保留building=yes、man_made=tower，路段为highway=residential、tunnel=building_passage。建筑仅有name:en=Gushi Tower，没有中文名、层数、高程、屋顶或券形记录。工程快照采用0.1米坐标量化。"
+    },
+    {
+      "title": "《平遥古城内街巷名文化内涵解析》与《平遥古城七十二条蚰蜒巷的来源》",
+      "url": "https://www.sohu.com/a/195897930_100001853",
+      "widthSource": "https://k.sina.com.cn/article_5901594216_15fc32e68001002fvh.html",
+      "gazetteerIndex": "https://shizhiku.com/p/detail/wp41a75c14db/",
+      "observed": "两份街巷资料均记载南街位于古城西南角、东起罗汉庙街并接城壕。第二份资料记全长310米、宽3.5米；工程三个连续路段共310.504米。普通街宽是文献所载代表值，穿楼净宽未见测量记录。"
+    },
+    {
+      "title": "高德街图、高德卫星图与 Esri World Imagery",
+      "streetMap": "https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=212757&y=101854&z=18",
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212758&y=101854&z=18",
+      "comparison": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101854/212753",
+      "aerialDates": [null, null],
+      "registration": "分别以GCJ-02、WGS84取18级图。高德三乘三图块左上角[212757,101853]，名义楼心像素[256.31,361.26]。Esri左上角[212752,101853]，楼心[320.60,506.03]。用南城墙突出部、北侧平行大街、两条南北支巷和罗汉庙街交会处复核。",
+      "observed": "街图可见南街、罗汉庙街路名；两套航空图都能辨认连续的窄巷和成片密集屋面。建筑自身仅约十像素宽，阴影、相邻屋面和数米配准差不足以独立认定该楼的屋顶和正立面。"
+    },
+    {
+      "title": "Wikimedia Commons，2015年9月19日古城西南段航拍",
+      "url": "https://commons.wikimedia.org/?curid=44913374",
+      "secondAngle": "https://commons.wikimedia.org/?curid=44913383",
+      "date": "2015-09-19",
+      "observed": "航拍机位位于西南城墙一带，可见小街坊的密集低矮屋面。邻近的12个公开影像机位中最近约99米，未见能单独确认本点洞门和屋脊的地面立面。百度地图在穿楼轴线中心及其前后约15米的公开全景查询均未返回影像。"
+    },
+    {
+      "title": "山西县级文物资源名录与南大街市楼所在地",
+      "url": "https://www.sxwhzyw.cn/pd565972358.html",
+      "otherNameUsage": "https://www.tour-beijing.com/pingyao_attractions/pingyao_gushi_tower.php",
+      "observed": "名录记载平遥市楼在县城南大街，英文游览资料亦用Gushi Tower称呼城中央的市楼。本次没有将该英文标签译为本巷建筑的真实名称。"
+    }
+  ],
+  "changes": {
+    "before": "西口平视由整块米黄色建筑封死。通行用的平面碰撞也纳入整个六节点建筑。西侧、楼底、东侧道路都沿用5.5米住宅街默认铺宽。",
+    "after": "沿两端共用节点保留4.649米穿楼轴线，模型保留六节点外缘，以两侧支承和上部体量围成连续孔道。根部地面接通两侧的南街。普通路段的基础路面与可见铺装一起改为3.5米；洞内单独采用3.0米宽并移除程序排水盖板。上部保留旧有概化形体。",
+    "estimated": {
+      "openingWidthM": 3.0,
+      "soffitElevationSceneM": 3.32,
+      "estimatedClearHeightFromPavingM": 3.14,
+      "overallMassHeightM": 6.4,
+      "comment": "OSM支持穿楼关系、轴线与边界。净宽和净高服务于本模型通行检验，楼身高度沿用工程估值。方形洞顶为概化表达，立面与屋顶细节、建筑年代和真名待现场确认。"
+    }
+  },
+  "view": {"id":"southwest-passage","eye":[-843.65,1.72,845.27],"target":[-830.4,2.55,840.75]},
+  "verification": {
+    "focused": "node --test tests/southwest-passage.test.mjs tests/market-tower-road.test.mjs tests/guanfeng-tower.test.mjs tests/mijia-courtyard.test.mjs",
+    "focusedResult": "4项通过，检查公共道路分段及铺宽、眼高和近顶射线、承重侧墙和顶部碰撞、邻接道路，以及南大街市楼与县衙观风楼原有贯穿通道。",
+    "comparisonMethod": "用 Chromium 分别启动冻结旧版和新版的正式单文件，等待区域场景加载。沿穿楼轴线与横向偏移正负1.15米的三条路径各取131点，纵向坐标从-9.00米到7.90米，步距0.13米。逐点调用游戏角色和地表碰撞检测；另在三条路径各发一条穿过整栋建筑的眼高射线。两类碰撞计数可重叠。",
+    "beforeFullGame": {"pathSamples":393,"blockedByBuilding":108,"blockedByPavementCollider":159,"eyeRaysObstructed":3,"eyeRaysTotal":3,"footHeightRangeM":[0.177,0.218],"pageErrors":0},
+    "afterFullGame": {"pathSamples":393,"blockedByBuilding":0,"blockedByPavementCollider":0,"eyeRaysObstructed":0,"eyeRaysTotal":3,"footHeightRangeM":[0.177,0.218],"pageErrors":0},
+    "relatedChecks": "街面调查与路面材质的8项测试通过；旧城石铺街面专项通过。"
+  }
+}

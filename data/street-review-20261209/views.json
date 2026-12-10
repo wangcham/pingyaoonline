@@ -1,0 +1,1822 @@
+[
+  {
+    "id": "jiajiali",
+    "name": "顺城路 · 家家利超市",
+    "eye": [
+      -1594,
+      2.7,
+      -119
+    ],
+    "target": [
+      -1581.2,
+      4.7,
+      -110
+    ],
+    "note": "看屋顶招牌和檐下窗带。依据高德地点相册的正面实拍，用有间隙的红字、小号店别和背部支架替换白底招牌，并重做灰绿色分格玻璃。",
+    "referenceLabel": "核对高德正面实拍",
+    "reference": "https://aos-comment.amap.com/B0FFIFQ2QW/comment/7E362BDD_05C6_40D5_8919_F4BD1A04958E_L0_001_975_110_1768807251089_57869623.jpg"
+  },
+  {
+    "id": "wumiao",
+    "name": "书院街 · 武庙酒楼",
+    "eye": [
+      -569.304754746,
+      2.05,
+      706.114073669
+    ],
+    "target": [
+      -567.455656666,
+      2.6,
+      712.865431777
+    ],
+    "note": "看三开间的浅棕木门脸、十二扇上窗和外开的格扇。中央的小横匾与右侧两张菜品图对应高德地点正面照片。",
+    "referenceLabel": "核对高德正面实拍",
+    "reference": "https://store.is.autonavi.com/showpic/58f1b48eacab41a58fba34de3e801a75"
+  },
+  {
+    "id": "wenjing",
+    "name": "文景大道",
+    "eye": [
+      -4000.398,
+      1.8,
+      3169.018
+    ],
+    "target": [
+      -4003.513,
+      0.85,
+      3157.429
+    ],
+    "note": "看近处的分道线。该幅路标注为单向三车道，现按道路走向绘制两条白色分隔虚线。",
+    "referenceLabel": "查看道路与车道数标注",
+    "reference": "https://www.openstreetmap.org/way/306205980"
+  },
+  {
+    "id": "zebra",
+    "name": "城东北过街点",
+    "eye": [
+      1215.635,
+      1.75,
+      -1274.101
+    ],
+    "target": [
+      1222.6,
+      0.3,
+      -1274.8
+    ],
+    "note": "看车道与步道的交点。按标有斑马线的地图节点铺设白线，保留车行道以外的步道。道缘坡口待现场核实。",
+    "referenceLabel": "查看过街点标注",
+    "reference": "https://www.openstreetmap.org/node/13591574048"
+  },
+  {
+    "id": "bike",
+    "name": "东南线",
+    "eye": [
+      -1050,
+      2.3,
+      -716
+    ],
+    "target": [
+      -1069,
+      1,
+      -695
+    ],
+    "note": "看路缘外的独立自行车道和人行道。设置在哪一侧来自对应道路标注，横断面宽度为估算。",
+    "referenceLabel": "查看骑行与步行侧别标注",
+    "reference": "https://www.openstreetmap.org/way/749951381"
+  },
+  {
+    "id": "atlas-east",
+    "name": "东城外缘",
+    "eye": [
+      2860,
+      92,
+      820
+    ],
+    "target": [
+      2710,
+      4,
+      605
+    ],
+    "note": "看道路之间的建筑占地、组团与间距。补入卫星影像提取的轮廓和估测高度，平屋顶表示简化体量。",
+    "referenceLabel": "查看建筑轮廓来源",
+    "reference": "https://doi.org/10.14459/2025mp1782307"
+  },
+  {
+    "id": "station-lane",
+    "name": "平遥站旁支路",
+    "eye": [
+      -1631.348,
+      1.8,
+      -305.554
+    ],
+    "target": [
+      -1638.77,
+      0.85,
+      -314.983
+    ],
+    "note": "看脚下的路面。该段有混凝土材质标注，路面拉毛和颗粒按模型比例绘制。",
+    "referenceLabel": "查看混凝土路面标注",
+    "reference": "https://www.openstreetmap.org/way/1444979902"
+  },
+  {
+    "id": "nanguan-rows",
+    "name": "南关大路 · 迎薰门外树列",
+    "eye": [
+      -16,
+      4.2,
+      866
+    ],
+    "target": [
+      -39,
+      2.5,
+      748
+    ],
+    "note": "看步行轴线两边树列与北端转弯。按六段 OSM 树列折线布置树干，移开矛盾的示意植栽。单株树位、尺寸和种类仍是估算。",
+    "referenceLabel": "查看其中一排树列的地图记录",
+    "reference": "https://www.openstreetmap.org/way/792911081"
+  },
+  {
+    "id": "pingyao-platform",
+    "name": "中都路 · 平遥站站前",
+    "eye": [
+      -1746,
+      2.7,
+      -227
+    ],
+    "target": [
+      -1745,
+      5.2,
+      -271
+    ],
+    "note": "对照站房前的停车场边界、屋顶站名、入口雨棚与支柱。建筑尺寸、停车布局按照片比例估算。",
+    "referenceLabel": "查看高德站房正面照片",
+    "reference": "https://store.is.autonavi.com/showpic/3d8af7bf2a0f68489c3ae952475141b7"
+  },
+  {
+    "id": "gucheng-east-lot",
+    "name": "平遥古城站 · 东侧停车区",
+    "eye": [
+      -3262,
+      85,
+      5392
+    ],
+    "target": [
+      -3250,
+      0,
+      5260
+    ],
+    "note": "比较地面停车区的外轮廓和内部车行走廊。地图提供停车场转角与道路折线，车位形式仍有估算。",
+    "referenceLabel": "查看停车场的八个边界顶点",
+    "reference": "https://www.openstreetmap.org/way/1444688149"
+  },
+  {
+    "id": "gucheng-crossing",
+    "name": "平遥古城站 · 西侧过街点",
+    "eye": [
+      -3475.51,
+      11,
+      5411.33
+    ],
+    "target": [
+      -3439.42,
+      1,
+      5444.02
+    ],
+    "note": "顺着道路看过街点怎样接到站房西侧台阶。步道位置取自地图折线，旧版斑马线与直线盲道缺少影像依据，现场标线及步道宽度待核。",
+    "referenceLabel": "查看西侧步道折线",
+    "reference": "https://www.openstreetmap.org/way/1444685805"
+  },
+  {
+    "id": "wuyu-books",
+    "name": "平南路 · 五育书店",
+    "eye": [
+      1920.04,
+      2,
+      135.9
+    ],
+    "target": [
+      1921.16,
+      2,
+      144.86
+    ],
+    "note": "对照临街短蓝牌与白底红字长牌、分组门窗和通长台阶。门窗与台阶尺寸按照片估算。",
+    "referenceLabel": "查看高德门面正照",
+    "reference": "https://store.is.autonavi.com/showpic/7efe80ea19992099bd421658f2373268"
+  },
+  {
+    "id": "nanda-width",
+    "name": "南大街 · 市楼以南",
+    "eye": [
+      -208.5,
+      1.88,
+      101
+    ],
+    "target": [
+      -224.225,
+      4.75,
+      23.66
+    ],
+    "note": "向北望市楼，对照石板铺装与两侧边沟。古城南大街约宽 5 米见文献记载，文献未给出各断面的实测宽度。",
+    "referenceLabel": "查看南大街尺度资料",
+    "reference": "https://www.zgbk.com/c/2022-12-22/88958.shtml"
+  },
+  {
+    "id": "rishengchang-entry",
+    "name": "西大街 · 日昇昌票号入口",
+    "eye": [
+      -403.333527,
+      2,
+      -87.304917
+    ],
+    "target": [
+      -402.93235,
+      2.65,
+      -78.755703
+    ],
+    "note": "对照连续石阶、门匾下四格雕板、中国票号博物馆竖牌和两侧板门。位置沿用原模型，构件尺寸按实拍比例估计。",
+    "referenceLabel": "查看 2013 年 8 月的日昇昌实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Rishengchang_Jiuzhi_2013.08.25_19-13-15.jpg"
+  },
+  {
+    "id": "rishengchang-plaque",
+    "name": "西大街 · 日昇昌右门柱近景",
+    "eye": [
+      -409.469458,
+      2.15,
+      -83.958224
+    ],
+    "target": [
+      -406.434716,
+      2.6,
+      -78.176109
+    ],
+    "note": "从街侧斜看右柱的中国票号博物馆竖匾、匾下分格雕饰、半掩的木板与窗格。",
+    "referenceLabel": "查看 2013 年 8 月的日昇昌实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Rishengchang_Jiuzhi_2013.08.25_19-13-15.jpg"
+  },
+  {
+    "id": "yucai-shop",
+    "name": "育才街 · 华风荟昌禾林",
+    "eye": [
+      1552.076,
+      2.55,
+      -1106.613
+    ],
+    "target": [
+      1555.618,
+      2.02,
+      -1097.197
+    ],
+    "note": "从对街看招牌、中门、两侧窗格与楼上窗带。店面尺寸按照片比例估计。",
+    "referenceLabel": "查看高德门面照片",
+    "reference": "https://store.is.autonavi.com/showpic/80fd2a9edb66c447425ec39ca91ae553"
+  },
+  {
+    "id": "west-rail-crossing",
+    "name": "西城新区 · 支路平交道口",
+    "eye": [
+      -3786.9,
+      2.65,
+      1440.7
+    ],
+    "target": [
+      -3792.65,
+      0.26,
+      1428.1
+    ],
+    "note": "西侧支路连续穿过两股轨道。看路面上可数的轨头、道口两边的铺装与轨枕收口。地图提供交点和轨距，道面材料与构件细部仍属估算。",
+    "referenceLabel": "查看双股道的其中一个地图交点",
+    "reference": "https://www.openstreetmap.org/node/6417460728"
+  },
+  {
+    "id": "huiji-deck",
+    "name": "惠济桥 · 桥面与石栏",
+    "eye": [
+      632.3,
+      2.15,
+      -545.9
+    ],
+    "target": [
+      649,
+      2.7,
+      -584.4
+    ],
+    "note": "顺桥轴看石板桥面、起拱与两边石栏。桥宽采用文献值 7.4 米。",
+    "referenceLabel": "查看 2013 年桥面石板及石栏实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-50-55.jpg"
+  },
+  {
+    "id": "huiji-arches",
+    "name": "惠济桥 · 侧面拱孔",
+    "eye": [
+      705,
+      4.8,
+      -548
+    ],
+    "target": [
+      645.65,
+      -1.6,
+      -576.7
+    ],
+    "note": "从河侧看拱孔、桥墩与桥面纵坡。拱径和水位仍待测量。",
+    "referenceLabel": "查看 2013 年惠济桥侧照",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-42-42.jpg"
+  },
+  {
+    "id": "qingxu-front",
+    "name": "东大街 · 清虚观门前",
+    "eye": [
+      237.75,
+      2.7,
+      -208.6
+    ],
+    "target": [
+      235.45,
+      4.25,
+      -224.45
+    ],
+    "note": "从街上看院门前的木牌坊、石柱脚和门前铺地。构件按照片比例估算。",
+    "referenceLabel": "查看 2025 年清虚观正面实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Pingyao_Xian_Bowuguan.jpg"
+  },
+  {
+    "id": "xixiguan-optics",
+    "name": "下西关街 · 文具与钟表眼镜两店",
+    "eye": [
+      -1812.739,
+      4.4,
+      125.309
+    ],
+    "target": [
+      -1811.463,
+      3.91,
+      137.04
+    ],
+    "note": "对照高德两家门面的照片，看相邻店招、檐线及人行一侧的开间关系。",
+    "referenceLabel": "查看高德街面照片",
+    "reference": "https://store.is.autonavi.com/showpic/859932e8e583150fc7873c1925f0993e"
+  },
+  {
+    "id": "gongji-street",
+    "name": "北大街 · 拱极门内门",
+    "eye": [
+      -540,
+      2.2,
+      -617.5
+    ],
+    "target": [
+      -547.55,
+      10.1,
+      -649.65
+    ],
+    "note": "从北大街望向内门洞与上方城楼，检查街道轴线是否接入主城墙。",
+    "referenceLabel": "查看地图标注的拱极门内门洞道",
+    "reference": "https://www.openstreetmap.org/way/792886890"
+  },
+  {
+    "id": "gongji-court",
+    "name": "拱极门 · 瓮城与北城墙",
+    "eye": [
+      -515,
+      39,
+      -705
+    ],
+    "target": [
+      -549,
+      8.5,
+      -660
+    ],
+    "note": "俯看主城墙、瓮城院子和北侧门洞的位置关系。",
+    "referenceLabel": "查看梁生仁拍摄的城门航拍",
+    "reference": "https://mt.sohu.com/20180126/n529327193.shtml"
+  },
+  {
+    "id": "gongji-gallery",
+    "name": "拱极门 · 临院柱廊和圆窗",
+    "eye": [
+      -544.4539,
+      12.2,
+      -676.8686
+    ],
+    "target": [
+      -547.55,
+      18.2,
+      -649.65
+    ],
+    "note": "从城墙步道看朝向瓮城的开间、深色柱廊、圆窗和三道出檐。",
+    "referenceLabel": "查看 2016 年城楼照片",
+    "reference": "https://commons.wikimedia.org/wiki/File:平遙古城北門_The_North_Gate_of_Pingyao_Ancient_City_-_panoramio.jpg"
+  },
+  {
+    "id": "kangming-street",
+    "name": "曙光东街 · 康明眼科街面",
+    "eye": [
+      -352.8748,
+      3.2,
+      1609.5181
+    ],
+    "target": [
+      -353.9632,
+      7.3,
+      1575.5493
+    ],
+    "note": "从曙光东街看楼面的白色小面砖、竖向院名、绿色窗带与顶层窗楣。外观依据院方实拍，楼体尺寸和门线待测。",
+    "referenceLabel": "查看院方街面实拍",
+    "reference": "https://www.pykmyk.com/common/static/style/images/img1.jpg"
+  },
+  {
+    "id": "kangming-entry",
+    "name": "曙光东街 · 康明眼科门前",
+    "eye": [
+      -349.2629,
+      2.05,
+      1589.2507
+    ],
+    "target": [
+      -352.1162,
+      3.65,
+      1575.7252
+    ],
+    "note": "从台阶前看玻璃门雨棚、中英文招牌和右侧视标牌。",
+    "referenceLabel": "查看院方入口近照",
+    "reference": "https://www.pykmyk.com/common/static/style/images/eye_lcon1_img1.jpg"
+  },
+  {
+    "id": "shuguang-pair",
+    "name": "曙光街西段 · 中财管道与沐言造型",
+    "eye": [
+      -2103.42,
+      2.5,
+      1903.84
+    ],
+    "target": [
+      -2101.33,
+      2.3,
+      1917.69
+    ],
+    "note": "以两店之间的石柱为参照，看绿色招牌、卷帘、蓝色门框和临街台阶。",
+    "referenceLabel": "查看沐言造型与中财管道同框实拍",
+    "reference": "https://store.is.autonavi.com/showpic/ce8cc8fe89fe249c4d6370b0e0e5aafc"
+  },
+  {
+    "id": "wenjing-median",
+    "name": "文景大道 · 中央分隔带开口",
+    "eye": [
+      -3853,
+      28,
+      3764
+    ],
+    "target": [
+      -3837,
+      0,
+      3822
+    ],
+    "note": "从斜上方看两幅道路之间的中央分隔带、铺装开口和两端衔接。",
+    "referenceLabel": "查看开口与分隔带的卫星影像",
+    "reference": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13687134738248%2C37.168588573481856%2C112.13957816482706%2C37.17074452030183&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image"
+  },
+  {
+    "id": "shuguang-row",
+    "name": "曙光街西段 · 三间铺面",
+    "eye": [
+      -2100.034,
+      2.64,
+      1900.8
+    ],
+    "target": [
+      -2097.5526,
+      2.4,
+      1917.114
+    ],
+    "note": "从街对面看一烟酒鼎、中财管道、沐言造型的开间与接缝。酒铺在中财左侧的排位仍待现场核实。",
+    "referenceLabel": "查看一烟酒鼎门头实拍",
+    "reference": "https://store.is.autonavi.com/showpic/d299a1acb83b7ac2ead504b6c57779d1"
+  },
+  {
+    "id": "wenjing-south-opening",
+    "name": "文景大道 · 南侧开口与中央绿地",
+    "eye": [
+      -3686,
+      45,
+      4305
+    ],
+    "target": [
+      -3728,
+      0.2,
+      4218
+    ],
+    "note": "从东南望向南开口和两幅道路之间的长条绿地。影像可判读岛头和道路外形，路缘高度仍待实测。",
+    "referenceLabel": "查看开口与分隔带的卫星影像",
+    "reference": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13826986972884%2C37.16450125763564%2C112.14097668717342%2C37.166657204455625&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image"
+  },
+  {
+    "id": "north-hotel-front",
+    "name": "中都东街 · 全季酒店北门店",
+    "eye": [
+      -332.244,
+      3.3,
+      -1204.935
+    ],
+    "target": [
+      -362.183,
+      8.4,
+      -1232.913
+    ],
+    "note": "从街道看五层临街体量、深色金属面板和四排客房窗。本次按卫星屋顶接缝处理东北端，相邻整排房屋的门面仍待复核。",
+    "referenceLabel": "查看高德公开外观全景",
+    "reference": "https://store.is.autonavi.com/showpic/9ee36a134206310940be83863f5e3bfc"
+  },
+  {
+    "id": "north-hotel-entry",
+    "name": "中都东街 · 酒店门前石阶",
+    "eye": [
+      -351.827,
+      2.04,
+      -1224.248
+    ],
+    "target": [
+      -360.765,
+      3.2,
+      -1234.427
+    ],
+    "note": "站在入口前，看外挑门头、玻璃门和两侧台地之间的石阶。",
+    "referenceLabel": "查看高德入口实拍",
+    "reference": "https://store.is.autonavi.com/showpic/d8e6aa8892d8d9b410024127254b8bdb"
+  },
+  {
+    "id": "chunlei-noodles",
+    "name": "春蕾路 · 四十里铺羊肉面",
+    "eye": [
+      -717.78,
+      2.25,
+      2800.35
+    ],
+    "target": [
+      -733.39,
+      3.3,
+      2803.25
+    ],
+    "note": "从春蕾路看两块红色店招、二层窗、竖排空调和窄门洞。楼层及街面构成依据高德正面实拍。",
+    "referenceLabel": "查看高德地点正照",
+    "reference": "https://store.is.autonavi.com/showpic/477b8176bef9b1387fbab34e3f4fd3ef"
+  },
+  {
+    "id": "xuefu-restaurants",
+    "name": "学府东街 · 文琴源面馆与昌宜居",
+    "eye": [
+      1637.3,
+      2.38,
+      -478.15
+    ],
+    "target": [
+      1634.95,
+      2.83,
+      -493.16
+    ],
+    "note": "朝学府东街北侧看同一张照片里并排的红底面馆招牌、银灰色昌宜居门头和临街开间。",
+    "referenceLabel": "查看两店同框实拍",
+    "reference": "https://store.is.autonavi.com/showpic/f05707792f05abc06e14f6e60f962778"
+  },
+  {
+    "id": "g5-ramp-deck",
+    "name": "京昆高速 · 平遥互通匝道桥",
+    "eye": [
+      70,
+      33,
+      3955
+    ],
+    "target": [
+      9,
+      3,
+      3896
+    ],
+    "note": "从收费站以南俯看匝道斜跨两幅高速公路，核对桥面与引道位置。",
+    "referenceLabel": "查看标有桥梁层级的匝道",
+    "reference": "https://www.openstreetmap.org/way/1469964254"
+  },
+  {
+    "id": "g5-ramp-under",
+    "name": "京昆高速 · 匝道桥下",
+    "eye": [
+      -29.9,
+      1.9,
+      3926.7
+    ],
+    "target": [
+      10,
+      3.1,
+      3891.4
+    ],
+    "note": "沿高速公路核对匝道上跨关系和桥下通行空间，净高属于模型估算。",
+    "referenceLabel": "查看另一方向的桥上道路",
+    "reference": "https://www.openstreetmap.org/way/1469964256"
+  },
+  {
+    "id": "chenghuang-front",
+    "name": "城隍庙街 · 牌坊与山门",
+    "eye": [
+      99.687,
+      2.35,
+      273.434
+    ],
+    "target": [
+      94.246,
+      4.85,
+      251.351
+    ],
+    "note": "从城隍庙街看临街牌坊、双鱼影壁，再顺轴线看院内山门。",
+    "referenceLabel": "临街实拍",
+    "reference": "https://www.sohu.com/a/1052328373_797934"
+  },
+  {
+    "id": "chenghuang-gate",
+    "name": "城隍庙 · 山门石阶",
+    "eye": [
+      97.082,
+      2,
+      255.765
+    ],
+    "target": [
+      92.96,
+      2.5,
+      244.115
+    ],
+    "note": "从前院对照正面四字、中央入口与石台阶。该机位距 2013 年正面照片的相机定位约两米。",
+    "referenceLabel": "2013 年山门实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Chenghuang_Miao_2013.08.25_09-38-57.jpg"
+  },
+  {
+    "id": "licun-court",
+    "name": "里村玉皇庙 · 呼北线旁的院落",
+    "eye": [
+      -3816.462,
+      43,
+      -1512.57
+    ],
+    "target": [
+      -3842.357,
+      1,
+      -1548.098
+    ],
+    "note": "俯看呼北线旁的北侧横屋、东西两条纵屋面、中央院地与南侧浅色区域。屋顶范围可由两套影像交叉辨认。",
+    "referenceLabel": "俯视影像",
+    "reference": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101835/212728"
+  },
+  {
+    "id": "licun-lane",
+    "name": "里村玉皇庙 · 南侧村巷",
+    "eye": [
+      -3837.834,
+      4.9,
+      -1522.388
+    ],
+    "target": [
+      -3844.281,
+      2.5,
+      -1557.818
+    ],
+    "note": "从南侧村巷看两排纵屋与后方横脊的关系。单体高度与瓦面材质为估算，入口细部缺少地面实拍。",
+    "referenceLabel": "庙旁村巷位置",
+    "reference": "https://www.openstreetmap.org/way/1450127681"
+  },
+  {
+    "id": "shuanglin-market",
+    "name": "双林大道路口 · 冠云牛肉与憨农土菜馆",
+    "eye": [
+      -1818.25,
+      2.35,
+      2112.3
+    ],
+    "target": [
+      -1815.8,
+      2.7,
+      2127.7
+    ],
+    "note": "从路口西北侧支巷看餐馆的银灰色边框、相接的牛肉店侧牌与楼上的窗。两家店的高德实拍均拍到相邻店面。",
+    "referenceLabel": "两家店的街面接缝",
+    "reference": "https://store.is.autonavi.com/showpic/248fc6cb20ef9163223a8554c6200de7"
+  },
+  {
+    "id": "g5-rail-ramps",
+    "name": "平遥互通 · 大西铁路下穿口",
+    "eye": [
+      -120,
+      26,
+      3705
+    ],
+    "target": [
+      -56,
+      4,
+      3744
+    ],
+    "note": "看铁路高架与高速互通的不同标高，以及匝道如何从铁路下方分向高速。影像可辨线位，净高为模型估算。",
+    "referenceLabel": "高德卫星地图",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.1875&lat=37.1710&zoom=17&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "g5-interchange",
+    "name": "京昆高速 · 平遥互通全貌",
+    "eye": [
+      110,
+      480,
+      4070
+    ],
+    "target": [
+      -60,
+      0,
+      3900
+    ],
+    "note": "俯看收费站方向的分叉、回转匝道、高速上跨与铁路下穿，四个外接端点均在画面内。",
+    "referenceLabel": "互通全景卫星影像",
+    "reference": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.17642471729141%2C37.16485159899389%2C112.18680085082897%2C37.17311606180381&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image"
+  },
+  {
+    "id": "licun-junctions",
+    "name": "里村 · 呼北线与村巷路口",
+    "eye": [
+      -3735.414,
+      105,
+      -1447.3
+    ],
+    "target": [
+      -3862.929,
+      1,
+      -1518.467
+    ],
+    "note": "对照呼北线旁的农地、树带与村巷。看两处东西向路口如何把主路和向南穿过村居的支巷接起来。",
+    "referenceLabel": "村巷线位",
+    "reference": "https://www.openstreetmap.org/way/1450127679"
+  },
+  {
+    "id": "fengyi-street",
+    "name": "西大街 · 凤仪门街口",
+    "eye": [
+      -1113.4,
+      2,
+      51.6
+    ],
+    "target": [
+      -1157.2,
+      9.7,
+      63.6
+    ],
+    "note": "从城内西大街仰看凤仪门，核对沿街石基、门道以及两道大屋檐。",
+    "referenceLabel": "2025 年城内侧实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Fengyi_Men.jpg"
+  },
+  {
+    "id": "fengyi-walk",
+    "name": "下西门 · 凤仪门城楼",
+    "eye": [
+      -1145.8,
+      14.2,
+      38.5
+    ],
+    "target": [
+      -1156.8,
+      16.6,
+      63.25
+    ],
+    "note": "从城墙步道斜看城楼在门道上的位置与屋檐层数。",
+    "referenceLabel": "2019 年城门照片",
+    "reference": "https://commons.wikimedia.org/wiki/File:76531-Pingyao_(49215394638).jpg"
+  },
+  {
+    "id": "east-new-gate",
+    "name": "城隍庙街 · 新东门外",
+    "eye": [
+      436,
+      2.1,
+      212.8
+    ],
+    "target": [
+      406.2,
+      3,
+      216.6
+    ],
+    "note": "沿城隍庙街向西看新东门，核对城墙下的东西通道与墙顶步道。",
+    "referenceLabel": "城墙下通道线位",
+    "reference": "https://www.openstreetmap.org/way/792886912"
+  },
+  {
+    "id": "east-new-gate-inside",
+    "name": "新东门 · 从城内走向罗哲文路",
+    "eye": [
+      390,
+      2.1,
+      219.5
+    ],
+    "target": [
+      408,
+      2.9,
+      216.4
+    ],
+    "note": "从城墙内侧沿道路看向罗哲文路，核对步行与行车空间。",
+    "referenceLabel": "现行道路关系",
+    "reference": "https://www.openstreetmap.org/way/792886912"
+  },
+  {
+    "id": "chunlei-grocers",
+    "name": "春蕾路 · 佳美、佳音钢琴与红亮超市",
+    "eye": [
+      -695.795,
+      2.4,
+      2930.362
+    ],
+    "target": [
+      -711.055,
+      3.08,
+      2925.405
+    ],
+    "note": "看同一段瓷砖柱和二层窗下的三个开间。照片里的佳音钢琴夹在佳美与红亮之间，靠近职教艺墅出入口的一端可见蓝雨篷。",
+    "referenceLabel": "三店同框实拍",
+    "reference": "https://store.is.autonavi.com/showpic/05320f01dd4a6ddb2d8b33cf80481520"
+  },
+  {
+    "id": "guanfeng-west",
+    "name": "衙门街 · 观风楼西券门",
+    "eye": [
+      -431.9,
+      1.72,
+      376.85
+    ],
+    "target": [
+      -411.8,
+      4.36,
+      372.7
+    ],
+    "note": "从县衙一侧向东看。按骑楼在 OSM 上的四角位置打通原实心楼座，重建西向观风楼匾、券石与砖花栏墙；开口净宽与檐高依据照片估算。",
+    "referenceLabel": "街上看西立面实拍",
+    "reference": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/07/3a/c7/71.jpg"
+  },
+  {
+    "id": "guanfeng-east",
+    "name": "衙门街 · 听雨楼东立面",
+    "eye": [
+      -394.5,
+      1.7,
+      369.52
+    ],
+    "target": [
+      -411.8,
+      4.35,
+      372.68
+    ],
+    "note": "从东侧沿街望向县衙。近看东侧听雨楼匾、两层挑檐、透孔砖栏和券洞上方的磨蚀石匾。实拍摄于 2014 年 12 月 26 日。",
+    "referenceLabel": "核对东面有日期的实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Tingyu_pavilion.jpg"
+  },
+  {
+    "id": "guanfeng-vault",
+    "name": "衙门街 · 从券下穿行",
+    "eye": [
+      -410,
+      1.62,
+      372.38
+    ],
+    "target": [
+      -427,
+      1.65,
+      375.48
+    ],
+    "note": "站在原建筑轮廓内向西看。旧版把整座楼当成实心建筑，新版沿真实街轴保留券拱下的连续路面与两侧砖墩。",
+    "referenceLabel": "核对标有层级的建筑轮廓",
+    "reference": "https://www.openstreetmap.org/way/1420388667"
+  },
+  {
+    "id": "xingping-gate",
+    "name": "上西关街 · 兴平家园入口",
+    "eye": [
+      -2612.75,
+      2.4,
+      1048.31
+    ],
+    "target": [
+      -2607,
+      4.2,
+      1081.83
+    ],
+    "note": "从上西关街向南看兴平家园四字门楼，核对高德实拍中的入口宽度、岗亭和出入分流。",
+    "referenceLabel": "核对高德正面实拍",
+    "reference": "https://store.is.autonavi.com/showpic/218527aab98093e98d17910cf390d311"
+  },
+  {
+    "id": "mijia-roofs",
+    "name": "米家巷12号 · 巷口看院落",
+    "eye": [
+      -90.069,
+      19,
+      188.175
+    ],
+    "target": [
+      -66.704,
+      1.5,
+      220.784
+    ],
+    "note": "从米家巷看临街横屋、第一进院与中部过厅。院地在全球遗产基金会的保护工程底图中有单独标识，屋脊和进深再与两套卫星图比对。",
+    "referenceLabel": "查看 GHF 示范院项目图",
+    "reference": "https://globalheritagefund.org/docs/GHFPingyaoChinaHeritageProspectus.pdf#page=6"
+  },
+  {
+    "id": "mijia-court",
+    "name": "米家巷12号 · 第一进院",
+    "eye": [
+      -68.153,
+      1.72,
+      209.523
+    ],
+    "target": [
+      -65.61,
+      2.28,
+      220.636
+    ],
+    "note": "站在院里检查修后照片中的三开间立面、木窗、红柱与院地高差。屋高、开间和踏步尺寸仍是估算。",
+    "referenceLabel": "查看2009年修缮报告第7页图5c",
+    "reference": "https://ghn.globalheritagefund.org/uploads/library/doc_483.pdf#page=7"
+  },
+  {
+    "id": "g5-toll-front",
+    "name": "京昆高速 · 平遥收费站入口",
+    "eye": [
+      -110,
+      2.1,
+      3604
+    ],
+    "target": [
+      -129.4,
+      4.2,
+      3549.5
+    ],
+    "note": "从高速一侧望向收费棚。历史实拍可辨分置的「平」「遥」金字、红色檐口和开放桁架，棚顶与分隔岛的平面位置另用双源卫星影像核对。",
+    "referenceLabel": "核对收费棚正面实拍",
+    "reference": "https://dimg04.c-ctrip.com/images/0103612000a73qb8z195C_W_1024_0_Q90.jpg?proc=autoorient"
+  },
+  {
+    "id": "g5-toll-fan",
+    "name": "京昆高速 · 平遥收费广场",
+    "eye": [
+      -186,
+      28,
+      3504
+    ],
+    "target": [
+      -129.4,
+      2,
+      3549.5
+    ],
+    "note": "从进城方向看蓝色横向棚顶、收费车道展开的范围与岛头。两向车流通往高速匝道与城南道路。",
+    "referenceLabel": "核对收费站地图节点",
+    "reference": "https://www.openstreetmap.org/node/1378899971"
+  },
+  {
+    "id": "yamen-street-wings",
+    "name": "县衙门前 · 从正门看向观风楼",
+    "eye": [
+      -452,
+      1.73,
+      380.63
+    ],
+    "target": [
+      -430,
+      3.15,
+      370.35
+    ],
+    "note": "对照县衙正门、斜向展开的两道翼墙和东侧小门，再向东看衙门街上的过街楼。院门和街道位置、翼墙长度与门高分别核对。",
+    "referenceLabel": "查看县衙、翼墙与过街楼同框实拍",
+    "reference": "https://img.pconline.com.cn/images/upload/upc/tx/itbbs/2009/16/c10/230778285_1600256897593_mthumb.jpg"
+  },
+  {
+    "id": "yamen-from-balcony",
+    "name": "县衙门前 · 从过街楼回看侧门",
+    "eye": [
+      -414.94,
+      7.02,
+      372.72
+    ],
+    "target": [
+      -438.9,
+      2.7,
+      374
+    ],
+    "note": "以 2018 年 4 月 13 日从楼上拍的照片作为取景参考，向西回看县衙临街翼墙、小门和石狮。两幅模型截图使用同一数字机位。",
+    "referenceLabel": "查看 2018 年楼上实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:View_of_Pingyao_Yamen.jpg"
+  },
+  {
+    "id": "shilou-street-stone",
+    "name": "南大街 · 市楼南口的凿面路",
+    "eye": [
+      -220.34,
+      1.6,
+      43.69
+    ],
+    "target": [
+      -222.28,
+      0.95,
+      32.04
+    ],
+    "note": "由南向市楼走近。2025 年 6 月 6 日的照片可辨石板上的细密凿纹、三块矩形盖板和柱脚两侧石阶。新版还修正了楼下肉眼可见、人物却无法穿过的障碍。",
+    "referenceLabel": "核对市楼南口的地面实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Pingyao_Shilou.jpg"
+  },
+  {
+    "id": "changyuan-shop-row",
+    "name": "昌源西街北四巷 · 沿街铺面",
+    "eye": [
+      -728.69,
+      2.8,
+      1125.25
+    ],
+    "target": [
+      -724.16,
+      3.3,
+      1149.84
+    ],
+    "note": "从巷北向南看裕隆堂醋坊的双开间、三宝碗托、舒康足浴和见一面饭馆。醋坊尽端接着一条小巷，临街两门按实拍留通。",
+    "referenceLabel": "核对昌源西街北四巷实拍",
+    "reference": "https://store.is.autonavi.com/showpic/8e24d6e181c2abebac4f1498bfdfd825"
+  },
+  {
+    "id": "hecheng-name-wall",
+    "name": "东城外缘 · 和诚中学题名墙",
+    "eye": [
+      2611.07,
+      1.68,
+      -691.139
+    ],
+    "target": [
+      2610.303,
+      1.6,
+      -696.999
+    ],
+    "note": "从门前看红色题名墙和石基。高德两张实拍能对上转角与直栅门，临街的题字、檐线和门面按照片校形。",
+    "referenceLabel": "核对和诚中学正面实拍",
+    "reference": "https://store.is.autonavi.com/showpic/0cd24bc3c01ac34f0c8490618c414284"
+  },
+  {
+    "id": "hecheng-gate-return",
+    "name": "东城外缘 · 和诚校门墙角",
+    "eye": [
+      2616.872,
+      1.8,
+      -692.654
+    ],
+    "target": [
+      2611.225,
+      1.44,
+      -697.281
+    ],
+    "note": "从斜侧看题名墙的转折和底部石座，核对门洞两侧关系。",
+    "referenceLabel": "核对高德斜侧实拍",
+    "reference": "https://store.is.autonavi.com/showpic/03fe9c0c29b8fd610000006810410852?type=pic"
+  },
+  {
+    "id": "southwest-passage",
+    "name": "南街 · 西南居民巷穿楼",
+    "eye": [
+      -843.65,
+      1.72,
+      845.27
+    ],
+    "target": [
+      -830.4,
+      2.55,
+      840.75
+    ],
+    "note": "在南街向东看，2019 年的地图实地调查标出穿楼路段，巷道与楼体两端共用节点。普通段宽按地名资料约 3.5 米；洞型、楼名和上部立面仍待近照核实。",
+    "referenceLabel": "查看这处骑楼下的巷道",
+    "reference": "https://www.openstreetmap.org/way/751432144"
+  },
+  {
+    "id": "yongan-four-crossings",
+    "name": "永安路与曙光街 · 四个过街口",
+    "eye": [
+      -1854.11,
+      89,
+      1898.11
+    ],
+    "target": [
+      -1823.36,
+      0,
+      1833.8
+    ],
+    "note": "由西南俯看。四条斑马线、车行道展宽及绿地边缘按两套校正过坐标的卫星影像落位。",
+    "referenceLabel": "查看对应的卫星影像",
+    "reference": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101863/212745"
+  },
+  {
+    "id": "yongan-street-corner",
+    "name": "永安路与曙光街 · 从西侧过街",
+    "eye": [
+      -1850.34,
+      2.4,
+      1856.08
+    ],
+    "target": [
+      -1814.58,
+      2.7,
+      1818.31
+    ],
+    "note": "站在曙光街西侧过街口，朝东北看永安路。旧版占着路口的补房已在影像中逐一核对。",
+    "referenceLabel": "查看高德路口影像",
+    "reference": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212749&y=101862&z=18"
+  },
+  {
+    "id": "changshengyuan",
+    "name": "南大街41号 · 长升源黄酒庄",
+    "eye": [
+      -217.4,
+      2.12,
+      36.85
+    ],
+    "target": [
+      -226.58,
+      2.95,
+      36.84
+    ],
+    "note": "市楼以南，从南大街对面看黑木门面、招牌、灯笼和店前石阶。2025年6月6日的正照与侧照可互相定位。",
+    "referenceLabel": "查看长升源正面实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Changshengyuan.jpg"
+  },
+  {
+    "id": "wenmiao-screen-west",
+    "name": "云路 · 文庙对街影壁",
+    "eye": [
+      210.2,
+      1.75,
+      501.1
+    ],
+    "target": [
+      218.2,
+      2.8,
+      513.8
+    ],
+    "note": "由棂星门一侧望向街对面的影壁。正面砖檐、灰石台座和木栅取自2013年8月25日实拍。",
+    "referenceLabel": "查看街面实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Wenmiao_2013.08.25_10-14-31.jpg"
+  },
+  {
+    "id": "wenmiao-screen-east",
+    "name": "云路 · 影壁砖檐与石座",
+    "eye": [
+      209,
+      1.72,
+      509.9
+    ],
+    "target": [
+      217.4,
+      2.68,
+      514.02
+    ],
+    "note": "从西侧近看影壁上的灰石斜方、中央木栅和琉璃小檐，同时可核对两侧道路的走向。",
+    "referenceLabel": "查看影壁拍摄位置",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Wenmiao_2013.08.25_10-14-31.jpg"
+  },
+  {
+    "id": "liugen-west-portal",
+    "name": "柳根街 · 从西引道看主隧道",
+    "eye": [
+      -679,
+      2.75,
+      1091.5
+    ],
+    "target": [
+      -605,
+      -2.1,
+      1074
+    ],
+    "note": "从西向东看汽车主隧道。道路逐渐下坡至广场下方，洞门高度及构件尺度为估算。",
+    "referenceLabel": "查看工程报道和实拍",
+    "reference": "https://www.sohu.com/a/588325951_121123761"
+  },
+  {
+    "id": "liugen-short-deck",
+    "name": "柳根街 · 南关大路短盖板",
+    "eye": [
+      30,
+      52,
+      1075
+    ],
+    "target": [
+      -26,
+      0,
+      962
+    ],
+    "note": "从东南侧观察约50米的短盖板和两侧开敞槽；车道在下，南关大路步行轴在上。",
+    "referenceLabel": "查看短盖板及明槽影像",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.187705&lat=37.195959&zoom=18&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "liugen-plaza-overview",
+    "name": "柳根街 · 康宁路与隧顶广场",
+    "eye": [
+      -365,
+      355,
+      1495
+    ],
+    "target": [
+      -355,
+      0,
+      1026
+    ],
+    "note": "俯看约466米长的主盖板、露天路槽和南关路口短盖板，以及上方横穿的街道与广场。",
+    "referenceLabel": "查看高德影像",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.183150&lat=37.195314&zoom=18&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "liugen-plaza-paving",
+    "name": "柳根街 · 隧顶花坛与圆形铺地",
+    "eye": [
+      -478,
+      23,
+      1093
+    ],
+    "target": [
+      -430.9,
+      0.2,
+      1034.7
+    ],
+    "note": "从南侧看主隧道顶部广场的花坛与圆形铺地，可同时核对附近步行路径。",
+    "referenceLabel": "查看广场平面",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.183150&lat=37.195314&zoom=18&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "yongan-shops",
+    "name": "曙光小区 · 转角零食店与天天乐",
+    "eye": [
+      -1816.024,
+      2.62,
+      1805.385
+    ],
+    "target": [
+      -1798.805,
+      3.25,
+      1786.806
+    ],
+    "note": "从永安路东北角看赵一鸣零食的西、南两面与紧挨的餐馆，铺面转角、招牌朝向和门前铺地可与同框实拍核对。",
+    "referenceLabel": "查看转角与邻铺同框",
+    "reference": "https://store.is.autonavi.com/showpic/8d338e72caf0f622f021c8a83812b00e"
+  },
+  {
+    "id": "yongan-west-fronts",
+    "name": "曙光小区 · 从永安路近看铺面",
+    "eye": [
+      -1816.185,
+      2.22,
+      1786.902
+    ],
+    "target": [
+      -1802.075,
+      2.85,
+      1780.018
+    ],
+    "note": "从永安路对店拍照的方向，看街角长招牌、敞开的一锅一面与旁边的紫帘开间。",
+    "referenceLabel": "查看沿街门面实拍",
+    "reference": "https://store.is.autonavi.com/showpic/c783970e29bdc71ce612bf14de268231"
+  },
+  {
+    "id": "shulin-through",
+    "name": "汇通路 · 书林家园穿楼口",
+    "eye": [
+      -2926.047,
+      2.25,
+      1713.252
+    ],
+    "target": [
+      -2907.46,
+      3.65,
+      1701.482
+    ],
+    "note": "汇通路东侧从临街铺房中间穿入。地面实拍能辨门洞、二层以上的窗列和两侧连续商铺。",
+    "referenceLabel": "查看沿街远照",
+    "reference": "https://store.is.autonavi.com/showpic/d9c9659b2e21a8fc8096a5ae4d93567d"
+  },
+  {
+    "id": "shulin-noodles",
+    "name": "汇通路 · 书林家园沿街面馆",
+    "eye": [
+      -2905.669,
+      2.15,
+      1744.498
+    ],
+    "target": [
+      -2885.739,
+      3.05,
+      1735.783
+    ],
+    "note": "从门前停车带斜看书林家园东南段的面馆。图上招牌、门窗比例与商住楼首层相对应。",
+    "referenceLabel": "查看营丰面馆实拍",
+    "reference": "https://store.is.autonavi.com/showpic/6b1640776f5b336e79e669b602b5dc32"
+  },
+  {
+    "id": "gucheng-station-front",
+    "name": "G03 古城站 · 广场看完整站房",
+    "eye": [
+      -3422.691,
+      2.1,
+      5393.294
+    ],
+    "target": [
+      -3382.659,
+      8.65,
+      5466.572
+    ],
+    "note": "在站前中轴看两座石壁、中央出檐和五个独立站名字。视点按照片构图估定。",
+    "referenceLabel": "2025年广场正面照",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Pingyaogucheng_Zhan.jpg"
+  },
+  {
+    "id": "gucheng-station-entry",
+    "name": "G03 古城站 · 进站口与木色窗棂",
+    "eye": [
+      -3402.137,
+      5.62,
+      5460.12
+    ],
+    "target": [
+      -3383.474,
+      8.8,
+      5465.08
+    ],
+    "note": "从上层平台斜看进站口、上排气窗、红褐色立柱和屋檐。",
+    "referenceLabel": "2023年楼前平台实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Ancient_City_Railway_Station,_Oct_5_2023.png"
+  },
+  {
+    "id": "gucheng-roof-name",
+    "name": "G03 古城站 · 屋脊站名与支架",
+    "eye": [
+      -3417.787,
+      21.6,
+      5448.159
+    ],
+    "target": [
+      -3381.988,
+      19.9,
+      5467.801
+    ],
+    "note": "架高视点看红色站名的厚度、镂空和斜撑，也可回到楼前核对。",
+    "referenceLabel": "2025年屋顶正面原图",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Pingyaogucheng_Zhan.jpg"
+  },
+  {
+    "id": "gucheng-steps",
+    "name": "G03 古城站 · 西南梯道与绿坡",
+    "eye": [
+      -3453.86,
+      1.6,
+      5467.64
+    ],
+    "target": [
+      -3446.4,
+      2.15,
+      5480.88
+    ],
+    "note": "从西南侧看梯道分段与转折坡道，栏杆旁留有通行面。",
+    "referenceLabel": "2014年站前侧向实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Gucheng_Railway_Station.jpg"
+  },
+  {
+    "id": "gucheng-ramps",
+    "name": "G03 古城站 · 双幅石阶与上层平台",
+    "eye": [
+      -3435.7,
+      1.7,
+      5447.69
+    ],
+    "target": [
+      -3430.83,
+      2.85,
+      5475.8
+    ],
+    "note": "朝站房看两幅石阶、中间栏杆与右侧折返坡道。",
+    "referenceLabel": "2023年站前照片",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Ancient_City_Railway_Station,_Oct_5_2023.png"
+  },
+  {
+    "id": "gucheng-plaza-elevation",
+    "name": "G03 古城站 · 站前广场对面",
+    "eye": [
+      -3434.356,
+      14.3,
+      5374.028
+    ],
+    "target": [
+      -3386.015,
+      8.35,
+      5460.429
+    ],
+    "note": "从广场对面架高看屋面、入口高台、草坡与两侧梯道，可和公开近正面照逐层比较。",
+    "referenceLabel": "站前广场正面实拍",
+    "reference": "https://x0.ifengimg.com/res/2025/3BA5E242FE112378E5501D3548E1539AE4A515A3_size159_w1024_h575.jpg"
+  },
+  {
+    "id": "xianghe-courtyard",
+    "name": "F03 通城街村巷 · 祥和院门",
+    "eye": [
+      2004.92,
+      1.67,
+      -1326.391
+    ],
+    "target": [
+      2003.808,
+      2,
+      -1333.151
+    ],
+    "note": "从村巷前场看门下台阶、门框和相邻院墙。",
+    "referenceLabel": "高德院门正照",
+    "reference": "https://store.is.autonavi.com/showpic/392b21ca78d6119e8f25610a16570845"
+  },
+  {
+    "id": "xianghe-village-lane",
+    "name": "F03 通城街村巷 · 联排院墙与架空管",
+    "eye": [
+      2010.64,
+      1.76,
+      -1326.116
+    ],
+    "target": [
+      1999.639,
+      2,
+      -1332.617
+    ],
+    "note": "从斜侧看前场、相邻院门与沿墙架空管线。",
+    "referenceLabel": "高德同框斜照",
+    "reference": "https://store.is.autonavi.com/showpic/199c3ffaf1725640a4808decb5f0bfc3"
+  },
+  {
+    "id": "yuebi-second-school-gate",
+    "name": "D01 岳壁乡二中 · 南门村路",
+    "eye": [
+      1640.75,
+      2.12,
+      1120.37
+    ],
+    "target": [
+      1642.06,
+      2.3,
+      1105.54
+    ],
+    "note": "站在村路上看蓝顶侧房、白瓷砖门柱和收拢的伸缩门。",
+    "referenceLabel": "高德街外斜照",
+    "reference": "https://store.is.autonavi.com/showpic/d23e52c8be16ae2dba95355c4ebb9a7a"
+  },
+  {
+    "id": "yuebi-school-street-axis",
+    "name": "D01 岳壁乡二中 · 街侧看门廊",
+    "eye": [
+      1645.94,
+      2.05,
+      1115.1
+    ],
+    "target": [
+      1629.6,
+      2.7,
+      1075.26
+    ],
+    "note": "从临街一侧看东门柱、低墙和照片中露出的橙色门廊。",
+    "referenceLabel": "高德门柱近照",
+    "reference": "https://store.is.autonavi.com/showpic/16999a24e33a23aa89d51971cbb284c2"
+  },
+  {
+    "id": "yingxun-south-face",
+    "name": "A04/B02 迎薰门 · 广场和外券",
+    "eye": [
+      -44.52,
+      1.98,
+      677.62
+    ],
+    "target": [
+      -63.05,
+      6.15,
+      653.15
+    ],
+    "note": "从南关大路桥上看门前广场、浅色「迎薰」石额和城楼。",
+    "referenceLabel": "2025年6月正面实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Yingxun_Men.jpg"
+  },
+  {
+    "id": "yingxun-arch-reveal",
+    "name": "迎薰门 · 旧砖券与门额",
+    "eye": [
+      -62.98,
+      1.79,
+      659.3
+    ],
+    "target": [
+      -63.05,
+      5.35,
+      653.15
+    ],
+    "note": "近看外券门额、拱砖、内凹门脸与不同年代的墙面修补痕迹。",
+    "referenceLabel": "2019年可读门额近照",
+    "reference": "https://commons.wikimedia.org/wiki/File:76657-Pingyao_(49215396848).jpg"
+  },
+  {
+    "id": "yingxun-city-lane",
+    "name": "A04 南马道街 · 迎薰门内侧",
+    "eye": [
+      -74.97,
+      1.8,
+      610.18
+    ],
+    "target": [
+      -70.33,
+      5.2,
+      625.8
+    ],
+    "note": "从南马道街看高台背面，再由石板短巷、内券和院坪走到门前广场。",
+    "referenceLabel": "2016年城内侧实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Yingxun_Gate.jpg"
+  },
+  {
+    "id": "yingxun-court-plan",
+    "name": "迎薰门 · 双券瓮城全貌",
+    "eye": [
+      -30,
+      38,
+      668
+    ],
+    "target": [
+      -59.8,
+      9.5,
+      640
+    ],
+    "note": "升高机位看真实瓮城院界、两道门券及由南大街转入的街道。",
+    "referenceLabel": "OSM城墙与院界关系",
+    "reference": "https://www.openstreetmap.org/relation/11006263"
+  },
+  {
+    "id": "yingxun-upper-gallery",
+    "name": "迎薰门城楼 · 五间回廊和三重檐",
+    "eye": [
+      -59.48,
+      12.6,
+      649.61
+    ],
+    "target": [
+      -69.6,
+      18.65,
+      629.05
+    ],
+    "note": "从瓮城墙顶看城楼下廊、细木窗格、琉璃剪边和三重檐层次。",
+    "referenceLabel": "2009年城楼照片",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_2009_558.jpg"
+  },
+  {
+    "id": "yingxun-painted-plaque",
+    "name": "迎薰门城楼 · 四省通衢",
+    "eye": [
+      -63.89,
+      13.2,
+      648.11
+    ],
+    "target": [
+      -68.51,
+      20.85,
+      632.69
+    ],
+    "note": "从墙顶近看「四省通衢」匾和斗拱彩绘。",
+    "referenceLabel": "2019年城楼南面近照",
+    "reference": "https://commons.wikimedia.org/wiki/File:76637-Pingyao_(49217095273).jpg"
+  },
+  {
+    "id": "yingxun-moat-arch",
+    "name": "B02 迎薰门外 · 从岸侧看单孔桥",
+    "eye": [
+      -32.92,
+      1.58,
+      673.45
+    ],
+    "target": [
+      -45.6,
+      -0.15,
+      671.49
+    ],
+    "note": "从岸边回看单孔、桥台与河岸；可和旧版相同位置比较。",
+    "referenceLabel": "2021年航拍斜俯",
+    "reference": "https://p6.itc.cn/q_70/images03/20210306/c3259f0ece444a1597c2962f764c0d92.jpeg"
+  },
+  {
+    "id": "yingxun-moat-walk",
+    "name": "B02 南关大路 · 步行过桥",
+    "eye": [
+      -43.91,
+      1.84,
+      683.3
+    ],
+    "target": [
+      -47.49,
+      1.15,
+      662.59
+    ],
+    "note": "从南关大路经桥面入门前广场。",
+    "referenceLabel": "2021年广场和桥全景",
+    "reference": "https://p4.itc.cn/q_70/images03/20210306/c3086a6c86a846f3be9672d90f51948a.jpeg"
+  },
+  {
+    "id": "shuguang-garden-row",
+    "name": "E02 曙光花园 · 临街五铺",
+    "eye": [
+      -277.97,
+      2.3,
+      1606.1
+    ],
+    "target": [
+      -270.38,
+      2.4,
+      1624.3
+    ],
+    "note": "沿人行道看五间相邻铺面、抬高的店前平台与石阶。",
+    "referenceLabel": "高德街侧实拍",
+    "reference": "https://store.is.autonavi.com/showpic/6dc3825f2d632deadb73cc800923188c"
+  },
+  {
+    "id": "shuguang-garden-gate",
+    "name": "E02 曙光花园 · 北门巷口",
+    "eye": [
+      -264.03,
+      2.05,
+      1608.84
+    ],
+    "target": [
+      -256.66,
+      2.08,
+      1625.05
+    ],
+    "note": "从北侧街道看黑石金字横墙与住宅巷口两翼。",
+    "referenceLabel": "高德住宅入口实拍",
+    "reference": "https://store.is.autonavi.com/showpic/7ed6b37728a7281907c98780f8b43789"
+  },
+  {
+    "id": "guanyun-factory-front",
+    "name": "F02 中都东路 · 冠云厂门正面",
+    "eye": [
+      -32.045,
+      1.75,
+      -1394.307
+    ],
+    "target": [
+      -22.007,
+      2,
+      -1374.582
+    ],
+    "note": "由中都东路望向冠云厂区，看两侧弧墙、中央厂名石和分别设闸的入口。",
+    "referenceLabel": "2026年1月29日同址夜景",
+    "reference": "https://commons.wikimedia.org/wiki/File:Shanxi_Pingyao_Beef_Group_(20260129192536).jpg"
+  },
+  {
+    "id": "guanyun-factory-oblique",
+    "name": "F02 冠云厂门 · 门房与伸缩门",
+    "eye": [
+      -47.315,
+      1.85,
+      -1381.764
+    ],
+    "target": [
+      -21.793,
+      1.95,
+      -1374.012
+    ],
+    "note": "沿临街开口斜看门房、两条出入口、旗杆、厂名石和缀有灯带的翼墙。",
+    "referenceLabel": "2026年1月29日另一角度",
+    "reference": "https://commons.wikimedia.org/wiki/File:Shanxi_Pingyao_Beef_Group_(20260129192512).jpg"
+  },
+  {
+    "id": "yingxun-east-yard",
+    "name": "迎薰门 · 东侧次院瓦檐",
+    "eye": [
+      -45.74,
+      7.03,
+      634.05
+    ],
+    "target": [
+      -55.22,
+      7.67,
+      636.27
+    ],
+    "note": "从东侧院坪看向分隔墙、长短瓦檐和檐下柱列。院底高差据航拍估算。",
+    "referenceLabel": "2021年2月26日反向航拍",
+    "reference": "https://p6.itc.cn/q_70/images03/20210306/497cebe5ad5a436a95673f0d86109894.jpeg"
+  },
+  {
+    "id": "yingxun-inner-ruins",
+    "name": "A04 南马道街 · 城内遗址与南门全景",
+    "eye": [
+      -77.92,
+      1.78,
+      592.71
+    ],
+    "target": [
+      -70.03,
+      9.7,
+      626.88
+    ],
+    "note": "从南北铺石步道看两侧绿篱、矮砖基、券洞与城楼。摄影位置按实拍和俯视图对齐。",
+    "referenceLabel": "2016年城内街面照片",
+    "reference": "https://commons.wikimedia.org/wiki/File:Pingyao_Yingxun_Gate.jpg"
+  },
+  {
+    "id": "yiyuan-stationery-front",
+    "name": "E03 艺苑东街 · 书店文具与超市",
+    "eye": [
+      -635.434,
+      2.2,
+      2586.2472
+    ],
+    "target": [
+      -635.7013,
+      2.78,
+      2562.7149
+    ],
+    "note": "从职校对街看连续门面、中央三层楼和东侧二层长窗。",
+    "referenceLabel": "高德商铺同框实拍",
+    "reference": "https://store.is.autonavi.com/showpic/1aa47de6e7abfb3d7fd938dfd6eb5a2b"
+  },
+  {
+    "id": "yiyuan-stationery-row",
+    "name": "E03 艺苑东街 · 沿人行道看店序",
+    "eye": [
+      -661.2961,
+      2.2,
+      2588.5139
+    ],
+    "target": [
+      -653.5715,
+      2.78,
+      2566.17
+    ],
+    "note": "从西南看店铺的相邻次序、门头、停车带和树池。",
+    "referenceLabel": "从另一商铺看整段街面",
+    "reference": "https://store.is.autonavi.com/showpic/c99317bde174296a8707cf62a5986742"
+  },
+  {
+    "id": "wenjing-west-farm-path",
+    "name": "G02 文景大道 · 西侧田路岔口",
+    "eye": [
+      -3826.22,
+      1.82,
+      3960.8
+    ],
+    "target": [
+      -3877.17,
+      0.92,
+      3994.41
+    ],
+    "note": "从临路铺面往西看连接田块的土路、分岔和田埂。",
+    "referenceLabel": "查看田路与主路的卫星位置",
+    "reference": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13537131938195%2C37.16496837944664%2C112.14236393111378%2C37.17053790873158&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image"
+  },
+  {
+    "id": "wenjing-fields-overview",
+    "name": "G02 文景大道 · 两侧田块与路幅",
+    "eye": [
+      -3874.96,
+      82,
+      4108.86
+    ],
+    "target": [
+      -3803.33,
+      0.8,
+      3987.73
+    ],
+    "note": "从上方对照两幅车道、外侧铺面、成排行道树、两处田间开口与农业地块。",
+    "referenceLabel": "620米范围卫星图",
+    "reference": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13537131938195%2C37.16496837944664%2C112.14236393111378%2C37.17053790873158&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image"
+  },
+  {
+    "id": "wenjing-verge-walk",
+    "name": "G02 文景大道 · 东侧行道树与铺面",
+    "eye": [
+      -3794.14,
+      3.4,
+      3884.67
+    ],
+    "target": [
+      -3778.34,
+      1.2,
+      3931.15
+    ],
+    "note": "沿东侧树列看外侧铺面与贴车道的种植带。两者通过田间开口连接到路东地头。",
+    "referenceLabel": "高德影像核对路侧绿带",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.1453062152&lat=37.1697637641&zoom=18&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "wenjing-east-farm-entry",
+    "name": "G02 文景大道 · 东侧地头开口",
+    "eye": [-3730.46, 19, 3924.30],
+    "target": [-3771.68, 0.60, 3902.38],
+    "note": "从东侧地头看车辙、分岔和穿过树带的开口，路对面是西侧农田。",
+    "referenceLabel": "两处地头与树带的影像位置",
+    "reference": "https://www.amap.com/ssr/embed/view?lng=112.1453062152&lat=37.1697637641&zoom=18&maptype=satellite&platform=pc"
+  },
+  {
+    "id": "yingxun-visitor-signs",
+    "name": "B02 迎薰门 · 广场导览牌",
+    "eye": [-54.54, 2.05, 669.01],
+    "target": [-51.5, 1.85, 660.8],
+    "note": "从门外石板步道旁看导览板的深色框架、景区图和靠墙一侧的世界文化遗产碑。",
+    "referenceLabel": "2025年6月6日的门外实拍",
+    "reference": "https://commons.wikimedia.org/wiki/File:20250606_Yingxun_Men.jpg"
+  }
+]

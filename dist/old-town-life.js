@@ -6,6 +6,10 @@ export function oldTownLifeShapes(){
  return {wheel:new T.TorusGeometry(.47,.03,4,16),pot:new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),9),bud:new T.IcosahedronGeometry(.5,0)};
 }
 
+export function addOldTownApron(yard,p,x,z,width,depth,angle=p.angle){
+ yard.part('paving',(p.lifeSeed??0)%3?'#eeebe2':'#d9dad6',x,.112,z,width,.11,depth,angle);
+}
+
 export function createOldTownLife({a,at,skin,yard,report,labelRows}){
  const wood='#603e2a',bamboo='#ad7540',gold='#dfb36b',iron='#323937',stone='#898983',brick='#646968';
  const cloth=['#753a35','#ab7241','#385668','#a6a487','#613f57','#9b5045','#557771'];
@@ -16,7 +20,8 @@ export function createOldTownLife({a,at,skin,yard,report,labelRows}){
   const bar=(color,...args)=>part('box',color,...args);
   const quad=(type,color,pts)=>skin.quad(type,color,pts.map(q=>at(p,...q)));
   // Exposed brick apron between the stone threshold and the street drain.
-  yard.part('paving',seed%3?'#eeebe2':'#d9dad6',...at(p,0,.112,front+1.04),p.w+.58,.11,2.12,p.angle);
+  const [apronX,,apronZ]=at(p,0,0,front+1.04);
+  addOldTownApron(yard,p,apronX,apronZ,p.w+.58,2.12);
   if(p.entranceType==='courtyard'){
    const back=-front+.24;
    quad('roof','#7c8585',[[-p.w/2,3.95,back],[p.w/2,3.95,back],[p.w/2,3.32,back+1.65],[-p.w/2,3.32,back+1.65]]);

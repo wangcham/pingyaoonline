@@ -1,6 +1,9 @@
+import {licunSurveyedVerge} from './licun-layout.js';
+import {addYonganHostRecess,yonganHostWindowHidden} from './yongan-corner-shops.js';
 import {campusResidentialFaceReserved} from './campus-neighbourhood-reservations.js';
 import {isSchoolSite,schoolSiteIntersects} from './school-sites-data.js';
 import * as T from 'three';
+import {xuefuApartmentBay,addXuefuApartmentFront} from './xuefu-pair.js';
 import {createWindowMaterial,windowLightLevel,setWindowNight} from './building-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch} from './vegetation.js';
@@ -12,6 +15,13 @@ import {pointInRing,segments,projectOnSegment,sample,makeGrid} from './geography
 import {isWestSiteParcel} from './west-sites-data.js';
 import {createWestLinkLayout,westLinkSurvey,westLinkOpenGround,westLinkAlleys,isWestLinkStudy,westLinkRoadClear} from './west-link-survey.js';
 import {isQixiangBlock} from './qixiang-block-data.js';
+import {westTrackMeetsSidewalk} from './rail-crossings.js';
+import {huijiBedOffset,huijiRoadRun} from './huiji-bridge.js';
+import {wenjingOwnsCentre} from './wenjing-median.js';
+import {wenjingFrontReserved} from './wenjing-roadside.js';
+import {tollPlazaReserved} from './pingyao-toll-plaza.js';
+import {liugenReplacesRoadside} from './liugen-underpass.js';
+import {yonganReserved} from './yongan-crossing.js';
 
 export function addWestLinkDistrict(scene,{extraReserved=()=>false}={}){
   return addSurveyDistrict(scene,{name:'平遥二中至三中街坊',layout:createWestLinkLayout,survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
@@ -24,6 +34,21 @@ export function resolveSurveyBuildingRecord(p,useRaster){
   const {x,z,w,d,angle,kind}=p;
   const r=resolveBuildingHeight({x,z,w,d,angle,buildingType:kind==='lowrise'?'residential':kind==='shed'?'industrial':kind,fallbackFloors:p.levels,knownHeight:p.knownHeight,osmHeight:p.osmHeight,osmLevels:p.osmLevels,source:p.heightSource,useRasterHeight:useRaster,preserveFloorClass:true,preferRasterHeight:useRaster!==false&&p.levels<8});
   return {...p,...r,heightSource:r.heightSource==='existing-approximation'?'satellite-morphology-estimate':r.heightSource,levelsSource:'类型和建筑形态估计，非实测层数',heightClass:r.floors<=1?'single-storey':r.floors<=3?'low-rise':r.floors<=7?'multi-storey':'high-rise',name:kind==='residential'?'影像判读住宅楼':kind==='public'?'影像判读公共楼群':kind==='shed'?'影像判读蓝顶长屋':'影像判读低层连排楼房',confidence:r.estimated?Math.min(r.confidence,p.levels>=10?.25:.4):r.confidence,estimated:r.estimated,footprintEstimated:true};
+}
+
+// The shared pitched geometry has its ridge along local X. Long north-south
+// sheds use the same metre footprint with the ridge turned through 90 degrees.
+export function addSurveyShedRoof(batch,p,eave,withDetails=false){
+  const length=Math.max(p.w,p.d),width=Math.min(p.w,p.d);
+  const angle=p.angle+(p.d>p.w?Math.PI/2:0),rise=1.1;
+  batch.part('roof',p.roofColor,p.x,eave,p.z,length,rise,width,angle);
+  if(!withDetails)return;
+  // A ridge cap and the two eave flashings sit on the outside of the roof.
+  batch.box('#87939a',p.x,eave+rise,p.z,length,.08,.17,angle);
+  for(const side of [-1,1]){
+    const offset=side*(width/2-.055);
+    batch.box('#78868b',p.x+offset*Math.sin(angle),eave+.035,p.z+offset*Math.cos(angle),length,.12,.12,angle);
+  }
 }
 // The same geometry path can be consumed synchronously by local districts or
 // cooperatively by the regional loader. No reduced-detail replacement code.
@@ -47,12 +72,20 @@ export function* createSurveyDistrictSteps(scene,config){
     const r=resolveSurveyBuildingRecord(p,config.useRaster);
     const height=r.height,h=height-(kind==='shed'?1.1:.55),storey=h/r.floors;
     heightRecords.push(r);
-    const paint=p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
+    const cornerHost=p.id==='link-south-46';
+    const paint=cornerHost?'#d4b16e':p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
     function local(fn,color,u,y,v,ww,hh,dd,a=0){fn(color,x+u*c+v*s,base+y,z-u*s+v*c,ww,hh,dd,angle+a);}
-    local(box,'#88867a',0,-.08,0,w+.2,.4,d+.2);local(box,paint,0,h/2,0,w,h,d);
+    if(cornerHost){
+      addYonganHostRecess(p,r,h,(...args)=>local(box,...args),paint);
+      for(const y of [.37*h,.59*h,.82*h]){
+        local(box,'#a68e64',-w/2-.044,y,-.34,.090,.70,.92);
+        local(box,'#535d58',-w/2-.10,y,-.34,.035,.57,.76);
+        local(box,'#ab9f84',-w/2-.13,y,-.34,.033,.58,.050);
+      }
+      local(box,'#865140',-w/2-.13,h+.21,0,.32,.36,d+.62);
+    }else{local(box,'#88867a',0,-.08,0,w+.2,.4,d+.2);local(box,paint,0,h/2,0,w,h,d);}
     if(kind==='shed'){
-      batch.part('roof',p.roofColor,x,base+h,z,w,1.1,d,angle);
-      for(let u=-w/2+1;u<w/2;u+=3)local(box,'#788b95',u,h+.025,0,.035,.06,d);
+      addSurveyShedRoof(batch,p,base+h,true);
     }else{
       local(box,p.roofColor,0,h+.08,0,w+.22,.16,d+.22);
       for(const side of [-1,1]){local(box,'#aaa99a',0,h+.35,side*(d/2-.08),w,.45,.16);local(box,'#aaa99a',side*(w/2-.08),h+.35,0,.16,.45,d);}
@@ -60,20 +93,21 @@ export function* createSurveyDistrictSteps(scene,config){
     }
     // One textured quad per recessed framed window (two triangles), backed by
     // actual walls/sills/entrances. Keeps long apartment rows inexpensive.
+    addXuefuApartmentFront(p,storey,(...args)=>local(box,...args));
     for(let face=0;face<4;face++){
       const a=face*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),span=face%2?d:w,depth=face%2?w:d;
       if(campusResidentialFaceReserved(x+Math.sin(angle+a)*(depth/2+.14),z+Math.cos(angle+a)*(depth/2+.14),angle+a,span))continue;
-      const bay=span/Math.max(1,Math.round(span/(kind==='shed'?7:3.8)));
-      for(let floor=0;floor<r.floors;floor++)for(let i=0;i<Math.max(1,Math.round(span/bay));i++){
+      const bays=Math.max(1,Math.round(span/(kind==='shed'?7:3.8))),bay=span/bays;
+      for(let floor=0;floor<r.floors;floor++)for(let i=0;i<bays;i++){
+        if(xuefuApartmentBay(p.id,face,floor,i)||yonganHostWindowHidden(p,face,floor,i,bays))continue;
         const off=(i+.5)*bay-span/2,u=off*ca+(depth/2+.035)*sa,v=-off*sa+(depth/2+.035)*ca;
         const ww=Math.min(2.5,bay*.73),hh=Math.min(1.75,storey*.53),y=floor*storey+storey*.57;
-        windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
-        if(face%2===0&&floor===0&&i%4===1){
+        if(face%2===0&&floor===0&&(i%4===1||bays===1)){
           const du=off*ca+(depth/2+.12)*sa,dv=-off*sa+(depth/2+.12)*ca;
           local(box,'#576668',du,1.12,dv,1.3,2.24,.12,a);
           local(box,'#93978f',du,2.46,dv,2.3,.16,1.1,a);
           if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
-        }
+        }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
         if(face%2===0&&floor>0&&i%3===0&&kind==='residential'){
           local(box,'#c6c4b5',u,floor*storey+.6,v,ww+.35,.13,.6,a);
           local(box,'#bdbcae',u,floor*storey+.95,v+.22*ca,ww+.25,.55,.08,a);
@@ -136,34 +170,34 @@ export function* createSurveyDistrictSteps(scene,config){
   }
   // Street edges / setbacks along the real network; leave carriageways and
   // intersections untouched. Stops and original camera controls are unchanged.
-  const roads=(config.roads??mapData.roads).filter(([type])=>!['path','footway','pedestrian'].includes(type)).flatMap(([,width,name,points])=>segments(points).map(line=>({line,width,name})))
+  const roads=(config.roads??mapData.roads).filter(([type])=>!['path','footway','pedestrian'].includes(type)).flatMap(road=>segments(road[3]).map(line=>({line,width:road[1],name:road[2],customBridge:huijiRoadRun(road,line)===null})))
     .filter(({line})=>[0,.25,.5,.75,1].some(t=>isWestLinkStudy(...sample(line,t),30)));
   const planting=[],curbs=[],roadNeighbourGrid=makeGrid(80);
   for(const item of roads){const {line,width}=item,pad=width/2+8;roadNeighbourGrid.add(item,Math.min(line.start[0],line.end[0])-pad,Math.min(line.start[1],line.end[1])-pad,Math.max(line.start[0],line.end[0])+pad,Math.max(line.start[1],line.end[1])+pad);}
-  function freeTree(x,z){return isWestLinkStudy(x,z)&&!isWestSiteParcel(x,z,4)&&!inRoof(x,z,4)&&westLinkRoadClear(x,z,2.5)&&
+  function freeTree(x,z){return !licunSurveyedVerge(x,z)&&isWestLinkStudy(x,z)&&!isWestSiteParcel(x,z,4)&&!inRoof(x,z,4)&&westLinkRoadClear(x,z,2.5)&&
     !westLinkOpenGround.some(p=>p.kind!=='green'&&pointInRing(x,z,p.ring))&&
     !drawnAlleys.some(({a,b,width})=>projectOnSegment([x,z],{start:a,end:b,length:Math.hypot(b[0]-a[0],b[1]-a[1])}).distance<width/2+3)&&
     planting.every(p=>Math.hypot(p.x-x,p.z-z)>(config.treeSeparation??10));}
-  for(const {line,width,name} of roads){
+  for(const {line,width,name,customBridge} of roads){
     const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
-    for(let d=2;d<line.length;d+=3){
+    for(let d=2;!customBridge&&d<line.length;d+=3){
       if(Math.floor((d-2)/3)%96===0)yield;
       const [x,z]=sample(line,d/line.length);
       for(const side of [-1,1]){
         const px=x-dz*(width/2+1.3)*side,pz=z+dx*(width/2+1.3)*side;
-        if(!isWestLinkStudy(px,pz)||isWestSiteParcel(px,pz,2)||inRoof(px,pz,1.5)||
+        if(!isWestLinkStudy(px,pz)||isWestSiteParcel(px,pz,2)||inRoof(px,pz,1.5)||westTrackMeetsSidewalk(px,pz)||wenjingOwnsCentre(px,pz,1.5)||wenjingFrontReserved(px,pz,1.5)||licunSurveyedVerge(px,pz)||tollPlazaReserved(px,pz,2.4)||liugenReplacesRoadside(px,pz,2.4)||yonganReserved(px,pz,1.5)||
           roadNeighbourGrid.at(px,pz).some(other=>other.line!==line&&projectOnSegment([px,pz],other.line).distance<other.width/2+1.8))continue;
         surfaces.strip([px-dx*1.5,pz-dz*1.5],[px+dx*1.5,pz+dz*1.5],1.8,'#b5b09e',.145,'paving');
         curbs.push([px,pz]);
       }
     }
-    if(config.streetFurniture&&width>=6){
+    if(!customBridge&&config.streetFurniture&&width>=6){
       for(let distance=24;distance<line.length;distance+=70){
         const [x,z]=sample(line,distance/line.length);
-        if(!isWestLinkStudy(x,z))continue;
+        if(!isWestLinkStudy(x,z)||tollPlazaReserved(x,z)||liugenReplacesRoadside(x,z)||yonganReserved(x,z)||wenjingFrontReserved(x,z))continue;
         for(const side of [-1,1]){
           const px=x-dz*(width/2+2.5)*side,pz=z+dx*(width/2+2.5)*side;
-          if(!isWestLinkStudy(px,pz)||isWestSiteParcel(px,pz,.8)||inRoof(px,pz,1)||!westLinkRoadClear(px,pz,.7))continue;
+          if(!isWestLinkStudy(px,pz)||isWestSiteParcel(px,pz,.8)||inRoof(px,pz,1)||!westLinkRoadClear(px,pz,.7)||wenjingOwnsCentre(px,pz,1)||wenjingFrontReserved(px,pz,1)||licunSurveyedVerge(px,pz)||tollPlazaReserved(px,pz,1)||liugenReplacesRoadside(px,pz,1)||yonganReserved(px,pz,1))continue;
           const y=westGroundHeight(px,pz),a=-Math.atan2(dz,dx);
           box('#6b716d',px,y+3.25,pz,.15,6.5,.15);
           box('#717874',px+dz*side*.55,y+6.35,pz-dx*side*.55,.15,.15,1.2,a);
@@ -187,7 +221,13 @@ export function* createSurveyDistrictSteps(scene,config){
     const xs=area.ring.map(p=>p[0]),zs=area.ring.map(p=>p[1]);
     for(let x=Math.min(...xs)+5;x<Math.max(...xs);x+=18)for(let z=Math.min(...zs)+5;z<Math.max(...zs);z+=18)if(pointInRing(x,z,area.ring)&&freeTree(x,z))planting.push({x,z,height:6.1,crown:5.5,base:.08});
   }
-  for(const [i,p] of planting.entries()){trees.tree(p,i);if(i%16===0)yield;}
+  // Resolve spacing before dropping trees in the channel, so bank trees retain
+  // their exact locations and the stable indices used by the crown generator.
+  const visiblePlanting=[];
+  for(const [i,p] of planting.entries()){
+    if(huijiBedOffset(p.x,p.z)<-.1||wenjingOwnsCentre(p.x,p.z)||wenjingFrontReserved(p.x,p.z)||tollPlazaReserved(p.x,p.z,p.crown/2)||liugenReplacesRoadside(p.x,p.z,p.crown/2)||yonganReserved(p.x,p.z))continue;
+    visiblePlanting.push(p);trees.tree(p,i);if(i%16===0)yield;
+  }
   const treeRoot=trees.finish();yield;surfaces.finish();yield;batch.finish();yield;
   const canvas=document.createElement('canvas');canvas.width=128;canvas.height=96;const ctx=canvas.getContext('2d');
   ctx.fillStyle='#d2d1c4';ctx.fillRect(0,0,128,96);ctx.fillStyle='#526b74';ctx.fillRect(5,5,118,86);
@@ -207,6 +247,6 @@ export function* createSurveyDistrictSteps(scene,config){
   }
   const lampMaterial=new T.MeshStandardMaterial({color:'#e4dfbf',emissive:'#f7dba1',emissiveIntensity:0,roughness:.45});
   if(lampHeads.length){const heads=new T.InstancedMesh(new T.BoxGeometry(1,1,1),lampMaterial,lampHeads.length);lampHeads.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.rotation.set(0,p.angle,0);transform.scale.set(.35,.16,.9);transform.updateMatrix();heads.setMatrixAt(i,transform.matrix);});heads.computeBoundingSphere();root.add(heads);}
-  root.userData={heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:planting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting,courtyardRecords,lampCount:lampHeads.length};
+  root.userData={heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:visiblePlanting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting:visiblePlanting,courtyardRecords,lampCount:lampHeads.length};
   return {root,treeRoot,setNight(value){setWindowNight(root,value);lampMaterial.emissiveIntensity=value?1.8:0;}};
 }

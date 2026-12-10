@@ -1,0 +1,218 @@
+{
+  "name": "学府东街 文琴源面馆与昌宜居红木",
+  "district": "D02 平遥中学周边",
+  "checked": "2026-12-10",
+  "poi": [
+    {
+      "id": "B0FFKMWYER",
+      "name": "文琴源面馆(东城新村小区店)",
+      "url": "https://www.amap.com/place/B0FFKMWYER",
+      "gcj02": [
+        112.206361,
+        37.20894
+      ],
+      "localPoiXZ": [
+        1631.916198047549,
+        -485.77424278352964
+      ]
+    },
+    {
+      "id": "B0FFK7XMG7",
+      "name": "昌宜居红木缅花专家(东城新村小区店)",
+      "url": "https://www.amap.com/place/B0FFK7XMG7",
+      "gcj02": [
+        112.206468,
+        37.208957
+      ],
+      "localPoiXZ": [
+        1641.4238425053595,
+        -487.684431715372
+      ]
+    }
+  ],
+  "photographs": [
+    {
+      "url": "https://store.is.autonavi.com/showpic/f05707792f05abc06e14f6e60f962778",
+      "shootDate": null,
+      "seen": "文琴源面馆的全幅红招牌、左下空调、带竖条的中央门帘、右窗旁红色独立“面”字与分段门前台阶。右隔壁银灰底紅字“昌宜居”。两个门面后可见退后几米的灰色住宅墙、白腰带、窗和外机。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/19459decfd7be6443b4be4ecfc2ddfa2",
+      "shootDate": null,
+      "seen": "两处店招和门洞同框。右店可读至“昌宜居红木”，首层大红立柱、低红色窗裙、中央双扇玻璃门、两侧橱窗和深木色家具，左店见红框、横向气窗、成排竖条和门边浅色对联。门前红褐色铺装，台阶中间有窄斜面。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/aaccf2d6ee6b25ee5540703e657904a6",
+      "shootDate": null,
+      "seen": "该条挂在昌宜居POI下，但主要对象为绿招牌“恒昌药店”，与面馆的双店同框影像不同。没有把药店门头、号码或黄色牌匾安到昌宜居上。"
+    }
+  ],
+  "satellite": {
+    "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212778&y=101843&z=18",
+    "shootDate": null,
+    "crs": "GCJ-02",
+    "midPoiPixel": [
+      55.8,
+      141.0
+    ],
+    "visibleEdgeYAtMidXApprox": [
+      125,
+      129
+    ],
+    "metresPerPixelApprox": 0.476,
+    "seen": "北向上，两定位点在学府东街北侧临街的铺装带内，低层排铺的南檐在两点以北约6至7米。房前有停车和道路，屋后有住宅排楼；影像只用来校门线，不分辨具体商户。"
+  },
+  "geometry": {
+    "old": {
+      "B0FFKMWYER": {
+        "x": 1631.4253168579555,
+        "z": -485.6791867069048,
+        "w": 6.4,
+        "depth": 7.5,
+        "levels": 2,
+        "angle": 0.19127638192239035,
+        "facadePhotoReviewed": true
+      },
+      "B0FFK7XMG7": {
+        "x": 1640.932961315766,
+        "z": -487.58937563874713,
+        "w": 6.4,
+        "depth": 7.5,
+        "levels": 2,
+        "angle": 0.19127638192239035,
+        "facadePhotoReviewed": false
+      }
+    },
+    "frontBaselineOriginXZ": [
+      1636.67,
+      -486.7293
+    ],
+    "newFrontNormalShiftMetres": -6.6,
+    "frontAngleRadians": 0.19127638192239035,
+    "limits": "新铺面宽约7.8和8.9米，店分界约取两点之间，从同框照片比例估算。店身后深、退界、三级台阶与小斜面的位置和尺寸均为估算。门头截断的后半字、两侧对联小字与户外临时停放的车辆未据此复写。住宅为既有影像判读的六层估算体量，照片中可见部分的灰白沿街面作局部校正。",
+    "regionalHost": "regional-northeast-34",
+    "camera": {
+      "eye": [
+        1637.3,
+        2.38,
+        -478.15
+      ],
+      "target": [
+        1634.95,
+        2.83,
+        -493.16
+      ]
+    },
+    "forecourt": "复查原场景发现两店台阶前2至18米为裸露地形，约20米处才有人行道。照片见铺砖及车辆停放，卫星影像显示铺装延续至路侧。按两间铺面全宽接通1.53至20.1米的前场，外缘让入既有人行道，未占车行道；具体路缘和铺砖绝对尺寸未实测。"
+  },
+  "catalogueOverrides": {
+    "B0FFKMWYER": {
+      "x": 1631.449,
+      "z": -492.4409,
+      "w": 7.8,
+      "depth": 9.6,
+      "levels": 1,
+      "angle": 0.19127638192239035,
+      "apron": [
+        [
+          1627.6201,
+          -491.6995
+        ],
+        [
+          1635.2778,
+          -493.1824
+        ],
+        [
+          1635.5687,
+          -491.6803
+        ],
+        [
+          1627.911,
+          -490.1974
+        ]
+      ],
+      "ring": [
+        [
+          1625.6485,
+          -501.2234
+        ],
+        [
+          1633.5517,
+          -502.7538
+        ],
+        [
+          1635.4243,
+          -493.0834
+        ],
+        [
+          1627.5211,
+          -491.553
+        ]
+      ],
+      "offsetMetres": 6.68,
+      "facadePhotoReviewed": true,
+      "appearanceEstimated": true,
+      "tone": "#a02d35",
+      "ink": "#f3e4d0",
+      "subtitle": "",
+      "facade": {
+        "signStyle": "red-noodle-sign",
+        "upperAC": false
+      }
+    },
+    "B0FFK7XMG7": {
+      "x": 1639.9216,
+      "z": -494.0816,
+      "w": 8.9,
+      "depth": 9.6,
+      "levels": 1,
+      "angle": 0.19127638192239035,
+      "apron": [
+        [
+          1635.5527,
+          -493.2356
+        ],
+        [
+          1644.2904,
+          -494.9276
+        ],
+        [
+          1644.5813,
+          -493.4255
+        ],
+        [
+          1635.8436,
+          -491.7335
+        ]
+      ],
+      "ring": [
+        [
+          1633.5812,
+          -502.7595
+        ],
+        [
+          1642.5643,
+          -504.499
+        ],
+        [
+          1644.4369,
+          -494.8286
+        ],
+        [
+          1635.4538,
+          -493.0891
+        ]
+      ],
+      "offsetMetres": 6.57,
+      "facadePhotoReviewed": true,
+      "appearanceEstimated": true,
+      "tone": "#a4a4a0",
+      "ink": "#a93336",
+      "subtitle": "",
+      "facade": {
+        "signStyle": "silver-changyiju-sign",
+        "upperAC": false
+      }
+    }
+  }
+}

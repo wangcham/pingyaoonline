@@ -1,0 +1,67 @@
+{
+  "site": "E02 曙光花园北门及西侧五间商铺",
+  "address": "平遥县曙光路77号附近，康宁路以东、城南路以西。工程路名为曙光街。高德商户条目分别使用曙光东街、曙光中街；共同定位标志是曙光花园北门。与西城三中曙光街、永安路交叉口是不同地点。",
+  "checked": "2026-12-10",
+  "captureDates": "地点相册、两套卫星影像均未在所用页面提供可核拍摄日期。步行者、单车、门扇开合及店名代表照片中的状态。",
+  "apartmentEntrance": {
+    "place": "https://www.amap.com/place/B0FFFEV70N",
+    "sourceRecord": "data/campus-neighbourhood-pois.json",
+    "poiGcj02": [112.185079,37.189217],
+    "poiXZ": [-259.37,1712.65],
+    "navigationGcj02": [112.185105,37.189960],
+    "navigationXZ": [-257.06,1629.98],
+    "inferredStoneWallXZ": [-255.81,1621.98],
+    "inferredStoneWallWgs84": [112.1786149,37.1894296],
+    "photos": [
+      "https://store.is.autonavi.com/showpic/3eb70633cc82030191c691e1c7225940",
+      "https://store.is.autonavi.com/showpic/7ed6b37728a7281907c98780f8b43789"
+    ],
+    "observed": "两张都从前街看向南侧住宅巷。黑石横墙上为金字「曙光花园」，墙下有外挑底座，左侧有白墙蓝边小房，墙后有值班小房。近照中的门洞通路从石墙的画面右侧进入，另图可见左右门亭。入口左侧桃红色楼檐与向院内排列的浅色凸窗住宅同框。近照前景还有低金属停车架。屋顶不能确定户界。"
+  },
+  "overhead": [
+    {"provider":"高德卫星图，z18，GCJ-02","url":"https://webst01.is.autonavi.com/appmaptile?style=6&x=212762&y=101860&z=18"},
+    {"provider":"Esri World Imagery，z18，WGS84","url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101861/212757"}
+  ],
+  "placement": {
+    "localOriginXZ": [-258.5,1622.0],
+    "angleRad": 0.154,
+    "method": "将两套图按各自坐标系转到工程米制平面，以约东偏北9度的曙光街校正观察方向。街南两片长屋面之间有约14米开口，内有独立窄顶，向南接住宅轴巷。西侧长楼东山墙、长楼北檐与院后两排红色屋顶在两图都能辨认，前沿屋檐在二者间仍有约1至2米判读差异。小区主点在门线后约91米，导航点在石墙后约8米。五店沿西楼北面，朝向北偏西；看向南方，画面左侧即地理东侧。",
+    "heightEstimates": "铺面宽3.62至4.04米，按相册正照与沿檐斜照推算。商住楼北面按可见的三层连续上窗和一层商业作约14.5米，住宅凸窗节距与其他不可见立面、院内楼层及树位均为近似。石墙约5.3米宽，门前地坪约0.20米。商铺外人行道0.265米，北侧道路边约0.167米，第三级踏面0.614米，上平台0.654米。均为项目尺度，未做现场测量。"
+  },
+  "storeOrderFromEast": [
+    {
+      "name":"生熟肉特产店","id":"B0H0ULOD5O","frontXZ":[-266.118,1621.361],
+      "poi":"https://www.amap.com/place/B0H0ULOD5O","images":["https://store.is.autonavi.com/showpic/d23757b975ee2cabde6318c42d203091"],
+      "observed":"夜间正照显示店处在东侧尽头，可见店外山墙与通道。门牌红白发光，卷帘升起，门外有三步石阶及狭窄上台面。紧邻的画面右侧有法律服务所竖匾。"
+    },
+    {
+      "name":"平遥县城西街道法律服务所","id":"B0G21LAWEZ","frontXZ":[-269.695,1621.916],
+      "poi":"https://www.amap.com/place/B0G21LAWEZ","images":["https://store.is.autonavi.com/showpic/65b9ce8a53e1fded81a81982582f8eeb"],
+      "observed":"灰底蓝字「法律服务所」，浅色小面砖门柱、电表、双扇玻璃入口及窄金色纵匾可见。三步石阶伸出连续的上平台。正面照片左邻露出的招字与特产店夜照存在时期差异，以同框竖匾定位。"
+    },
+    {
+      "name":"张氏修脚堂","id":"B0FFJ039C7","frontXZ":[-273.272,1622.472],
+      "poi":"https://www.amap.com/place/B0FFJ039C7","images":["https://store.is.autonavi.com/showpic/f1dcfaf1004cbbc85b90ff7508c26516"],
+      "observed":"本店相册的街侧广角可数五个连续的门头、白瓷砖、成列阶梯和同一排楼的上窗。该间在法律服务所与眼镜店之间有暗灰牌、偏紫深字，小字在广角原图无法独立读全，店名取同一地点的公开登记。"
+    },
+    {
+      "name":"博视明眼镜","id":"B0FFGB5L8U","frontXZ":[-277.037,1623.056],
+      "poi":"https://www.amap.com/place/B0FFGB5L8U","images":["https://store.is.autonavi.com/showpic/dbc6e8d5c340ed30f704a9365fe55664","https://store.is.autonavi.com/showpic/6dc3825f2d632deadb73cc800923188c"],
+      "observed":"蓝白横招、圆形眼镜图标、两侧蓝色门柱、浅灰色卷帘盒、玻璃门与红脚垫可见。平台及其外侧三级浅石阶均在正照。斜照向东看，五间共用灰色高楼、连续窗带和檐下平台。画面右侧紧邻二强水暖。"
+    },
+    {
+      "name":"二强水暖","id":"B0FFFX1IRL","frontXZ":[-281.010,1623.673],
+      "poi":"https://www.amap.com/place/B0FFFX1IRL","images":["https://store.is.autonavi.com/showpic/5c0563f3b98f1493bd0451945d7cb189"],
+      "observed":"与眼镜店相册的斜照同排相邻，灰底蓝字，门边见小面砖及红联。采用同框的这一幅。另一幅写的是「三强水暖」，不据此复原。",
+      "excludedImage":"https://store.is.autonavi.com/showpic/b51a0ecba4b67db5f28ea33429ddcf12"
+    }
+  ],
+  "before":"住宅只有中心POI和街区俯瞰搜索点，主场景未给北门石墙或街面五开间建模。旧通用人行带横过车行门线，估算自行车架正堵巷口，西侧估算小巷穿过卫星可见的长楼。后排已有的区域住宅保留。",
+  "after":"搜索小区可落在北门，五家店有单独街面视角。在图上有据的连续屋檐下补瓷砖柱、五门牌、卷帘盒、窗口、连续平台与独立石阶。公开正照确认闭合的眼镜店与法律服务所由玻璃门阻挡；其余门面展示浅门廊。主街口和前场保持连通。西侧步道沿楼端调整，已有住宅south-shuguang-138的入户步道折向北门巷，原入户点保留。夜间只对实拍有发光记录的特产店加红白发光字。",
+  "reviewCameras":[
+    {"name":"曙光花园五店及北门","eye":[-277.97,2.30,1606.10],"target":[-270.38,2.40,1624.30]},
+    {"name":"北门近看石墙及巷口","eye":[-264.03,2.05,1608.84],"target":[-256.66,2.08,1625.05]}
+  ],
+  "checks":["tests/shuguang-garden-front.test.mjs","tests/campus-neighbourhood.mjs"],
+  "verified":"生产场景13个区域全部加载后，主机位向五块店招、法律服务所竖匾、住宅石墙共7块牌面投射，首个交点均为相应牌面，全部在56度纵向视场内。五门各三条行走线、门前两条长步道、石墙西侧三条巷口路线，共2260个采样位置与11300个角色碰撞点，无非预期阻挡。游戏启动、昼夜、七种车辆和原有街区通行回归通过。"
+}

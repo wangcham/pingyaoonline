@@ -1,0 +1,67 @@
+{
+  "name": "拱极门城楼临瓮城立面",
+  "district": "B04 北城墙外缘",
+  "checked": "2026-12-10",
+  "coordinates": {
+    "centreXZ": [-547.55, -649.65],
+    "baseElevationM": 10.7,
+    "rotationYRadians": 0.3079265502746362,
+    "alignment": "内门洞道两端的中点为楼座中心。局部+x顺北城墙向东北偏东，局部-z为朝瓮城的北偏西宽面。台面标高来自本地模型。",
+    "map": "https://www.openstreetmap.org/way/792886890",
+    "siteSurvey": "gongji-survey.json"
+  },
+  "references": [
+    {
+      "type": "临院侧前实拍",
+      "page": "https://commons.wikimedia.org/wiki/File:平遙古城北門_The_North_Gate_of_Pingyao_Ancient_City_-_panoramio.jpg",
+      "author": "lienyuan lee",
+      "license": "CC BY 3.0",
+      "shot": "2016-06-20",
+      "observed": "瓮城院一侧的首层柱廊通向中央门口，柱脚有浅色石础。墙体上浅下深。上层左右浅色墙中各有一个圆洞，中间为深色开口，外有木栏。三道瓦檐逐层内收，檐角翘起，檐口泛灰绿色。"
+    },
+    {
+      "type": "雪景全景及侧前近景航拍",
+      "page": "https://mt.sohu.com/20180126/n529327193.shtml",
+      "close": "https://5b0988e595225.cdn.sohucs.com/images/20180126/a93097b44d884a2ebf3312bbe3a784f4.jpeg",
+      "author": "梁生仁",
+      "published": "2018-01-26",
+      "shot": null,
+      "observed": "两张北门图对读，主楼跨在瓮城靠城内的长边上，正脊沿主墙布置。可辨柱廊、二层外廊、三个出檐轮廓、顶层山花及短正脊两端的脊饰。"
+    },
+    {
+      "type": "墙外侧景",
+      "page": "https://commons.wikimedia.org/wiki/File:20250606_Side_of_the_Gongji_Gate.jpg",
+      "author": "Yumeto",
+      "license": "CC BY-SA 4.0",
+      "shot": "2025-06-06T11:55:14",
+      "observed": "在墙外小券洞一旁能看到城楼屋顶，位置和轮廓与航拍相符。仅用于复核相对位置。"
+    },
+    {
+      "type": "城门楼通行尺度参考",
+      "pages": ["https://www.weather.com.cn/shanxi/zt/tqzt/2127717.shtml", "https://www.eco.gov.cn/news_info/40332.html"],
+      "observed": "平遥城门楼面阔五间13.72米、进深四间10.04米、高16.14米。两文为城门楼通述，未给出拱极门单体各构件的测绘表。"
+    }
+  ],
+  "model": {
+    "before": "北门使用三座完整木构通用厅堂逐层叠放的城门楼。各层均按五间厅堂开窗，缺少照片所见的首层浅墙与中央敞门、环绕的石础柱廊和上层两个圆窗。",
+    "after": "首层木柱与灰白粉墙间留出廊道，中央门洞直接通入房间。房间后墙、侧墙与顶棚内面用暗色表现照片中的室内阴影，门口保留完整进深。二层外廊栏杆之后，临院立面左右圆形开口带贯穿洞壁及窄木框。下两道坡面环绕上层退台，顶层做歇山、缩短的正脊和脊端轮廓，并沿坡布置顺直瓦垄。",
+    "lowerColumnGridM": [13.72, 10.04],
+    "overallHeightAboveDeckM": 16.13,
+    "eaveWidthsM": [17.05, 14.15, 12.97],
+    "centralEntranceWidthM": 2.08,
+    "roundOpeningDiameterM": 1.44,
+    "estimated": "柱网和总高参考通述尺寸。门宽、圆洞直径与标高、出檐、瓦距、柱础、台阶、脊饰和彩画用色按照片比例估计。立面各开间无分项实测值。",
+    "unverified": ["城内一侧门窗与房间内部的格局。模型该侧以素面收口。", "屋顶背坡、侧面具体斗栱和脊饰纹样。", "门额、梁枋题字和当前修缮后的色值。"]
+  },
+  "comparisonCamera": {
+    "name": "瓮城侧步道看首层柱廊、二层圆窗与三道檐",
+    "eye": [-544.4539, 12.2, -676.8686],
+    "target": [-547.55, 18.2, -649.65],
+    "units": "本地米制[x,y,z]"
+  },
+  "checks": [
+    "tests/gongji-tower.test.mjs 检查朝院的9条进门路径、门廊后墙内外的材质差异与超过7米的室内射线、首层粉墙和砖裙、两个圆窗的通透中心与墙面边角、各檐挑出位置、台面和总高。",
+    "tests/geometry.mjs 核验九地标的几何预算、拾取和城门通行；tests/corner-towers.mjs 核验其余四座角楼的16个开口。",
+    "tests/qingxu-front.test.mjs 通过。清虚观两个不带贴图且光照参数相同的常显木构与彩画批次合并后，同层各顶点的位置、法线、UV与线性RGB逐位一致，细节层未变。"
+  ]
+}

@@ -1,8 +1,11 @@
 import * as T from 'three';
 import {createWindowMaterial,windowLightLevel} from '../building-lighting.js';
 import {createPavingMaterial} from '../paving.js';
+import {createChenghuangGatePaint} from './ChenghuangMountainGate.js';
+import {createFengyiWallFinish} from './FengyiGate.js';
+import {composeGateFacings} from './YingxunStonework.js';
 
-export const heritagePlaques=['金井古跡','古陶勝境','日昇昌記','匯通天下','平遙縣署','親民堂','二堂','大仙樓','大成殿','大成門','明倫堂','尊經閣','城隍廟','城隍殿','寢殿','財神殿','清虛觀','龍虎殿','三清殿','純陽宮','雙林寺','天王殿','釋迦殿','大雄寶殿','娘娘殿','鎮國寺','萬佛殿','三佛樓','囍','壽','櫺星門','文廟學宮','清虛仙跡','太平興國觀','敢入','紫垣樞極','明鏡高懸','天竺勝境'];
+export const heritagePlaques=['金井古跡','古陶勝境','日昇昌記','匯通天下','平遙縣署','親民堂','二堂','大仙樓','大成殿','大成門','明倫堂','尊經閣','城隍廟','城隍殿','寢殿','財神殿','清虛觀','龍虎殿','三清殿','純陽宮','雙林寺','天王殿','釋迦殿','大雄寶殿','娘娘殿','鎮國寺','萬佛殿','三佛樓','囍','壽','櫺星門','文廟學宮','清虛仙跡','太平興國觀','敢入','紫垣樞極','明鏡高懸','天竺勝境','中國票號博物館','日昇昌舊址','清虚观文保碑'];
 const plaqueAtlasRows=Math.ceil(heritagePlaques.length/2);
 
 // Geometry and materials belong to one manager; release them together on dispose.
@@ -35,12 +38,45 @@ export function createHeritageMaterials() {
   const ac=atlas.getContext('2d');ac.fillStyle='#213e42';ac.fillRect(0,0,atlas.width,atlas.height);
   heritagePlaques.forEach((text,index)=>{
     const x=(index%2)*512,y=Math.floor(index/2)*128;
-    const glyph=text==='囍'||text==='壽',plain=['日昇昌記','親民堂','平遙縣署'].includes(text);
+    const museum=text==='中國票號博物館',marker=text==='日昇昌舊址';
+    const qingxuBoard=text==='清虛仙跡'||text==='古陶勝境',qingxuStone=text==='清虚观文保碑';
+    const glyph=text==='囍'||text==='壽',plain=museum||marker||qingxuBoard||qingxuStone||['日昇昌記','親民堂','平遙縣署'].includes(text);
     ac.fillStyle=({'日昇昌記':'#201e19','親民堂':'#443027','平遙縣署':'#1f2523','紫垣樞極':'#1e354e','明鏡高懸':'#211f1b'})[text]??(glyph?'#b49940':'#243d3d');
+    if(museum)ac.fillStyle='#282421';
+    if(marker)ac.fillStyle='#bdb5a9';
+    if(qingxuBoard)ac.fillStyle='#514840';
+    if(qingxuStone)ac.fillStyle='#5e6260';
+    if(text==='城隍廟')ac.fillStyle='#263e67';
     ac.fillRect(x,y,512,128);
     if(!plain){ac.strokeStyle='#c9b271';ac.lineWidth=3;ac.strokeRect(x+9,y+9,494,110);ac.strokeRect(x+15,y+15,482,98);}
     ac.fillStyle=({'日昇昌記':'#bf944a','親民堂':'#c2a274'})[text]??(glyph?'#32594b':'#e0c383');ac.font='bold 76px "Songti SC","SimSun",serif';ac.textAlign='center';ac.textBaseline='middle';
-    if(text==='天竺勝境'){
+    if(qingxuBoard){
+      for(let i=0;i<490;i++){
+        ac.fillStyle=['#3d3631','#5e5448','#766958','#455856'][i%4];
+        ac.fillRect(x+6+i*91%482,y+7+i*37%113,2+i%13,1+i%2);
+      }
+      ac.fillStyle='#ae8f50';ac.font='bold 73px "KaiTi","SimSun",serif';
+      [...text].reverse().forEach((ch,i)=>ac.fillText(ch,x+86+i*113,y+67));
+    }else if(qingxuStone){
+      ac.fillStyle='#cfb395';ac.font='23px "SimSun",serif';ac.fillText('全国重点文物保护单位',x+256,y+25,430);
+      ac.fillStyle='#bd8777';ac.font='bold 51px "KaiTi","SimSun",serif';ac.fillText('清 虚 观',x+256,y+67,354);
+      ac.fillStyle='#ccb295';ac.font='18px "SimSun",serif';ac.fillText('国 务 院',x+256,y+106);
+    }else if(museum){
+      // The long atlas axis follows the long physical axis of this seven-
+      // character board. Mapping a wide texture onto its narrow face would
+      // otherwise select a mip level that averages entire characters away.
+      ac.fillStyle='#d2ad6f';ac.font='bold 57px "Songti SC","SimSun",serif';
+      [...text].forEach((ch,i)=>{
+        ac.save();ac.translate(x+54+i*67.3,y+64);ac.rotate(-Math.PI/2);
+        ac.scale(1.6,1);ac.fillText(ch,0,0);ac.restore();
+      });
+    }else if(marker){
+      ac.fillStyle='#8b7865';ac.font='20px "Songti SC","SimSun",serif';
+      ac.fillText('全国重点文物保护单位',x+256,y+29,375);
+      ac.fillStyle='#88423b';ac.font='bold 53px "KaiTi","SimSun",serif';
+      ac.fillText('日昇昌旧址',x+256,y+69,395);
+      ac.fillStyle='#887866';ac.font='italic 15px "Songti SC","SimSun",serif';ac.fillText('国务院公布',x+256,y+106);
+    }else if(text==='天竺勝境'){
       ac.save();ac.translate(x+256,y);ac.scale(13,1);ac.font='bold 25px "Songti SC","SimSun",serif';
       [...text].forEach((ch,i)=>ac.fillText(ch,0,24+i*26));ac.restore();
     }else if(text==='大成殿'){
@@ -63,14 +99,66 @@ export function createHeritageMaterials() {
     `);
   };
   agedWall.customProgramCacheKey=()=> 'pingyao-warm-weathered-wall-v1';
+  // The 2025 north-gate photograph resolves warm grey running bond and a
+  // darker, patchy foot. Nominal 40 × 10 cm bricks are a visual estimate.
+  const gateCanvas=document.createElement('canvas');gateCanvas.width=512;gateCanvas.height=512;
+  const gc=gateCanvas.getContext('2d');gc.fillStyle='#686459';gc.fillRect(0,0,512,512);
+  for(let row=0;row<16;row++)for(let col=-1;col<8;col++){
+    const k=(col+8)%8,shade=139+(row*31+k*19+row*k*7)%29;
+    const x=col*64+(row%2)*32,y=row*32;
+    gc.fillStyle=`rgb(${shade+7},${shade+2},${shade-6})`;gc.fillRect(x+1,y+1,62,29);
+    gc.fillStyle='#dbd3c246';gc.fillRect(x+2,y+2,60,2);
+    gc.fillStyle='#453e3a36';gc.fillRect(x+2,y+28,59,2);
+  }
+  for(let i=0;i<1800;i++){
+    gc.fillStyle=i%3?'#5f59532a':'#d8d3c32d';gc.fillRect(i*83%512,(i*107+Math.floor(i/512)*43)%512,2+i%8,1+i%3);
+  }
+  const gateTexture=new T.CanvasTexture(gateCanvas);
+  gateTexture.colorSpace=T.SRGBColorSpace;gateTexture.wrapS=gateTexture.wrapT=T.RepeatWrapping;gateTexture.anisotropy=4;
+  // Architecture projects two horizontal metres and one vertical metre per
+  // UV unit. This repeat gives a 3.20 × 1.60 m tile (8 × 16 bricks).
+  gateTexture.repeat.set(.625,.625);
+  const gongjiBrick=material('#c5c1bb',{map:gateTexture,bumpMap:gateTexture,bumpScale:.027});
+  gongjiBrick.onBeforeCompile=shader=>{
+    agedWall.onBeforeCompile(shader);
+    shader.uniforms.northReturnMap={value:wallTexture};shader.uniforms.northReturnTint={value:agedWall.color};
+    shader.fragmentShader='uniform sampler2D northReturnMap;\nuniform vec3 northReturnTint;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float bond=smoothstep(-569.5,-563.0,wallWeatherPosition.x)*(1.0-smoothstep(-518.0,-490.0,wallWeatherPosition.x));
+      // The inner and outer faces of Yingxun have grey masonry. The colour
+      // washes into the adjacent buff wall along the two exposed returns.
+      float southGate=smoothstep(600.,614.,wallWeatherPosition.z)
+        * smoothstep(-127.,-101.,wallWeatherPosition.x)
+        * (1.-smoothstep(-37.,-11.,wallWeatherPosition.x));
+      vec3 returnBrick=northReturnTint*texture2D(northReturnMap,vMapUv/0.625).rgb;
+      float foot=(1.0-smoothstep(0.6,4.5,wallWeatherPosition.y+0.75*sin(wallWeatherPosition.x*.49+wallWeatherPosition.z*.35)));
+      vec3 greyBrick=diffuseColor.rgb*(1.0-.17*foot);
+      diffuseColor.rgb=mix(mix(returnBrick,greyBrick,bond),greyBrick*vec3(.92,.96,1.),southGate);
+    `);
+  };
+  gongjiBrick.customProgramCacheKey=()=> 'gongji-yingxun-grey-bond-with-weathered-wall-returns';
+  const qingxuPlaster=material('#a64f43');
+  qingxuPlaster.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 washPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwashPosition=position.xy;');
+    shader.fragmentShader='varying vec2 washPosition;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float m=sin(2.13*washPosition.x+.7*sin(washPosition.x*4.2))+sin(washPosition.x*.91+washPosition.y*6.3);
+      float fleck=sin(washPosition.x*32.0+sin(washPosition.y*61.0))*sin(washPosition.y*45.0);
+      float worn=(1.-smoothstep(.2,1.12, washPosition.y)) * smoothstep(.65,1.42,m+.65*fleck);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.235,.164),.65*worn)*(.97+.03*m);
+    `);
+  };
+  qingxuPlaster.customProgramCacheKey=()=> 'qingxu-weathered-red-plaster';
+  // Gate timbers carry different pigments on the same rough painted finish.
+  // Existing uncoloured parts retain their original uniform tint.
+  const gatePolychrome=material('#ffffff',{vertexColors:true});gatePolychrome.userData.defaultPigment=new T.Color('#655747');
   return {
     ...Object.fromEntries([0,.72,.9,1.08].map(level=>['window'+level,createWindowMaterial({color:'#d1c6a7',emissive:'#ffca7b'},level)])),
-    wallBrick:agedWall,wallCap:material('#b7a487',{side:T.DoubleSide}),wallBase:material('#8d816b',{map:wallTexture,bumpMap:wallTexture,bumpScale:.055}),gateWood:material('#655747'),gatePaint:material('#526b65'),gateTile:material('#748574',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
+    wallBrick:agedWall,gongjiBrick,wallCap:material('#b7a487',{side:T.DoubleSide}),wallBase:material('#8d816b',{map:wallTexture,bumpMap:wallTexture,bumpScale:.055}),gateWood:material('#655747'),gatePaint:material('#526b65'),gatePolychrome,gateTile:material('#748574',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
     brick:material('#aeb0a9',{map:brickTexture,bumpMap:brickTexture,bumpScale:.035}),
     stone:material('#9d9e95'),paving:createPavingMaterial('yard'),wood:material('#594037'),red:material('#713c30'),
     dark:material('#292e2c'),tile:material('#d8d9cc',{map:tileTexture,bumpMap:tileTexture,bumpScale:.025,side:T.DoubleSide}),
     green:material('#547369',{roughness:.55,side:T.DoubleSide}),gold:material('#b8994f',{roughness:.6,side:T.DoubleSide}),
-    courtBlue:material('#46658b'),
+    courtBlue:material('#46658b'),qingxuPlaster,chenghuangGatePaint:createChenghuangGatePaint(),fengyiWall:composeGateFacings(createFengyiWallFinish()),
     towerJade:material('#688c80',{roughness:.61,side:T.DoubleSide}),towerAmber:material('#ba9c64',{roughness:.59,side:T.DoubleSide}),
     plaster:material('#c2bbab'),water:material('#507b77',{roughness:.3}),
     sign:material('#ffffff',{map:signTexture,emissive:'#ffffff',emissiveMap:signTexture,emissiveIntensity:0}),paint:material('#3e6664'),ivory:material('#c8b98b'),
@@ -81,21 +169,43 @@ export function createHeritageMaterials() {
 }
 
 // Merge static parts by material and detail level: hundreds of rafters cost one draw call.
-export function createArchitecture(materials,{enclosedGables=false}={}) {
+export function createArchitecture(materials,{enclosedGables=false,compactCaps=false,basePigments={}}={}) {
   const root=new T.Group(),detail=new T.Group();root.add(detail);
   const buckets=new Map(),boxGeo=new T.BoxGeometry(1,1,1),columnGeo=new T.CylinderGeometry(.46,.5,1,10),sphereGeo=new T.SphereGeometry(1,10,7);
   const report={halls:[],plaques:[],trees:0,lanterns:0,people:0};
   const transform=new T.Object3D();
+  function unindex(geometry){
+    if(!geometry.index)return geometry.clone();
+    if(!compactCaps||geometry.type!=='CylinderGeometry'||geometry.parameters.openEnded||
+       geometry.parameters.thetaLength<Math.PI*2-1e-7||geometry.attributes.color)return geometry.toNonIndexed();
+    // The native cylinder has N triangles radiating to identical planar cap
+    // centres. The original rim, normals and UVs span the same face in N-2.
+    const result=[],index=geometry.index;
+    for(const g of geometry.groups){
+      if(g.materialIndex===0){
+        for(let i=g.start;i<g.start+g.count;i++)result.push(index.getX(i));
+        continue;
+      }
+      const top=g.materialIndex===1,rim=[];
+      for(let i=g.start;i<g.start+g.count;i+=3)rim.push(index.getX(i+(top?0:1)));
+      for(let i=1;i<rim.length-1;i++)result.push(rim[0],rim[top?i:i+1],rim[top?i+1:i]);
+    }
+    const indexed=geometry.clone();indexed.clearGroups();indexed.setIndex(result);
+    const copy=indexed.toNonIndexed();indexed.dispose();return copy;
+  }
   function add(geometry,material,position=[0,0,0],scale=[1,1,1],yaw=0,fine=false,preserveUV=false) {
     transform.position.set(...position);transform.scale.set(...scale);transform.rotation.set(0,yaw,0);transform.updateMatrix();
-    const geo=geometry.index?geometry.toNonIndexed():geometry.clone();geo.applyMatrix4(transform.matrix);
+    const geo=unindex(geometry);geo.applyMatrix4(transform.matrix);
     // Several architectural roles share the same actual finish on the wall.
     const key=(materials[material]?.uuid??material)+':'+fine;
     if(!buckets.has(key)) buckets.set(key,{material,fine,position:[],normal:[],uv:[]});
     const b=buckets.get(key),p=geo.attributes.position,n=geo.attributes.normal;
+    const pigment=basePigments[material]??materials[material]?.userData.defaultPigment,color=geo.attributes.color;
+    if(pigment)b.colors??=[];
     for(let i=0;i<p.count;i++) {
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
       b.position.push(x,y,z);b.normal.push(nx,ny,nz);
+      if(pigment)b.colors.push(...(color?[color.getX(i),color.getY(i),color.getZ(i)]:[pigment.r,pigment.g,pigment.b]));
       // Meter-scaled UVs avoid stretching bricks along the long wall segments.
       b.uv.push(...(preserveUV?[geo.attributes.uv.getX(i),geo.attributes.uv.getY(i)]:[(Math.abs(nx)>.7?z:x)/2,(Math.abs(ny)>.7?z:y)/1]));
     }
@@ -201,11 +311,12 @@ export function createArchitecture(materials,{enclosedGables=false}={}) {
     }
     if(base<=1.5)for(let step=0;step<3;step++)block('stone',0,base*(step+1)/6,d/2+1-step*.25,w*.36,base/3,1.5-step*.3);
   }
-  function courtyard(w,d,opening=4,openingX=0,frontOpening=opening) {
+  function courtyard(w,d,opening=4,openingX=0,frontOpening=opening,buildSouthWall=true) {
     box('paving',0,.045,0,w,.09,d);
     for(const s of [-1,1]) {
       box('brick',s*w/2,1.7,0,.6,3.4,d);
       box('tile',s*w/2,3.48,0,.85,.22,d+.5);
+      if(s>0&&!buildSouthWall)continue;
       for(const side of [-1,1]){
         const gap=s<0?frontOpening:opening;
         const start=side<0?-w/2:openingX+gap/2,end=side<0?openingX-gap/2:w/2;
@@ -213,11 +324,15 @@ export function createArchitecture(materials,{enclosedGables=false}={}) {
       }
     }
   }
-  function plaque(text,x,y,z,w=4,h=.9,yaw=0){
+  function plaque(text,x,y,z,w=4,h=.9,yaw=0,backing='wood'){
     const index=heritagePlaques.indexOf(text);if(index<0)throw new Error('Missing heritage plaque: '+text);
     const g=new T.PlaneGeometry(w,h),uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,((index%2)+.025+uv.getX(i)*.95)/2,1-(Math.floor(index/2)+.035+(1-uv.getY(i))*.93)/plaqueAtlasRows);
-    box('wood',x-Math.sin(yaw)*.08,y,z-Math.cos(yaw)*.08,w+.16,h+.14,.14,yaw);
+    for(let i=0;i<uv.count;i++){
+      const u=uv.getX(i),v=uv.getY(i),rotated=text==='中國票號博物館';
+      const along=rotated?1-v:u,down=rotated?1-u:1-v;
+      uv.setXY(i,((index%2)+.025+along*.95)/2,1-(Math.floor(index/2)+.035+down*.93)/plaqueAtlasRows);
+    }
+    box(backing,x-Math.sin(yaw)*.08,y,z-Math.cos(yaw)*.08,w+.16,h+.14,.14,yaw);
     add(g,'sign',[x,y,z],[1,1,1],yaw,false,true);g.dispose();report.plaques.push(text);
   }
   function roofGlyph(text,y,w,d,rise,side){
@@ -272,10 +387,11 @@ export function createArchitecture(materials,{enclosedGables=false}={}) {
     const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),g=new T.ShapeGeometry(shape);g.rotateX(-Math.PI/2);add(g,mat,[0,y,0]);g.dispose();
   }
   function finish() {
-    for(const {material,fine,position,normal,uv} of buckets.values()) {
+    for(const {material,fine,position,normal,uv,colors} of buckets.values()) {
       if(!materials[material])throw new Error('Unknown heritage material: '+material);
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(position,3));
+      if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
       g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       g.computeBoundingSphere();
       const mesh=new T.Mesh(g,materials[material]);mesh.castShadow=!['paving','water'].includes(material);mesh.receiveShadow=true;

@@ -1,0 +1,81 @@
+{
+  "name": "拱极门（北门）城楼与瓮城",
+  "district": "B04 北城墙外缘",
+  "checked": "2026-12-10",
+  "state": "第四轮完成位置与朝向勘核。第五轮已校正北大街、里门、城楼座、瓮城围边和北侧洞道。",
+  "coordinateConvention": "本地米制[x,z]，x向东，z向南；方位角从真北顺时针计算。",
+  "conclusion": "城楼在北大街穿过主城墙的内门洞上方，位于瓮城院子的南边。屋脊顺主城墙，北偏西的宽面朝瓮城。勘核时的旧模型把楼置于瓮城东南边的外围折点，第五轮已将其移到内门。瓮城北端另有独立穿墙步道。",
+  "photographs": [
+    {
+      "author": "lienyuan lee", "shot": "2016-06-20", "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:平遙古城北門_The_North_Gate_of_Pingyao_Ancient_City_-_panoramio.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/9/93/平遙古城北門_The_North_Gate_of_Pingyao_Ancient_City_-_panoramio.jpg",
+      "seen": "前景有下凹的瓮城院和城顶围栏。朝院的宽面有深色木柱回廊、灰白色下层墙、居中门口和有圆形窗洞的上层。侧前方可辨三道出檐及逐层收分、灰绿筒瓦和翘角。",
+      "limit": "朝院的判定来自与2018年航拍的院墙关系对读。网页所附机位明显偏离瓮城，未用于将城楼落点。画面中的梁枋细字及牌匾文字不足以转录。"
+    },
+    {
+      "author": "梁生仁", "published": "2018-01-26", "shot": null,
+      "page": "https://mt.sohu.com/20180126/n529327193.shtml",
+      "overall": "https://5b0988e595225.cdn.sohucs.com/images/20180126/fc6daa3f9a6b4c359689995b20c352dd.jpeg",
+      "close": "https://5b0988e595225.cdn.sohucs.com/images/20180126/a93097b44d884a2ebf3312bbe3a784f4.jpeg",
+      "seen": "报道明确给两张雪景无人机照片标注“拱极门（北门）楼”。全景同框显示城楼、下凹的瓮城院、侧墙小券洞、连向两侧的北城墙及城内街坊。屋脊顺着直长的主城墙，城楼位于向外凸出的院子靠城内的一边。小券洞在侧墙，和楼座之间隔着院角。近照能辨临院长柱廊、石台和三道瓦檐。",
+      "limit": "航拍有透视，能判断楼、院、墙的相对位置，不能直接量取开间或檐高。"
+    },
+    {
+      "author": "Yumeto", "shot": "2025-06-06T11:55:14", "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:20250606_Side_of_the_Gongji_Gate.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/8/89/20250606_Side_of_the_Gongji_Gate.jpg",
+      "cameraWgs84": [112.175034,37.210579],
+      "seen": "从墙外拍到短墙、小券洞、墙垛和左后方露出的城楼檐顶。小券洞上方有一方二字砖匾；楼顶在画面中远离小券洞的正上方。",
+      "limit": "该照片缺少拍摄方位角，GPS记录的是相机位置。不能用其单独指定券洞对应的地面坐标，也不据此摹写砖匾。"
+    }
+  ],
+  "satellite": {
+    "esriTile": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101842/212755",
+    "amapTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212760&y=101842&z=18",
+    "imageryDates": null,
+    "seen": "北向上，两套18级影像均能复核城外凸出的瓮城与直长北城墙的关系。高德叠加时先由WGS84转为GCJ-02，避免两个地图坐标系造成的偏移。楼檐投影、影像配准和阴影限制了绝对落点精度。"
+  },
+  "geometryAlignment": {
+    "wallOutline": "https://www.openstreetmap.org/way/1213225807",
+    "wallArea": "https://www.openstreetmap.org/relation/11006263",
+    "courtyardInnerRing": "https://www.openstreetmap.org/way/792886923",
+    "citySideInnerRing": "https://www.openstreetmap.org/way/792886924",
+    "courtyardXZ": [[-564.0,-674.2],[-560.7,-657.3],[-558.2,-658.2],[-556.6,-650.9],[-548.2,-653.4],[-540.7,-655.6],[-546.5,-679.2],[-554.0,-677.1],[-564.0,-674.2]],
+    "outerPolylineConnection": {"startIndex":378,"start":[-533.2,-655.8],"endIndex":382,"end":[-565.9,-645.4],"midpoint":[-549.55,-650.60],"bearingToEast":72.36,"crossingWithMappedInnerPassage":[-547.81,-651.15]},
+    "cityGateNode": {"local":[-546.9,-645.9],"wgs84":[112.1753322,37.2098023],"url":"https://www.openstreetmap.org/node/2495017559","tags":{"historic":"city_gate","barrier":"sally_port","name":"拱极门"}},
+    "innerPassage": {"from":[-546.9,-645.9],"to":[-548.2,-653.4],"courtyardEnd":"https://www.openstreetmap.org/node/7414328261","url":"https://www.openstreetmap.org/way/792886890","tag":"tunnel=building_passage","lengthApproxM":7.61,"midpoint":[-547.55,-649.65]},
+    "towerRecommendation": "楼座可先对应内门洞道段的中部[-547.55,-649.65]，与主墙补接线、内门步道的交点相差约1.52米。屋脊近东北偏东—西南偏西，沿主墙的方向约72°，临院宽面朝北偏西约18°。真实屋脊长度、楼座中心及檐口定位仍需测绘。",
+    "existingPortals": [
+      {"label":"拱极门","wallIndex":378,"center":[-533.2,-655.8],"localAngleRadians":1.3,"passageAxisDegreesFromNorth":[105.5,285.5],"towerInExistingModel":true,"sourceNode":"https://www.openstreetmap.org/node/2482467318","finding":"该节点属于外围城墙折线。现场航拍所见城楼在内门上，不能沿用该节点位置、洞道朝向或塔身旋转。"},
+      {"label":"北门瓮城外门","wallIndex":380,"center":[-555.1,-681.7],"localAngleRadians":0.37,"passageAxisDegreesFromNorth":[158.8,338.8],"towerInExistingModel":false,"sourceNode":"https://www.openstreetmap.org/node/2482467309","finding":"此点确为向北出瓮城的另一条OSM穿墙通道的外端。不能据其“北门”称呼把主楼搬到这里。现有洞轴与地图折线须分别校验。"}
+    ]
+  },
+  "pedestrianAlignment": {
+    "southStreet": {"name":"北大街","way":"https://www.openstreetmap.org/way/240523268","junction":[-546.7,-643.8],"junctionNode":"https://www.openstreetmap.org/node/273219818","connectsWith":"https://www.openstreetmap.org/way/87994743"},
+    "fromStreetToCityGate": "https://www.openstreetmap.org/way/241931713",
+    "courtyardFootway": {"way":"https://www.openstreetmap.org/way/792886889","from":[-548.2,-653.4],"to":[-554.0,-677.1],"toNode":"https://www.openstreetmap.org/node/7414328262"},
+    "northOuterPassage": {"way":"https://www.openstreetmap.org/way/792886888","from":[-554.0,-677.1],"to":[-555.1,-681.7],"continuationToWangJinghuiStreet":"https://www.openstreetmap.org/way/792886887"},
+    "eastSideReview": "航拍能看到侧墙券洞，游记称北门瓮城开门向东。所核OSM范围中的步行折线贯通院子南、北两端，未找到一条由院内向东穿出侧墙的已标注步道。东侧券洞的中心、尺寸及当前通行情况待核。",
+    "secondaryText": "https://gs.ctrip.com/html5/you/travels/365/4110615.html"
+  },
+  "implementation": {
+    "batch": 5,
+    "before": "原城楼立在瓮城东南端外围墙折点[-533.2,-655.8]，通道接自登城马道端头。模板沿外圈砌墙，缺少内门主墙、屋座和地图院内边线。",
+    "after": "主城楼座和内门移至北大街正前方的内洞道中部[-547.55,-649.65]。恢复主墙与两侧外墙的连接，城台中央保留瓮城空院，内院沿采用低边石和栏杆，外墙侧设垛口。按两个地图通道的各自轴线砌有实体拱券、门垛和洞顶，北大街经内门、瓮城和北口接原有护城河步行桥。",
+    "courtAreaSquareMetres": 438.1,
+    "innerPassage": {"center":[-547.55,-649.65],"lengthMetres":7.61,"clearWidthMetresEstimated":7.3,"crownHeightMetresEstimated":6.41,"axisRadiansTowardTown":0.171628},
+    "outerPassage": {"center":[-554.55,-679.4],"lengthMetres":4.73,"clearWidthMetresEstimated":6.8,"crownHeightMetresEstimated":5.88,"axisRadiansTowardTown":0.234723},
+    "towerDeck": {"yawRadians":0.30792655,"topLocalMetresEstimated":10.7,"boundingMetresEstimated":[17.36,11.82],"orientation":"+x顺主墙朝东北偏东，+z朝城内，-z朝瓮城。"},
+    "walkingRoute": "从城内北大街搭接段[-544.4,-628.6]至桥北端[-565.26,-719.48]按中心线累计93.35米。院内铺砌范围依据OSM内环，宽度之外的门槛、石板尺度和标高为估算。",
+    "collision": "渲染与角色/车辆通行共享内外墙轮廓与拱券开口；墙身、门洞两侧门垛和拱顶阻挡穿模，院中地面及门洞通行。",
+    "verified": "tests/gongji-passages.mjs 沿三条横向位置采样共300处，核对门内外真实铺面、两处洞顶、四处门垛、院内可见天及步行净空。tests/landscape.mjs 核对全城814处城墙步道、12个门洞和73段进出城通路。加载完整地图的6992条建筑碰撞记录后，从北大街到桥北端另取948个角色高度位置，全程净空。角色走跑、镜头与障碍回归通过。",
+    "cameras": {
+      "street":{"eye":[-540,2.2,-617.5],"target":[-547.55,10.1,-649.65]},
+      "aboveCourt":{"eye":[-515,39,-705],"target":[-549,8.5,-660]},
+      "inCourt":{"eye":[-552.5,2,-672.7],"target":[-547.55,8.5,-649.65]}
+    },
+    "limits": "两段洞道的起止点和朝向依据OSM，两侧券宽、券高、墙厚局部过渡、栏杆和楼座尺寸为模型估值。因没有可对齐的侧门轴，东侧历史小券洞仍待进一步定位。"
+  },
+  "openQuestions": ["城内一侧的窗门分格与是否同样采用圆窗。","实测的屋脊跨度、柱网、各层标高、券洞宽高和门扇构造。","东侧历史券洞和现状步行出入口的对应关系。","小券洞砖匾、城楼梁枋及门头文字的清晰正照。"]
+}

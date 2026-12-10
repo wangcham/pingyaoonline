@@ -4,6 +4,11 @@ import {geographicToLocal} from './landmarks/coordinates.js';
 import {landmarkRecords,orientedParcel} from './landmarks/data.js';
 import {createRoadClearance,buildingRoadClearance,clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {oldTownBusinesses} from './old-town-businesses.js';
+import {gongjiWallBase} from './gongji-layout.js';
+import {fengyiEntryReserve} from './fengyi-layout.js';
+import {yingxunInnerLaneParcel,yingxunOpenCourtParcel} from './yingxun-inner-lane.js';
+import {mijiaOrigin,mijiaAngle,mijiaParcel} from './mijia-courtyard.js';
+import {changshengFront,changshengRing,changshengWorld,changshengStop,changshengReplaces} from './changshengyuan-winery.js';
 
 // POI anchors use GCJ-02 conversion once. Facades and temple dimensions remain
 // photo-based approximations; ordinary trade boards do not assert real tenants.
@@ -20,26 +25,58 @@ function wuTempleView(x,y,z){
  return [wuTemple.position[0]+x*c+z*s,y,wuTemple.position[1]-x*s+z*c];
 }
 const oldStreetLines=oldTownStreetRoutes.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
-const oldProtectedRings=[...landmarkRecords.filter(p=>p.ring).map(p=>p.ring),...mapData.areas.map(a=>a[1])];
+const chenghuangForecourt=landmarkRecords.find(p=>p.id==='chenghuang').site.entryExtension;
+const oldProtectedRings=[...landmarkRecords.filter(p=>p.ring).map(p=>p.site?.originalStreetRing??p.ring),...mapData.areas.map(a=>a[1])];
 const oldMappedRings=mapData.buildings.map(b=>b[2]).filter(r=>!clearancePolygonsOverlap(r,wuTemple.ring));
 const frontageGrid=makeGrid(48);
 function indexFrontageRing(ring){const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);frontageGrid.add(ring,Math.min(...xs)-16,Math.min(...zs)-16,Math.max(...xs)+16,Math.max(...zs)+16);}
 [...oldProtectedRings,wuTemple.ring,...oldMappedRings].forEach(indexFrontageRing);
 export const oldTownFrontages=[];
+const replacedYingxunRings=[];
+let candidateFrontages=0;
 for(const {line,width,name} of oldStreetLines){
  const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
  const primary=originalStreets.includes(name)||['东大街','西大街','北大街','城隍庙街'].includes(name);
  for(let distance=primary?5.2:7.2;distance<line.length-4;distance+=primary?9.2:14.8)for(const side of [-1,1]){
-  const variant=(Math.round(distance)+oldTownFrontages.length*3)%7,w=primary?8.35:12.8,d=name==='南大街'?9.3:7.8,offset=width/2+2.1+d/2;
+  const variant=(Math.round(distance)+candidateFrontages*3)%7,w=primary?8.35:12.8,d=name==='南大街'?9.3:7.8,offset=width/2+2.1+d/2;
   const x=line.start[0]+dx*distance-dz*offset*side,z=line.start[1]+dz*distance+dx*offset*side,angle=-Math.atan2(dz,dx)+(side>0?Math.PI:0);
   const ring=clearanceRect(x,z,w+.7,d+2.1,angle);
   if(!ring.every(p=>pointInRing(...p,mapData.wall))||!buildingRoadClearance.clear(ring))continue;
   if(frontageGrid.at(x,z).some(r=>clearancePolygonsOverlap(ring,r)))continue;
   indexFrontageRing(ring);
-  oldTownFrontages.push({x,z,w,d,angle,variant,primary,street:name,ring,height:variant===2||variant===5?6.3:4.05+(variant%3)*.28});
+  // Preserve the generation order and facade variants on all other streets.
+  candidateFrontages++;
+  if(clearancePolygonsOverlap(ring,gongjiWallBase)||clearancePolygonsOverlap(ring,chenghuangForecourt)||clearancePolygonsOverlap(ring,fengyiEntryReserve))continue;
+  if(clearancePolygonsOverlap(ring,yingxunInnerLaneParcel)||clearancePolygonsOverlap(ring,yingxunOpenCourtParcel)){replacedYingxunRings.push(ring);continue;}
+  const frontage={x,z,w,d,angle,variant,primary,street:name,ring,height:variant===2||variant===5?6.3:4.05+(variant%3)*.28};
+  if(clearancePolygonsOverlap(ring,mijiaParcel)){
+   // Preserve the street frontage immediately west of the conserved lot.
+   // The next placeholder and its stall occupied the actual entrance.
+   const localU=([px,pz])=>(px-mijiaOrigin[0])*Math.cos(mijiaAngle)-(pz-mijiaOrigin[1])*Math.sin(mijiaAngle);
+   const projection=Math.cos(angle-mijiaAngle);
+   if(name!=='米家巷'||localU([x,z])>=-8||projection>-.95)continue;
+   const cut=(Math.max(...ring.map(localU))+8.55)/-projection;
+   if(w-cut<5)continue;
+   frontage.generationAnchor=[x,z];
+   frontage.w=w-cut;frontage.x+=Math.cos(angle)*cut/2;frontage.z-=Math.sin(angle)*cut/2;
+   frontage.ring=clearanceRect(frontage.x,frontage.z,frontage.w+.7,d+2.1,angle);
+  }
+  if(changshengReplaces(frontage)){
+   const [cx,cz]=changshengWorld(0,-changshengFront.depth/2);
+   Object.assign(frontage,{generationAnchor:[x,z],winery:true,x:cx,z:cz,w:changshengFront.width,d:changshengFront.depth,
+    angle:changshengFront.angle,ring:changshengRing,street:'南大街',primary:true,height:6.16});
+  }
+  oldTownFrontages.push(frontage);
  }
 }
-const detailGrid=makeGrid(64);
+// The open court and the two bores occupy the same protected site as its walls.
+indexFrontageRing(gongjiWallBase);
+indexFrontageRing(chenghuangForecourt);
+indexFrontageRing(fengyiEntryReserve);
+indexFrontageRing(yingxunInnerLaneParcel);
+indexFrontageRing(yingxunOpenCourtParcel);
+indexFrontageRing(mijiaParcel);
+const detailGrid=makeGrid(64),oldTownDetailSites=[wuTemple.ring,gongjiWallBase,fengyiEntryReserve,yingxunInnerLaneParcel,yingxunOpenCourtParcel,...replacedYingxunRings,mijiaParcel,...oldTownFrontages.map(p=>p.ring)];
 // Keep mapped footprints; differentiated street elevations are photo-informed,
 // not measured facades or claims about present-day tenants.
 export const oldTownStreetProfiles={
@@ -56,7 +93,9 @@ export const oldTownStreetProfiles={
  '北大街':{walls:['#c7bba3','#b9b69f','#d2c4aa'],wood:['#784c3a','#5c6352','#916449'],roof:['#909887','#879186','#9b9989'],trades:[2,6,5,4,2,0,6],gateEvery:5},
 };
 for(const p of oldTownFrontages){
- const seed=Math.abs(Math.round(p.x*11+p.z*19));
+ const [seedX,seedZ]=p.generationAnchor??[p.x,p.z];
+ const seed=Math.abs(Math.round(seedX*11+seedZ*19));
+ if(p.winery){p.streetProfile='南大街';p.detailSeed=seed;p.variant=3;p.entranceType='shop';continue;}
  // Keep the broad commercial axes, but break up long runs of identical retail
  // in the smaller alleys. No named business is assigned here.
  const lane=!p.primary&&!oldTownStreetProfiles[p.street]&&seed%10<(p.street==='古城巷道'?7:4);
@@ -69,8 +108,13 @@ for(const p of oldTownFrontages){
 }
 export const oldTownBusinessPlacements=[];
 for(const business of oldTownBusinesses){
+ if(business.id===changshengStop.id){
+  const p=oldTownFrontages.find(f=>f.winery);
+  if(p){p.business=business;oldTownBusinessPlacements.push({business,anchor:[changshengFront.x,changshengFront.z],frontage:p,offset:p.d/2});}
+  continue;
+ }
  const anchor=geographicToLocal(business.coordinate,'GCJ-02');
- const candidates=oldTownFrontages.filter(p=>p.street===business.street&&!p.business)
+ const candidates=oldTownFrontages.filter(p=>p.street===business.street&&!p.business&&!p.winery)
   .map(p=>({p,distance:Math.hypot(p.x-anchor[0],p.z-anchor[1])})).filter(p=>p.distance<36).sort((a,b)=>a.distance-b.distance);
  if(!candidates.length)continue;
  const {p,distance}=candidates[0];
@@ -83,8 +127,10 @@ for(const business of oldTownBusinesses){
 const oldTownWalkways=createRoadClearance(mapData.roads.map(([,w,name,path])=>['residential',w,name,path]));
 const oldTownFittings=makeGrid(20);
 for(const p of oldTownFrontages){
- const seed=(Math.imul(Math.round(p.x*10),673129)^Math.imul(Math.round(p.z*10),193939))>>>0;
+ const [seedX,seedZ]=p.generationAnchor??[p.x,p.z];
+ const seed=(Math.imul(Math.round(seedX*10),673129)^Math.imul(Math.round(seedZ*10),193939))>>>0;
  p.lifeSeed=seed;
+ if(p.business?.id==='B0FFH5S24N'||p.winery)continue;
  const court=p.entranceType==='courtyard',main=p.primary||p.business||p.streetProfile&&p.streetProfile!=='街巷民居';
  if(!main&&seed%5>1)continue;
  const options=court?['cycle','vat','bench','planter','hitch','cycle','planter']:
@@ -101,14 +147,14 @@ for(const p of oldTownFrontages){
   break;
  }
 }
-for(const ring of [wuTemple.ring,...oldTownFrontages.map(p=>p.ring)]){const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);detailGrid.add(ring,Math.min(...xs)-40,Math.min(...zs)-40,Math.max(...xs)+40,Math.max(...zs)+40);}
+for(const ring of oldTownDetailSites){const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);detailGrid.add(ring,Math.min(...xs)-40,Math.min(...zs)-40,Math.max(...xs)+40,Math.max(...zs)+40);}
 export function oldTownDetailIntersects(ring){
  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]),candidates=new Set();
  for(let x=Math.floor(Math.min(...xs)/64)*64;x<=Math.max(...xs);x+=64)for(let z=Math.floor(Math.min(...zs)/64)*64;z<=Math.max(...zs);z+=64)for(const r of detailGrid.at(x,z))candidates.add(r);
  return [...candidates].some(r=>clearancePolygonsOverlap(ring,r));
 }
 export function isOldTownDetailParcel(x,z,radius=0){
- return (radius<=39?detailGrid.at(x,z):[wuTemple.ring,...oldTownFrontages.map(p=>p.ring)]).some(r=>pointInRing(x,z,r)||segments([...r,r[0]]).some(e=>projectOnSegment([x,z],e).distance<radius+.6));
+ return (radius<=39?detailGrid.at(x,z):oldTownDetailSites).some(r=>pointInRing(x,z,r)||segments([...r,r[0]]).some(e=>projectOnSegment([x,z],e).distance<radius+.6));
 }
 export const oldTownDetailStops=[
  {name:'西大街 · 票号街景',keywords:'西大街 日昇昌 日升昌 票号 木窗',address:'西大街 · 木构铺面、漆器陈列与票号院门',eye:[-510,2.1,-65],target:[-399,3.4,-87]},
@@ -118,14 +164,16 @@ export const oldTownDetailStops=[
  {name:'日昇昌 · 账房与窄院',keywords:'日昇昌 日升昌 账房 票号 窄院',address:'票号院内 · 木窗、账册与分段铺装，细节按照片近似',eye:[-401.545, 2.25, -70.37],target:[-395.795, 1.6, -66.253]},
  {name:'东大街 · 木构商铺与院门',keywords:'东大街 新街景 门面 清虚观',address:'东大街 · 木构、店铺陈列与院门细化',eye:[-140,2.1,-136.5],target:[-52,3.3,-152]},
  {name:'北大街 · 院门与生活街景',keywords:'北大街 新街景 北门 拱极门',address:'北大街 · 高低铺房、院门与布艺陈列',eye:[-481,2.1,-274],target:[-496,3.2,-361]},
- {name:'明清街 · 南大街',keywords:'明清一条街 南大街 木门面 灯笼',address:'南大街 · 道路来自地图，门面细节按实景近似',eye:[-171,1.85,254],target:[-192,3.4,165]},
+ {name:'明清街 · 南大街',keywords:'明清一条街 南大街 木门面 灯笼',address:'普通段铺装按《中国大百科全书》记载的约5米街宽近似建模，店面退距待实测。',eye:[-171,1.85,254],target:[-192,3.4,165]},
  {name:'县衙 · 衙门街',keywords:'县衙 衙门街 县署',address:'县衙门前 · 灰瓦木构、石阶与沿街店面',eye:[-428,1.85,389],target:[-441,3.2,363]},
  {name:'武庙 · 书院街',keywords:'武庙 关帝庙 书院街 山门 实景',address:'书院街51号 · 从街面看武庙山门',eye:wuTempleView(0,2.25,61),target:wuTempleView(0,4,45)},
  {name:'武庙 · 献殿前轩',keywords:'武庙 关帝庙 实景 照片 献殿 戏台',address:'从院内看献殿、前轩与香炉 · 尺寸按照片估算',eye:wuTempleView(.6,2.8,18.7),target:wuTempleView(0,3.8,-6)},
 ];
 for(const {business:b,frontage:p} of oldTownBusinessPlacements){
+ if(p.winery){oldTownDetailStops.push(changshengStop);continue;}
  const at=(u,y,v)=>[p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle)];
- oldTownDetailStops.push({name:b.name,keywords:`${b.name} ${b.address} 古城实店`,address:`${b.address} · ${b.positionMethod==='address-interpolation'?'按门牌街段估位':b.evidence==='public-poi-archive'?'历史地图记录':'地图点位参考'}，门面近似`,eye:at(0,2.05,p.d/2+7),target:at(0,2.6,p.d/2)});
+ const address=b.facadePhoto?`${b.address} · 三开间木门面按高德地点实拍复原，尺寸估算`:`${b.address} · ${b.positionMethod==='address-interpolation'?'按门牌街段估位':b.evidence==='public-poi-archive'?'历史地图记录':'地图点位参考'}，门面近似`;
+ oldTownDetailStops.push({name:b.name,keywords:`${b.name} ${b.address} 古城实店`,address,eye:at(0,2.05,p.d/2+7),target:at(0,2.6,p.d/2)});
 }
 for(const [name,coordinate] of [['北部街坊',[112.185,37.207]],['县衙西侧街坊',[112.182,37.202]],['东部街坊',[112.189,37.205]]]){
  const [x,z]=geographicToLocal(coordinate,'GCJ-02');

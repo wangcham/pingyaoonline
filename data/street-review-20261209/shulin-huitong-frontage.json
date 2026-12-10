@@ -1,0 +1,193 @@
+{
+  "region": "C04",
+  "place": "汇通路东侧 · 书林家园沿街商楼",
+  "checkedAt": "2026-12-10",
+  "projection": "全工程米制坐标，WGS84 原点 112.1815,37.204，x 向东、z 向南。高德点位先从 GCJ-02 转换。",
+  "sources": {
+    "amapSatellite": "https://www.amap.com/ssr/embed/view?lng=112.15553982&lat=37.18924986&zoom=18&maptype=satellite&platform=pc",
+    "esriSatellite": "https://www.arcgis.com/apps/mapviewer/index.html?center=112.1489618,37.1885940&level=18&basemap=satellite",
+    "osmNearEastCarriageway": "https://www.openstreetmap.org/way/887006568",
+    "osmNearWestCarriageway": "https://www.openstreetmap.org/way/887006566",
+    "poiArchive": "data/outlets-pois.json",
+    "satelliteImageryDate": null,
+    "observations": "实际查看两套18级俯视，汇通路与狭长屋顶平行。由西南向东北依次是双幅道路、路侧前场及停车、与道路平行的商楼，后排是住宅及院区。两幅图中北段后排院内设施有差别，未据此判断照片年份。当地19级两套服务均显示无有效影像，使用18级。OSM用于沿街公路线位，商楼并无独立OSM外廓。",
+    "frontageTrace": {
+      "cornersLocal": [
+        [
+          -2947.09,
+          1638.9
+        ],
+        [
+          -2866.92,
+          1765.501
+        ],
+        [
+          -2855.726,
+          1758.412
+        ],
+        [
+          -2935.896,
+          1631.811
+        ]
+      ],
+      "cornersWGS84": [
+        [
+          112.1482615,
+          37.1892776
+        ],
+        [
+          112.1491657,
+          37.1881403
+        ],
+        [
+          112.149292,
+          37.188204
+        ],
+        [
+          112.1483878,
+          37.1893413
+        ]
+      ],
+      "note": "工作范围延续原北侧已建商楼段至影像可见的东南端。坐标为屋面判读及地面照片拐角投影，位数供复现机位。",
+      "forecourtObservation": "两套18级北向俯视旋转到沿商楼方向后，均可辨靠楼和靠公路两排停车，中间为五段长条状种植地，四道横向铺装通道。沿街 u 的缺口约在 -69、-48、-15、21米。地面远照从路侧可见树、低绿地和局部黄色护栏。第三道通道对着有天光的商楼通道，洞中心据此及同框邻铺推定。"
+    }
+  },
+  "groundPhotos": [
+    {
+      "name": "干烂猪肉切疙瘩",
+      "poi": "https://www.amap.com/place/B0H24SMFE0",
+      "gcj02": [
+        112.155457,
+        37.189528
+      ],
+      "front": "https://store.is.autonavi.com/showpic/131074c7f807229cf16ac5226dc5846a",
+      "streetscape": "https://store.is.autonavi.com/showpic/d9c9659b2e21a8fc8096a5ae4d93567d",
+      "photoDate": null,
+      "seen": "近图为暗红底白字、铜色双门、红条纹门垫。远图左边可见该店招，向画面右隔一间为见天光的矩形穿楼道，通道上有蓝色板面和第三层窗。门两侧有完整的三层砖褐色外墙，两排高窗与竖向柱带。较晚或较早的两张照片店招底色不同，采用可读近照。",
+      "modeledDoorLocal": [
+        -2912.94,
+        1692.82
+      ],
+      "doorToPoiMeters": 22.4
+    },
+    {
+      "name": "燕日姐擦圪抖",
+      "poi": "https://www.amap.com/place/B0JG1DFXAP",
+      "gcj02": [
+        112.155551,
+        37.18917
+      ],
+      "front": "https://store.is.autonavi.com/showpic/eeb9131aa92b42b00000003674106192",
+      "night": "https://store.is.autonavi.com/showpic/cb2f90b4ad1fb452725ad097aa93ce9a",
+      "streetscape": "https://store.is.autonavi.com/showpic/fc81e2e1947a52376ca3b0da4a977dbc",
+      "photoDate": {
+        "night": "2023-03-07 19:11，原图水印",
+        "front": null,
+        "streetscape": null
+      },
+      "seen": "橘红底、黄色大字，铜色框和开启的双扇玻璃门。夜照见黄光；远照可辨本店左右各有其他店及前场种植、停车。露天陈列和当时车辆未固定进场景。",
+      "modeledDoorLocal": [
+        -2892.16,
+        1725.65
+      ],
+      "doorToPoiMeters": 8.3
+    },
+    {
+      "name": "营丰面馆",
+      "poi": "https://www.amap.com/place/B0H3HRZBI5",
+      "gcj02": [
+        112.155661,
+        37.189058
+      ],
+      "front": "https://store.is.autonavi.com/showpic/6b1640776f5b336e79e669b602b5dc32",
+      "streetscape": "https://store.is.autonavi.com/showpic/49df6edb83e7eaadd3c44b48bc6bd9ba",
+      "photoDate": null,
+      "seen": "近图为红绿拼色店招、白字、深色柱面上两道红色竖贴、低灰石台沿。远图的旧店招与近图不同。可辨两侧另有商铺。",
+      "modeledDoorLocal": [
+        -2886.22,
+        1735.02
+      ],
+      "doorToPoiMeters": 12.1
+    },
+    {
+      "name": "中国兰州拉面",
+      "poi": "https://www.amap.com/place/B0LUX5NA6R",
+      "gcj02": [
+        112.15577,
+        37.189145
+      ],
+      "front": "https://store.is.autonavi.com/showpic/ffcfeb30ccaea0ff9f14e92eed543ca1",
+      "streetscape": "https://store.is.autonavi.com/showpic/769223a0bb684fb0c26c90a416746d9e",
+      "photoDate": null,
+      "seen": "黄底分格板、深红字、铜色玻璃门框，门前右侧有小空调外机和灰石门槛；近处石铺停车面可见白色短线。远图可辨相邻铺位和同一类三层砖褐立面。",
+      "modeledDoorLocal": [
+        -2880.28,
+        1744.4
+      ],
+      "doorToPoiMeters": 23.7
+    }
+  ],
+  "changes": [
+    "原 C04-11-23 为约76.28×13.35米的二层通用实心楼，东南相邻的 C04-11-24 早先因局部重叠整段省略。现在按双源屋面方向和实拍整合这一段，维持单条建筑记录及后排其他建筑位置。",
+    "照片所见穿楼通道在近远两档模型均开孔，首层两侧通行净界、上方过梁和人物碰撞对应，后方见院地。门前灰石台沿在洞口处中断，铺地接至出口。",
+    "四处可读招牌、入户门框、上窗格、外墙柱和局部门槛取自照片。其余不具可辨跨期店名的铺位仅表达同一商楼的重复窗格和门洞。",
+    "沿商楼前恢复约25米纵深的铺地和两列停车之间的五段种植地，四处横穿开口贯通。仅在实拍可见处表现低矮黄护栏、停车短白线。树种及具体株位估算。"
+  ],
+  "measurement": {
+    "observedStoreys": 3,
+    "estimatedRoofSpanMeters": 149.85,
+    "estimatedDepthMeters": 13.25,
+    "estimatedFacadeHeightMeters": 10.55,
+    "estimatedBaySpanMeters": 5.55,
+    "estimatedPassageWidthMeters": 4.64,
+    "estimatedPassageSoffitMetersAboveModelBase": 4.85,
+    "passageMouthLocal": [
+      -2907.005,
+      1702.2
+    ],
+    "passageExitLocal": [
+      -2895.811,
+      1695.112
+    ],
+    "forecourtDepthModeledMeters": 25.2,
+    "limitations": "同框资料确定切疙瘩、隔壁铺位及穿楼道的相对次序。四店没有一张覆盖整排的同日街景，南侧店的绝对铺位、全段开间数、宽高及前场范围均近似。地图点标与模型门心相差8至24米，未把点标当作实测门心。坡度、现租铺名、室内经营状况、栏杆树位、后场通道路线有待现场核验。",
+    "estimatedPlantedStripOffsetsFromFacadeMeters": [
+      8.65,
+      15.95
+    ]
+  },
+  "verification": {
+    "test": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs --test tests/shulin-frontage.test.mjs",
+    "westDistrictAudit": "tests/west-neighbourhood.mjs：西城七块155栋建筑、156198个实心构件的机动车道交叠为0。",
+    "completeScene": "正常 buildCity 并加载13/13街区后，从带外前场到门后院地沿3条40米线路累计243点，建筑碰撞与地物阻挡均为0。3条人眼高视线均可贯通，3条向上射线在世界高程约4.88米命中顶板，即与通道铺地高程的垂直净距约4.66米。四间可读招牌的正面射线分别首命中对应店招。",
+    "offlinePreview": "2026-12-10 本地生产入口临时单文件，Chrome，960×600、56度、夏季晴天14时，两机位已实际渲染并目检，穿楼通道和南侧三店均可辨认。"
+  },
+  "views": [
+    {
+      "name": "汇通路穿楼通道",
+      "eye": [
+        -2926.047,
+        2.25,
+        1713.252
+      ],
+      "target": [
+        -2907.46,
+        3.65,
+        1701.482
+      ]
+    },
+    {
+      "name": "书林家园面馆前场",
+      "eye": [
+        -2905.669,
+        2.15,
+        1744.498
+      ],
+      "target": [
+        -2885.739,
+        3.05,
+        1735.783
+      ]
+    }
+  ]
+}

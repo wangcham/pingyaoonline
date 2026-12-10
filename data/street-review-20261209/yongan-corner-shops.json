@@ -1,0 +1,172 @@
+{
+  "site": "C03 曙光西街×永安路东北角，曙光小区外围商铺",
+  "checked": "2026-12-10",
+  "photographs": [
+    {
+      "id": "B0KRHAT63L",
+      "name": "赵一鸣零食",
+      "place": "https://www.amap.com/place/B0KRHAT63L",
+      "images": [
+        "https://store.is.autonavi.com/showpic/908b4a2e7f114b1b9d089efa66bf188a",
+        "https://store.is.autonavi.com/showpic/98ed03e6e026018b0000003054070212?type=pic",
+        "https://store.is.autonavi.com/showpic/dc41d05326365294c4577ed68b34a403"
+      ],
+      "observed": "西面横跨多开间的红底长牌上有两组白字和居中的人物图案，下面可见白灰色墙垛、金属卷帘与玻璃入口。背后黄色住宅山墙有三处小窗。南面短边照片中仅见一组店名，白墙面有红色海报与双风扇室外机。西向营业照片还可辨入口边开敞、货架和红色促销画面。",
+      "captureDate": null
+    },
+    {
+      "id": "B0FFFY4V0A",
+      "name": "天天乐餐馆",
+      "place": "https://www.amap.com/place/B0FFFY4V0A",
+      "images": [
+        "https://store.is.autonavi.com/showpic/cb50031d7d7479c5f0685609e576dbdf",
+        "https://store.is.autonavi.com/showpic/8d338e72caf0f622f021c8a83812b00e"
+      ],
+      "observed": "街角同框照右侧接着天天乐，店面向南。近照为窄店面、暖黄字金属灯箱、两台悬挂机、浅单阶与玻璃门，两侧可见墙垛。近照是在灯光点亮时拍摄，模型白天字色按材质近似。",
+      "captureDate": null
+    },
+    {
+      "id": "B0FFL71EAL",
+      "name": "老伍一锅一面",
+      "place": "https://www.amap.com/place/B0FFL71EAL",
+      "images": [
+        "https://store.is.autonavi.com/showpic/c783970e29bdc71ce612bf14de268231",
+        "https://store.is.autonavi.com/showpic/d484f7ea5195d869377ffb2f3821543a",
+        "https://store.is.autonavi.com/showpic/d17be381c9b7fe39bdec7e4c8e9d6ecb"
+      ],
+      "observed": "深酒红矩形牌配金色书体，开启的金属卷帘下是玻璃门；右手相邻独立门面挂紫色门帘；正面照片上方可看到住宅块间的间隙。店址为永安南路曙光小区门面9号。",
+      "captureDate": null
+    }
+  ],
+  "imagery": [
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101862/212745",
+      "neighbour": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101863/212745",
+      "provider": "Esri World Imagery",
+      "captureDate": null
+    },
+    {
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212749&y=101862&z=18",
+      "neighbour": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212750&y=101862&z=18",
+      "provider": "高德卫星图",
+      "captureDate": null
+    }
+  ],
+  "alignment": "两幅航图都显示西侧延伸至两栋住宅之间的单层长屋，南端折向东。现工程坐标原点取曙光街与永安路交点；米制u朝曙光街东，v朝永安路南。低层西檐在u约35，南边在v约−43。高德零食店的POI与导航点分别在(38.45,−41.13)和(10.04,−45.25)，后者在路上；因此只用于确认街侧。面馆的POI在(30.95,−55.18)，导航点(10.06,−66.84)对着两楼间隙，以两楼空隙、导航点、实景立面方向估算其在西面北段的位置。",
+  "before": "赵一鸣沿南面占一处7米通用门脸。天天乐沿南面偏东，一锅一面位于住宅西山墙中央，实际单层L形转角、白墙海报和面馆的邻铺均未呈现。",
+  "after": "沿西面重建17.2米长门脸、转角6.45米单红牌与白墙海报。天天乐沿南面紧邻转角；一锅一面位于靠北的住宅间隙，保留旁边照片可见的紫色门帘。原宿主住宅首层局部退让出天天乐入店空间，上层仍有实体。",
+  "estimated": "摆放朝向、商铺次序和观察到的固定物件有照片支持。17.2米的长牌宽、各铺宽度、宅楼凹室深度与陈设均按图估算，棚檐以下看不到的分隔、住宅楼高和当前营业状况仍待实测。惠利、瑞氏等未纳入本次三家校正。",
+  "view": {
+    "id": "yongan-shops",
+    "eye": [
+      -1816.024,
+      2.62,
+      1805.385
+    ],
+    "target": [
+      -1798.805,
+      3.25,
+      1786.806
+    ]
+  },
+  "verification": {
+    "fullSceneRegionalDistrictsLoaded": 13,
+    "regionalFailures": 0,
+    "firstVisibleCornerGraphics": 9,
+    "allThreeDoorEyeHeightRaysIncludingSideOffsets": 9,
+    "pavingRoutes": 9,
+    "pointsPerRoute": 75,
+    "bodyOffsetsPerPoint": 5,
+    "blockedPavementPoints": 0,
+    "blockedBodyPoints": 0,
+    "shopAndStreetSurfaceYMetres": [0.236, 0.356],
+    "apartment": "天天乐首层门线至内柜前可走，建筑首层局部凹室上限4.20米。楼上住宅、卷帘、玻璃展示窗、转角海报墙及内墙仍为实体。",
+    "catalogueCheckAgainstBatchSeven": "520家实名商铺中仅本次三家记录变化，116个背景门面未变。"
+  },
+  "catalogueOverrides": {
+    "B0KRHAT63L": {
+      "x": -1801.7582802417833,
+      "z": 1782.1143074114264,
+      "w": 17.2,
+      "angle": -1.4209463267948965,
+      "apron": [
+        [
+          -1803.1622236886924,
+          1773.7198290001206
+        ],
+        [
+          -1800.6213110351578,
+          1790.5490940728178
+        ],
+        [
+          -1801.521113104262,
+          1790.6849478045874
+        ],
+        [
+          -1804.0620257577966,
+          1773.8556827318903
+        ]
+      ],
+      "offsetMetres": 11.26,
+      "facadePhotoReviewed": true,
+      "placementSource": "two-satellite-images-and-street-photographs",
+      "placementNote": "门线用永安路与曙光街航片和高德街面原图估算，进入方向依照片校正。"
+    },
+    "B0FFFY4V0A": {
+      "x": -1790.8633151814415,
+      "z": 1789.1668343581268,
+      "w": 6.44,
+      "angle": 0.14985,
+      "apron": [
+        [
+          -1793.9380846567246,
+          1789.7675985996295
+        ],
+        [
+          -1787.7482374560732,
+          1788.8330443569077
+        ],
+        [
+          -1787.6123837243035,
+          1789.732846426012
+        ],
+        [
+          -1793.802230924955,
+          1790.6674006687338
+        ]
+      ],
+      "offsetMetres": 3.26,
+      "facadePhotoReviewed": true,
+      "placementSource": "two-satellite-images-and-street-photographs",
+      "placementNote": "门线用永安路与曙光街航片和高德街面原图估算，进入方向依照片校正。"
+    },
+    "B0FFL71EAL": {
+      "x": -1803.825197732276,
+      "z": 1768.4244616457686,
+      "w": 4.19,
+      "angle": -1.4209463267948965,
+      "apron": [
+        [
+          -1804.258010931756,
+          1766.4620848383345
+        ],
+        [
+          -1803.6593587730795,
+          1770.4271467032884
+        ],
+        [
+          -1804.5591608421837,
+          1770.563000435058
+        ],
+        [
+          -1805.1578130008602,
+          1766.5979385701041
+        ]
+      ],
+      "offsetMetres": 11.32,
+      "facadePhotoReviewed": true,
+      "placementSource": "two-satellite-images-and-street-photographs",
+      "placementNote": "门线用永安路与曙光街航片和高德街面原图估算，进入方向依照片校正。"
+    }
+  }
+}

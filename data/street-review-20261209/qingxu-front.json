@@ -1,0 +1,45 @@
+{
+  "name": "清虚观临街牌坊与外墙",
+  "address": "平遥古城东大街109号",
+  "checkedLocalDate": "2026-12-10",
+  "amapPoi": "https://www.amap.com/place/B016200SZ6",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20250606_Pingyao_Xian_Bowuguan.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/d/d2/20250606_Pingyao_Xian_Bowuguan.jpg",
+      "photoDate": "2025-06-06",
+      "view": "街侧近正面，可见木牌坊的两柱、两边深色门扇、正中窄门洞、悬挑斗栱、灰瓦起翘屋角和卷曲脊饰。中板褪色，左右残存青绿；板下三块主要云形装饰与两端小饰件之间透空。墙右有独立石座文保碑，后方屋面的两块绿色纹样可见。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Qingxu_Guan_2013.08.25_08-22-25.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Pingyao_Qingxu_Guan_2013.08.25_08-22-25.jpg",
+      "author": "Zhangzhugang",
+      "photoTimestamp": "2013-08-25 08:22:25",
+      "view": "斜向临街全景，可判断戗柱前后关系、红墙基部和独立文保碑的退进层次。两张实拍中的活动牌、灯饰有变化，本轮采用较新的常设轮廓。"
+    },
+    {
+      "url": "https://kknews.cc/zh-cn/travel/raxm5xx.html",
+      "photoDateAsReported": "2020-10-30",
+      "use": "实地游记核对木构二柱、前后戗柱，以及清虚仙跡、古陶胜境两面题字。"
+    }
+  ],
+  "before": "通用一开间牌坊，独立于墙面后方。原木楼宽约7.7米，门洞空出约五米；只有朝街一块牌。外墙为均质红面和窄顶条，右侧没有文保碑。",
+  "after": "把门架、低槛、前后戗柱和红墙接到同一门线。两侧门扇围成约2.05米通道。估算的屋顶宽调至10.12米，并增加两端卷脊、椽尾、五组出挑斗栱、双面匾与透空云形饰件。墙右加石座文保碑，后方灰瓦顶补两组绿色纹样。红墙近基脚按实拍做不均匀色差。",
+  "registration": {
+    "currentFrame": "本批保留原工程古建的院落中心与轴线；构件在该坐标系内按米建模。",
+    "osmProtectedArea": "https://www.openstreetmap.org/way/712051311",
+    "osmProtectedAreaVersion": "3，2025-11-07，文物保护边界",
+    "osmApproach": "https://www.openstreetmap.org/way/240631146",
+    "osmApproachVersion": "2，2019-08-08，东大街通入院内的步道",
+    "units": "现有地标局部坐标，米",
+    "currentGateAxisXZ": [0,52.89],
+    "streetSideProtectedEdgeNodeIds": [6695089391,6695089392],
+    "protectedEdgeAndFootwayIntersectionXZ": [12.8065,62.3239],
+    "separationM": 15.9061,
+    "limits": "文保边界与步道之交为可比较的坐标线索，尚无单独实测门柱坐标。若按该线索重定位，需要连同后续山门、殿宇、院墙与路网交叠一起复核。"
+  },
+  "limits": "保存的是单张实拍辨认出的结构与遮挡关系。绝对门址、斗栱断面和层高、门扇宽度、碑额尺寸、具体材色及屋面绿色嵌纹均有估算。照片未给出当夜现场状态。项目先前标注为沁阳宫的高德首图未用于本处建模。",
+  "eye": [237.75,2.7,-208.6],
+  "target": [235.45,4.25,-224.45],
+  "verification": "沿五个横向位置、两种眼高射入院内，另对两侧门扇6处、外墙3处、台阶、两面牌匾、文保碑、云形饰件之间的留空及5组斗栱底座进行射线检查。九处地标对照测试覆盖通行、地块边界与拾取。"
+}

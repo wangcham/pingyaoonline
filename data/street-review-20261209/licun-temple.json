@@ -1,0 +1,27 @@
+{
+  "name":"里村玉皇庙及南侧村巷",
+  "district":"F01 北城西片",
+  "checked":"2026-12-10",
+  "coordinate":{"crs":"WGS84","origin":[112.1382196,37.2179218],"originGcj02":[112.1448244,37.2186115],"localMetres":[-3837.457,-1549.775],"axis":"屋脊正向从正东偏北约8.9°。局部u向东偏北，v向南偏东，单位为米。"},
+  "sources":[
+    {"url":"https://www.sxwhzyw.cn/pd565972358.html","observed":"平遥县文物名录单列里村玉皇庙和杜村玉皇庙。采用里村地点，其他同名庙宇的立面照片未用。"},
+    {"url":"https://www.openstreetmap.org/way/1305155978","observed":"G241呼北线东侧、两端有村巷的四点建筑轮廓。原标签含name=玉皇庙、amenity=place_of_worship。末次编辑为2024-08-02，现场测绘日期未知。"},
+    {"url":"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=53183&y=25458&z=16","observed":"名称玉皇庙落在里村村街块，西为呼北线。后街在南面另一个街段，未把临庙村巷命名为后街。"},
+    {"url":"https://webst01.is.autonavi.com/appmaptile?style=6&x=212733&y=101834&z=18","observed":"北边横向覆盖的屋顶、东西两道纵屋脊、中央院地与南边浅色条带。庙东有一条异色地块，再往东见邻院屋面。","captured":null,"projection":"GCJ-02 转换后配准"},
+    {"url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101835/212728","observed":"林木有叶季节的俯视影像也能分辨三座屋面、中央院地、南端浅色区、东侧绿色窄地和庙南巷口。村巷对面可见连续院落和浅色屋面。","captured":null,"projection":"WGS84 / Web Mercator"},
+    {"url":"https://www.openstreetmap.org/way/1450127681","observed":"南边一段村巷与西侧呼北线相接。两套影像均显示向南穿过街坊的支巷中心在原中心线以西，两处路口按共用节点接齐。"},
+    {"url":"https://www.openstreetmap.org/way/1450127679","observed":"向南的支巷在南北两个路口处分别西移约3.9与5.1米，覆盖约86米街段，与两处东西向村巷共用新节点。到南边下一段渐接原线。不是实测线位。"},
+    {"url":"https://www.openstreetmap.org/way/541642537","observed":"与支巷平行的呼北线在这两个路口分别向东挪约3.7米和3.1米，在判读范围南北两头渐接原线。将穿过院地与路口的自动路缘铺装换为与道路相接的路肩。主路宽仍沿用项目近似值10米。"},
+    {"url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/50917/106363","observed":"17级可辨路西成片农地西界、场院北缘及林带留口。18级两套影像可复核田块间深浅相间的边线、田与路之间的狭长树带。农作物类别、树种、树株数未核实。","captured":null},
+    {"url":"https://doi.org/10.14459/2025mp1782307","observed":"原整块建筑采用的GBA.LoD1估高3.679米，作为历史参考，不能作为三个建筑各自的檐高。"}
+  ],
+  "roofExtentsUVmetres":[
+    {"part":"北横屋","bounds":[-18.3,-15.8,8.6,-5.1],"eaveEstimated":3.4,"ridgeRiseEstimated":1.62},
+    {"part":"西纵屋","bounds":[-18.1,-2.6,-10.5,10.2],"eaveEstimated":2.8,"ridgeRiseEstimated":1.05},
+    {"part":"东纵屋","bounds":[-0.8,-2.9,8.25,10.2],"eaveEstimated":2.8,"ridgeRiseEstimated":1.19}
+  ],
+  "openGround":"两道纵向屋檐之间最窄约9.7米。南端浅色区在u约-18至8米、v约10.7至19.4米。此处分辨出两个对称的暗纹，但其用途和高度不可辨，模型只按地表色处理。",
+  "neighbours":"从东侧与巷南两组院落描出五段屋面，两排旧的通用楼各缩回25米，露出有影像依据的近端院地。路西田块、树带的中间留口及庙北林带均参照影像，树木的数量、高度和位置为近似。",
+  "uncertainty":"影像中两套屋面相互印证，但图源的绝对定位有米级偏差。寺庙地块的原四角东界比纵屋屋檐约偏东数米。檐高、坡度、砖瓦、单栋层数、东院材质均属估算。未取得可确认属于该地块的地面实拍，临巷门、台阶、碑、屋内用途及现时可通行范围均待实地核验。",
+  "reviewViews":["licun-court","licun-lane"]
+}

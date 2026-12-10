@@ -1,0 +1,58 @@
+{
+  "place": "D03 东城外缘 · 平遥和诚中学南侧沿街题名墙",
+  "reviewedLocalDate": "2026-12-10",
+  "sources": [
+    {
+      "url": "https://www.amap.com/ssr/place/B0IKZSS82B",
+      "kind": "高德公开地点与相册",
+      "observation": "校名、海峰家园东侧位置以及三张带同一题名的照片相互对应。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/0cd24bc3c01ac34f0c8490618c414284",
+      "kind": "南侧近正面照片",
+      "captureDate": null,
+      "observation": "在500×364像素原图中，题名墙正面约268像素宽、126像素高，底部灰石约38像素。上部为整片红色墙身，六个金色题字单独凸出。灰石有色差和错缝。左接略高白墙，右接深色直栅。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/03fe9c0c29b8fd610000006810410852?type=pic",
+      "kind": "右前斜视照片",
+      "captureDate": null,
+      "observation": "可见红墙有厚度，右端留矩形凹口，上缘有横跨凹口的红色部分。深色竖栅紧贴端部，前景有混凝土地坪及局部黄色线。"
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/1e33cd5075691cf809b1862caa50cc3c",
+      "kind": "带水印的沿街正面",
+      "captureDate": "2026-09-19T07:29",
+      "dateSource": "照片右下角水印，时区未单列",
+      "observation": "同一排六字、红墙、灰石基座、左白墙和右侧直栅都能辨认。白墙上的红字只在部分照片内可见；门前停放车辆、标线和门扇伸出量随照片而异。"
+    },
+    {
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.217495&lat=37.210841&zoom=18&maptype=satellite&platform=pc",
+      "kind": "高德卫星18级（GCJ-02）",
+      "captureDate": null,
+      "observation": "南界外有东西向路面。界线和铺地在西侧空场与东侧南楼之间断开并与院内南北通道相接。"
+    },
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101842/212781",
+      "kind": "Esri World Imagery，核对18级相邻图块（WGS84/Web Mercator）",
+      "captureDate": null,
+      "observation": "可分辨南楼、西侧空场、连续南边界和校内通道的同一位置关系。此分辨率只用于判读入口所属街边及朝向。"
+    }
+  ],
+  "location": {
+    "source": "沿用 hecheng-school-data.js 已按高德卫星图描绘的南边界与通道交接，复核双源卫星。",
+    "centerlineExistingLocalXZ": [2621.078,-699.053],
+    "approxWGS84": [112.211062,37.210280],
+    "approxGCJ02": [112.217495,37.210841],
+    "accuracy": "题名墙相对于入口的西侧位置来自照片，其中心在本地米制模型中约为[2609.85,-697.01]。GPS无现场测量。高德地点中心和导航吸附点用于辨认学校；独立标牌的精确平面位置不能由其推出。"
+  },
+  "before": "原题名墙按11米宽、约3.05米高的实心方盒建模。底部是规则格缝，顶部有独立长方形色底印字。普通折叠门绘在题名墙对侧。",
+  "after": "按正面像素比例重建红墙与灰石基座，用透明字面叠出金字边缘，重画三排深浅不一的错缝块石。按斜侧照加深墙体并表现右端凹口，左接有压顶的白墙，右侧直栅与墙紧接，西侧旗杆依据照片构图缩短。",
+  "estimatedDimensionsM": {"wallWidth":5.70,"wallHeightAboveFrontPaving":2.68,"visibleStoneHeight":0.80,"wallDepth":1.50,"frontageMarkings":"不同照片记录的标线和停放物不一致，只保留既有铺面。"},
+  "uncertainty": "正面宽高比、灰石占比可从照片量取。没有标尺，绝对尺寸、墙厚、颜色、字体笔画和立体字出挑量均为估算；石块逐块外形和墙后不可见部分采取简化。旗布随风变化。照片内白墙红字各不相同，未复原截断标语。",
+  "cameras": [
+    {"name":"和诚中学 · 沿街题名墙正面","eye":[2611.07,1.68,-691.139],"target":[2610.303,1.60,-696.999]},
+    {"name":"和诚中学 · 题名墙右端与石基","eye":[2616.872,1.80,-692.654],"target":[2611.225,1.44,-697.281]}
+  ],
+  "verification": "tests/hecheng-frontage.test.mjs 从正常学校场景入口检查宽高和石基占比、金字独立透明层、正面和侧凹口的实几何、右侧直栅和左侧白墙。tests/school-sites.mjs 核对校区原有楼体、活动空间与连接。"
+}

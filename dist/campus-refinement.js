@@ -179,6 +179,62 @@ export function createCampusRefinement(s,survey){
    items.features.push({kind:'red-entry-piers',building:b.id});
   }
  }
+ function hechengFrontage(put,sign){
+  // The frontal photograph measures 268:126 in pixels. The height, world
+  // scale and unphotographed back are estimates. Grade at this frontage is .17.
+  const left=-14.25,right=-8.55,middle=(left+right)/2,width=right-left,grade=.17;
+  const h=2.68,plinth=.80,depth=1.50,front=.60,cheek=.24,red='#bc6958';
+  const bottom=grade+plinth,ledge=grade+h-.27;
+  for(const z of [front-cheek/2,front-depth+cheek/2]){
+   put('#77766b',middle,grade+plinth/2,z,width,plinth,cheek);
+   put(red,middle,(grade+h+bottom)/2,z,width,h-plinth,cheek);
+  }
+  put(red,middle,ledge+.135,front-depth/2,width,.27,depth-2*cheek);
+  put(red,left+.12,(grade+ledge)/2,front-depth/2,.24,ledge-grade,depth-2*cheek);
+  put('#ede7d8',(left-18.05)/2,grade+1.385,-.13,left+18.05,2.77,.36);
+  put('#f2ebdc',(left-18.05)/2,grade+2.81,-.13,left+18.12,.12,.51);
+
+  // Draw the visible dressed-stone faces as three staggered courses. The
+  // tonal variation follows the grey mottling in the photos, not a photo decal.
+  const stone=sign('',middle,grade+plinth/2,front+.004,width,plinth,'#ffffff','#555555');
+  const tile=document.createElement('canvas');tile.width=1024;tile.height=144;
+  const ctx=tile.getContext('2d');ctx.fillStyle='#969287';ctx.fillRect(0,0,1024,144);
+  let seed=531;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let row=0;row<3;row++){
+   let x=row%2?-54:0;const top=row*48;
+   while(x<1024){
+    const w=Math.round(77+rand()*62),tone=Math.round(102+rand()*44);
+    ctx.fillStyle='rgb('+[tone+1,tone,tone-6].join(',')+')';ctx.fillRect(x+1,top+1,w-2,46);
+    ctx.save();ctx.beginPath();ctx.rect(x+1,top+1,w-2,46);ctx.clip();
+    for(let spot=0;spot<105;spot++){
+     ctx.fillStyle=rand()<.45?'rgba(239,234,216,.23)':'rgba(51,54,47,.18)';
+     ctx.fillRect(x+rand()*w,top+rand()*48,1+rand()*12,1+rand()*5);
+    }
+    ctx.restore();x+=w;
+   }
+  }
+  stone.material.map.image=tile;stone.material.map.needsUpdate=true;stone.material.emissive.set(0);stone.name='和诚中学 · 错缝灰石基座';group.add(stone);
+  const letters=sign('',middle,grade+1.91,front+.026,4.72,.92,'#ffffff','#ceaa69');
+  const panel=document.createElement('canvas');panel.width=1024;panel.height=200;
+  const ink=panel.getContext('2d');ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 184px "STXingkai","KaiTi","STKaiti",serif';
+  const text='平遥和诚中学',step=167;
+  for(const [i,char] of [...text].entries()){
+   const x=95+i*step;
+   ink.fillStyle='#685233';ink.fillText(char,x+3,106,162);
+   ink.fillStyle='#ad8145';ink.fillText(char,x+1,103,162);
+   ink.fillStyle='#dfbb73';ink.fillText(char,x,101,162);
+  }
+  letters.material.map.image=panel;letters.material.map.needsUpdate=true;letters.material.transparent=true;letters.material.alphaTest=.1;letters.material.emissive.set(0);
+  letters.name='和诚中学 · 金色题字';group.add(letters);
+  // Show the straight dark slatted leaf abutting the right-hand return in
+  // both dated and undated exterior photographs. Its extension varies.
+  const end=-5.68,gateZ=front-depth/2,span=end-right+.25,mid=end-span/2;
+  for(const y of [.20,.31,1.84,1.98])put('#37403e',mid,grade+y,gateZ,span,.085,.16);
+  const bars=Math.round(span/.185);
+  for(let i=0;i<=bars;i++)put('#464c48',end-i*span/bars,grade+1.08,gateZ,.045,1.57,.075);
+  put('#393f3d',end,grade+1.1,gateZ,.12,1.98,.19);
+  items.features.push({kind:'hecheng-red-stone-name-wall',width,height:h,plinth,depth,clearWidth:11},{kind:'hecheng-frontage-slats'});
+ }
  function gate(gu,gv,a){
   const c=Math.cos(a),sn=Math.sin(a),base=s.ground(gu,gv);
   const pos=(x,y,z)=>{if(survey.id==='experimental')x=-x;return [gu+x*c+z*sn,base+y,gv-x*sn+z*c];};
@@ -198,7 +254,7 @@ export function createCampusRefinement(s,survey){
    [...text].forEach((char,i)=>ctx.fillText(char,96,80+(i+.5)*1376/text.length));mesh.material.map.image=canvas;mesh.material.map.needsUpdate=true;
   };
   // Gate leaves are folded at the edge; retain the central eleven metre passage.
-  for(let x=5.9;x<7.4;x+=.24){
+  if(survey.id!=='hecheng')for(let x=5.9;x<7.4;x+=.24){
    tube(pos(x,.4,0),pos(x+.2,1.7,0),.025);tube(pos(x+.2,.4,0),pos(x,1.7,0),.025);
    put('#76847b',x,.21,0,.13,.24,.18);
   }
@@ -226,20 +282,16 @@ export function createCampusRefinement(s,survey){
    for(const x of [-6.4,6.4])for(const z of [-4,-7]){put('#343a35',x,.52,z,.22,.85,.22);put('#dbb74f',x,.65,z,.24,.16,.24);}
    items.features.push({kind:'asymmetric-entrance-canopy',span:25,clearWidth:11},{kind:'stone-gatehouse-vertical-plaque'});
   }else if(survey.id==='hecheng'){
-   // Southern entrance: red name wall on a grey stone base, beside a brick gatehouse.
-   put('#737970',-12, .48,0,11,.95,1.1);put('#c47762',-12,2,0,11,2.1,1.1);
-   for(let y=.2;y<1;y+=.25)put('#bcc0b4',-12,y,.56,11,.018,.02);
-   for(let x=-17.2;x<-6.6;x+=.7)put('#a6ada2',x,.5,.57,.018,.9,.02);
-   sign('平遥和诚中学',-12,2.2,.59,9.5,1.1,'#c47762','#e1c589');
+   hechengFrontage(put,sign);
    put('#a45b4c',10,1.8,-1.8,6.2,3.6,4.8);put('#737970',10,.45,.64,6.25,.9,.1);
    put('#d0c7b6',10,3.7,-1.8,6.5,.18,5.1);
    for(const x of [8.2,10.7]){put('#343f40',x,2,.66,2,1.65,.14);put('#638087',x,2,.76,1.8,1.47,.07);put('#8e978d',x,2,.81,.06,1.5,.06);}
    for(let y=1.05;y<3.5;y+=.3)put('#bd8270',10,y,.67,6.2,.018,.02);
    // Raised barrier and folded leaves keep the entrance traversable.
    put('#d2a340',6.05,.65,-2,.4,1.3,.4);put('#d8ba61',6.05,2.6,-2,.1,3.5,.1);
-   batch.part('stem','#c5cdc5',...pos(-19,4.9,-1.4),.11,9.8,.11);
-   put('#b54336',-18.1,9,-1.4,1.7,.95,.03);
-   items.features.push({kind:'hecheng-red-stone-name-wall',clearWidth:11},{kind:'hecheng-brick-gatehouse'});
+   batch.part('stem','#bfc4b9',...pos(-14.70,3.17,-1.40),.075,6,.075);
+   put('#bb392e',-14.40,5.45,-1.40,.62,1.10,.035);
+   items.features.push({kind:'hecheng-brick-gatehouse'});
   }else{
    for(const side of [-1,1]){put('#b8b5a6',side*8,1.8,0,1.05,3.6,1.1);put('#dbd6c7',side*8,3.65,0,1.3,.16,1.35);}
    const black=survey.id==='gutao-second';

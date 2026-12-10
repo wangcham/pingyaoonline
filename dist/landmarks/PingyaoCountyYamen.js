@@ -8,16 +8,66 @@ function yamenPickets(a,x,base,z,width,height,mat){
   for(const dy of [.12,height-.21])a.box(mat,x,base+dy,z,width+.10,.09,.13);
 }
 
+function yamenStreetWalls(a,x){
+  const face=101.5,sideDoor=x+18.35;
+  function blockAlong(mat,p,q,y,h,d,fine=false){
+    const dx=q[0]-p[0],dz=q[1]-p[1];
+    a.box(mat,(p[0]+q[0])/2,y,(p[1]+q[1])/2,Math.hypot(dx,dz),h,d,-Math.atan2(dz,dx),fine);
+  }
+  function straightWall(left,right){
+    a.box('brick',(left+right)/2,1.69,face,right-left,3.38,.55);
+    a.box('stone',(left+right)/2,3.41,face,right-left,.13,.67);
+    a.box('tile',(left+right)/2,3.55,face,right-left,.16,.79);
+  }
+  straightWall(-55,x-13.05);straightWall(x+13.05,sideDoor-1.14);straightWall(sideDoor+1.14,55);
+  for(const s of [-1,1]){
+    // The dated street view shows two grey wing walls flaring from the main
+    // gate, diamond-set masonry panels and a projecting tiled coping.
+    const p=[x+s*6.75,99.98],q=[x+s*13.05,face];
+    blockAlong('brick',p,q,1.59,3.18,.47);
+    blockAlong('stone',p,q,.48,.16,.66);
+    blockAlong('stone',p,q,2.94,.11,.67);
+    blockAlong('tile',p,q,3.17,.27,.84);
+    const inset=(t,forward)=>[p[0]+(q[0]-p[0])*t-s*.235*forward,p[1]+(q[1]-p[1])*t+.972*forward];
+    blockAlong('stone',inset(.085,.245),inset(.915,.245),1.71,1.78,.045);
+    for(let i=0;i<7;i++)for(let j=0;j<2;j++){
+      const t=.19+i*.099+(j%2)*.047;
+      const diamond=[[[t-.046,0],[t,.29]],[[t,.29],[t+.046,0]],[[t+.046,0],[t,-.29]],[[t,-.29],[t-.046,0]]];
+      for(const [[ta,ya],[tb,yb]] of diamond){
+        const b=inset(ta,.278),e=inset(tb,.278);
+        a.beam([b[0],1.4+j*.60+ya,b[1]],[e[0],1.4+j*.60+yb,e[1]],.026,'brick',false);
+      }
+    }
+    a.box('brick',q[0],1.76,q[1],.64,3.52,.68);
+    a.box('tile',q[0],3.57,q[1],.79,.19,.82);
+    // Pointed brickwork on the returns is visible beside both stone lions.
+    for(let i=0;i<3;i++)a.box('brick',q[0],3.72+.09*i,q[1],.57-i*.12,.11,.68-i*.10);
+  }
+  // Separate small doorway east of the ticket gate, seen from the tower in
+  // April 2018. Its sign and public access arrangements are unresolved.
+  for(const s of [-1,1]){
+    a.box('brick',sideDoor+s*1.31,1.76,face,.44,3.52,.81);
+    a.box('stone',sideDoor+s*1.31,.27,face,.51,.54,.92);
+    for(let i=0;i<3;i++)a.box('brick',sideDoor+s*(1.31+i*.04),3.15+i*.15,face,.56+i*.16,.15,.89+i*.14);
+  }
+  a.box('stone',sideDoor,2.95,face,2.49,.24,.68);
+  a.box('brick',sideDoor,3.45,face,3.29,.79,.80);
+  a.roof(sideDoor,3.86,face,3.93,1.94,.65,{hip:false});
+}
+
 function yamenStreetGate(a,x){
   const z=96,w=13.2;
   a.box('stone',x,.28,z,w+.60,.56,8.10);
-  for(let i=0;i<3;i++)a.box('stone',x,.095*(i+1),100.97-i*.32,5.3,.19*(i+1),.36);
+  for(let i=0;i<3;i++){
+    const h=.21+(i+1)*(.56-.21)/3;
+    a.box('stone',x,h/2,100.97-i*.32,5.3,h,.36);
+  }
   for(const side of [-1,1]){
     a.box('brick',x+side*6.89,1.72,100.37,.72,3.40,2.34);
     a.box('tile',x+side*6.89,3.47,100.37,.86,.17,2.46);
     a.box('plaster',x+side*(w/2-.15),2.5,z,.3,3.88,7.55);
     a.box('plaster',x+side*4.52,2.5,z-3.55,4.22,3.88,.3);
-    yamenPickets(a,x+side*4.42,.56,99.62,3.92,2.13,'wood');
+    yamenPickets(a,x+side*4.42,.56,99.62,3.92,2.13,side<0?'red':'dark');
   }
   for(const dx of [-6.6,-2.2,2.2,6.6])for(const zz of [92.4,99.6]){
     a.column(x+dx,.55,zz,4.10,.23,'dark');
@@ -28,6 +78,9 @@ function yamenStreetGate(a,x){
   a.box('wood',x,4.69,99.64,14,.25,.60);
   for(let i=0;i<31;i++)a.box('wood',x-6.82+i*.45,4.83,99.7,.13,.15,1.55,0,true);
   a.roof(x,4.88,z,15.6,9.4,2.60,{hip:false});
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+    a.box('tile',x+s*(7.52+i*.055),7.54+i*.12,z+.025*i,.52-i*.055,.18,.38-i*.035);
+  }
   a.plaque('平遙縣署',x,4.25,99.99,3.0,.94);
   const carving=new T.IcosahedronGeometry(1,1);
   for(const side of [-1,1]){
@@ -162,7 +215,8 @@ export function createPingyaoCountyYamen(materials,record) {
   const ring=surveyFrame('yamenHall').ring.map(toLocal);
   const hx=[0,1,6,7].reduce((sum,i)=>sum+ring[i][0]/4,0);
   const hz=(Math.min(...ring.map(p=>p[1]))+Math.max(...ring.map(p=>p[1])))/2;
-  a.courtyard(110,203,14,hx,3.5);
+  a.courtyard(110,203,14,hx,3.5,false);
+  yamenStreetWalls(a,hx);
   yamenStreetGate(a,hx);
   yamenCourtHall(a,hx,hz,Math.min(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[0])));
   yamenImmortalTower(a,hx);

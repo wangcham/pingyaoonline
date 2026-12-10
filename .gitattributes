@@ -1,0 +1,3 @@
+# Preserve the byte checksums recorded in the street review.
+/平遥online.html -text
+/data/street-review-20261209/平遥online-改前.html -text

@@ -3,11 +3,127 @@ import {campusCommerceShops,campusCommerceInfill} from './campus-commerce-data.j
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
+import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {isShuguangShop,paintShuguangSign,addShuguangShopFront} from './shuguang-shopfronts.js';
+import {chunleiNoodleId,isChunleiFlank,paintChunleiNoodle,addChunleiNoodleShell,addChunleiNoodleFront,addChunleiFlank} from './chunlei-noodle-front.js';
+import {isXuefuShop,paintXuefuShopSign,addXuefuShopShell,addXuefuShopFront} from './xuefu-pair.js';
+import {isShuanglinMarket,paintShuanglinMarket,addShuanglinMarketShell,addShuanglinMarketFront} from './shuanglin-market-pair.js';
+import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunleiGrocerFront} from './chunlei-grocers.js';
+import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
+import {yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
-export const campusCommerceStops=campusCommerceShops.map(p=>({id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*14,3,p.z+Math.cos(p.angle)*14],target:[p.x,2.2,p.z]}));
+export const campusCommerceStops=[...campusCommerceShops,...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>({id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*14,3,p.z+Math.cos(p.angle)*14],target:[p.x,2.2,p.z]}));
+campusCommerceStops.push(yonganCornerStop);
+for(const stop of yiyuanStationeryStops){
+ const current=campusCommerceStops.find(p=>p.id===stop.id);
+ if(current)Object.assign(current,{eye:stop.eye,target:stop.target,address:stop.address});else campusCommerceStops.push(stop);
+}
+campusCommerceStops.push(yiyuanStationeryView);
+const yiyuanUnlocated=campusCommerceStops.find(p=>p.id==='campus-shop-B0MGT18PFB');
+if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场，照片可读店名，所在门洞待核。';
 // Both the generic retail layer and progressive courtyard details use these
 // reservations. Retain the existing Jinglin / Gutao hand-authored storefronts.
-export function campusCommerceFaceReserved(p){return [...campusCommerceShops,...campusCommerceInfill].some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
+const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
+export function campusCommerceFaceReserved(p){return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
+
+const wuyuBookshopPoi='B01620NBO5';
+const changhelinPoi='B0MAUDS2ZX';
+
+function paintChanghelinSign(ctx,x,y){
+ ctx.fillStyle='#bd404b';ctx.fillRect(x,y,1024,128);
+ ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#f4d477';
+ ctx.font='bold 76px "Microsoft YaHei",sans-serif';ctx.fillText('华风荟 · 昌禾林',x+524,y+58,760);
+ ctx.font='bold 20px "Microsoft YaHei",sans-serif';ctx.fillStyle='#f3e4da';
+ ctx.fillText('快餐　便利　特产　折扣',x+388,y+110,393);
+ // Only the legible wording and the outlined food motifs are represented.
+ ctx.fillStyle='#edc56b';ctx.beginPath();ctx.ellipse(x+65,y+27,32,10,-.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#bd404b';ctx.beginPath();ctx.ellipse(x+68,y+24,23,5,-.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ebc472';ctx.beginPath();ctx.arc(x+972,y+103,22,Math.PI,2*Math.PI);ctx.fill();
+ ctx.fillStyle='#b19378';ctx.beginPath();ctx.ellipse(x+972,y+103,23,18,0,0,Math.PI);ctx.fill();
+}
+
+function addChanghelinUpper(w,box,tex){
+ const span=w-.14,bottom=3.83,top=6.74,height=top-bottom;
+ box('#8d887b',0,bottom+height/2,.08,span,height,.14);
+ // A close-set metal grid and panes with different reflections span the whole second floor.
+ const panes=11,cell=span/panes;
+ for(let i=0;i<panes;i++){
+  const u=-span/2+(i+.5)*cell;
+  tex('glass',['#7c999e','#849d9f','#607d86','#88a2a4'][i%4],u,bottom+height/2,.164,cell-.04,height-.065,.035);
+ }
+ for(const y of [bottom+.38,bottom+1.29,top-.04])box('#c0b197',0,y,.215,span,.044,.07);
+}
+
+function addChanghelinFront(w,door,doorWidth,box,tex,sign){
+ const opening=w*.237,frame='#ad9e83';
+ tex('brick','#e5e1d7',0,1.92,.074,w,3.84,.148);
+ box('#4b5b63',0,.21,.159,w,.26,.085);
+ tex('paving','#bdb3a3',0,.05,.49,w,.10,.98);
+ for(const u of [-w*.32,w*.36]){
+  const ww=w*.213,hh=.96,cy=1.64;
+  box('#b0aba0',u,cy,.18,ww+.09,hh+.09,.12);
+  tex('glass','#525e5f',u,cy,.26,ww,hh,.045);
+  for(let i=0;i<=15;i++)box('#a19d8e',u-ww/2+i*ww/15,cy,.32,.023,hh,.038);
+  for(const y of [cy-hh/2,cy-.16,cy+.17,cy+hh/2])box('#b0aaa0',u,y,.338,ww+.05,.030,.045);
+ }
+ // The brass transom spans both the glazed sidelights and the strip-curtained entry.
+ box('#87453a',door,1.11,.19,opening+.12,2.23,.17);
+ tex('glass','#536164',door,1.12,.297,opening,2.09,.045);
+ for(const u of [door-opening/2,door-doorWidth/2,door+doorWidth/2,door+opening/2])box(frame,u,1.12,.342,.040,2.06,.060);
+ for(const y of [.13,1.72,2.14])box(frame,door,y,.342,opening,.045,.060);
+ for(let i=0;i<7;i++){
+  const pitch=doorWidth/7;
+  box(i%2?'#8b8f8b':'#797e7b',door-doorWidth/2+(i+.5)*pitch,.915,.373,pitch-.025,1.55,.024);
+ }
+ box('#514e43',door,2.44,.23,opening+.16,.35,.24);
+ for(const y of [2.31,2.38,2.45,2.52,2.59])box('#716e61',door,y,.365,opening+.14,.045,.055);
+ box('#5b5049',w*.026,3.19,.32,w*.91,1.16,.41);
+ sign(w*.026,3.19,.536,w*.904,1.13);
+}
+
+// The front photograph shows two sign panels and a pair of red copying
+// notices on the left glass doors. Reserve the final atlas columns for a notice.
+function paintWuyuBookshop(ctx,x,y){
+ ctx.fillStyle='#e3e1d6';ctx.fillRect(x,y,1024,128);
+ for(let row=8;row<128;row+=14){ctx.fillStyle='#c2c1b8';ctx.fillRect(x+340,y+row,556,2);}
+ ctx.fillStyle='#126b9d';ctx.fillRect(x,y,340,128);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold 64px "Microsoft YaHei",sans-serif';ctx.fillStyle='#ffefb8';
+ ctx.fillText('五育书店',x+170,y+62,297);
+ ctx.font='bold 99px KaiTi,"STKaiti","Microsoft YaHei",serif';ctx.fillStyle='#bb2a35';
+ ctx.fillText('五育书店',x+618,y+67,515);
+ ctx.fillStyle='#8e221e';ctx.fillRect(x+927,y,76,128);
+ ctx.font='bold 54px "Microsoft YaHei",sans-serif';ctx.fillStyle='#f5b37d';
+ ctx.fillText('复',x+965,y+35,65);ctx.fillText('印',x+965,y+93,65);
+}
+
+function addWuyuBookshopFront(w,box,tex,sign){
+ const gold='#a88a50',bayWidth=w*.425,step=.125;
+ // The shallow flight terminates within this shop's original 1.4 m apron.
+ for(let i=0;i<3;i++){
+  const depth=1.27-i*.32,height=step*(i+1);
+  tex('stone',i%2?'#a39987':'#b2a793',0,height/2,depth/2,w-.04,height,depth);
+ }
+ tex('stone','#e0d8c3',0,1.62,.085,w,2.54,.17);
+ for(const side of [-1,1]){
+  const u=side*w*.25;
+  box('#493e2c',u,1.58,.21,bayWidth,2.41,.12);
+  tex('glass','#505c5a',u,1.71,.28,bayWidth-.10,2.08,.045);
+  for(const x of [u-bayWidth/2,u,u+bayWidth/2])box(gold,x,1.55,.317,.065,2.33,.08);
+  for(const y of [.40,1.01,2.24,2.72])box(gold,u,y,.317,bayWidth,.055,.08);
+  for(const leaf of [-1,1]){
+   box('#967b4c',u+leaf*bayWidth*.25,.70,.315,bayWidth*.5-.09,.54,.06);
+   box('#ceba86',u+leaf*.095,1.40,.395,.03,.33,.035);
+   if(side<0)sign(u+leaf*bayWidth*.22,1.63,.371,.32,.60,928,1002);
+  }
+ }
+ for(const u of [-w*.48,0,w*.48]){
+  const width=u===0?w*.067:w*.033;
+  for(let row=0;row<9;row++)box(row%2?'#d8d3c5':'#e2dccc',u,.52+row*.266,.295,width,.250,.105);
+ }
+ box('#515558',0,3.28,.24,w,.91,.32);
+ sign(0,3.28,.405,w-.04,.87,1,895);
+}
 
 export function addCampusCommerce(scene,named=campusCommerceShops){
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
@@ -18,6 +134,15 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
   shops.slice(start,start+32).forEach((p,j)=>{
    const x=j%2*1024,y=Math.floor(j/2)*128;
+   if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
+   if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
+   if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(isShuguangShop(p.id)){paintShuguangSign(ctx,x,y,p.id);return;}
+   if(p.id===chunleiNoodleId){paintChunleiNoodle(ctx,x,y);return;}
+   if(isXuefuShop(p.id)){paintXuefuShopSign(ctx,x,y,p.id);return;}
+   if(isShuanglinMarket(p.id)){paintShuanglinMarket(ctx,x,y,p.id);return;}
+   const grocerRole=chunleiGrocerRole(p.id);
+   if(grocerRole){paintChunleiGrocerSign(ctx,x,y,grocerRole);return;}
    const style=p.facade?.signStyle;
    ctx.fillStyle=p.tone;ctx.fillRect(x,y,1024,128);
    if(p.facade?.signTrim){ctx.strokeStyle=p.facade.signTrim;ctx.lineWidth=9;ctx.strokeRect(x+5,y+5,1014,118);}
@@ -46,17 +171,35 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   signMaterials.push(new T.MeshStandardMaterial({map:texture,emissiveMap:texture,emissive:'#ffe4b9',emissiveIntensity:0,roughness:.72}));
  }
  let nextNeutralTone=named.filter(p=>!p.replacedNeutralBays).length;
+ const dedicatedCornerMaterials=[];
+ const yiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ')?addYiyuanStationeryRow(root):null;
+ if(yiyuanRow)dedicatedCornerMaterials.push(yiyuanRow.material);
  for(const [index,p] of shops.entries()){
   let toneIndex=index;
   if(p.contextOnly){
    nextNeutralTone+=p.precedingMergedBays??0;
    toneIndex=nextNeutralTone++;
   }
+  if(yiyuanRow&&yiyuanRetailIds.has(p.id)){details.push(yiyuanRow.details.get(p.id));continue;}
+  if(yonganCornerRole(p.id)){
+   const corner=addYonganCornerShop(root,p);dedicatedCornerMaterials.push(corner.material);details.push(corner.detail);continue;
+  }
   const c=Math.cos(p.angle),s=Math.sin(p.angle),at=(u,y,v)=>[p.x+u*c+v*s,p.base+y,p.z-u*s+v*c];
   const box=(color,u,y,v,w,h,d)=>solid.box(color,...at(u,y,v),w,h,d,p.angle),tex=(kind,color,u,y,v,w,h,d)=>skin.box(kind,color,...at(u,y,v),w,h,d,p.angle),round=(color,u,y,v,w,h,d)=>solid.part('stem',color,...at(u,y,v),w,h,d,p.angle),ball=(color,u,y,v,w,h,d)=>solid.part('globe',color,...at(u,y,v),w,h,d,p.angle);
   const f=p.facade??{},w=p.w,frame=f.frame??(p.school==='experimental'?'#87744f':'#bab8aa'),front=.39;
   const door=f.door==='center'?0:f.door==='left'?-w*.29:w*.29,dw=f.doorFraction?w*f.doorFraction:Math.min(1.5,w*.25),display=f.door==='left'?w*.19:f.door==='center'?-w*.33:-w*.19,displayW=f.door==='center'?w*.27:w*.46;
-  if(p.newBuilding){
+  const chunleiFlank=isChunleiFlank(p.id);
+  const grocerRole=chunleiGrocerRole(p.id);
+  if(p.id===chunleiNoodleId||isXuefuShop(p.id)||isShuanglinMarket(p.id)||grocerRole){
+   let h;
+   if(p.id===chunleiNoodleId){addChunleiNoodleShell(p,box,tex);h=6.85;}
+   else if(isXuefuShop(p.id)){addXuefuShopShell(p,box,tex);h=4.15;}
+   else if(isShuanglinMarket(p.id)){addShuanglinMarketShell(p,box,tex);h=6.62;}
+   else{addChunleiGrocerShell(p,grocerRole,box,tex,at,skin.quad);h=6.54;}
+   const center=at(0,0,-p.depth/2);
+   heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d:p.depth,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:p.levels,levels:p.levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.45});
+  }else if(p.newBuilding){
+   const changhelin=p.id===changhelinPoi;
    const d=p.depth,levels=p.levels,h=3.8+(levels-1)*3.05,wall=f.upperWall??(p.school==='pingyao'?['#caa17e','#c0b7a4','#b4826f'][toneIndex%3]:p.school==='experimental'?'#b38b72':['#c5b9a4','#b5a997','#c2b8aa'][toneIndex%3]);
    tex('plaster',wall,0,h/2,-d/2,w,h,d);box('#8b8778',0,.14,-d/2,w,.28,d);
    tex('roof','#899085',0,h+.06,-d/2,w,.12,d);
@@ -64,19 +207,77 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    for(const side of [-1,1])box('#b9b09d',side*(w/2-.08),h+.28,-d/2,.16,.42,d);
    for(let level=1;level<levels;level++){
     const y=3.8+(level-1)*3.05+1.46;box(f.upperWall??'#ddd3bc',0,y-1.38,.04,w,.19,.18);
+    if(changhelin)addChanghelinUpper(w,box,tex);
+    if(chunleiFlank){
+     box('#908b78',0,y,.075,w-.27,2.12,.11);
+     tex('glass','#778484',0,y,.16,w-.45,1.96,.045);
+     for(let k=-2;k<=2;k++)box('#44494a',k*(w-.48)/4.1,y,.203,.072,1.98,.046);
+    }
     for(const u of [-w*.28,0,w*.28]){
-     box(f.upperFrame??'#e0ddcc',u,y,.08,w*.225,1.62,.17);tex('glass','#607b80',u,y,.18,w*.20,1.43,.055);
-     box(f.upperFrame??'#c9cebf',u,y,.23,.045,1.43,.055);box(f.upperFrame??'#c9cebf',u,y+.26,.23,w*.20,.04,.055);box(f.upperFrame??'#a09f8f',u,y-.85,.19,w*.25,.09,.35);
+     if(!changhelin&&!chunleiFlank){
+      box(f.upperFrame??'#e0ddcc',u,y,.08,w*.225,1.62,.17);tex('glass','#607b80',u,y,.18,w*.20,1.43,.055);
+      box(f.upperFrame??'#c9cebf',u,y,.23,.045,1.43,.055);box(f.upperFrame??'#c9cebf',u,y+.26,.23,w*.20,.04,.055);box(f.upperFrame??'#a09f8f',u,y-.85,.19,w*.25,.09,.35);
+     }
      // Back windows keep aerial and reverse views complete.
      box('#d5cebc',u,y,-d-.055,w*.22,1.6,.13);tex('glass','#637777',u,y,-d-.13,w*.19,1.4,.045);
     }
-    if(level===1&&f.upperAC!==false){box('#c6c6b8',-w*.34,y-1.02,.39,.82,.49,.5);round('#717b79',-w*.34,y-1.02,.665,.32,.04,.32);for(let j=0;j<4;j++)box('#8c9286',-w*.34+.28,y-1.19+j*.1,.66,.17,.025,.035);}
+    if(level===1&&!changhelin&&!chunleiFlank&&f.upperAC!==false){box('#c6c6b8',-w*.34,y-1.02,.39,.82,.49,.5);round('#717b79',-w*.34,y-1.02,.665,.32,.04,.32);for(let j=0;j<4;j++)box('#8c9286',-w*.34+.28,y-1.19+j*.1,.66,.17,.025,.035);}
    }
    const center=at(0,0,-d/2);heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:levels,levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.25});
-   box('#747b72',w*.46,h/2,.15,.07,h,.08);box('#7d8476',w*.46,.2,.24,.14,.18,.25);
+   if(!changhelin){box('#747b72',w*.46,h/2,.15,.07,h,.08);box('#7d8476',w*.46,.2,.24,.14,.18,.25);}
   }
   // A complete facade sits in front of the existing shell. Reserved apron is
   // 1.25–1.4 m deep; every fixture stays inside it and away from the clear door.
+  const atlas=Math.floor(index/32),j=index%32,key=atlas+':'+Math.floor(p.x/120)+':'+Math.floor(p.z/120);
+  if(!labels.has(key))labels.set(key,{atlas,p:[],uv:[]});
+  const label=labels.get(key);
+  function signQuad(u,y,v,width,height,left=0,right=1024){
+   const pts=[at(u-width/2,y-height/2,v),at(u+width/2,y-height/2,v),at(u+width/2,y+height/2,v),at(u-width/2,y+height/2,v)];
+   const l=(j%2*1024+left)/2048,r=(j%2*1024+right)/2048,top=1-Math.floor(j/2)/16;
+   const uv=[[l,top-1/16],[r,top-1/16],[r,top],[l,top]];
+   for(const i of [0,1,2,0,2,3]){label.p.push(...pts[i]);label.uv.push(...uv[i]);}
+  }
+  if(p.id===wuyuBookshopPoi){
+   addWuyuBookshopFront(w,box,tex,signQuad);
+   details.push({id:p.id,role:p.role,goods:2,doorWidth:w*.425-.13,doorCenter:at(w*.25,0,0),apron:p.apron,
+    facadePhotoReviewed:true,signStyle:'two-panels',front:'paired-glazed-bays'});
+   continue;
+  }
+  if(p.id===changhelinPoi){
+   const center=w*.035,clearWidth=w*.16;
+   addChanghelinFront(w,center,clearWidth,box,tex,signQuad);
+   details.push({id:p.id,role:p.role,goods:0,doorWidth:clearWidth,doorCenter:at(center,0,0),apron:p.apron,
+    facadePhotoReviewed:true,signStyle:'red-gold-fascia',front:'barred-windows-central-curtain'});
+   continue;
+  }
+  if(isXiguanShopPair(p.id)){
+   const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
+   details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
+   continue;
+  }
+  if(isShuguangShop(p.id)){
+   const frontDetail=addShuguangShopFront(p,box,tex,round,signQuad,at,skin.quad);
+   details.push({id:p.id,role:p.role,facadePhotoReviewed:true,...frontDetail});
+   continue;
+  }
+  if(p.id===chunleiNoodleId){
+   const frontDetail=addChunleiNoodleFront(p,box,tex,round,ball,signQuad,at);
+   details.push({id:p.id,role:p.role,facadePhotoReviewed:true,...frontDetail});continue;
+  }
+  if(chunleiFlank){addChunleiFlank(p,box,tex);continue;}
+  if(isXuefuShop(p.id)){
+   const frontDetail=addXuefuShopFront(p,box,tex,round,signQuad,at,skin.quad);
+   details.push({id:p.id,role:p.role,facadePhotoReviewed:true,...frontDetail});continue;
+  }
+  if(isShuanglinMarket(p.id)){
+   const frontDetail=addShuanglinMarketFront(root,p,box,tex,round,ball,signQuad,at,skin.quad);
+   details.push({id:p.id,role:p.role,facadePhotoReviewed:true,...frontDetail});continue;
+  }
+  if(grocerRole){
+   const frontDetail=addChunleiGrocerFront(root,p,grocerRole,box,tex,round,at,skin.quad,signQuad);
+   if(frontDetail)details.push({id:p.id,role:p.role,facadePhotoReviewed:true,verifiedPhotoName:p.verifiedPhotoName,...frontDetail});
+   continue;
+  }
   tex(p.school==='experimental'?'brick':'stone',f.wall??'#bbb5a5',0,1.9,.12,w,3.8,.23);
   box('#d3cbb9',0,.10,.48,w,.16,.86);tex('paving','#c7c1ad',0,.035,.78,w,.045,1.15);
   box('#353e3a',display,1.43,.27,displayW+.14,2.39,.2);tex('glass','#596f70',display,1.43,front,displayW,2.25,.045);
@@ -107,9 +308,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-  const atlas=Math.floor(index/32),j=index%32,key=atlas+':'+Math.floor(p.x/120)+':'+Math.floor(p.z/120);if(!labels.has(key))labels.set(key,{atlas,p:[],uv:[]});const label=labels.get(key);
-  const pts=[at(-w/2+.08,2.87,.467),at(w/2-.08,2.87,.467),at(w/2-.08,3.69,.467),at(-w/2+.08,3.69,.467)],u=j%2/2,v=Math.floor(j/2)/16,uv=[[u,1-v-1/16],[u+.5,1-v-1/16],[u+.5,1-v],[u,1-v]];
-  for(const k of [0,1,2,0,2,3]){label.p.push(...pts[k]);label.uv.push(...uv[k]);}
+  signQuad(0,3.28,.467,w-.16,.82);
   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
@@ -194,7 +393,9 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
  }
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';root.add(mesh);}
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
- root.userData={shops:named,infill,details:details.filter(p=>!p.id.startsWith('context-')),heightRecords,people:0,estimated:true,photoReviewed:shops.filter(p=>p.facadePhotoReviewed).length};
+ if(yiyuanRow)heightRecords.push(...yiyuanRow.records);
+ root.userData={shops:yiyuanRow?named.map(surveyedYiyuanShop):named,infill,details:details.filter(p=>!p.id.startsWith('context-')||p.verifiedPhotoName),heightRecords,people:0,estimated:true,photoReviewed:details.filter(p=>p.facadePhotoReviewed).length};
+ signMaterials.push(...dedicatedCornerMaterials);
  const center=new T.Vector3();let disposed=false;
  return {root,setNight(v){materials.setNight(v);for(const m of signMaterials)m.emissiveIntensity=v?.65:0;},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const show=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,350,430);if(show!==m.visible){m.visible=show;changed=true;}}return changed;},dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set(atlases);root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const value of Object.values(m))if(value?.isTexture)ts.add(value);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
 }

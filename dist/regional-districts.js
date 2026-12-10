@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {addSurveyDistrict,createSurveyDistrictSteps,resolveSurveyBuildingRecord} from './west-link-district.js';
+import {addXuefuApartmentFront} from './xuefu-pair.js';
+import {addSurveyDistrict,createSurveyDistrictSteps,resolveSurveyBuildingRecord,addSurveyShedRoof} from './west-link-district.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {westGroundHeight} from './west-terrain.js';
 import {createRegionalLayout,regionalFrames,regionalOpenGround,regionalAlleys,regionalSurvey,regionalFrameContains,regionalSurfaceOwner,regionalReserved,regionalRoadClear,regionalDetailClear,regionalImagePoint,regionalNames,regionalInRoof} from './regional-survey.js';
@@ -17,7 +18,8 @@ export function addRegionalDistricts(scene,{progressive=false}={}){
    records.push(r);const box=(color,u,y,v,ww,hh,dd)=>batch.box(color,x+u*c+v*s,base+y,z-u*s+v*c,ww,hh,dd,angle);
    const paint=p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
    box('#88867a',0,-.08,0,w+.2,.4,d+.2);box(paint,0,h/2,0,w,h,d);
-   if(kind==='shed')batch.part('roof',p.roofColor,x,base+h,z,w,1.1,d,angle);
+   addXuefuApartmentFront(p,h/r.floors,box);
+   if(kind==='shed')addSurveyShedRoof(batch,p,base+h);
    else{box(p.roofColor,0,h+.08,0,w+.22,.16,d+.22);for(const side of [-1,1]){box('#aaa99a',0,h+.35,side*(d/2-.08),w,.45,.16);box('#aaa99a',side*(w/2-.08),h+.35,0,.16,.45,d);}if(w>30&&r.floors>2)box('#aaa99b',w*.22,h+.5,-d*.18,3.3,.8,2.4);}
   }
   const proxy=batch.finish();proxy.name='建筑主体 · 细节准备中';root.userData.heightRecords=records;return proxy;

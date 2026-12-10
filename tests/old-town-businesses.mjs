@@ -19,7 +19,10 @@ scene.updateMatrixWorld(true);
 for(const {frontage:p} of oldTownBusinessPlacements){
  const start=new T.Vector3(p.x+Math.sin(p.angle)*(p.d/2+1.4),1.6,p.z+Math.cos(p.angle)*(p.d/2+1.4));
  const direction=new T.Vector3(-Math.sin(p.angle),0,-Math.cos(p.angle));
- assert.equal(new T.Raycaster(start,direction,0,p.d*.65).intersectObject(detail.root,true).length,0,`${p.business.name} entrance blocked`);
+ // The photographed winery has a sales counter 3.3 m behind its door.
+ const entryDepth=p.winery?4.45:p.d*.65;
+ assert.equal(new T.Raycaster(start,direction,0,entryDepth).intersectObject(detail.root,true).length,0,`${p.business.name} entrance blocked`);
+ if(p.winery)assert.ok(new T.Raycaster(start,direction,4.45,5.12).intersectObject(detail.root,true).length,'winery counter behind walk-in space');
 }
 const compact=createOldTownLayout().filter(p=>p.compact);
 assert.ok(compact.length>=150);

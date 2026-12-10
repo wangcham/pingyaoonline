@@ -1,10 +1,13 @@
 import * as T from 'three';
 import {mapData} from './map-data.js';
-import {sample, segments} from './geography.js';
+import {sample, segments,createRingQuery} from './geography.js';
+import {geographicToLocal} from './landmarks/coordinates.js';
 import {westGroundHeight} from './west-terrain.js';
 import {atYufengAccess} from './west-road-layout.js';
 import {resolveBuildingHeight} from './building-heights.js';
 import {clearancePolygonsOverlap} from './road-clearance.js';
+import {createStreetSurfaceMaterial} from './street-surfaces.js';
+import {createUrbanBatch} from './urban-batch.js';
 
 // Roofs traced from the WGS84 station-area imagery export; dimensions are local meters.
 const stationImagePoint=(u,v)=>[
@@ -34,7 +37,19 @@ export const stationStreetRings=stationStreetPlots.map(({x,z,w,d,yaw})=>{
   return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]]
     .map(([u,v])=>[x+u*c+v*s,z-u*s+v*c]);
 });
-export function stationStreetIntersects(ring){return stationStreetRings.some(p=>clearancePolygonsOverlap(p,ring));}
+// OSM way 1444979901 v1, 2025-10-26. Node order and source precision retained.
+// Only the parking outline is mapped. The apron against the station steps
+// follows the model frontage up to that outline, informed by the Amap photo.
+export const railStationParkingRing=[
+  [112.1621702,37.2064072],[112.1624668,37.2061476],
+  [112.1618957,37.2058039],[112.1616432,37.2060363],
+].map(point=>geographicToLocal(point));
+const railStationApronCorner=u=>[-1754+u*Math.cos(.56)+11.5*Math.sin(.56),-284-u*Math.sin(.56)+11.5*Math.cos(.56)];
+const railStationApron=[railStationApronCorner(-35.5),railStationApronCorner(25.5),railStationParkingRing[0],railStationParkingRing[3]];
+const railStationOpenAreas=[railStationParkingRing,railStationApron];
+const railStationOpenQueries=railStationOpenAreas.map(createRingQuery);
+const stationReservedRings=[...stationStreetRings,...railStationOpenAreas];
+export function stationStreetIntersects(ring){return stationReservedRings.some(p=>clearancePolygonsOverlap(p,ring));}
 
 const junctions = [
   {name:'中都街 × 顺城北路',x:-1721,z:-195,bearing:-.66,type:'station',width:19,
@@ -85,8 +100,8 @@ shunchengStops.push(
     eye:[-1721,3.8,-222],target:[-1736,4.4,-268]},
   ...stationStreetPlots.filter(p=>p.name).map(({x,z,d,yaw,name,address})=>({
     name,keywords:'顺城北路 家家利 万福隆 超市',address,
-    eye:name==='家家利超市'?[-1595,2.5,-128]:[x+Math.sin(yaw)*(d/2+9),2.3,z+Math.cos(yaw)*(d/2+9)],
-    target:name==='家家利超市'?[-1581,2.8,-126]:[x,2.8,z],
+    eye:name==='家家利超市'?[-1594,2.7,-119]:[x+Math.sin(yaw)*(d/2+9),2.3,z+Math.cos(yaw)*(d/2+9)],
+    target:name==='家家利超市'?[-1581.2,4.7,-110]:[x,2.8,z],
   })),
 );
 const footprints = [
@@ -103,12 +118,63 @@ const landscapeParcels=[
 const shunchengParcelBoxes=[...footprints,...landscapeParcels];
 const stationParcelQueries=stationStreetPlots.map(p=>({...p,c:Math.cos(p.yaw),s:Math.sin(p.yaw)}));
 export function isShunchengParcel(x,z,radius) {
-  return shunchengParcelBoxes.some(p=>
+  return railStationOpenQueries.some(q=>q.contains(x,z,radius))||shunchengParcelBoxes.some(p=>
     Math.abs(p.x-x)<p.w/2+radius+3&&Math.abs(p.z-z)<p.d/2+radius+3)||
     stationParcelQueries.some(p=>{
       const dx=x-p.x,dz=z-p.z,c=p.c,s=p.s;
       return Math.abs(dx*c-dz*s)<p.w/2+radius&&Math.abs(dx*s+dz*c)<p.d/2+radius;
     });
+}
+
+function addJiajialiRoofSign(root,w,front,h){
+  // The Amap storefront photo shows red cut-out lettering, sky between the
+  // glyphs and slim supports above the glazing. The dated opening banner is
+  // temporary; it gives no evidence for the facade hidden behind it.
+  const batch=createUrbanBatch(root);
+  const bandHeight=1.34,paneCount=Math.round(w/1.08),paneWidth=w/paneCount;
+  const bandY=h-.52,z=front+.145;
+  for(let i=0;i<paneCount;i++){
+    const u=(i+.5-paneCount/2)*paneWidth;
+    batch.box(['#7d9190','#819594','#798c8a','#819190'][i%4],u,bandY,z,paneWidth-.04,bandHeight,.06);
+    batch.box('#657977',u,bandY-bandHeight*.39,z+.039,paneWidth-.04,bandHeight*.22,.016);
+    batch.box('#4b5857',u-paneWidth/2,bandY,z+.055,.045,bandHeight+.07,.06);
+  }
+  for(const y of [bandY-bandHeight/2,bandY+bandHeight/2])
+    batch.box('#394648',0,y,z+.038,w,.082,.12);
+
+  const signWidth=15.5,signHeight=1.38,baseY=h+.55;
+  for(const y of [h+.31,baseY+.24])
+    batch.box('#49504d',0,y,front+.035,signWidth,.052,.06);
+  for(let i=0;i<9;i++){
+    const u=(i/8-.5)*(signWidth-.25),top=baseY+(i<6?.93:.60);
+    batch.box('#565b57',u,(h+.21+top)/2,front+.035,.047,top-h-.21,.055);
+    batch.box('#626660',u,h+.24,front-.18,.065,.06,.50);
+  }
+  batch.finish().name='家家利 · 连续带窗与屋顶字架';
+  const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=240;
+  const ctx=canvas.getContext('2d');
+  ctx.textBaseline='alphabetic';ctx.textAlign='center';
+  ctx.fillStyle='#ffffff';ctx.save();ctx.transform(1,0,-.12,1,27,0);
+  ctx.font='900 213px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  // Scale horizontally as well as vertically to approximate the wide lettering.
+  function word(text,x,width,y){
+    ctx.save();ctx.translate(x,y);ctx.scale(width/Math.max(1,ctx.measureText(text).width),1);
+    ctx.fillText(text,0,0);ctx.restore();
+  }
+  word('家家利超市',698,1340,211);ctx.restore();
+  ctx.font='bold 141px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  word('平遥店',1705,604,211);
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+  const material=new T.MeshStandardMaterial({map,alphaTest:.45,roughness:.59,metalness:.12,
+    emissive:'#561125',emissiveMap:map,emissiveIntensity:0,side:T.DoubleSide});
+  const letters=new T.InstancedMesh(new T.PlaneGeometry(signWidth,signHeight),material,3);
+  const matrix=new T.Matrix4(),tint=new T.Color();
+  for(let i=0;i<3;i++){
+    letters.setMatrixAt(i,matrix.makeTranslation(0,baseY+signHeight/2,front+.095+i*.045));
+    letters.setColorAt(i,tint.set(i===2?'#ac2336':'#792336'));
+  }
+  letters.name='家家利超市 平遥店 · 屋顶独立字';letters.userData.nightSign=true;
+  letters.receiveShadow=true;letters.castShadow=true;root.add(letters);
 }
 
 function addStationStreetFronts(scene,box,namedBoard){
@@ -139,7 +205,6 @@ function addStationStreetFronts(scene,box,namedBoard){
         box(root,['#564d46','#6f7d73','#67605b'][i%3],u,2.98,front+.18,bay*.91,.45,.21);
         if(i%3===0)box(root,'#827d70',u,2.70,front+.45,bay*.92,.13,.7);
       }
-      if(isJiajiali)box(root,'#677b7c',u,h-.59,front+.12,bay-.13,1.03,.14);
     }
     for(let floor=1;floor<record.floors;floor++){
       const y=(floor+.54)*(h/record.floors);
@@ -154,8 +219,8 @@ function addStationStreetFronts(scene,box,namedBoard){
     if(name){
       const ledge=isWanfulong?h-1.48:3.19;
       box(root,'#414747',0,ledge,front+.50,w+.22,.25,1.36);
-      namedBoard(root,name,0,isWanfulong?ledge+.84:h+.56,front+.34,w*.88,isWanfulong?1.28:1.02,0,
-        isWanfulong?'#a22321':'#dddcd5',isWanfulong?'#f0c73a':'#b23437');
+      if(isJiajiali)addJiajialiRoofSign(root,w,front,h);
+      else namedBoard(root,name,0,ledge+.84,front+.34,w*.88,1.28,0,'#a22321','#f0c73a');
     }
   }
 }
@@ -167,6 +232,97 @@ function roadAt(lines,z) {
   return sample(line,t)[0];
 }
 
+function addRailStationForecourt(scene){
+  const group=new T.Group();group.name='平遥站 · 站前停车硬地';scene.add(group);
+  const lift=.091;
+  function pavement(name,ring,tint){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,westGroundHeight(x,z)+lift,z]),3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(ring.flat(),2));
+    g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
+    const material=createStreetSurfaceMaterial('road-concrete');
+    material.color.set(tint);material.name='站前硬地 · 表面质感估算';
+    const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=true;group.add(mesh);
+  }
+  pavement('停车场 · OSM 1444979901',railStationParkingRing,'#e5dfd1');
+  pavement('站房台阶外铺地',railStationApron,'#ebe6da');
+
+  // Static generic passenger cars represent the row visible in the photograph.
+  // Their placement is sampled along the mapped near edge, not surveyed bays.
+  function profile(pairs){
+    const shape=new T.Shape(pairs.map(([forward,height])=>new T.Vector2(forward,height)));
+    const geometry=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});
+    geometry.translate(0,0,-.5);geometry.rotateY(-Math.PI/2);return geometry;
+  }
+  const baseShape=profile([[-.48,.25],[-.5,.50],[-.44,.91],[-.28,1],[.29,1],[.45,.81],[.5,.57],[.48,.25]]);
+  const glassShape=profile([[-.49,0],[-.32,.87],[-.22,1],[.20,.98],[.47,.03]]);
+  const tyre=new T.CylinderGeometry(.5,.5,1,14);tyre.rotateZ(Math.PI/2);
+  const row=createUrbanBatch(group,{ground:westGroundHeight,shapes:{body:baseShape,glass:glassShape,tyre}});
+  const [east,,,west]=railStationParkingRing;
+  const length=Math.hypot(east[0]-west[0],east[1]-west[1]);
+  const tx=(east[0]-west[0])/length,tz=(east[1]-west[1])/length,angle=Math.atan2(-tz,tx);
+  const colors=['#d6d5ca','#e6e4d9','#d8d9d3','#314352','#a5acac'];
+  for(const [i,paint] of colors.entries()){
+    const along=length*.52+(i-2)*2.85;
+    const x=west[0]+tx*along-tz*4.5,z=west[1]+tz*along+tx*4.5;
+    const carLength=i===0||i===3?4.72:4.48,roofHeight=i===0||i===3?1.65:1.47;
+    const piece=(kind,color,u,y,v,w,h,d)=>row.part(kind,color,x+tx*u-tz*v,lift+y,z+tz*u+tx*v,w,h,d,angle);
+    piece('body',paint,0,0,0,1.82,.96,carLength);
+    piece('glass','#414c53',0,.92,-.17,1.57,roofHeight-.92,carLength*.65);
+    piece('box',paint,0,roofHeight-.025,-.22,1.55,.055,carLength*.265);
+    for(const side of [-1,1]){
+      for(const v of [-1.34,1.34]){
+        piece('tyre','#303336',side*.86,.34,v,.24,.67,.67);
+        piece('tyre','#8d9394',side*.986,.34,v,.022,.39,.39);
+      }
+      piece('box','#343d40',side*.786,(roofHeight+.92)/2,-.22,.028,roofHeight-.95,.083);
+      piece('box',paint,side*.94,1.045,carLength*.19,.24,.125,.17);
+      piece('box','#787e7e',side*.913,.78,-.63,.025,.04,.16);
+      piece('box','#787e7e',side*.913,.78,.55,.025,.04,.16);
+      piece('box','#e3e4d8',side*.64,.67,carLength*.485,.43,.09,.095);
+      piece('box','#923e36',side*.65,.68,-carLength*.467,.40,.11,.09);
+    }
+    piece('box','#42484a',0,.43,carLength*.493,.79,.16,.055);
+    piece('box','#476b8b',0,.43,carLength*.502,.39,.10,.027);
+  }
+  row.finish().name='实拍参考 · 站前静态车辆';
+}
+
+function addRailStationLetters(root,w,h,front){
+  const canvas=document.createElement('canvas');canvas.width=2462;canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.font='bold 222px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#fff';
+  const letters=['平','遥','站'],baseline=135,signWidth=w*.38,signHeight=3.20;
+  const inkBottom=letters.map((char,i)=>{
+    ctx.fillText(char,canvas.width*(.10+i*.40),baseline);
+    const descent=ctx.measureText(char).actualBoundingBoxDescent;
+    return baseline+(Number.isFinite(descent)?descent:99);
+  });
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+  const material=new T.MeshStandardMaterial({map,alphaTest:.45,side:T.DoubleSide,color:'#b62e35',roughness:.73});
+  const mesh=new T.Mesh(new T.PlaneGeometry(signWidth,signHeight),material);
+  // The transparent canvas margin is not part of the letters. Put the
+  // lowest ink just above the top of the existing .48 m parapet cap.
+  const roofTop=h+.22+.48/2,metresPerPixel=signHeight/canvas.height;
+  const centreY=roofTop+.055+(Math.max(...inkBottom)-canvas.height/2)*metresPerPixel;
+  mesh.name='平遥站 · 屋顶独立红字';mesh.position.set(0,centreY,front+.04);
+  mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
+  const supports=createUrbanBatch(root);
+  // Narrow clips back the bottom strokes and sit on visible roof feet.
+  // Their exact steel sections cannot be measured in the public photograph.
+  const offsets=[[0],[-.49,.50],[-.60,.56]];
+  for(const [i,localOffsets] of offsets.entries()){
+    const x=signWidth*(i-1)*.40;
+    const bottom=centreY+(canvas.height/2-inkBottom[i])*metresPerPixel;
+    for(const dx of localOffsets){
+      const top=bottom+.30,base=roofTop-.025;
+      supports.box('#555a54',x+dx,(base+top)/2,front-.015,.105,top-base,.12);
+      supports.box('#636762',x+dx,roofTop+.027,front-.075,.29,.06,.39);
+    }
+  }
+  supports.finish().name='平遥站 · 屋顶字支脚';
+}
+
 export function addShuncheng(scene,box,namedBoard) {
   const buffers=new Map();
   const dashed='#e0d6bb';
@@ -174,11 +330,13 @@ export function addShuncheng(scene,box,namedBoard) {
   const asphalt='#666b70';
   const turf='#7b8d59';
   const shoulder='#b3aca0';
-  function quad(color,verts) {
-    if(!buffers.has(color)) buffers.set(color,{pos:[],index:[]});
-    const {pos,index}=buffers.get(color);
+  const kerb='#c7c0af';
+  function quad(color,verts,metreUVs) {
+    if(!buffers.has(color)) buffers.set(color,{pos:[],index:[],uv:[]});
+    const {pos,index,uv}=buffers.get(color);
     const start=pos.length/3;
     pos.push(...verts.flatMap(([x,y,z])=>[x,y+westGroundHeight(x,z),z]));
+    if(metreUVs)uv.push(...metreUVs.flat());
     index.push(start,start+1,start+2,start,start+2,start+3);
   }
   function floorStrip(color,x,z,w,d,y,angle=0) {
@@ -194,10 +352,18 @@ export function addShuncheng(scene,box,namedBoard) {
     for(const line of segments(path)) {
       const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
       const angle=-Math.atan2(dz,dx);
-      const strip=(color,a,b,start,end,y)=>{
+      const strip=(color,a,b,start,end,y,farHeight=y)=>{
         const A=sample(line,start/line.length),B=sample(line,end/line.length);
-        const offset=([x,z],d)=>[x+dz*d,y,z-dx*d];
-        quad(color,[offset(A,a),offset(B,a),offset(B,b),offset(A,b)]);
+        const offset=([x,z],d,h)=>[x+dz*d,h,z-dx*d];
+        let metreUVs;
+        if(color===shoulder||color===kerb){
+          // Follow distance along the whole OSM way. UVs stay continuous
+          // across terrain subdivisions and continue from cap to bevel to face.
+          const v1=color===shoulder?a:Math.abs(a)-4.18+y-.21;
+          const v2=color===shoulder?b:Math.abs(b)-4.18+farHeight-.21;
+          metreUVs=[[station+start,v1],[station+end,v1],[station+end,v2],[station+start,v2]];
+        }
+        quad(color,[offset(A,a,y),offset(B,a,y),offset(B,b,farHeight),offset(A,b,farHeight)],metreUVs);
       };
       const step=line.length/Math.ceil(line.length/1.5);
       for(let d=0;d<line.length-1e-6;d+=step) {
@@ -205,8 +371,11 @@ export function addShuncheng(scene,box,namedBoard) {
         strip(asphalt,-4.8,4.8,d,to,.121);
         const [x,z]=sample(line,(d+to)/2/line.length);
         if(!nearJunction(z,11)&&!atYufengAccess(x+dz*outer*5,z-dx*outer*5)) {
-          strip(shoulder,outer*4.8,outer*7.8,d,to,.195);
-          strip('#c7c0af',outer*4.78,outer*5.03,d,to,.21);
+          strip(shoulder,outer*5.03,outer*7.8,d,to,.195);
+          strip(kerb,outer*4.78,outer*4.78,d,to,.121,.194);
+          strip(kerb,outer*4.78,outer*4.796,d,to,.194,.21);
+          strip(kerb,outer*4.796,outer*5.03,d,to,.21);
+          strip(kerb,outer*5.03,outer*5.03,d,to,.21,.195);
         }
       }
       for(let d=(12-station%12)%12;d<line.length;d+=12) {
@@ -298,8 +467,7 @@ export function addShuncheng(scene,box,namedBoard) {
     }
   }
 
-  floorStrip('#b8b1a5',-1731,-237,76,29,.097,.56);
-  for(let i=-3;i<=3;i++)floorStrip('#d4cbbb',-1731+i*6,-237-i*3.8,.11,7,.105,.56);
+  addRailStationForecourt(scene);
   addStationStreetFronts(scene,box,namedBoard);
 
   for(const {x,z,w,d,h,base,accent,name,kind} of footprints) {
@@ -331,6 +499,7 @@ export function addShuncheng(scene,box,namedBoard) {
       }
       box(root,'#575f62',0,4.28,front+1.5,w*.74,.30,3.25);
       box(root,'#a7c5d0',0,4.30,front+3.16,w*.74,.08,.11);
+      for(const u of [-.35,-.23,-.11,.11,.23,.35])box(root,'#a3a69f',w*u,2.12,front+2.82,.27,4.24,.31);
       for(let i=0;i<4;i++){
         const rise=(4-i)*.14;
         box(root,'#8a8781',0,rise/2,front+.68+i*.39,w*.69,rise,1.36+i*.09);
@@ -340,7 +509,7 @@ export function addShuncheng(scene,box,namedBoard) {
         for(let i=0;i<3;i++)box(root,'#646a69',side*w*.25,.72,front+.8+i*.59,.047,1.26,.047);
         box(root,'#747b7a',side*w*.25,1.31,front+1.4,.07,.065,1.74,.25);
       }
-      namedBoard(root,'平 遥 站',0,11.25,front+.25,24,1.7,0,'#aeb0a9','#b23e36');
+      addRailStationLetters(root,w,h,front);
       namedBoard(root,'进站口',0,3.72,front+.24,5.7,.56,0,'#4b5456');
       continue;
     }
@@ -354,12 +523,16 @@ export function addShuncheng(scene,box,namedBoard) {
     }
     namedBoard(root,name,0,kind==='station'?6.7:h-1.55,d/2+.18,Math.min(16,w*.57),1.5,0,accent);
   }
-  for(const [color,{pos,index}] of buffers) {
+  for(const [color,{pos,index,uv}] of buffers) {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    if(uv.length)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setIndex(index);
     geo.computeVertexNormals();
-    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.93,side:T.DoubleSide}));
+    const finish=color===asphalt?'road-asphalt':color===shoulder?'road-pavers':color===kerb?'road-kerb':null;
+    const material=finish?createStreetSurfaceMaterial(finish,{roadAligned:color!==asphalt})
+      :new T.MeshStandardMaterial({color,roughness:.93,side:T.DoubleSide});
+    const mesh=new T.Mesh(geo,material);
     mesh.receiveShadow=true;
     scene.add(mesh);
   }

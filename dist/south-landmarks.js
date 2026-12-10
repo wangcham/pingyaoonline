@@ -1,5 +1,6 @@
 import {createModernSite} from './modern-site.js';
 import {southLandmarkSites} from './south-landmark-data.js';
+import {addKangmingFacades} from './kangming-front.js';
 
 function addSouthLandmark(scene,site){
  const s=createModernSite(scene,site,{leafDensity:12,surfaceSegmentLength:12});
@@ -9,9 +10,13 @@ function addSouthLandmark(scene,site){
  const buildings=site.buildings.map(([name,u,v,w,d,levels],i)=>s.building({
   id:i===0?'main':`annex-${i}`,name:`${site.name} · ${name}`,u,v,w,d,levels,color,
   trimColor:'#e4dfd2',glassColor:'#52686e',pierColor:color,roofColor:'#727775',
-  heightSource:'streetscape-estimate',confidence:.32,footprintEstimated:true
- },{photoLevels:true}));
+  heightSource:site.id==='eye-hospital'&&i===0?'facade-photo-level-estimate':'streetscape-estimate',confidence:.32,footprintEstimated:true
+ },{photoLevels:true,customFront:site.id==='eye-hospital'&&i===0}));
  const main=buildings[0],facade=main.v+main.d/2;
+ if(site.id==='eye-hospital'){
+  addKangmingFacades(s,main);
+  return s.finish();
+ }
  const canopyWidth=site.id==='old-court'?15:12;
  s.box(accent,main.u,main.base+3.7,facade+1.8,canopyWidth,.38,4);
  for(const side of [-1,1]){
@@ -29,13 +34,6 @@ function addSouthLandmark(scene,site){
   s.box('#dedacc',main.u,main.base+main.h-2,facade+.46,3.4,3.4,.22);
   s.box(accent,main.u,main.base+main.h-2,facade+.60,2.6,.7,.12);
   s.box(accent,main.u,main.base+main.h-2,facade+.60,.7,2.6,.12);
- }
- if(site.id==='eye-hospital'){
-  const height=main.h-6.5;
-  for(const u of [-15,15]){
-   s.glass('#497a80',u,main.base+5.8+height/2,facade+.35,5,height,.16);
-   for(const offset of [-1.6,0,1.6])s.box('#bccac6',u+offset,main.base+5.8+height/2,facade+.46,.08,height,.09);
-  }
  }
  if(site.id==='traffic'){
   const booth=buildings[1],v=booth.v+booth.d/2;

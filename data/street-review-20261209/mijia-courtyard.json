@@ -1,0 +1,94 @@
+{
+  "name": "米家巷12号修缮示范院",
+  "district": "A04 古城东南片",
+  "checked": "2026-12-10",
+  "representedState": "院内立面主要采用2009年第一阶段修缮完成后的影像，巷线及屋面组合参照公开地图和两套卫星图。建筑用途、门牌、门扇开启和开放状况在2026年均待现场核对。",
+  "coordinates": {
+    "frame": "场景为米制，x向东，z向南。局部u沿米家巷向兴盛街，v由巷向南进入院地。",
+    "streetFrameOriginXZ": [-72.1, 199.45],
+    "streetFrameOriginWGS84": [112.1806868, 37.2022083],
+    "rotationYRadians": 0.225,
+    "westJunctionXZ": [-177.6, 225.3],
+    "eastJunctionXZ": [2.4, 181.2],
+    "registration": "分别用南大街和兴盛街与该巷的路口，配准项目档案图第6页的孤立蓝色保护院落。两路口在同一街段，蓝地块在巷南；西南的大块蓝色范家街保护区另有独立图例。随后用高德、Esri两组18级图像复核临街横屋及后方纵横屋面。",
+    "archiveMapCrop": {
+      "page": 6, "renderDpi": 500, "offsetPx": [1780, 1720], "sizePx": [900, 925],
+      "westJunctionPx": [253, 581], "eastJunctionPx": [488, 517],
+      "conservedParcelPx": [[382, 547], [402, 542], [419, 627], [390, 632], [379, 587], [387, 585]],
+      "registeredOutlineXZApprox": [[-78.81, 201.95], [-63.50, 198.54], [-52.23, 263.53], [-74.39, 266.76], [-81.88, 232.32], [-75.75, 230.96]]
+    },
+    "modelParcelXZ": [[-79.27, 203.96], [-62.90, 200.22], [-49.01, 261.36], [-69.57, 266.07], [-76.76, 233.34], [-72.76, 232.43]],
+    "precision": "史料地图为城市尺度索引，配准以单条街段的两端为控制点，垂直街巷方向的误差缺少独立控制。图中的街边范围作道路退让，再按两套影像的屋面取向摆放。米制院地的拐点相对档案换算约差2–5米，不能用于产权或建筑实测。"
+  },
+  "sources": [
+    {
+      "title": "Global Heritage Fund / 平遥县政府，Pingyao Cultural Heritage Development Program Progress Report",
+      "date": "2009-07",
+      "url": "https://ghn.globalheritagefund.org/uploads/library/doc_483.pdf#page=7",
+      "additionalDatedPhotos": "https://ghn.globalheritagefund.org/uploads/library/doc_483.pdf#page=12",
+      "photoDate": "图5a–5c未注明拍摄日，报告在2009年7月发布；图13至16拍摄于2009年5月23日。",
+      "observed": "正文把12号列为首个院落示范工程。第6页图5a和5b记录幼儿园改造后的墙面及修缮过程。第7页图5c可辨过厅中门、两侧格窗、两根红木柱与石础、柱头挑出的浅色木饰、灰瓦出檐、有台阶的石台、两厢的白灰墙和木窗。第12页活动照可辨灰色错缝石板。第13页活动照有匾和对联，构件的具体布置随档案日期而异。"
+    },
+    {
+      "title": "Global Heritage Fund，Fanjia Jie Historic District Funding Prospectus，页6保护范围图",
+      "date": "2011-12",
+      "mapCredit": "Adam R. Dunbar，2009",
+      "url": "https://globalheritagefund.org/docs/GHFPingyaoChinaHeritageProspectus.pdf#page=6",
+      "observed": "图例以孤立蓝色范围标明GHF已保护院落，南侧院地临街较窄、向后展开。范家街成组保护区另用图例标示。"
+    },
+    {
+      "title": "联合国教科文组织亚太地区世界遗产培训中心，平遥古城传统民居修缮有了“指南针”",
+      "url": "https://www.whitr-ap.org/index.php?classid=1518&newsid=2511&t=show",
+      "guide": "https://globalheritagefund.org/images/uploads/docs/PingyaoFinalDesignEN20140612.pdf",
+      "observed": "指南项目的公开介绍指名米家巷十二号为示范修缮院落。指南中的通用构造图例未用于认定现场门楼。"
+    },
+    {
+      "title": "澎湃新闻，平遥申遗20年②",
+      "date": "2017-12-26",
+      "url": "https://www.thepaper.cn/newsDetail_forward_1921324",
+      "observed": "报道区分12号社区中心与27号客栈，防止混用地址和门面。"
+    },
+    {
+      "title": "Global Heritage Fund，Asia’s Heritage in Peril",
+      "date": "2012-05",
+      "photoDate": null,
+      "url": "https://www.globalheritagefund.org/images/uploads/docs/GHFAsiaHeritageinPeril050112_lowres.pdf#page=26",
+      "observed": "第26页刊登修缮院落及其当时项目办公室、社区接待用途。"
+    },
+    {
+      "title": "OpenStreetMap 米家巷及两端街线",
+      "url": "https://www.openstreetmap.org/way/180972555",
+      "junctionRoads": ["https://www.openstreetmap.org/way/180972563", "https://www.openstreetmap.org/way/1420388658"],
+      "observed": "米家巷、横街转折和工程内道路投影提供街段对齐。工程地图此处缺少可对应12号院的逐栋建筑轮廓。"
+    },
+    {
+      "title": "高德18级卫星图 / Esri World Imagery 18级底图",
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212764&y=101849&z=18",
+      "comparison": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101849/212759",
+      "imageryDates": [null, null],
+      "registrations": [
+        {"service": "高德", "crs": "GCJ-02", "topLeftTile": [212763, 101848], "northUpMosaicPx": [768, 768], "streetCentrePx": [310.4, 286.2]},
+        {"service": "Esri", "crs": "WGS84", "topLeftTile": [212758, 101848], "northUpMosaicPx": [768, 768], "streetCentrePx": [378.5, 428]}
+      ],
+      "observed": "按各自投影取图，再对齐米家巷的连续路带。两组图可辨沿巷的横屋、向院内伸展的纵向屋脊，以及数道横向屋顶。屋檐、暗影和廊下界线不总是能区分。19级测试返回占位图。"
+    }
+  ],
+  "changes": {
+    "before": "冻结版巷边为通用货摊店面及相邻的程序院门，前后未建立与该院匹配的狭长院轴。后方两座大号模板院落与档案地块相交。",
+    "after": "以临街横屋、两个对厢和有前檐的过厅建立首院，后方仅按卫星屋面形成简化房体。过厅中央保留通视孔道，设置两侧深浅木格窗、红柱石础、六片浅色木饰、出檐瓦垄和可步行的三级台阶。西邻旧院门保留原始类型及随机种子，宽度缩至约9.91米；与实际院地重叠的中央摊铺和后方两座模板退出。",
+    "estimateMeters": {"firstCourtWidthBetweenWings": 8.05, "hallColumnCentreSpacing": 3.04, "hallOpening": 1.42, "hallEave": 3.64, "hallRoofRise": 1.87, "eachStep": 0.147, "courtSurface": 0.145},
+    "limits": "厅的位置及其朝向是根据有天井的横屋作出的解释，未获带房名的原始测绘平面；北临街门道的位置及折转为通行近似。院内比例、构件断面、砖瓦与石板大小按照片估算，雕饰和窗棂只复原可辨结构。未复制临时工料、匾联或未确认的铺号；项目不证明现今可入内。"
+  },
+  "views": [
+    {"id": "mijia-roofs", "eye": [-90.069, 19, 188.175], "target": [-66.704, 1.5, 220.784]},
+    {"id": "mijia-court", "eye": [-68.153, 1.72, 209.523], "target": [-65.61, 2.28, 220.636]}
+  ],
+  "verification": {
+    "tests": ["node --test tests/mijia-courtyard.test.mjs", "node tests/old-town-streets.mjs"],
+    "game": "以dist/index.html正常进入全城，在全部地区加载后，从米家巷经北排东侧通道折向首院，穿过修缮过厅到后院。沿路以约0.18米间距采样218次，建筑碰撞、地面碰撞与跳高异常均为零。三段路的中线和偏移两侧共九条眼高射线均畅通，浏览器无脚本异常。",
+    "heightsInGame": [0.145, 0.292, 0.439, 0.586],
+    "oldTownMeshCount": 2464,
+    "oldTownTriangles": 18060526,
+    "oldTownDistinctTextures": 19
+  }
+}

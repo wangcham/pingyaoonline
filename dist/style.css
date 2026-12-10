@@ -132,6 +132,17 @@ body.scene-fullscreen #vehicle-hud{bottom:28px}
 #vehicle-gear{align-self:center;color:#20291f;background:#f2cf95;border-radius:4px;text-align:center;width:1.45em;line-height:1.5}
 .speed-track{height:3px;background:#ffffff29;margin:10px 0 8px}
 #vehicle-meter{display:block;height:100%;background:#f2cf95;transform-origin:left}
+#vehicle-hud{--condition-color:#94dbb0}
+#vehicle-hud.damaged{--condition-color:#f6c16d}
+#vehicle-hud.critical{--condition-color:#ff8667}
+.condition-row{display:flex;align-items:center;gap:10px;font-size:.78rem;color:#ddd5c1;margin:10px 0 6px}
+.condition-track{height:6px;border-radius:2px;background:#ffffff24;overflow:hidden;flex:1;min-width:54px}
+#vehicle-condition{display:block;height:100%;transform-origin:left;background:var(--condition-color);transition:transform .22s}
+#vehicle-health{font:600 .84rem ui-monospace,monospace;color:var(--condition-color);min-width:4ch;text-align:right}
+#vehicle-wreck{color:#ffb49c;font-weight:600;font-size:.87rem}
+body.wrecked #vehicle-hud{border-color:#ee8665;background:#2a1c19ed}
+body.wrecked #vehicle-gear{background:#ff9c7d}
+body.wrecked #touch{display:none!important}
 #vehicle-notice{top:20%;left:50%;transform:translateX(-50%);padding:10px 18px;text-align:center;font-size:.93rem}
 #vehicle-dialog{width:min(490px,calc(100% - 28px));padding:24px;background:#1b2822;box-shadow:0 16px 90px #0007}
 #vehicle-title{margin:0 0 16px;letter-spacing:.08em}
@@ -149,6 +160,7 @@ body.scene-fullscreen #vehicle-hud{bottom:28px}
  #vehicle-bar kbd,#vehicle-hud>small,body.driving #instruments{display:none}
  #vehicle-hud,body.scene-fullscreen #vehicle-hud{left:auto;right:14px;bottom:76px;min-width:0;padding:10px}
  #vehicle-view{float:none;display:block}#vehicle-speed{font-size:1.8rem}
+ #vehicle-wreck{max-width:9rem;font-size:.77rem}
  #street-location{top:122px}
 }
 

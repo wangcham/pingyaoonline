@@ -1,0 +1,73 @@
+{
+  "name": "文庙棂星门对街 · 云路老街北端砖雕影壁",
+  "district": "A04 古城东南片",
+  "checked": "2026-12-10",
+  "location": {
+    "centreXZ": [218.2, 513.8],
+    "centreWGS84": [112.18396095, 37.19938448],
+    "centreGCJ02": [112.19045292, 37.19998284],
+    "bearingDegreesEastward": 73.235,
+    "footwayToTemple": 240631135,
+    "streetWays": [1213225023, 1213225024],
+    "yunluBranchWays": [240521715, 240521716],
+    "westBranchXZ": [[205,511.3],[210.4,521.6]],
+    "eastBranchXZ": [[228.9,504.1],[228,516.4]],
+    "registration": "OSM 的文庙步道在 [217.7,507.5] 接公共横街。两条云路支线绕过街南窄地，在 [218.5,519.2] 会合并继续向南。在这块窄地上，用两端口连线定影壁东西向，用棂星门至云路的中轴定中心。距离横街中心线约6.18米，位于现有文庙地块南缘外约14.87米。高德及Esri影像都能辨认院轴、横街与狭长街口，清晰度不足以逐块定位砖石。影壁线位置约有2–5米不确定性。"
+  },
+  "sources": [
+    {
+      "title": "Zhangzhugang，云路街北端影壁，自棂星门一侧沿街拍摄",
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Wenmiao_2013.08.25_10-14-31.jpg",
+      "date": "2013-08-25T10:14:31+08:00",
+      "cameraWGS84": [112.183887,37.199548],
+      "cameraToModelCentreM": 19.35,
+      "observed": "照片正面为两幅斜方石板，石板下部风化较深。正中是方形门框和深色木竖栅、横枨，栅后可透视。上方有仿木砖斗拱、灰色覆瓦与滴水，下方为横贯整面的分层高台座。两端可见透空矮墙、木柱以及施彩和琉璃瓦的侧入口。照片右端题字残缺。EXIF 标注定位精度较弱，拍摄点仅作街侧交叉校核。"
+    },
+    {
+      "title": "同一拍摄者、同一街面的反向记录，文庙棂星门",
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Wenmiao_2013.08.25_10-14-08.jpg",
+      "date": "2013-08-25T10:14:08+08:00",
+      "observed": "隔街北侧为三开间棂星门及石阶，街口有铺石。结合两张同次踏查的不同朝向，确认影壁位于街南的云路入口。"
+    },
+    {
+      "title": "平遥文庙与云路老街的街面记录",
+      "url": "https://blog.sina.com.cn/s/blog_544504ee0102xhn6.html",
+      "publicationDate": "2018-06-08",
+      "crossCheck": "https://www.toutiao.com/article/7263029826431828534/",
+      "observed": "游记记录文庙与云路街入口隔街相对；另篇实地记录指出壁顶有檐、脊及斗拱，底部为须弥座，中心为月洞。本次将有正面照片支持的方框木栅与后层圆孔分别建模。2018年文中照片的原始拍摄日期未给出。"
+    },
+    {
+      "title": "高德地图平遥文庙、街南卫星影像与 Esri World Imagery",
+      "poi": "https://ditu.amap.com/place/B016200PK3",
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212766&y=101851&z=18",
+      "independentImagery": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101852/212761",
+      "imageryDates": [null,null],
+      "observed": "用18级、北向上的两套九宫格查看文庙中轴、公共横街和向南通往城墙的云路。两套图分别按GCJ-02和WGS84取样。高德地点标注文庙街17号，它是文庙景区点位。"
+    },
+    {
+      "title": "OpenStreetMap，云路两侧支路、文庙步道和文庙边界",
+      "url": "https://www.openstreetmap.org/way/240521715",
+      "otherBranch": "https://www.openstreetmap.org/way/240521716",
+      "templeFootway": "https://www.openstreetmap.org/way/240631135",
+      "templeParcel": "https://www.openstreetmap.org/way/711977279",
+      "observed": "公开路网与项目快照保留两条绕行路线和穿过横街向北继续的寺内步道。横街在这一带的OSM分段标为上西门街与文庙街。"
+    }
+  ],
+  "changes": {
+    "before": "冻结版的两条绕行线已能通行。从棂星门一侧向南，可以直接望到街口后方的模板房屋，街南中间为空。",
+    "after": "在绕行支线之间复原独立影壁。按照片分出层叠石座、两块斜铺石心、中央方框与木栅、后层月洞、砖斗拱与瓦檐。靠近可见石缝、各片色差与低处风化；两侧矮墙透空，侧口有彩木柱枋与分色瓦檐。",
+    "estimatedM": {"wallBodyWidth":12.16,"plinthWidth":12.89,"plinthDepth":1.72,"ridgeTop":5.115,"grilleOpeningWidth":2.36,"grilleSillElevation":1.14,"rearRoundDiameter":2.23,"sideGatePostAxes":3.94},
+    "limits": "现有材料支持方框、格栅、内圆孔与两侧入口的关系。各项尺寸、圆孔的实际进深、侧门跨度和木栅棂数按单图及道路净空估算。侧门匾文、壁背雕刻、当前门扇启闭状态和年代未逐项确认。"
+  },
+  "views": [
+    {"id":"wenmiao-screen-west","eye":[210.2,1.75,501.1],"target":[218.2,2.8,513.8]},
+    {"id":"wenmiao-screen-east","eye":[209,1.72,509.9],"target":[217.4,2.68,514.02]}
+  ],
+  "verification": {
+    "test": "node --test tests/wenmiao-street-screen.test.mjs",
+    "checks": "按OSM两条支路中心及正负0.65米偏移取六条线，每条81点。专项检查角色碰撞和地表碰撞、六条眼高视线、木栅的实挡与缝隙透视、方框上角之后的圆形砖壁、两组石板纹理与底端风化。两端矮墙的四叶状透孔与孔间砖芯分别用射线检查。独立街面构筑物合批为10个网格、21004个三角面。",
+    "oldFullGame": {"pathSamples":486,"characterBlocks":0,"pavementBlocks":0,"eyeRaysThroughSideRoutes":6,"eyeRaysTotal":6,"pageErrors":0},
+    "newFullGame": {"pathSamples":486,"characterBlocks":0,"pavementBlocks":0,"eyeRaysThroughSideRoutes":6,"eyeRaysTotal":6,"pageErrors":0},
+    "heritageGeometry": {"command":"node tests/geometry.mjs","meshCount":229,"triangles":1436036,"passed":true}
+  }
+}

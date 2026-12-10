@@ -1,4 +1,5 @@
 import {campusCommerceShops} from './campus-commerce-data.js';
+import {isXiguanShopPair} from './xiguan-shop-pair.js';
 import {createWindowMaterial,windowLightLevel} from './building-lighting.js';
 import {isJinglinContext,jinglinContext,jinglinContextWorld} from './jinglin-context-data.js';
 import * as T from 'three';
@@ -387,8 +388,9 @@ export function addWestFrontages(scene,namedBoard) {
     const record=resolveBuildingHeight({x,z,w:width,d:depth,angle:yaw,levels,fallbackFloors,buildingType:'commercial',
       source:levels?'single-storey-frontage-reference':null});
     if(shop?.food){record.height=4.5;record.heightSource='门头照片比例估算';}
-    const refined=campusCommerceShops.some(p=>p.hostId===`west-shop-${unit.row}-${heightRecords.length}`);
-    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,refined);
+    const refined=campusCommerceShops.find(p=>p.hostId===`west-shop-${unit.row}-${heightRecords.length}`);
+    unit.photoGlazing=isXiguanShopPair(refined?.id);
+    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,Boolean(refined));
     unit.base=base;unit.buildingRecord={id:`west-shop-${unit.row}-${heightRecords.length}`,name:shop?.name||'沿街商铺（未核实名称）',x,z,w:width,d:depth,angle:yaw,...record,footprintSource:'image-reviewed-connected-frontage',footprintEstimated:true};
     heightRecords.push(unit.buildingRecord);
     // Paved apron slopes from the door platform down to the existing sidewalk.

@@ -13,6 +13,21 @@ for(const r of records){
   assert.ok(r.height>0&&r.confidence>=0&&r.confidence<=1);assert.equal(r.buildingType,'commercial');
 }
 const street=addWestStreetExperience(scene),plan=planWestStreetFurniture();assert.ok(plan.lamps.length>15&&plan.lamps.length<60);
+const panels=street.root.getObjectByName('沿街橱窗灯光');
+const reviewedHosts=planWestFrontages().units.filter(p=>p.photoGlazing);
+assert.deepEqual(reviewedHosts.map(p=>p.buildingRecord.id).sort(),['west-shop-11-144','west-shop-11-145']);
+scene.updateMatrixWorld(true);
+for(const atNight of [false,true]){
+ street.setNight(atNight);
+ for(const p of reviewedHosts){
+  const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+  for(const offset of [-.23,-.09,.09]){
+   const u=p.width*offset,v=p.depth/2+1;
+   const ray=new T.Raycaster(new T.Vector3(p.x+c*u+s*v,p.base+1.45,p.z-s*u+c*v),new T.Vector3(-s,0,-c),0,1.1);
+   assert.equal(ray.intersectObject(panels).length,0,'generic lit rectangles must stay off the two photographed shopfronts');
+  }
+ }
+}
 for(const p of plan.lamps){assert.equal(p.base,westRoadSurfaceHeight(p.x,p.z));assert.ok(p.x>=-2060&&p.x<=-1240);}
 const glow=street.root.getObjectByName('贴地灯光范围'),positions=glow.geometry.attributes.position;
 for(let i=0;i<positions.count;i++)assert.ok(Math.abs(positions.getY(i)-westRoadSurfaceHeight(positions.getX(i),positions.getZ(i))-.025)<.002,'light pool floats off road');

@@ -4,6 +4,7 @@ import {createRoadClearance,clearanceRect} from '../road-clearance.js';
 import {citySurfaceRoads} from '../city-extension.js';
 import {heritageWorld} from './data.js';
 import {pointInRing} from '../geography.js';
+import {addChenghuangMountainGate,addChenghuangGateStairs,addChenghuangPaifangPaint,chenghuangEntryAxis,chenghuangPaifangZ} from './ChenghuangMountainGate.js';
 
 // A continuous masonry vault, open at both ends. Its depth and curved soffit
 // remain visible when the player walks underneath the theatre or into a cave.
@@ -50,16 +51,20 @@ function templePaifang(a,x,z,spans,heights,roofMaterial,wood,label){
 }
 
 function chenghuangCompound(a,w,d){
- const half=d/2,front=half-3.3,stage=30;
+ const half=d/2,entryX=chenghuangEntryAxis,front=chenghuangPaifangZ,stage=30;
  // Low street wings flank a freestanding timber arch with three roof ridges.
- a.courtyard(w-5,d-5,w-6.1,0,5);
- templePaifang(a,0,front-2,[4.1,6.6,4.1],[5.55,8.35,5.55],'gateTile','gateWood','城隍廟');
+ a.courtyard(w-5,d-5,w-5.02,0,5);
+ a.groundPolygon([[-1.22,65.8],[24.5,65.8],[27,82.5],[-1.29,82.5]],'paving',.111);
+ templePaifang(a,entryX,front,[4.1,6.6,4.1],[5.55,8.35,5.55],'gateTile','gateWood','城隍廟');
+ addChenghuangPaifangPaint(a);
+ for(let i=0;i<3;i++)a.box('stone',entryX,.115+(3-i)*.046,front+1.95+i*.36,15.86,(3-i)*.092,.37);
+ a.box('stone',entryX,.253,front,15.78,.276,3.55);
  for(const side of [-1,1]){
-   const x=side*15.7,z=front-1.04,yaw=-side*.18;
-   a.box('stone',x,.47,z,12.95,.92,.8,yaw);
-   a.box('red',x,2.35,z,12.95,2.88,.67,yaw);
-   a.box('brick',x,3.87,z,13.05,.18,.83,yaw);
-   a.roof(x,3.96,z,13.25,1.1,.56,{hip:false,mat:'gateTile',yaw});
+   const x=entryX+side*10.92,z=front-.24,yaw=-side*.18;
+   a.box('stone',x,.47,z,7.15,.92,.8,yaw);
+   a.box('red',x,2.35,z,7.15,2.88,.67,yaw);
+   a.box('brick',x,3.87,z,7.25,.18,.83,yaw);
+   a.roof(x,3.96,z,7.45,1.1,.56,{hip:false,mat:'gateTile',yaw});
    // Circular brick medallion framed in the angled screen, as on the street.
    const faceX=x+Math.sin(yaw)*.355,faceZ=z+Math.cos(yaw)*.355;
    const medallion=new T.CylinderGeometry(.81,.81,.16,24);
@@ -77,7 +82,7 @@ function chenghuangCompound(a,w,d){
      a.add(relief,'brick',[faceX+facing*.22*Math.cos(yaw)+.14*Math.sin(yaw),2.35,faceZ-facing*.22*Math.sin(yaw)+.14*Math.cos(yaw)],[1,1,1],yaw,true);relief.dispose();
    }
  }
- a.hall({z:49,w:22,d:7,h:4.25,bays:5,through:true,wall:'red'});
+ addChenghuangMountainGate(a);
  // The performance face looks north into the court. Its central passage runs
  // beneath the stage deck, between the bell/drum towers on the two sides.
  templeVault(a,0,stage,16,8.4,3.65,1.63,1.42);
@@ -160,18 +165,121 @@ function chenghuangCompound(a,w,d){
  a.path(0,0,3.2,d-5);a.burner(-4.5,9,.12);
 }
 
+function qingxuStreetGate(a,w,z){
+ // Normalized to the existing surveyed parcel opening. Ratios come from
+ // the nearly frontal June 2025 image; the 2013 oblique view shows depth.
+ const post=2.73,wallZ=z-.20,top=7.43;
+ a.box('stone',0,.10,z+.20,6.35,.20,1.64);
+ for(const side of [-1,1]){
+   const wallWidth=(w-5)/2-2.89,x=side*(2.89+wallWidth/2);
+   a.box('qingxuPlaster',x,2.03,wallZ+.23,wallWidth,3.88,.26);
+   a.box('red',x,.23,wallZ+.26,wallWidth,.27,.25);
+   a.box('brick',x,4.03,wallZ+.24,wallWidth,.17,.35);
+   a.box('red',x,3.88,wallZ+.32,wallWidth,.14,.33);
+   // The dark open leaves are seen on edge as deep reveals in the older
+   // oblique photograph. Their positions and the passage match the newer view.
+   a.box('wood',side*1.78,2.12,z-.08,1.49,3.90,.26);
+   a.box('dark',side*1.05,2.12,z+.060,.058,3.90,.048,0,true);
+   a.box('gateWood',side*post,3.02,z,.38,5.70,.42);
+   for(const fore of [-1,1]){
+     a.beam([side*post,.16,z+fore*1.22],[side*post,5.81,z+fore*.10],.225,'gateWood',false);
+   }
+   const base=side*(post-.14);
+   a.box('stone',base,1.06,z+.26,.38,1.76,.48);
+   a.box('stone',base,1.98,z+.26,.32,.15,.41);
+   a.box('earth',base,.84,z+.53,.15,.14,.08,0,true);
+ }
+ // Three cloud-shaped spacers leave the slot under the principal board
+ // open. The two end pieces finish at the posts, as in both photographs.
+ const cloud=new T.Shape();
+ cloud.moveTo(-.50,.03);cloud.quadraticCurveTo(-.49,.19,-.30,.19);
+ cloud.quadraticCurveTo(-.26,.39,-.08,.27);cloud.quadraticCurveTo(.04,.39,.21,.28);
+ cloud.quadraticCurveTo(.43,.32,.46,.16);cloud.quadraticCurveTo(.60,.10,.43,-.03);
+ cloud.quadraticCurveTo(.30,-.16,.17,-.08);cloud.lineTo(.11,-.20);
+ cloud.lineTo(-.09,-.20);cloud.lineTo(-.19,-.09);cloud.quadraticCurveTo(-.43,-.17,-.50,.03);
+ const carving=new T.ExtrudeGeometry(cloud,{depth:.10,bevelEnabled:false,curveSegments:5});
+ for(const face of [-1,1]){
+   for(const [x,scale] of [[-2.16,.53],[-1.06,.70],[0,.76],[1.06,.70],[2.16,.53]]){
+     a.add(carving,'gateWood',[x,4.35,z+face*.13],[scale,.53,1],face>0?0:Math.PI,true);
+     a.beam([x-.10,4.34,z+face*.244],[x+.07,4.39,z+face*.244],.028,'earth');
+   }
+ }
+ carving.dispose();
+ a.box('wood',0,4.095,z,5.53,.15,.38);
+ a.box('wood',0,4.595,z,5.55,.14,.43);
+ a.box('gateWood',0,5.19,z,5.46,1.13,.33);
+ a.box('wood',0,5.91,z,5.97,.35,.48);
+ for(const side of [-1,1]){
+   for(const wall of [-1,1]){
+     a.box('gatePaint',side*2.02,5.20,z+wall*.19,.55,.86,.055);
+     for(const dy of [-.21,.03,.29])a.box('gateWood',side*2.02,5.20+dy,z+wall*.225,.51,.019,.023,0,true);
+   }
+ }
+ a.plaque('清虛仙跡',0,5.20,z+.257,3.17,.89);
+ a.plaque('古陶勝境',0,5.20,z-.257,3.17,.89,Math.PI);
+ // Each stack carries the overhanging eaves in both directions. The
+ // raised ends on these short arms leave daylight between adjacent stacks.
+ const arm=new T.Shape();
+ arm.moveTo(-.50,.78);arm.lineTo(-.50,1);arm.lineTo(.50,1);arm.lineTo(.50,.78);
+ arm.lineTo(.42,.76);arm.quadraticCurveTo(.38,.31,.22,.35);
+ arm.lineTo(.12,.35);arm.lineTo(.10,0);arm.lineTo(-.10,0);arm.lineTo(-.12,.35);
+ arm.lineTo(-.22,.35);arm.quadraticCurveTo(-.38,.31,-.42,.76);arm.closePath();
+ const bracket=new T.ExtrudeGeometry(arm,{depth:1,bevelEnabled:false,curveSegments:4});bracket.translate(0,0,-.5);
+ for(const column of [-2,-1,0,1,2]){
+   const x=column*1.36;
+   a.box('wood',x,6.11,z,.40,.24,.50);
+   for(let level=0;level<5;level++){
+     const y=6.17+level*.245,reach=.34+level*.28,span=.82+level*.21;
+     a.add(bracket,'wood',[x,y,z],[reach*2+.19,.31,.22],Math.PI/2);
+     for(const side of [-1,1]){
+       a.add(bracket,'gateWood',[x,y+.055,z+side*reach],[span,.285,.20]);
+       a.box('wood',x,y+.325,z+side*reach,.26,.095,.27,0,true);
+     }
+   }
+ }
+ bracket.dispose();
+ for(const side of [-1,1])a.box('wood',0,top-.13,z+side*1.68,8.52,.24,.29);
+ const roofW=10.12,roofD=3.94,rise=1.32;
+ a.roof(0,top,z,roofW,roofD,rise,{mat:'tile'});
+ // Projecting round rafter ends below the eave line, visible looking up.
+ for(const s of [-1,1])for(let i=-24;i<=24;i++){
+   const u=i/24,x=u*4.86,eave=top+.24*Math.abs(u)**8;
+   a.beam([x,eave-.17,z+s*1.56],[x,eave-.09,z+s*1.99],.106,'gateWood');
+ }
+ a.box('stone',0,top+rise+.18,z,6.48,.32,.34);
+ const points=[[-.19,-.20],[-.24,.02],[-.12,.21]];
+ for(let i=0;i<=19;i++){
+   const t=i/19,ang=.62*Math.PI+t*1.81*Math.PI,r=.31*(1-t*.86);
+   points.push([.11+r*Math.cos(ang),.43+r*Math.sin(ang)]);
+ }
+ const scroll=new T.TubeGeometry(new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x,y,0))),34,.07,7,false);
+ for(const s of [-1,1]){
+   a.add(scroll,'stone',[s*3.10,top+rise+.19,z],[1,.97,1],s>0?0:Math.PI);
+   for(const fore of [-1,1])a.add(scroll,'tile',[s*4.50,top+.27,z+fore*1.60],[.48,.55,.65],s>0?0:Math.PI,true);
+ }
+ scroll.dispose();
+ // A separate stone monument stands against the right wall on the street.
+ const sx=8.32,sz=wallZ+.57;
+ a.box('stone',sx,.20,sz,2.75,.26,.70);
+ a.box('stone',sx,.62,sz,2.43,.60,.60);
+ a.box('stone',sx,.99,sz,2.76,.18,.76);
+ a.plaque('清虚观文保碑',sx,1.83,sz+.10,2.23,1.40,0,'stone');
+}
+
 function qingxuCompound(a,w,d){
  const half=d/2,front=half-2.48;
  a.courtyard(w-5,d-5,5.8);
- for(const s of [-1,1]){
-   const sideWidth=(w-5)/2-2.9,x=s*(2.9+sideWidth/2);
-   a.box('red',x,2.09,front+.28,sideWidth,3.82,.22);
-   a.box('stone',x,.3,front+.42,sideWidth,.42,.26);
-   a.box('wood',x,4.01,front+.3,sideWidth,.15,.38);
- }
- templePaifang(a,0,front-1.7,[5.6],[5.55],'tile','gateWood','清虛仙跡');
+ qingxuStreetGate(a,w,front+.37);
  a.hall({z:43,w:31,d:6,h:3.95,bays:5,through:true,wall:'red'});
- a.plaque('清虛觀',0,3.9,46.23,3.2,.8);
+ // Both dated photos show green glazed diamonds set into the grey rolls of
+ // the roof just behind the wall. Follow the curved plane of this hall.
+ const slope=(x,t)=>[x,4.62+1.74*(.5*t+.5*t*t)+.25*(Math.abs(x)/16.5)**8*(1-t)**3+.055,47-4*t];
+ for(const side of [-1,1])for(let row=-3;row<=3;row++)for(let col=-6;col<=6;col++){
+   const band=Math.abs(row)/3+Math.abs(col)/6;
+   if(band>1.04||band<.75&&band>.36||(row+col)%2)continue;
+   const x=side*8.3+col*.28,t=.46+row*.071;
+   a.beam(slope(x,t-.034),slope(x,t+.034),.105,'gateTile');
+ }
  a.hall({z:26,w:22,d:8.8,h:4.8,bays:5,hip:true,open:true,through:true,mat:'gateTile'});
  a.plaque('太平興國觀',0,4.85,30.68,4.4,.92);
  for(const s of [-1,1]){
@@ -241,7 +349,13 @@ export function createHeritageTemple(materials,record){
  if(!record.site.outside){
    if(record.id==='chenghuang')chenghuangCompound(a,w,d);
    else qingxuCompound(a,w,d);
-   const compound=a.finish();compound.userData.heritage.approximate=true;return compound;
+   const compound=a.finish();
+   if(record.id==='chenghuang'){
+    batchTempleColours(compound,materials,['gateWood','paint','earth']);
+    addChenghuangGateStairs(compound,materials);
+   }
+   if(record.id==='qingxu')batchTempleColours(compound,materials,['gateWood','gatePaint','dark']);
+   compound.userData.heritage.approximate=true;return compound;
  }
  // Plank soffits close the triangular strips between the last rafter and
  // the raised eave. Leave the rafter tails visible below the thin boarding.
@@ -282,8 +396,8 @@ export function createHeritageTemple(materials,record){
 // Merge only opaque, untextured parts with identical lighting behaviour. The
 // window groups, night-lit timber, foliage and glazed finishes stay separate.
 // The manager owns the shared material and disposes it with its other colours.
-function batchTempleColours(root,materials){
- const palette=new Set(['stone','earth','red','plaster','courtBlue','bronze','dark','gateWood','ivory'].map(k=>materials[k]));
+function batchTempleColours(root,materials,colours=['stone','earth','red','plaster','courtBlue','bronze','dark','gateWood','ivory']){
+ const palette=new Set(colours.map(k=>materials[k]));
  materials.templeColours??=new T.MeshStandardMaterial({vertexColors:true,roughness:materials.stone.roughness});
  for(const group of [root,root.userData.detail]){
   const parts=group.children.filter(m=>m.isMesh&&palette.has(m.material));

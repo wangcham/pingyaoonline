@@ -1,0 +1,221 @@
+{
+  "name": "文景商务楼北端 冠云牛肉超市与憨农土菜馆三部",
+  "district": "E03 双林大道",
+  "checked": "2026-12-10",
+  "regionCheck": "工程cityRegionAt核对，两处门脸均为E03，位于永安南路与双林大道路口西北一带的支巷南侧。主路在项目OSM底图该段标为永安北路。",
+  "poi": [
+    {
+      "name": "冠云牛肉超市",
+      "id": "B0M6M7VGKP",
+      "page": "https://www.amap.com/place/B0M6M7VGKP",
+      "gcj02": [
+        112.167614,
+        37.185544
+      ],
+      "poiXZ": [
+        -1811.8102597013906,
+        2124.918317326677
+      ]
+    },
+    {
+      "name": "憨农土菜馆三部",
+      "id": "B0MRHNBVJB",
+      "page": "https://www.amap.com/place/B0MRHNBVJB",
+      "gcj02": [
+        112.167775,
+        37.185525
+      ],
+      "poiXZ": [
+        -1797.4991618692102,
+        2126.9992319194394
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "source": "https://store.is.autonavi.com/showpic/248fc6cb20ef9163223a8554c6200de7",
+      "date": null,
+      "seen": "冠云牛肉超市黑红底黄字大牌，左右粉色副牌“手工陈醋”“山西特产”。中央上方黑底金字匾，金属边框双扇玻璃门，两侧低窗，门左右有黑釉醋坛、红包口和醋字菱形贴，摆在木脚架上；靠街是单道浅门台和砖铺地。画面左边带到餐馆的银灰疏网饰面，右边到店面尽头，可见巷子。"
+    },
+    {
+      "source": "https://store.is.autonavi.com/showpic/a4b48cd908e3b9652bc2d9b48bb45fec",
+      "date": null,
+      "seen": "憨农土菜馆“三部”黑底黄字，银灰交错细网围住牌面和两柱，柱上有窄黑匾，店头上部可见红星标志及青绿色上墙。两侧大玻璃，中央深色金属双扇，上端黑金小匾。右边紧接牛肉店粉红副牌，与对方照片左缘构成邻接互证。门前红褐小砖及圆形井盖。"
+    }
+  ],
+  "satellite": {
+    "tileUrls": [
+      "https://webst01.is.autonavi.com/appmaptile?style=6&x=212749&y=101864&z=18",
+      "https://webst01.is.autonavi.com/appmaptile?style=6&x=212750&y=101864&z=18",
+      "https://webst01.is.autonavi.com/appmaptile?style=6&x=212749&y=101865&z=18",
+      "https://webst01.is.autonavi.com/appmaptile?style=6&x=212750&y=101865&z=18"
+    ],
+    "date": null,
+    "roofNorthWestApproxXZ": [
+      -1821.39,
+      2128.7
+    ],
+    "roofNorthEastApproxXZ": [
+      -1804.54,
+      2125.81
+    ],
+    "seen": "北向上，路口西南象限的一排商业屋顶北端有短的东西向边界，西侧有窄巷，东侧为沿主路停车带。两POI从西到东是牛肉店、土菜馆，与正照右到左次序相合。冠云的导航入口GCJ 112.167607,37.185577也在其POI北侧。与照片和路向合读，取该支巷朝北短面。影像像素不能识别单间店名。"
+  },
+  "placement": {
+    "old": {
+      "B0M6M7VGKP": {
+        "x": -1811.3209228782691,
+        "z": 2124.815606696568,
+        "w": 6.4,
+        "levels": 2,
+        "newBuilding": true,
+        "angle": -2.934698525826026,
+        "base": 0.1
+      },
+      "B0MRHNBVJB": {
+        "x": -1795.718732508285,
+        "z": 2137.2164070970284,
+        "w": 6.4,
+        "levels": 0,
+        "newBuilding": false,
+        "angle": -2.9690665686279325,
+        "base": 0.03,
+        "hostId": "inventory-127"
+      }
+    },
+    "newRowRightWestEndXZ": [
+      -1821.16,
+      2128.76
+    ],
+    "frontYawRadians": -2.97173201951029,
+    "approximation": "两扇门的准确门线、店宽、檐头高度、阳台后深和上部完整形态未经测绘。按照片可见上下两层及约2米玻璃门估主店宽约5.65米、餐馆约5.1米。两扇门沿屋檐的具体分界比定位点更不确定；略向西调整以保留照片中牛肉店右边的小巷。可移动醋坛和照片内井盖位置为估算，未复刻进出车辆或充气拱门。",
+    "camera": {
+      "eye": [
+        -1818.25,
+        2.35,
+        2112.3
+      ],
+      "target": [
+        -1815.8,
+        2.7,
+        2127.7
+      ]
+    }
+  },
+  "catalogueOverrides": {
+    "B0M6M7VGKP": {
+      "x": -1818.3757,
+      "z": 2128.2824,
+      "angle": -2.97173201951029,
+      "w": 5.65,
+      "depth": 8.85,
+      "ring": [
+        [
+          -1813.9509,
+          2136.6296
+        ],
+        [
+          -1819.766,
+          2137.627
+        ],
+        [
+          -1821.3043,
+          2128.6579
+        ],
+        [
+          -1815.4892,
+          2127.6606
+        ]
+      ],
+      "apron": [
+        [
+          -1815.5913,
+          2127.8049
+        ],
+        [
+          -1821.16,
+          2128.76
+        ],
+        [
+          -1821.4034,
+          2127.3407
+        ],
+        [
+          -1815.8347,
+          2126.3856
+        ]
+      ],
+      "newBuilding": true,
+      "hostId": null,
+      "base": 0.1,
+      "levels": 2,
+      "offsetMetres": 7.38,
+      "appearanceEstimated": true,
+      "facadePhotoReviewed": true,
+      "tone": "#783b40",
+      "ink": "#edc541",
+      "subtitle": "",
+      "facade": {
+        "signStyle": "beef-vinegar-jars",
+        "upperAC": false
+      }
+    },
+    "B0MRHNBVJB": {
+      "x": -1812.8119,
+      "z": 2127.3282,
+      "angle": -2.97173201951029,
+      "w": 5.1,
+      "depth": 8.85,
+      "ring": [
+        [
+          -1808.6582,
+          2135.7218
+        ],
+        [
+          -1813.9312,
+          2136.6262
+        ],
+        [
+          -1815.4695,
+          2127.6572
+        ],
+        [
+          -1810.1965,
+          2126.7528
+        ]
+      ],
+      "apron": [
+        [
+          -1810.2986,
+          2126.8971
+        ],
+        [
+          -1815.3252,
+          2127.7593
+        ],
+        [
+          -1815.5686,
+          2126.34
+        ],
+        [
+          -1810.542,
+          2125.4778
+        ]
+      ],
+      "newBuilding": true,
+      "hostId": null,
+      "base": 0.1,
+      "levels": 2,
+      "offsetMetres": 15.32,
+      "appearanceEstimated": true,
+      "facadePhotoReviewed": true,
+      "tone": "#363632",
+      "ink": "#edc541",
+      "subtitle": "",
+      "facade": {
+        "signStyle": "perforated-dark-lattice",
+        "upperAC": false
+      }
+    }
+  }
+}

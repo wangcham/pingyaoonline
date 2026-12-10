@@ -23,7 +23,7 @@ const gardenApproach=[[-3077.9,1534.7],[-3159.7,1403.6],[-3191.1,1367.1]];
 export const westShoppingRoute=[northRoad,northConnection,yongan,upperWest,gardenConnection,liugen,gardenApproach].flatMap((p,i)=>i?p.slice(1):p);
 
 const lowerWest=citySurfaceRoads.find(([, ,name,p])=>name==='下西关街'&&p[0][0]<-2000)[3];
-const frontageStreets=[
+export const westShoppingFrontageStreets=[
  ['铁北片区',7,northRoad],
  ['铁北片区',5.5,[[-2115.8,-434.4],[-1893.5,-468.2],[-1876.9,-471.2],[-1780.4,-500],[-1679.7,-526.5],[-1608.5,-583.3]]],
  ['铁北片区',5.5,northConnection.slice(0,15)],
@@ -51,7 +51,7 @@ export function planWestShoppingFrontages(occupied){
   grid.add(ring,Math.min(...xs)-18,Math.min(...zs)-18,Math.max(...xs)+18,Math.max(...zs)+18);
  }
  for(const ring of [...mapData.areas.map(([,r])=>r),...regionalOpenGround.map(g=>g.ring),...westLinkOpenGround.map(g=>g.ring),...occupied])add(ring);
- for(const [road,width,path] of frontageStreets)for(const line of segments(path)){
+ for(const [road,width,path] of westShoppingFrontageStreets)for(const line of segments(path)){
   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
   for(let t=19;t<line.length-15;t+=32)for(const side of [-1,1]){
    const [cx,cz]=sample(line,t/line.length),nx=-dz*side,nz=dx*side;

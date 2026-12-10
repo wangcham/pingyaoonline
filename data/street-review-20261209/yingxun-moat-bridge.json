@@ -1,0 +1,86 @@
+{
+  "site": "迎薰门外 · 南关大路跨护城河单孔桥",
+  "checked": "2026-12-10",
+  "coordinates": "工程原点 WGS84 [112.1815,37.204]。平面每单位1米，x向东、z向南。",
+  "evidence": [
+    {
+      "source": "高德卫星影像，18级",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.18748043463921&lat=37.19851241206395&zoom=18&maptype=satellite&platform=pc",
+      "imageryDate": null,
+      "observation": "GCJ-02影像转换后，南北两处开敞硬地被窄渠分开，近南北向桥道垂直过渠，两侧边缘约相距6米。南侧短铺面接广场。"
+    },
+    {
+      "source": "Esri World Imagery，18级",
+      "url": "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=112.1809878,37.1979600&level=18",
+      "service": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "imageryDate": null,
+      "observation": "以独立WGS84底图核对。相同区段桥外缘约6至7米，桥向、两岸转折及桥接南北广场关系与高德一致。两源18级像素在现场纬度约0.476米。19级未提供可用实景。"
+    },
+    {
+      "source": "贺子毅《平遥古城南门——迎薰门》",
+      "url": "https://www.sohu.com/a/454312350_208685",
+      "published": "2021-03-05",
+      "photos": [
+        {
+          "view": "全景侧望桥孔和外门，原图须旋转观看",
+          "url": "https://p4.itc.cn/q_70/images03/20210306/c3086a6c86a846f3be9672d90f51948a.jpeg",
+          "captureTime": null,
+          "seen": "一孔圆弧轮廓，两端实心桥台；窄河两岸为接近直立的深灰砌面。栏板实心，两排短柱略高于板头，栏端向地坪放低。"
+        },
+        {
+          "view": "从城墙上方朝南俯视桥面",
+          "url": "https://p1.itc.cn/q_70/images03/20210306/ee5f127c31b443de97caafa917a6b7c8.jpeg",
+          "captureTime": "2021-02-26 14:56:46（照片后附作者相机元数据）",
+          "seen": "桥面为偏灰的石质硬铺面，两排偏暖浅色栏板。南北向过桥与近东西向护岸都连续。活动期间的临时隔离栏、人群和摊亭未纳入固定构筑物。"
+        },
+        {
+          "view": "由另一侧斜俯",
+          "url": "https://p6.itc.cn/q_70/images03/20210306/c3259f0ece444a1597c2962f764c0d92.jpeg",
+          "captureTime": null,
+          "seen": "桥两侧石栏、石砌侧墙、单孔阴影与岸墙在另一角度可复核。组照内另有2021-02-26带时刻的照片，此张未单独列时刻。"
+        }
+      ]
+    },
+    {
+      "source": "OpenStreetMap 现场拓扑",
+      "bridge": "https://www.openstreetmap.org/way/421654430",
+      "southernRoad": "https://www.openstreetmap.org/way/240626915",
+      "northernPath": "https://www.openstreetmap.org/way/421654449",
+      "northPlaza": "https://www.openstreetmap.org/way/240628385",
+      "stream": "https://www.openstreetmap.org/way/421654458",
+      "observation": "421654430为桥上步行道，两节点本地坐标[-45.095,680.855]和[-46.762,673.007]，线段长约8.02米。南接南关大路，北侧路径通往迎薰门；240628385标为步行广场。康宁路小南门桥位于另一道路。"
+    }
+  ],
+  "before": {
+    "bridgeCenterXZ": [-45.76453,677.81189],
+    "deckWidthMeters": 5,
+    "deckLengthMeters": 17.20257,
+    "appearance": "按旧河线与步道交角推一个平板桥，配连续双横杆和竖栏，左右使用通用缓坡护岸。北广场的线化旧铺面会横盖实景河槽。"
+  },
+  "after": {
+    "bridgeCenterXZ": [-45.41397,672.37466],
+    "centerWGS84": [112.1809878,37.19795998],
+    "relocationMeters": 5.45,
+    "outerWidthMeters": 6.4,
+    "estimatedWidthClearOfPostsMeters": 5.77,
+    "lengthOfParapetsMeters": 9.6,
+    "footwayEndpointsXZ": [[-46.411,667.679],[-44.417,677.070]],
+    "rampRunAtEitherEndMeters": 2.2,
+    "southernPavingSeamXZ": [[-47.6,682.76667],[-42.6,682.76667]],
+    "estimatedArchClearMeters": 3.44,
+    "deckCrownAboveLandingsMeters": 0.18,
+    "estimatedParapetHeightMeters": 0.69,
+    "estimatedPostHeightMeters": 0.87,
+    "estimatedStraightChannelWidthMeters": 6.24,
+    "surveyedChannelTraceXZ": [[-88.50,678.66],[-68.62,675.98],[-51.88,672.98],[-39.15,670.33],[-22.65,666.21],[-9.19,662.18]],
+    "tieInToOriginalChannelXZ": [[-103.1,683.3],[4.1,664]],
+    "appearance": "单孔与桥台有真实厚度。石板缓拱、实心栏板、短柱及低斜栏端均可从实拍辨识。桥北接门前铺地，桥南经两米多的平顺过渡及短扇形铺地接回原南关大路。桥侧约81米判读中心线随渠转折，两端接原OSM河线。"
+  },
+  "uncertainty": "两张卫星影像拍摄日期未知，识别边缘约有1至2米误差。OSM桥道覆盖范围与影像栏板起止不同。栏板分格数量、柱截面、石材颜色、板缝、桥孔跨径、拱高、未见的桥腹与岸墙高程为照片比例估算。护城河水面相对地坪沿用工程原有-2.35米，非该日或常年水位实测。未添加推测的纹样或桥下附属设施。",
+  "views": [
+    {"name":"迎薰门 · 东岸看护城河单孔桥","eye":[-32.92,1.58,673.45],"target":[-45.60,-0.15,671.49]},
+    {"name":"南关大路 · 从南桥头步行向迎薰门","eye":[-43.91,1.84,683.30],"target":[-47.49,1.15,662.59]}
+  ],
+  "validation": "正常建城并装载13个分区后，用游戏角色脚底和障碍采样器沿中轴和两侧各2米检查171个落脚点，均与有形石板桥面相差不到3毫米，1.55米眼高全部通过。南桥头扇形铺地与原5米道路，在接缝两侧3条线路共6点连续。两岸各3处河心垂直射线首先命中连续水面。拱孔内两个高度从东西两侧均通，偏离桥孔的射线命中桥台。离线单文件两处机位已目检。原护城河专项通过，273个绘制批次，其他河段原有树冠种子保留。",
+  "test": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs --test tests/yingxun-moat-bridge.test.mjs"
+}

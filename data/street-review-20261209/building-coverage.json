@@ -1,0 +1,165 @@
+{
+  "checked": "2026-12-09",
+  "dataset": "GlobalBuildingAtlas GBA.Polygon / GBA.LoD1 (2025), source=ours2",
+  "provenance": "../atlas-footprint-provenance.json",
+  "counts": {
+    "candidate": 7165,
+    "rendered": 1400,
+    "courtyards": 27
+  },
+  "regions": {
+    "A01": {
+      "name": "古城西北片",
+      "source": 74,
+      "added": 0
+    },
+    "A02": {
+      "name": "古城东北片",
+      "source": 114,
+      "added": 0
+    },
+    "A03": {
+      "name": "古城西南片",
+      "source": 81,
+      "added": 0
+    },
+    "A04": {
+      "name": "古城东南片",
+      "source": 84,
+      "added": 0
+    },
+    "B01": {
+      "name": "西城墙外缘",
+      "source": 44,
+      "added": 2
+    },
+    "B02": {
+      "name": "南城墙外缘",
+      "source": 56,
+      "added": 0
+    },
+    "B03": {
+      "name": "东城墙外缘",
+      "source": 80,
+      "added": 8
+    },
+    "B04": {
+      "name": "北城墙外缘",
+      "source": 83,
+      "added": 17
+    },
+    "C01": {
+      "name": "平遥站与站前街坊",
+      "source": 161,
+      "added": 71
+    },
+    "C02": {
+      "name": "下西关街与二中",
+      "source": 163,
+      "added": 21
+    },
+    "C03": {
+      "name": "三中与田森片区",
+      "source": 379,
+      "added": 1
+    },
+    "C04": {
+      "name": "人民医院与西城新区",
+      "source": 1091,
+      "added": 322
+    },
+    "D01": {
+      "name": "东关街坊",
+      "source": 509,
+      "added": 111
+    },
+    "D02": {
+      "name": "平遥中学周边",
+      "source": 252,
+      "added": 30
+    },
+    "D03": {
+      "name": "东城外缘",
+      "source": 295,
+      "added": 158
+    },
+    "E01": {
+      "name": "柳根街片区",
+      "source": 236,
+      "added": 16
+    },
+    "E02": {
+      "name": "曙光街片区",
+      "source": 341,
+      "added": 40
+    },
+    "E03": {
+      "name": "双林大道片区",
+      "source": 623,
+      "added": 134
+    },
+    "E04": {
+      "name": "南外环与南城街坊",
+      "source": 404,
+      "added": 46
+    },
+    "F01": {
+      "name": "北城西片",
+      "source": 325,
+      "added": 40
+    },
+    "F02": {
+      "name": "北门外片",
+      "source": 350,
+      "added": 61
+    },
+    "F03": {
+      "name": "东北片",
+      "source": 615,
+      "added": 91
+    },
+    "G01": {
+      "name": "城区至古城站连接片区",
+      "source": 378,
+      "added": 93
+    },
+    "G02": {
+      "name": "古城站沿线村居",
+      "source": 307,
+      "added": 89
+    },
+    "G03": {
+      "name": "古城站与站前区域",
+      "source": 120,
+      "added": 49
+    }
+  },
+  "method": "按建筑外接矩形中心归属现有工程分区。source 是工作边界内的遥感源轮廓，added 是排除既有街区、道路、绿地、建筑和商铺冲突后的主场景新增楼体数。courtyards 是新增楼体中带内环的数量。",
+  "accuracy": "XY 为卫星识别轮廓，Z 为遥感估高；平面屋顶仅表达体量。源库存在漏检与合并，未能证明全城现状逐栋一致。",
+  "osm": {
+    "source": "https://api.openstreetmap.org/api/0.6/map?bbox=112.123,37.145,112.231,37.230",
+    "extraWays": [
+      {
+        "id": 1305155978,
+        "name": "玉皇庙",
+        "result": "额外建模",
+        "detail": "OSM 四角地块和 GBA 同 ID 遥感估高 3.679 米用于保留原始依据。第六轮用两套俯视影像把整块建筑分为三座屋面与开敞院地，参见 licun-temple.json。"
+      },
+      {
+        "id": 1157106287,
+        "name": "广惠寺",
+        "result": "待道路线位复核",
+        "detail": "原轮廓与一段 5.5 米居民路及一段 4 米影像判读内部巷道相交。"
+      },
+      {
+        "id": 1029676277,
+        "name": "平遥古城站",
+        "result": "沿用现有专门站房模型"
+      },
+      {
+        "id": 455125028,
+        "result": "building=dam，坝体，不作为建筑补入"
+      }
+    ]
+  }
+}

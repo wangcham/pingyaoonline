@@ -1,0 +1,29 @@
+{
+  "site": "A03 古城西南片 · 衙门街77号，平遥县衙正门与东侧观风楼（听雨楼）",
+  "reviewDate": "2026-12-10",
+  "position": {
+    "crs": "WGS84",
+    "lonLat": [112.17685555, 37.20065222],
+    "localCentreMetres": [-411.8, 372.675],
+    "footprint": [[-415.7,370],[-409,368.8],[-408,375.4],[-414.5,376.5]],
+    "basis": "使用工程 OSM 快照中原有的四角，核对现行地图为 way 1420388667，标注 building=yes、layer=1，英文别名 Guanfeng Tower。旧快照中文名作「灌风楼」。朝向以四角的两条东西向边求取，街轴另外取 way 87994742。楼体与县衙礼仪大门是两个地点。"
+  },
+  "sources": [
+    {"label":"过街楼四角与层级","url":"https://www.openstreetmap.org/way/1420388667","kind":"地图要素"},
+    {"label":"衙门街中心线","url":"https://www.openstreetmap.org/way/87994742","kind":"地图要素"},
+    {"label":"Tonyshaowx，Tingyu pavilion","url":"https://commons.wikimedia.org/wiki/File:Tingyu_pavilion.jpg","kind":"东立面地面近照","photoDate":"2014-12-26 13:00:37（文件记录）","observed":"两层挑檐下可辨右起的金字「聽雨樓」、透孔砖栏、小石匾、放射状券砖。碑面文字看不清。"},
+    {"label":"Alex Ostrovski，View of Pingyao Yamen","url":"https://commons.wikimedia.org/wiki/File:View_of_Pingyao_Yamen.jpg","kind":"从过街楼回看西侧街口","photoDate":"2018-04-13 09:27:49（文件记录）","observed":"县衙大门和两侧石狮面向衙门街；两道有瓦檐的翼墙、东侧一个较窄的矩形门洞和地上的石板可在同一张照片中定位。"},
+    {"label":"西立面街上视角","url":"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/07/3a/c7/71.jpg","kind":"地面侧视照片","photoDate":null,"observed":"西匾、红灰墙面的比例、石券、通透的下层和上部两重屋檐，楼下可以看到对侧街面。"},
+    {"label":"正对券门的西面照片","url":"https://st2.depositphotos.com/33336542/46918/i/450/depositphotos_469185260-stock-photo-pingyao-shanxi-province-china-fengshui.jpg","kind":"地面正视照片","photoDate":null,"observed":"洞宽约占台基正面四成；台面下有两个突出的排水石嘴。两层檐口、脊端卷起的轮廓和上层暗门两侧的红色墙面可分辨。"},
+    {"label":"历史街道实拍，县衙西侧向东","url":"https://dp.pconline.com.cn/dphoto/5091862.html","image":"https://img.pconline.com.cn/images/upload/upc/tx/itbbs/2009/16/c10/230778285_1600256897593_mthumb.jpg","photoDate":null,"observed":"同框可核县衙石狮、翼墙和过街楼；翼墙有菱形砌面。"},
+    {"label":"县衙主入口正面照片","url":"https://www.chinadiscovery.com/assets/images/ancient-cities/pingyao-ancient-government-office.jpg","photoDate":null,"observed":"三开间，朝街从左到右可辨偏红和偏黑的两扇侧栅；中间为石阶，侧墙有灰色瓦檐。"},
+    {"label":"听雨楼位置与两面匾名核对","url":"https://gs.ctrip.com/html5/you/sight/pingyaocounty365/124547.html","kind":"地点资料和访客叙述","photoDate":null}
+  ],
+  "before":"原有 OSM 四角直接挤出为通高的约6.4米实心方盒；街面无法穿过。县衙正门已有柱、匾和石狮，两边为直墙。",
+  "after":"保留米制四角，在原地修出贯通东西街道的圆券、两侧墩身、分块券石、透花砖栏、排水石嘴、红色墙面、两道挑檐和两面的不同匾额。县衙主门街面接入斜向翼墙、菱形砌面和东侧有独立灰瓦顶的小门。材质和文字为离线生成，未把照片作贴图。",
+  "dimensions":{"status":"图上长度及按照片比例估算，均待现场测量","footprintAcrossAndAlongM":[6.64,6.70],"archWidthM":2.72,"springingM":1.89,"archCrownM":3.25,"parapetCopingM":5.78,"roofOrnamentM":11.1,"sideDoorOpeningM":2.18},
+  "limits":"照片日期有先后；记录的两面匾名与檐数可交叉确认。侧门的精确位置、照壁、楼内楼梯、现时售检票方式和碑文未获现场实测或可辨正射证据。地面图与模型的「左、右」均按相同观察方向。",
+  "gameChecks":{"rayHeightsM":[0.8,1.7,2.4],"lateralOffsetsM":[-0.88,0,0.88],"axisSamplesPerHeightAndOffset":33,"checked":"东西向在三条纵线上均能穿过实际楼座；角色、车辆和相机不把券下整块误作障碍。两侧砖墩仍能命中。中央券腹实投射高为3.25米。"},
+  "forecourt":"按2018年俯视实拍铺设县衙门前沿街连续石板前场，并把三个踏步的标高接回院门平台。通行检查采用正常离线场景，13片街坊全部加载后检查了195个步行采样、9条楼下实际视线、6处砖墩和3条县衙侧门视线。",
+  "views":["guanfeng-west","guanfeng-east","guanfeng-vault","yamen-street-wings","yamen-from-balcony"]
+}

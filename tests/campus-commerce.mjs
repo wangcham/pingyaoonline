@@ -33,8 +33,76 @@ for(const p of allCampusFacades){
  if(!p.contextOnly)assert.ok(campusCommerceStops.some(s=>s.name===p.name));
 }
 const scene=new T.Scene(),controller=addCampusCommerce(scene);scene.updateMatrixWorld(true);
-assert.equal(controller.root.userData.shops.length,campusCommerceShops.length);assert.equal(controller.root.userData.details.length,campusCommerceShops.length);
-for(const d of controller.root.userData.details){assert.ok(d.goods>0);assert.ok(d.doorWidth>=1.1);}
+// The photographed two-bay bookstore replaces the generic merchandise on its
+// frontage. Verify actual tread heights, not just the shop inventory metadata.
+const wuyu=campusCommerceShops.find(p=>p.id==='B01620NBO5');
+const wuyuFacade=controller.root.userData.details.find(p=>p.id===wuyu.id);
+assert.equal(wuyuFacade.signStyle,'two-panels');assert.equal(wuyuFacade.front,'paired-glazed-bays');
+const c=Math.cos(wuyu.angle),s=Math.sin(wuyu.angle);
+const stoneMeshes=controller.root.children.filter(m=>m.name.startsWith('生活街区材质-stone:'));
+for(const u of [-wuyu.w*.25,wuyu.w*.25])for(const [v,height] of [[1.12,.125],[.78,.25],[.50,.375]]){
+ const x=wuyu.x+u*c+v*s,z=wuyu.z-u*s+v*c;
+ const ray=new T.Raycaster(new T.Vector3(x,wuyu.base+2.0,z),new T.Vector3(0,-1,0),0,2.1);
+ const tread=ray.intersectObjects(stoneMeshes,false)[0];
+ assert.ok(tread&&Math.abs(tread.point.y-wuyu.base-height)<.004,'a clear stone tread must reach each bay');
+}
+assert.equal(controller.root.userData.shops.length,campusCommerceShops.length);
+assert.deepEqual(controller.root.userData.details.map(d=>d.id).sort(),
+ [...campusCommerceShops,...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>p.id).sort());
+const changhelin=campusCommerceShops.find(p=>p.id==='B0MAUDS2ZX');
+const changhelinFacade=controller.root.userData.details.find(p=>p.id===changhelin.id);
+assert.equal(changhelinFacade.goods,0,'no merchandise is visible outside the photographed windows');
+assert.equal(changhelinFacade.front,'barred-windows-central-curtain');
+assert.equal(changhelinFacade.facadePhotoReviewed,true);
+const changhelinSolids=[],changhelinGlass=[];
+controller.root.traverse(mesh=>{
+ if(mesh.isInstancedMesh&&mesh.userData.chunkId==='12:-10')changhelinSolids.push(mesh);
+ if(mesh.name==='生活街区材质-glass:12:-10')changhelinGlass.push(mesh);
+});
+function changhelinDepth(u,y,meshes){
+ const {angle,x,z,base}=changhelin,c=Math.cos(angle),s=Math.sin(angle);
+ const ray=new T.Raycaster(new T.Vector3(x+u*c+s,base+y,z-u*s+c),new T.Vector3(-s,0,-c),0,1.1);
+ const hit=ray.intersectObjects(meshes,false)[0];
+ return hit?1-hit.distance:-Infinity;
+}
+const windowWidth=changhelin.w*.213;
+for(const u of [-changhelin.w*.32,changhelin.w*.36]){
+ const bar=u-windowWidth/2+7*windowWidth/15;
+ assert.ok(changhelinDepth(bar,1.56,changhelinSolids)>.33,'the security bars must stand forward of the downstairs glazing');
+ assert.ok(changhelinDepth(u,1.56,changhelinSolids)<.30,'the halfway gap between bars must remain open');
+ assert.ok(changhelinDepth(u,1.56,changhelinGlass)>.27);
+}
+for(const cell of [0,3,5,7,10]){
+ const u=(cell-5)*(changhelin.w-.14)/11;
+ assert.ok(changhelinDepth(u,4.73,changhelinGlass)>.17,'continuous upstairs glazing must reach both ends of the frontage');
+}
+const optics=campusCommerceShops.find(p=>p.id==='B0FFFRK5XX'),stationery=campusCommerceShops.find(p=>p.id==='B0FFH6U4Y3');
+const opticsFront=controller.root.userData.details.find(p=>p.id===optics.id),stationeryFront=controller.root.userData.details.find(p=>p.id===stationery.id);
+assert.equal(opticsFront.goods,0);assert.equal(stationeryFront.goods,16);
+assert.ok(optics.w/stationery.w>1.7&&optics.w/stationery.w<1.95);
+function pairedFrontHit(p,u,y,meshes){
+ const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ return new T.Raycaster(new T.Vector3(p.x+c*u+s,y,p.z-s*u+c),new T.Vector3(-s,0,-c),0,1.1).intersectObjects(meshes,false)[0];
+}
+const signs=controller.root.children.filter(m=>m.name==='校园周边店铺 · 实名门头');
+for(const [p,direction] of [[optics,-1],[stationery,1]]){
+ // Sample the short span between the two registered host parcels, in world height.
+ assert.ok(pairedFrontHit(p,direction*(p.w/2+.038),5.15,signs),'the fascia must reach the shared seam');
+}
+const opticsGlass=controller.root.children.filter(m=>m.name.startsWith('生活街区材质-glass:'));
+const frost=pairedFrontHit(optics,optics.w*.235,optics.base+.99,opticsGlass);
+const clear=pairedFrontHit(optics,optics.w*.235,optics.base+1.64,opticsGlass);
+assert.ok(frost&&clear);
+assert.ok(frost.object.geometry.attributes.color.getX(frost.face.a)>clear.object.geometry.attributes.color.getX(clear.face.a)+.2,'the optical display must have a pale bottom strip');
+const door=pairedFrontHit(optics,-optics.w*.235,optics.base+1.63,opticsGlass);
+assert.ok(door&&Math.hypot(opticsFront.doorCenter[0]-door.point.x,opticsFront.doorCenter[2]-door.point.z)<.4);
+for(const d of controller.root.userData.details){
+ if(d.id==='B0MGT18PFB'){assert.equal(d.front,'unlocated-photo');assert.equal(d.doorWidth,null);assert.equal(d.goods,null);continue;}
+ if(['B0FFFTRRKO','B0JD4LLW9U','B0JDPZTMGO'].includes(d.id)){assert.equal(d.goods,0);assert.ok(d.doorWidth>=1.1);continue;}
+ if(['B0FFFY4V0A','B0FFL71EAL'].includes(d.id))assert.equal(d.goods,0,'photographs show restaurant doors without retail merchandise');
+ else if(![changhelin.id,optics.id,'B0FFK2KA3L','B0FFKMWYER','B0MRHNBVJB'].includes(d.id))assert.ok(d.goods>0);
+ assert.ok(d.doorWidth>=1.1);
+}
 let meshes=0,triangles=0;controller.root.traverse(o=>{if(!o.isMesh)return;meshes++;assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);});
 const sign=controller.root.getObjectByName('校园周边店铺 · 实名门头');controller.setNight(true);assert.ok(sign.material.emissiveIntensity>.5);controller.setNight(false);assert.equal(sign.material.emissiveIntensity,0);
 controller.update({position:new T.Vector3(20000,1000,20000)});assert.ok(controller.root.children.every(o=>!o.isMesh||!o.visible));

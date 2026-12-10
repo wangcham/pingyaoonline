@@ -1,3 +1,4 @@
+import {gongjiInner} from './gongji-gates.js';
 // x is east, z is south. Coordinates are local meters near Pingyao.
 export function pointInRing(x, z, ring) {
   let inside = false;
@@ -47,6 +48,8 @@ export function locateGates(map) {
   const wall = segments(map.wall);
   const outward = {'北':[0,-1],'南':[0,1],'东':[1,0],'西':[-1,0]};
   const gates = map.gates.map(([direction, name, point]) => {
+    if(name==='拱极门')return {name,direction,center:[gongjiInner.x,gongjiInner.z],cutSize:[6.5,6.5],
+      normal:[-Math.sin(gongjiInner.passageAngle),-Math.cos(gongjiInner.passageAngle)],angle:gongjiInner.angle};
     const candidates = wall.map(segment => ({segment, ...projectOnSegment(point, segment)}));
     const nearest = candidates.reduce((a, b) => a.distance <= b.distance ? a : b);
     const center = sample(nearest.segment, nearest.t);
@@ -97,4 +100,33 @@ export function makeGrid(size) {
     },
     at(x, z) { return cells.get(key(x, z)) ?? []; },
   };
+}
+
+// Keep the wall deck and its surveyed gate replacements on the same miter.
+export function offsetRingVertex(ring,index,offset){
+ const p=ring[index],a=ring[index-1],b=ring[index+1];
+ const normal=(from,to)=>{const dx=to[0]-from[0],dz=to[1]-from[1],n=Math.hypot(dx,dz);return [-dz/n,dx/n];};
+ const n=normal(a,p),m=normal(p,b),sum=[n[0]+m[0],n[1]+m[1]],den=sum[0]*m[0]+sum[1]*m[1];
+ return p.map((value,j)=>value+offset*(den>.15?sum[j]/den:m[j]));
+}
+
+// Split a convex face into the disjoint pieces outside a convex cutter.
+export function subtractConvexFootprint(subject,cutter){
+ const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+ const sign=Math.sign(cross(cutter[0],cutter[1],cutter[2])),pieces=[];
+ for(const [i,a] of cutter.entries()){
+  const b=cutter[(i+1)%cutter.length],inside=[],outside=[];
+  for(const [j,p] of subject.entries()){
+   const q=subject[(j+1)%subject.length],pd=sign*cross(a,b,p),qd=sign*cross(a,b,q);
+   (pd>=-1e-6?inside:outside).push(p);
+   if((pd>=-1e-6)!==(qd>=-1e-6)){
+    const f=pd/(pd-qd),hit=[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
+    inside.push(hit);outside.push(hit);
+   }
+  }
+  if(outside.length>=3)pieces.push(outside);
+  if(inside.length<3)break;
+  subject=inside;
+ }
+ return pieces;
 }

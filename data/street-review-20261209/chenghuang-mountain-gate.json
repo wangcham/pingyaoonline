@@ -1,0 +1,75 @@
+{
+  "name": "平遥城隍庙街前牌坊与院内山门",
+  "district": "A04 古城东南片",
+  "address": "平遥县城隍庙街51号",
+  "checked": "2026-12-10",
+  "sources": [
+    {
+      "type": "带机位的山门正面照片",
+      "page": "https://commons.wikimedia.org/wiki/File:Pingyao_Chenghuang_Miao_2013.08.25_09-38-57.jpg",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Pingyao_Chenghuang_Miao_2013.08.25_09-38-57.jpg",
+      "author": "Zhangzhugang",
+      "license": "CC BY-SA 3.0",
+      "taken": "2013-08-25T09:38:57",
+      "cameraWgs84LatLon": [37.201707,112.18262],
+      "cameraWorldXZ": [99.305,255.257],
+      "observed": "可数五级石阶，中央门后可透见院内。五间柱廊中六根前柱落在石础上。两侧粉墙有四个墨圈题字，自面对建筑的右方读为善、惡、報、應。檐下青蓝彩画、伸出梁头、红灯笼可辨。栏后左右各有马形陈设。"
+    },
+    {
+      "type": "街前牌坊正面及院内戏台，两张分别标注",
+      "page": "https://www.sohu.com/a/1052328373_797934",
+      "streetArch": "https://q7.itc.cn/q_70/images01/20260720/d5df032f700e42e29b9c15ca8b85e24c.jpeg",
+      "insideStage": "https://q0.itc.cn/q_70/images01/20260720/1adfa023a92849b6a560b94e450d8a6a.jpeg",
+      "author": "亮点的旅行",
+      "published": "2026-07-20",
+      "taken": null,
+      "observed": "街口牌坊中央高、两翼低。三道屋脊独立，各有绿釉檐线。中央蓝底金字匾下还有彩画横枋。两侧红色影壁框有团花，街口可辨低石阶。门后的建筑与双层戏台分别出现。"
+    },
+    {
+      "type": "题字和马形陈设文字参照",
+      "page": "https://sspai.com/post/71400",
+      "supplement": "https://you.m.autohome.com.cn/details/111024",
+      "taken": null
+    },
+    {
+      "type": "高德地点照片档案",
+      "page": "https://www.amap.com/place/B016200SCO",
+      "gcj02LonLat": [112.188888,37.202907],
+      "local": "../heritage-landmark-pois.json",
+      "review": "以地点、街名和门牌号用于识别。已查看的三张地点照片主要展现院内殿宇或屋面，无法用来推断山门当日状态。"
+    },
+    {
+      "type": "OSM 街道、入口步道及院界",
+      "street": "https://www.openstreetmap.org/way/365614164",
+      "entranceWalk": "https://www.openstreetmap.org/way/240629300",
+      "insideWalk": "https://www.openstreetmap.org/way/240629301",
+      "parcel": "https://www.openstreetmap.org/way/712045883",
+      "approachNodesXZ": [[98.1,272.1],[94.7,254.6],[92.6,241.6]],
+      "southBoundaryNodes": [6695050356,6695050355],
+      "southBoundaryXZ": [[115.1,260.7],[83.5,267.7]]
+    },
+    {
+      "type": "高德卫星与 Esri World Imagery 两套18级底图",
+      "amapZXYTopLeft": [18,212764,101848],
+      "esriZXYTopLeft": [18,212759,101849],
+      "taken": null,
+      "review": "两套底图分别按 GCJ-02 与 WGS84 定位。屋脊跨过南北向入口步道，街边较小屋面独立位于其南侧，支持牌坊、院内山门顺序。树影和屋檐投影影响墙脚位置判读。"
+    }
+  ],
+  "model": {
+    "frozenShanmenXZ": [78.788,233.429],
+    "shanmenXZ": [93.201,245.443],
+    "frozenArchXZ": [81.330,247.400],
+    "streetArchXZ": [95.457,257.839],
+    "rotationYRadians": 0.18,
+    "entranceAxis": "沿实绘城隍庙街入口步道校正门线。临街牌坊和影壁，穿过小院才到五开间山门。",
+    "change": "以砖台、可步行的五级石阶、垂带、木柱廊、墨圈粉壁、透门、栏杆、马形陈设和檐下彩画取代通用红墙厅。街坊牌楼重新对正入口，在三座绿色屋脊下补中央和两侧彩枋。",
+    "estimated": "山门总檐宽20.85米，台高0.99米，中央净宽约2.5米，阶深约0.38米，牌坊与山门中心前后距约12.6米。取值来自足迹与图像比例，没有立面或高程实测。",
+    "limits": "屋面投影和步道线不能确定墙基的厘米级位置。后立面、后侧四级踏步按通行条件近似。马形陈设以轮廓表现。色调、粉壁题字的书体、脊饰和彩绘细纹按可辨形状概括。2013年旧照中的临时条幅与游客、近年街口临时隔离栏未纳入。"
+  },
+  "acceptanceCameras": [
+    {"view":"城隍庙街牌坊全景","eye":[99.687,2.35,273.434],"target":[94.246,4.85,251.351]},
+    {"view":"山门台阶及四字粉壁","eye":[97.082,2.0,255.765],"target":[92.960,2.50,244.115]}
+  ],
+  "tests": ["tests/chenghuang-mountain-gate.test.mjs","tests/geometry.mjs","tests/old-town-businesses.mjs","tests/old-town-paving.mjs","tests/old-town-streets.mjs"]
+}

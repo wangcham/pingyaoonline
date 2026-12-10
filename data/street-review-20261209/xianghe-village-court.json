@@ -1,0 +1,69 @@
+{
+  "region": "F03",
+  "place": "通城街北侧 · 祥和民宿和相邻院门",
+  "reviewed": "2026-12-10",
+  "location": {
+    "publicPOI": "https://www.amap.com/place/B0L2VM7GWT",
+    "addressOnPOI": "县城东街道通城街古陶二中南门东300米路北平遥别墅小居南侧西二户",
+    "poiGCJ02": [112.210593,37.216580],
+    "poiLocalMeters": [2007.864,-1336.495],
+    "navigationEntranceGCJ02": [112.2105277811,37.2164814393],
+    "navigationEntranceLocalMeters": [2002.070,-1325.519],
+    "publicArchive": "data/six-schools-pois.json",
+    "gateModelWGS84": [112.2040997,37.2159763],
+    "gateModelLocalMeters": [2003.800,-1333.200],
+    "neighborGateLocalMeters": [1993.489,-1331.504],
+    "note": "工程WGS84原点112.1815,37.204，x向东、z向南。单独的高德到达点落在墙前铺地，距模型门心约7.9米；实名点落在其东北侧屋院，距模型门心约5.2米。依据巷口和前场边界配准两类点，未把标点直接当门槛。"
+  },
+  "sources": [
+    {
+      "source": "高德商户正面照片",
+      "url": "https://store.is.autonavi.com/showpic/392b21ca78d6119e8f25610a16570845",
+      "photoDate": null,
+      "observed": "贴深红石面、黑色柱脚的门柱，黑底金字“祥和”，两扇棕色框饰木门，门上是斜格浅色嵌板。墙为暖白色，门左白底圆标。灰石三级台阶下为错缝灰褐色砖铺前场。照片中两根架空深色管道经过门头，右侧有下转短管。后排房屋上窗、平屋顶轮廓可见。"
+    },
+    {
+      "source": "高德同店向西的斜角照片",
+      "url": "https://store.is.autonavi.com/showpic/199c3ffaf1725640a4808decb5f0bfc3",
+      "photoDate": null,
+      "observed": "主门开启，能看到院地；西侧另一个同形门门口、中间白墙和最西端的低窗用房同框，架空管道连续穿过两门。门后能看见上层窗列。斜角照片未清楚交代西侧另一院的经营名称。"
+    },
+    {
+      "source": "高德卫星18级",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.2105277811&lat=37.2164814393&zoom=18&maptype=satellite&platform=pc",
+      "imageryDate": null,
+      "observed": "实名点位处是成排建筑向西侧田边突出的屋院。南侧街墙和顶边大致向东偏北，东边有沿既有房屋通行的窄巷，院前亮色地块往西端收窄。"
+    },
+    {
+      "source": "Esri World Imagery 18级",
+      "url": "https://www.arcgis.com/apps/mapviewer/index.html?center=112.2040802,37.2159073&level=18&basemap=satellite",
+      "imageryDate": null,
+      "observed": "复核村巷方位、南侧铺地斜边、西侧田地和东边另一排独立屋顶的位置。农作物覆盖与高德俯视不同，拍摄季节未知。现有OSM抽样未取到此处可用于细分门脸的要素。"
+    }
+  ],
+  "geometry": {
+    "southWallFacing": "南偏东约9度",
+    "frontageWidthMeters": 27.85,
+    "gatesCenterSpacingMeters": 10.45,
+    "mainOpeningWidthMeters": 1.46,
+    "estimatedClearHeadFromTopStepMeters": 2.20,
+    "estimatedCrownHeightMeters": 4.405,
+    "wallHeightMeters": 2.48,
+    "stepTopsMeters": [0.12,0.23,0.34],
+    "awningAndPipes": "模型双管中心高约3.63、3.81米。管道用途和管径未实测。",
+    "apronWorldXZ": [[1982.15,-1329.56],[2009.63,-1334.08],[2012.90,-1314.23],[1985.26,-1321.49]],
+    "uncertainty": "主要宽高以门扇、台阶和两张照片的透视比例估算，院墙与院屋轮廓采用两套俯视图估计。现场日期和各户实际分界未知。主门采用斜照的开启状态；隔壁门以关闭状态近似。屋后和客房内部未取证。未复原现场临时梯子或人车。"
+  },
+  "changes": [
+    "旧版在该院屋与前场位置仅有县城地面，东侧保有原有的区域建筑。",
+    "增添两处通院门、连续南墙、西侧小窗房、后排近侧屋面及上窗。主门可从砖地经三级台阶步行入院。",
+    "按前场实际斜边铺砖，接东侧村巷，表达照片同框的题额、灰石踏步、深色架空双管和支柱。",
+    "院西和院南的四块田地，依据17级和18级两套卫星图的田垄接缝、村巷、直边与斜边落界。高德影像为偏土色，Esri影像覆盖较绿，夏季模型的地表颜色为估算，未推定作物种类。"
+  ],
+  "verification": "正常生产建城并加载13/13分区。三条经过三级台阶与主门的线路共327点，脚下高程0.027至0.340米，建筑与小地物阻挡0次，3条人眼高射线均能贯穿主门。已实际打开离线单文件渲染两张图核对院门及相邻门列。",
+  "tests": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs --test tests/xianghe-village-court.test.mjs",
+  "views": [
+    {"name":"通城街村巷 · 祥和院门","eye":[2004.920,1.67,-1326.391],"target":[2003.808,2.00,-1333.151]},
+    {"name":"通城街村巷 · 联排院墙与架空管","eye":[2010.640,1.76,-1326.116],"target":[1999.639,2.00,-1332.617]}
+  ]
+}

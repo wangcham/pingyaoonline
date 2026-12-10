@@ -1,0 +1,54 @@
+{
+  "name": "平遥古城高铁站 · 站前石阶、绿坡与折返通道",
+  "district": "G03",
+  "checked": "2026-12-10",
+  "registration": {
+    "stationCentreXZ": [-3374.509082,5481.490795],
+    "angle": 0.5,
+    "deskewedFrame": "u正向指东北端，v负向朝广场。旅客在广场面向站房时，右手为西南端（u为负）。",
+    "referencePoint": {"localUV":[0,-44],"WGS84":[112.143203002,37.155106026],"GCJ02":[112.149789983,37.155750794]},
+    "straightStairWays": ["https://www.openstreetmap.org/way/1444685803","https://www.openstreetmap.org/way/1444685804"],
+    "approachWays": ["https://www.openstreetmap.org/way/1444685805","https://www.openstreetmap.org/way/1444685806"],
+    "centrePlateauUV": {"u":[-33.5,30],"v":[-36.8,-27.2]},
+    "continuousPlantedFaceUV": {"u":[-33.5,30],"v":[-48.2,-36.8]},
+    "southwestStairUV": {"u":[-56.9,-33.5],"v":[-46.9,-27.2]},
+    "northeastStairUV": {"u":[30,53.4],"v":[-46.65,-27.2]},
+    "kerbPlantingAndBarrier": {
+      "slopeToeV":-48.2,"lowShrubsV":[-47.8,-45.8],"treeLineApproxV":-70.3,"barrierEndpoints":[[-32.2,-72.65],[36.6,-72.03]],"carriagewayCentreApproxV":-81,
+      "observed":"两源正射扩大至v=-105后，在Esri可辨草坡、开敞铺地及另一行成株树冠之间的间隔；高德可辨该行树以外的停靠车辆。正面地面照同样显示贴坡下沿的黄绿团簇，与靠路缘、距坡趾约21米的阔叶树行分开。黑框竖栏和间隔红面板在沿路一侧，栏片形式来自照片，端点为避让两条有测绘记录的实际道路接点而保守截取。"
+    }
+  },
+  "sources": [
+    {"name":"Zhou Guanhuai，东北阶至绿坡侧面，Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:Pingyaogucheng_Railway_Station.jpg","photographed":"2020-07-28T10:13:20+08:00","observed":"成片草坡上可见离地安装的红字；梯侧为大块灰石挡墙、浅色斜压顶。高台边缘有细竖杆与水平栏杆，边缘在绿坡角处转入车站方向。"},
+    {"name":"A Chinese ID，西南阶、坡道与站侧入口，Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:Pingyao_Ancient_City_Railway_Station,_Oct_5_2023.png","photographed":"2023-10-05T08:09:40+08:00","observed":"直跑石阶被浅色缓坡石条从中间分隔，石条在中间休息平台处变平；灰色踏面前缘较亮。面向站房，阶梯右缘另有斜石条及横向折返坡道，低处栏板红色。"},
+    {"name":"Yumeto，广场正对站房，Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:20250606_Pingyaogucheng_Zhan.jpg","photographed":"2025-06-06T12:40:20+08:00","observed":"中央草坡前排有独立小乔木及黄绿色矮植。两翼都有宽石阶，绿坡中间没有把草地横向分成三块的步道。左端部分被候车设施和树阻挡。"},
+    {"name":"中国新闻周刊，凤凰转载；文章及两幅原配图","url":"https://news.ifeng.com/c/8p9hyGZCCRA","published":"2025-12-17","imageDate":null,"rampPhoto":"https://x0.ifengimg.com/res/2025/25BFEA2CA468D520D13C83135CDE60FD56A6E4B2_size122_w1060_h709.jpg","frontPhoto":"https://x0.ifengimg.com/res/2025/3BA5E242FE112378E5501D3548E1539AE4A515A3_size159_w1024_h575.jpg","observed":"坡道特写左邻宽阶，左上可认西南翼外墙，第一跑从中部入口升至画面左侧。交错的金属扶手、玻璃、红色告示和两侧石护墙清楚可见。全景可读草坡上的七个分体红字及下方英文。"},
+    {"name":"红星新闻，搜狐转载","url":"https://m.sohu.com/a/965532015_116237","published":"2025-12-15","observed":"报道所摄通道共八次转弯。借地面照片的楼翼、楼梯与栏杆位置确定为西南端。"},
+    {"name":"高德卫星18级与Esri World Imagery 18级","amap":"https://webst01.is.autonavi.com/appmaptile?style=6&x=212736&y=101892&z=18","esri":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101892/212732","captured":null,"sampleResolutionM":0.476,"mosaics":{"sizePixels":[768,768],"amapTopLeftTile":[212735,101891],"esriTopLeftTile":[212731,101891],"referencePointAmapPixel":[508.1211,299.9389],"referencePointEsriPixel":[304.21885,450.74628]},"observed":"两源都能分出中央草坡及凸台、两组宽梯、最外侧宽度较小的横向带状坡道。旋转至站房轴线后，在Esri图上分别独立取亮度剖面。东北端十条边界之间有九条带，弱强亮条交替，高德可复核分带方向及外缘。19级两源均未获得可判读影像。"}
+  ],
+  "rampRegistration": {
+    "southwest":{"u":[-69,-56.9],"edgeV":[-42.47,-41.13,-39.53,-37.93,-36.20,-34.73,-33.27,-31.80,-30.07,-28.60],"runCount":9,"turnCount":8,"confidence":"八折由地面近照与新闻核实；逐道间距按影像判读。"},
+    "northeast":{"u":[53.4,65.1],"edgeV":[-42.07,-40.60,-39.13,-37.27,-36.07,-34.33,-32.87,-31.27,-29.93,-28.07],"runCount":9,"confidence":"地面视线受遮，九条带来自东北自身的卫星剖面。转向、端部落点、栏杆截面仍为估计，保留素栏杆，未复制西南端红色广告板。"}
+  },
+  "before": "两翼各24级、宽12米；两列各五跑的坡道向站房纵深排布。中央草坪分为三块，中间空出宽混凝土地面，中央高台遮过两翼阶顶。普通角色不能依靠这批旧模板踏面连续步行登台。",
+  "after": "绿坡约63.5米宽，坡顶与两梯之间形成向广场凸出的单片平台。双侧楼梯各约23.4米宽，各由五短段组成。新增中间石脊、石鼻、水平休息带、砌石挡墙、转角栏杆、绿坡红字与下方英文。坡趾后侧有低矮黄绿植团，靠路缘另有疏密、高度有变化的树冠和黑框红板隔栏。西南及东北端独立排布可行走的横向坡道和转弯平台。",
+  "estimates": ["沿用站台地坪高约3.94米、广场地坪0.14米的工程基准；并无现场高程测量。水平边线约有1至2米的影像判读误差。","按2023照片可见分段和横线密度，两翼建成五段、共35级；踏步精确数量、各段级数、止步线及中心石条宽度待实测。","坡道净宽、实际坡比、转弯平台开口与分缝、告示内容、树木株位及文字钢架细部仍待现场核定。七个汉字和英文根据原图重新绘制。","全景和坡道新闻照片原图只用于观察。模型离线使用程序生成的石、草、栏杆和字形。"],
+  "validation": {
+    "geometry": "tests/gucheng-station.mjs 通过。逐一射线检查70个踏面、18跑的前中后三点；原有137个停车位、道路进站点、4线铁路净空、照明和LOD断言继续通过。",
+    "focused": "tests/gucheng-forecourt.test.mjs 使用正式站区入口、figure.glb、原人物控制器和步行面采样器。另检69个坡面与连续草坡点、18道隔栏中段碰撞及路边围栏的实段和两个开口。每条路线只在起点定位一次，途经所有拐角使用正常行走输入、转向和松键。",
+    "city": "在Chrome中由dist/index.html正常进入整幅地图，加载完成后用同一个正式旅客人物执行六条往返，共10157个移动帧，没有页面错误。两个人行口均从站前车行道通过、走到楼梯下并返回原位置。距离为模型中实走长度，含两端连接和折返，不代表现场道路测距。",
+    "entranceSightline": "原侧视入口机位的屏幕x=150、450、820三条中央高度射线，先触及44.68、22.82、17.28米外的石墙、门框和玻璃。关掉站前、单关栏杆与关闭线对象作交叉测试，入口中央连续六行像素一致。站前实栏在v=-36.8的凸台前沿，其立柱落在高台踏面。",
+    "roundTrips": [
+      {"route":"西南石阶","m":57.06,"movementFrames":737,"deckY":3.94,"backAtPlazaY":0.14},
+      {"route":"东北石阶","m":56.48,"movementFrames":729,"deckY":3.94,"backAtPlazaY":0.14},
+      {"route":"西南坡道","m":232.87,"movementFrames":3286,"deckY":3.94,"backAtPlazaY":0.14},
+      {"route":"东北坡道","m":225.19,"movementFrames":3180,"deckY":3.94,"backAtPlazaY":0.14},
+      {"route":"西南测绘人行口至楼梯前往返","m":83.33,"movementFrames":1158,"crestY":0.14},
+      {"route":"东北测绘人行口至楼梯前往返","m":76.60,"movementFrames":1067,"crestY":0.14}
+    ]
+  },
+  "reviewViews": [
+    {"name":"西南坡道入口","eye":[-3453.86,1.60,5467.64],"target":[-3446.40,2.15,5480.88]},
+    {"name":"西南双幅石阶及中央草坡","eye":[-3435.70,1.70,5447.69],"target":[-3430.83,2.85,5475.80]}
+  ]
+}

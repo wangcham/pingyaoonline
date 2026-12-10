@@ -6,6 +6,7 @@ import {mapData} from './map-data.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {isYingxunPark} from './yingxun-park-data.js';
 import {southLandmarkIntersects} from './south-landmark-data.js';
+import {changyuanShopStops} from './changyuan-shop-row.js';
 
 // Hand-traced roof rows from four north-up 1280 × 720 Amap views, zoom 17.
 // A row is a visible connected roof, not a surveyed household or cadastral parcel.
@@ -99,4 +100,5 @@ export const southCityStops=[
  {name:'南城 · 连续街坊全景',keywords:'南城 平房 多层 楼房 卫星 街坊',address:'柳根街至南外环方向 · 已判读片区，层数估算',eye:[-430,430,2780],target:[-460,0,1850]},
  {name:'曙光街 · 内部低层街坊',keywords:'曙光 康宁 院落 平房 后街',address:'低层连排房屋与内部巷道 · 近似建模',eye:[-730,85,1880],target:[-700,0,1760]},
  {name:'双林大道 · 多层住宅',keywords:'双林 春蕾 多层 住宅 南城',address:'多层楼群保留楼间距和内部通道 · 层数估算',eye:[-650,100,2550],target:[-730,0,2420]},
+ ...changyuanShopStops,
 ];

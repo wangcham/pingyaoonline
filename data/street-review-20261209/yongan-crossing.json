@@ -1,0 +1,133 @@
+{
+  "place": "平遥县永安路与曙光街交叉口（三中以东）",
+  "region": "C03",
+  "reviewed": "2026-12-10 北京时间",
+  "identity": "本工程南北轴标作永安北路。高德邻铺地址也用永安南路，东西向称曙光西街，本记录用两路交会和东北角曙光小区定位。",
+  "mapGeometry": [
+    {
+      "url": "https://www.openstreetmap.org/way/306205977",
+      "note": "南北向中心线。纵路与曙光街南北两幅分别共用交点。原模型仅铺宽7米。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/551930217",
+      "note": "曙光街单向两车道之一。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/734385944",
+      "note": "另一幅曙光街，亦标注单向两车道。"
+    }
+  ],
+  "registration": {
+    "localOrigin": [
+      -1828.7,
+      1838.65
+    ],
+    "metres": true,
+    "angleRadians": 0.14985,
+    "axes": "u沿曙光街向东，v沿永安路向南。原点为原工程两共享节点中点。",
+    "comparison": "高德与Esri分别以原工程路口、东北侧蓝色L形屋顶、对面西北侧浅色屋顶和西南折形屋顶校核，两次取景季节不同，绝对配准与路缘读数以数米计。",
+    "coordinateMethod": "用工程现有WGS84切平面近似，换高德时先行GCJ-02转换。"
+  },
+  "sources": [
+    {
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212749&y=101862&z=18",
+      "neighbour": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212750&y=101862&z=18",
+      "captureDate": null,
+      "observation": "树冠较疏，可分辨四角退让、东北角沿街L形商楼、侧面步行带，以及南北槽化入口。路口中心为连续车行面，未见建筑。"
+    },
+    {
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101863/212745",
+      "neighbour": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101862/212745",
+      "captureDate": null,
+      "observation": "四条白色人行横道及短停止线可辨，绿叶季的植树带、圆缓路口边缘、东西车道、南北扩宽口清晰。树冠下确切石材与根部边缘不可见。"
+    },
+    {
+      "poi": "https://www.amap.com/place/B0FFFY4V0A",
+      "url": "https://store.is.autonavi.com/showpic/8d338e72caf0f622f021c8a83812b00e",
+      "captureDate": null,
+      "observation": "东北转角沿街店的同框实景。前景显示错缝砖铺地、带白漆树干和周边金属树池盖，后排是红色转角招牌以及相邻餐馆。照片无可核EXIF拍摄日期。"
+    },
+    {
+      "poi": "https://www.amap.com/place/B0KRHAT63L",
+      "url": "https://store.is.autonavi.com/showpic/908b4a2e7f114b1b9d089efa66bf188a",
+      "captureDate": null,
+      "observation": "站在临街铺面前看，车道与店面之间为有一定进深的广场状路侧步行带，前沿绿篱清楚。"
+    }
+  ],
+  "before": "原有两条7米宽的横向车道和一条7米纵向道路相接，中间部分露出地形。辅路沿线推测楼排与旧人行道重叠，三棵程序树落在十字中心，部分普通沿街房也伸入今天的行走范围。",
+  "after": {
+    "roadSurface": "按同一组路缘顶点铺出四向路口、展宽的车道和步行面，十字中心留空。重画四向斑马线、入向停止线、车道分界和步道低路缘。",
+    "crosswalkCentresUV": [
+      [
+        -14,
+        -4.2
+      ],
+      [
+        29.6,
+        -5.4
+      ],
+      [
+        7.1,
+        -28.3
+      ],
+      [
+        7.1,
+        22.9
+      ]
+    ],
+    "crosswalkWidthM": [
+      3.8,
+      3.8,
+      3.9,
+      3.8
+    ],
+    "crosswalkLengthM": [
+      37.7,
+      33,
+      23.8,
+      26.2
+    ],
+    "clearance": "移除xiguan-edge-93至97共五间估算补房。原校园周边步道移除38段，另12段在调查边界截短，7处通用设施由本街细节替换。原来沿道路排树的两层程序在本段让出路面；种植带与树池在实拍能支持的边带中重建。",
+    "relativeDimensions": "斑马线宽、实线和虚线间距、停止线长度、路缘石、树高、树距、设施杆、铺地标高均为影像比例估算，不是现场量测。道路改绘在连接原路处渐变。"
+  },
+  "verification": {
+    "rays": "完整离线场景加载13个分区后，在四条斑马线各取70、62、51、52个横穿点，在四条车辆通行方向各取265、265、253、259点。每处用正式角色脚面、高度、建筑阻挡和眼高遮挡查询。",
+    "old": "建筑阻挡累计126个采样，地面碰撞19个、眼高遮挡16个；各类可能重叠。",
+    "new": "上述1277个采样三类阻挡全为零。四条斑马线脚面均在0.205至0.236米，避免旧程序空隙落到-0.13米地形。145个向下射线均命中新版街口铺装。",
+    "tests": [
+      "tests/yongan-crossing.test.mjs",
+      "tests/campus-neighbourhood.mjs",
+      "tests/boot.mjs"
+    ],
+    "liveDrive": {
+      "car": "小米SU7",
+      "gameRegionsLoaded": 13,
+      "routes": [
+        {
+          "direction": "南行",
+          "metres": 111.9,
+          "healthPercent": 100
+        },
+        {
+          "direction": "北行",
+          "metres": 115.9,
+          "healthPercent": 100
+        },
+        {
+          "direction": "东行",
+          "metres": 118.0,
+          "healthPercent": 100
+        },
+        {
+          "direction": "西行",
+          "metres": 118.0,
+          "healthPercent": 100
+        }
+      ]
+    }
+  },
+  "views": [
+    "yongan-four-crossings",
+    "yongan-street-corner"
+  ]
+}

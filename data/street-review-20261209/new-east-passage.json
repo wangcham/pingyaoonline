@@ -1,0 +1,67 @@
+{
+  "district": "B03 东城墙",
+  "site": "城隍庙街新东门，东马道街至罗哲文路",
+  "checked": "2026-12-10",
+  "location": {
+    "mouthWGS84": [112.18609708, 37.20205641],
+    "mouthGCJ02": [112.19258408, 37.20265247],
+    "osmInnerLocalMetres": [403.57, 217.07],
+    "osmOuterLocalMetres": [407.60, 216.36],
+    "innerWallNorthControl": [380.96, 74.75],
+    "note": "两端来自同一条过墙道路的节点，4.09米是两节点间的平面长度。旧墙模型沿外墙线向两侧各加厚4米，造成北侧马面跨在半个券口上。本次按相互独立的OSM内外墙线连接门口及邻近马面的5对节点，城内一面沿内墙直线，门外突出处仍沿外墙折线。两端在原有相邻墙段内平顺过渡。"
+  },
+  "sources": [
+    {
+      "name": "OSM 新东门入口、穿墙段及外街",
+      "urls": [
+        "https://www.openstreetmap.org/node/1022869714",
+        "https://www.openstreetmap.org/way/792886912",
+        "https://www.openstreetmap.org/way/792886911",
+        "https://www.openstreetmap.org/way/792886924",
+        "https://www.openstreetmap.org/way/1213225807"
+      ],
+      "observed": "新东门节点标有入口及步行通行。短路段为 tunnel=building_passage，两端分别是两条城墙线的共用节点。东侧支路接至罗哲文路，西侧通过 way 28605914 接东马道街和城隍庙街。"
+    },
+    {
+      "name": "高德卫星图",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.19258408&lat=37.20265247&zoom=18&maptype=satellite&platform=pc",
+      "tile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212768&y=101849&z=18",
+      "captureDate": null,
+      "observed": "18级影像可辨城内横街、墙东狭长绿带及与罗哲文路的交会，两侧道路对正；门道上方墙顶连续。19级为无影像占位，未采用。"
+    },
+    {
+      "name": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101849/212763",
+      "captureDate": null,
+      "observed": "18级影像独立核对门东铺地、东西直通轴线、穿过上方的城墙和紧邻北侧的城墙外突轮廓。"
+    },
+    {
+      "name": "随遇而安 · 平遥古城宿与行，《晋享游》散记之七",
+      "url": "https://www.sohu.com/a/1078129973_121107223",
+      "image": "https://q8.itc.cn/images01/20260919/8f13f319f58041e28e7ee45fb53c4069.png",
+      "captureDate": null,
+      "observed": "已打开原图。相邻段落叙述由城隍庙、天主堂走出新东门到南北向道路。照片可见圆拱、灰褐砖面、拱内地面和连续墙顶；洞内可见范围没有分道标线。图片上传路径为2026年9月19日，拍摄日期与相机坐标未知。图中右侧重檐建筑与局部栏杆缺乏独立定位，本次仅采用券洞形态。"
+    },
+    {
+      "name": "2025平遥古城半程马拉松赛交通管制",
+      "url": "https://ty.bendibao.com/news/2024520/74268.shtm",
+      "observed": "古城健康跑路线按罗哲文路、新东门、城隍庙街、南大街的顺序穿行，复核的是通门关系。"
+    }
+  ],
+  "before": "道路已铺至东墙两面，墙体却完全连续。原模型城门全量几何的眼高1.75米正向射线，在局部坐标[403.82,217.05]首次与实墙相交，两侧各偏2米也堵塞。",
+  "after": "在原街轴上削出一孔东西向砖券。实景和双源卫星显示，北侧马面紧邻通道；按地图内外墙线校准墙厚，朝正面看完整券顶与北侧马面分开。保留两侧收分和连续墙顶，补上本段女墙挑檐底面，封闭旧模型抬头可见的漏天细缝。道路接回东侧已有涵洞和罗哲文路。清除门外 OSM 支路前8米紧贴洞口的推测性中线，之后沿用既有路面。",
+  "dimensions": {
+    "estimatedSpanM": 6.0,
+    "estimatedSpringModelY": 3.1,
+    "estimatedCrownModelY": 6.1,
+    "existingPavementModelY": 0.1075,
+    "estimatedClearanceAbovePavementM": 5.99,
+    "retainedWalkModelY": 10.5,
+    "precision": "宽度、起拱线和券顶以实拍和既有车行路幅估算。门内外轴线端点和侧面折点可从OSM复核，墙基实际宽度随高度的变化、内外面分段对应位置仍是估算。两条既有街面在通道内外有不同铺装，无法根据这张照片逐块判定材质。"
+  },
+  "cameras": [
+    {"name": "城外看券洞", "eye": [436,2.1,212.8], "target": [406.2,3,216.6]},
+    {"name": "城内走向罗哲文路", "eye": [390,2.1,219.5], "target": [408,2.9,216.4]}
+  ],
+  "verification": "tests/new-east-passage.test.mjs 使用完整城墙生产几何和人物/车辆铺面采样器，从左右各2.45米及中线检查0.8、1.75、2.8米高贯通。两侧各3.6米处保留实体，7点上射核券弧，21点下射核墙顶步道。正面横向7点投向券上砖墙，对应立面偏差都在0.9米以内，券北方4.4米处保留向东凸出的实墙。补底面后，内侧固定机位三组仰视射线均未穿天。另在正常 buildCity 加完整城墙的场景里抽查通道眼高与落脚面，洞内约0.11米，自东口接至既有涵洞约0.27米。"
+}

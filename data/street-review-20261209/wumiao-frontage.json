@@ -1,0 +1,18 @@
+{
+  "name": "武庙酒楼",
+  "address": "书院街50号",
+  "checked": "2026-12-09",
+  "amapPoi": "https://www.amap.com/place/B0FFH5S24N",
+  "photo": "https://store.is.autonavi.com/showpic/58f1b48eacab41a58fba34de3e801a75",
+  "sourceRecord": "../oldtown-reference-pois.json",
+  "photoDate": null,
+  "features": [
+    "浅棕色木门脸分三开间，每间上部有四扇高窗。",
+    "中央为金字深底小横匾，木格扇外开，右开间可见两张白底菜品图。"
+  ],
+  "model": "照片用于调整现有店面的开间、窗格、匾额、门扇和菜品图位置。门脸总宽、进深与悬挂高度沿用工程比例估算；图中细小菜品使用几何色块。",
+  "panorama": "本次检查的高德公开地点页面未确认可点击前进的连续街景入口。卫星图为俯视地图，所用正面参考为单张地点实拍。",
+  "searchName": "武庙酒楼",
+  "eye": [-569.304754746,2.05,706.114073669],
+  "target": [-567.455656666,2.6,712.865431777]
+}

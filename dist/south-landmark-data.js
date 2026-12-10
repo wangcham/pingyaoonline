@@ -17,8 +17,8 @@ const sites=[
   origin:[-551,1690],angle:.15+Math.PI,w:70,d:57,color:'#d6c8ab',accent:'#633b33',
   buildings:[['审判楼',0,-9,51,23,4],['附属用房',27,14,9,9,1]],parking:'院内停车'},
  {id:'eye-hospital',name:'平遥康明眼科医院',keywords:'康明眼科 康明医院 康明 曙光东街73号',address:'曙光东街73号',
-  origin:geographicToLocal(eyeHospitalPOI,'GCJ-02'),angle:.15,w:65,d:50,color:'#d9ded8',accent:'#207270',
-  buildings:[['门诊楼',0,4,43,20,4],['附楼',-12,-15,20,12,2]],parking:'门诊停车'},
+  origin:geographicToLocal(eyeHospitalPOI,'GCJ-02'),angle:.15,w:65,d:50,color:'#d9d9ce',accent:'#26769d',
+  buildings:[['门诊楼',0,2,30,24,5],['附楼',-12,-15,20,12,2]],parking:'门诊停车'},
 ];
 
 export const southLandmarkSites=sites.map(site=>{

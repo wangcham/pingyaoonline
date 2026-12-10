@@ -1,0 +1,111 @@
+{
+  "district": "G02 高铁站连接区",
+  "site": "文景大道中段两处中央开口及两口之间的一段连续绿带",
+  "checked": "2026-12-10",
+  "imageDate": null,
+  "coordinateSystem": "项目WGS84局部切平面米制坐标，X向东、Z向南。影像为北朝上的Web Mercator导出。",
+  "sources": [
+    {
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13687134738248%2C37.168588573481856%2C112.13957816482706%2C37.17074452030183&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image",
+      "type": "Esri World Imagery，北开口，240米见方，480像素",
+      "observation": "两幅道路之间宽阔的连续铺面。南北分隔带各有钝圆端头，约相距63米。道路外侧树列保持原位，不能由树列断定照明和护栏。"
+    },
+    {
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13826986972884%2C37.16450125763564%2C112.14097668717342%2C37.166657204455625&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image",
+      "type": "Esri World Imagery，南开口，240米见方，480像素",
+      "observation": "两条种植带之间为铺面，沿道路方向约75米。南侧岛头略圆，两幅主线可见顺走向的浅色虚线。"
+    },
+    {
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.13537131938195%2C37.16496837944664%2C112.14236393111378%2C37.17053790873158&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image",
+      "type": "Esri World Imagery，620米见方，480像素",
+      "observation": "完整显示两口之间约387米的连续中央绿带。模型按带中心32个等距位置的相对亮暗表现覆盖差异。影像日期与地面植被高度未知。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/306205980",
+      "version": 12,
+      "lastEdit": "2026-09-21",
+      "observation": "文景大道单向沥青道路，标有3车道。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/421602218",
+      "version": 10,
+      "lastEdit": "2026-09-21",
+      "observation": "另一侧文景大道单向沥青道路，也标有3车道。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/421602229",
+      "version": 2,
+      "lastEdit": "2017-11-15",
+      "observation": "北开口两幅道路之间的secondary_link，地图仅给中心线。"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/421602226",
+      "version": 2,
+      "lastEdit": "2017-11-15",
+      "observation": "南开口两幅道路之间的secondary_link，地图仅给中心线。"
+    }
+  ],
+  "geometry": {
+    "before": "两条9米宽的主路和两条5米宽的横接路有中心线形状，开口处余下部分为裸地。两条主路之间原无绿带缘石。",
+    "tipsNorthToSouth": [
+      [
+        -3851.7,
+        3776
+      ],
+      [
+        -3832.3,
+        3836
+      ],
+      [
+        -3730.3,
+        4209.7
+      ],
+      [
+        -3709,
+        4281.3
+      ]
+    ],
+    "openingLengthsM": [
+      63.06,
+      74.7
+    ],
+    "completeMiddleBedLengthM": 387.37,
+    "bedWidthM": 7.1,
+    "approachExtentsM": {
+      "north": 45,
+      "south": 55,
+      "note": "北、南开口外只复刻卫星图框内的相邻端部。两处短延伸的外界为本批次截面，绿带实际延伸范围需在后续街段接续。"
+    },
+    "estimate": "以卫星图中铺面—绿带交界判读端点，四舍五入到0.1米仅为建模格式。带宽和端部倒圆估算；缘石顶比道路铺面高约0.19米，植被高度和具体树种未经地面实测。逐条标线的尺寸和渐变段缺少实测，原主线标线仍按OSM车道数与工程规则表示，两个开口内未添转向箭头、斑马线、护栏或路灯。"
+  },
+  "cameras": [
+    {
+      "id": "wenjing-median",
+      "eye": [
+        -3853,
+        28,
+        3764
+      ],
+      "target": [
+        -3837,
+        0,
+        3822
+      ]
+    },
+    {
+      "id": "wenjing-south-opening",
+      "eye": [
+        -3686,
+        45,
+        4305
+      ],
+      "target": [
+        -3728,
+        0.2,
+        4218
+      ]
+    }
+  ],
+  "streamedStreet": "旧版在两幅路的内侧另铺了普通人行道，自动布置树和成对路灯。按卫星底图核对后，对取样限界内的中央路幅和种植带停用该套普通街具，保留已按影像表现的中央低矮绿化与两侧外围设施。逐帧加载古城站连接段后，该街坊灯具从163盏减至147盏、行道树从101棵减至91棵、通用人行道中心抽样从6393处减至6036处。",
+  "verification": "两处开口各选五列、十九排共95个不在边界上的采样点。原北开口85点和南开口70点没有沥青；新版190点全部有连续沥青，补面裁切至原路面，重叠数量无新增。连续绿带39个横断面检查绿面、缘石及缘外沥青。两幅单向路的车道划线顶点数组与改动前逐项一致。整城入口另查十条开口竖向射线均落在y=0.1075米路面。近景和远景单独核查，北口95米内四株外侧树木和四盏外侧路灯位置均保留。"
+}

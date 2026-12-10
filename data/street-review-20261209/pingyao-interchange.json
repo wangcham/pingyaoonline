@@ -1,0 +1,150 @@
+{
+  "district": "G01 城区至古城站连接片区",
+  "site": "平遥收费站互通；匝道桥上跨京昆高速G5，北侧有大西高速铁路高架",
+  "checked": "2026-12-10",
+  "imageryDate": null,
+  "coordinates": {
+    "system": "项目WGS84米制局部切平面。高德影像用GCJ-02中心加载，Esri用WGS84范围加载；两个来源分别核对形态。",
+    "bridgeCentreWGS84": [
+      112.1816127841,
+      37.1689838304
+    ],
+    "bridgeCentreGCJ02": [
+      112.1881070771,
+      37.1695682671
+    ]
+  },
+  "sources": [
+    {
+      "provider": "高德卫星图",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.18810707705823&lat=37.16956826706014&zoom=18&maptype=satellite&platform=pc",
+      "detailTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212764&y=101879&z=18",
+      "overviewTile": "https://webst01.is.autonavi.com/appmaptile?style=6&x=53191&y=25469&z=16",
+      "observed": "浏览器分别加载18级和16级切片。近景桥面斜跨京昆公路分开的两幅主线，桥体两侧边条清楚；全景可辨收费站方向分支、环回匝道、北侧另有一条直线高架。所见地面偏褐、树冠较稀，季节与日期未经核实。"
+    },
+    {
+      "provider": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.17992102315733%2C37.16763636363636%2C112.18330454496305%2C37.17033129716134&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image",
+      "overview": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.17642471729141%2C37.16485159899389%2C112.18680085082897%2C37.17311606180381&bboxSR=4326&imageSR=3857&size=480%2C480&format=jpg&f=image",
+      "observed": "同一互通近景可辨一幅双向匝道桥面、两端接坡及斜交的两幅高速。全景可沿四条出入支路识别汇合、分离关系。大西高铁高架以较均匀宽度跨过匝道。田地更绿，两幅影像采集时间均不明。"
+    }
+  ],
+  "osm": {
+    "bridgeWays": [
+      {
+        "id": 1469964254,
+        "url": "https://www.openstreetmap.org/way/1469964254",
+        "tags": {
+          "bridge": "yes",
+          "layer": "1",
+          "highway": "motorway_link",
+          "oneway": "yes"
+        },
+        "lastEdit": "2026-01-24"
+      },
+      {
+        "id": 1469964256,
+        "url": "https://www.openstreetmap.org/way/1469964256",
+        "tags": {
+          "bridge": "yes",
+          "layer": "1",
+          "highway": "motorway_link",
+          "oneway": "yes"
+        },
+        "lastEdit": "2026-01-24"
+      }
+    ],
+    "otherRampWays": [
+      "https://www.openstreetmap.org/way/123740441",
+      "https://www.openstreetmap.org/way/123740443",
+      "https://www.openstreetmap.org/way/229950803",
+      "https://www.openstreetmap.org/way/229950806",
+      "https://www.openstreetmap.org/way/229950807",
+      "https://www.openstreetmap.org/way/229950810",
+      "https://www.openstreetmap.org/way/229950812",
+      "https://www.openstreetmap.org/way/1469964253",
+      "https://www.openstreetmap.org/way/1469964255"
+    ],
+    "railWays": [
+      {
+        "url": "https://www.openstreetmap.org/way/297332760",
+        "tags": {
+          "bridge": "viaduct",
+          "name": "大西高速线",
+          "gauge": "1435",
+          "railway": "rail",
+          "layer": "1"
+        }
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/1029917152",
+        "tags": {
+          "bridge": "viaduct",
+          "name": "大西高速线",
+          "gauge": "1435",
+          "railway": "rail",
+          "layer": "1"
+        }
+      }
+    ],
+    "g5Ways": [
+      "https://www.openstreetmap.org/way/344285583",
+      "https://www.openstreetmap.org/way/344285587"
+    ]
+  },
+  "before": "旧版沿京昆高速有两条地面路带；11条收费站匝道、斜跨两幅高速的双向公路桥均未绘制。北侧大西高速线以接近地面的两条灰带显示。",
+  "geometry": {
+    "road": "11条单向OSM中心线沿既有端点连接收费站口与4个主线分合流节点；曲线平滑后合计约2449米（含往返两条线）。桥面为同一块，两条反向桥段中心线各长约76.5米。两处匝道上桥叉口先保留同标高共用段，再开始爬坡。",
+    "bridge": "以每车道外侧约2.65米扩展桥段，桥面总宽约9.5至10米。模型桥面标高6.7075米，梁底5.7875米，下层G5路面0.1075米，模型净空5.68米。仅复原两端桥台、梁侧、简化外护栏；影像不能确认中墩位置与栏杆构造。",
+    "rail": "本次处理的双轨各约1.145公里，从原轨点约X=-477接至X=+520。在北部四条匝道交叉范围，道床模型标高9.042米，梁底7.782米，沿实景通行中心采样所得净空约6.46至7.67米。四股钢轨按OSM标准轨距1.435米。支承放在路外。",
+    "uncertainty": "互通平面、跨越层次和匝道拓扑有双源影像及OSM支持；桥标高、净空、路幅、梁厚、墩数、护栏、边坡与实际纵断面仍待现场测量。铁路样段外端暂以平滑过渡接回原模型标高，这两段过渡仅供场景接缝，不是大西线实测铁路坡度。"
+  },
+  "cameras": [
+    {
+      "name": "东南俯看完整互通",
+      "eye": [110, 480, 4070],
+      "target": [-60, 0, 3900],
+      "framing": "在现有56°垂直视场、960×600画幅下投影11条模型匝道的全部曲线采样，四端离画框至少64像素。可同幅核对回环、分合流和上跨下穿。"
+    },
+    {
+      "name": "互通桥上方",
+      "eye": [
+        70,
+        33,
+        3955
+      ],
+      "target": [
+        9,
+        3,
+        3896
+      ]
+    },
+    {
+      "name": "沿G5穿桥",
+      "eye": [
+        -29.9,
+        1.9,
+        3926.7
+      ],
+      "target": [
+        10,
+        3.1,
+        3891.4
+      ]
+    },
+    {
+      "name": "北部铁路下穿",
+      "eye": [
+        -120,
+        26,
+        3705
+      ],
+      "target": [
+        -56,
+        4,
+        3744
+      ]
+    }
+  ],
+  "verification": "专项 tests/pingyao-interchange.test.mjs 对11条实际使用的单向导航线路以不超过0.7米间距逐点下投，均有连续路面。两处G5车道中心上下层反复切换，桥面、梁底和下层路面互不遮断。正常驾驶入口分别在桥上行驶约48.6米、桥下行驶约75.3米，保持各自高度、车辆完好。另核4个铁路下穿点净空和支承不占道；tests/street-character.mjs 步态、阻挡与镜头回归通过。"
+}

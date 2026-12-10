@@ -1,0 +1,26 @@
+{
+  "authors": "Xiao Xiang Zhu, Sining Chen, Fahong Zhang, Yilei Shi and Yuanyuan Wang (2025)",
+  "dataset": "GlobalBuildingAtlas GBA.Polygon and GBA.LoD1",
+  "doi": "https://doi.org/10.14459/2025mp1782307",
+  "license": "CC BY-NC 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "selection": "Only source=ours2 polygons and associated height estimates. Converted from WGS84 to project-local metres and quantized to decimetres. Empty street and parcel conflicts are checked against the project map. The source IDs are preserved and can repeat across source patches.",
+  "distribution": "Taylor Geospatial, Source Cooperative GeoParquet conversion, https://source.coop/tge-labs/globalbuildingatlas-lod1",
+  "url": "https://data.source.coop/tge-labs/globalbuildingatlas-lod1/e110_n40_e115_n35.parquet",
+  "retrieved": "2026-12-09",
+  "etag": "f37346478a49089ed83ae23ebed722ec-85",
+  "contentLength": 711410066,
+  "parquetRowGroups": [348,349,350],
+  "dataBytesInclusive": [461928433,466359827],
+  "dataBytesSha256": "1d16a0e0d19e9ad8d42189d187d8f27ff71d56ecaeef864cd828d759442109d0",
+  "footerBytesSha256": "006983f962c422facd27087ddb4bfac20fd78e688db2f27540e782cc3c4aa2ec",
+  "sourceCrs": "WGS84 geographic coordinates in the published GeoParquet conversion",
+  "coordinateOrigin": [112.1815,37.204],
+  "sourceExtent": [112.123,37.145,112.231,37.230],
+  "scope": "cityPlanScope.boundary",
+  "commands": [
+    "python scripts/extract_atlas_footprints.py e110_n40_e115_n35.parquet cropped-rows.json",
+    "node --experimental-loader ./scripts/three-loader.mjs scripts/plan_atlas_footprints.mjs cropped-rows.json"
+  ],
+  "limitations": "卫星识别结果可能漏栋、并栋或含旧建筑。高度为遥感估测。数据没有逐栋现状日期或门窗立面实测，屋顶以平面体量显示。"
+}

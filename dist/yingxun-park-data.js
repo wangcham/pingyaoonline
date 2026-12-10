@@ -1,6 +1,6 @@
 import {mapData} from './map-data.js';
 import {isMoatCorridor} from './moat-data.js';
-import {pointInRing,segments,projectOnSegment,createRingQuery} from './geography.js';
+import {pointInRing,segments,projectOnSegment,createRingQuery,sample} from './geography.js';
 import {westLinkImagePoint} from './west-link-survey.js';
 
 const yingxunTrace=pixels=>pixels.map(p=>westLinkImagePoint('gate',...p));
@@ -42,6 +42,40 @@ export function canPlantYingxun(x,z,clearance=3){
   return !mapData.buildings.some(([, ,ring])=>pointInRing(x,z,ring));
 }
 let yingxunPlantingCache;
+// OSM natural=tree_row ways, all version 1, in the 2026-12-09 /map snapshot.
+// Positions are ordered line vertices in local metres, not individual trunks.
+export const yingxunTreeRows=[
+  [792911081,[[-48.9,740.7],[-28.5,848.6]]],
+  [792911082,[[-9.6,844.5],[-30,736.9]]],
+  [792911083,[[-32.8,737.7],[-30,736.9],[-28,736.2],[-20.3,733.8],[-2.5,723.4],[4.6,716.3],[10.8,710.1]]],
+  [792911084,[[-32.8,737.7],[-12.5,845.1]]],
+  [792911085,[[-51.9,741],[-31.6,849.1]]],
+  [792911086,[[-111,725.6],[-101.2,732.1],[-92.9,736.2],[-84.4,739.5],[-71.7,742.1],[-62,742],[-51.9,741],[-48.9,740.7]]],
+];
+const yingxunRowSegments=yingxunTreeRows.flatMap(([,path])=>segments(path));
+function withinYingxunRows(x,z){
+  return yingxunRowSegments.some(line=>projectOnSegment([x,z],line).distance<8);
+}
+
+function planYingxunRows(){
+  const trees=[];
+  for(const [way,path] of yingxunTreeRows){
+    // Sample parallel rows in the same direction with staggered trunks.
+    const ordered=path.length===2&&path[0][1]>path[1][1]?[path[1],path[0]]:path;
+    let station=way===792911084||way===792911085?5.4:1.8,from=0;
+    for(const line of segments(ordered)){
+      const end=from+line.length;
+      for(;station<end;station+=7.2){
+        const [x,z]=sample(line,(station-from)/line.length);
+        if(!canPlantYingxun(x,z,3.2)||trees.some(p=>Math.hypot(x-p.x,z-p.z)<3.2))continue;
+        const seed=10000+trees.length, height=5.8+(seed%7)*.19;
+        trees.push({x,z,height,crown:4.3+(seed%5)*.17,base:.04,estimated:true,row:way,seed});
+      }
+      from=end;
+    }
+  }
+  return trees;
+}
 export function planYingxunPlanting(){
   if(yingxunPlantingCache)return yingxunPlantingCache;
   const trees=[],shrubs=[],xs=yingxunParkBoundary.map(p=>p[0]),zs=yingxunParkBoundary.map(p=>p[1]);
@@ -51,8 +85,11 @@ export function planYingxunPlanting(){
     const hash=(Math.imul(Math.round(x),73856093)^Math.imul(Math.round(z),19349663))>>>0;
     const px=x+(hash%11-5)*.65,pz=z+((hash>>>4)%11-5)*.65;
     if(!canPlantYingxun(px,pz,3.2))continue;
-    trees.push({x:px,z:pz,height:8.6+hash%28/10,crown:9.4+hash%21/10,base:.04,estimated:true});
+    trees.push({x:px,z:pz,height:8.6+hash%28/10,crown:9.4+hash%21/10,base:.04,estimated:true,seed:trees.length});
     if(hash%5===0&&canPlantYingxun(px+4,pz+3,2))shrubs.push({x:px+4,z:pz+3,width:2.3,height:.8});
   }
-  yingxunPlantingCache={trees,shrubs};return yingxunPlantingCache;
+  const rowTrees=planYingxunRows();
+  yingxunPlantingCache={trees:[...trees.filter(p=>!withinYingxunRows(p.x,p.z)),...rowTrees],
+    shrubs:shrubs.filter(p=>!withinYingxunRows(p.x,p.z)),rowTrees};
+  return yingxunPlantingCache;
 }

@@ -1,5 +1,33 @@
 import * as T from 'three';
 import {createArchitecture} from './architecture.js';
+import {landmarkRecords} from './data.js';
+import {mapData} from '../map-data.js';
+
+const bellTowerRecord=landmarkRecords.find(r=>r.id==='tower');
+export const marketTowerBuilding=mapData.buildings.find(([name,,ring])=>name==='市楼'&&
+  ring.some(([x,z])=>Math.hypot(x-bellTowerRecord.position[0],z-bellTowerRecord.position[1])<10));
+const bellTowerPier={radius:.84,spring:1.52,length:4.25,thickness:1.64,inside:2.14};
+const bellTowerC=Math.cos(bellTowerRecord.rotation),bellTowerS=Math.sin(bellTowerRecord.rotation);
+export function marketTowerMasonryBlocks(x,y,z){
+  const dx=x-bellTowerRecord.position[0],dz=z-bellTowerRecord.position[1];
+  if(Math.abs(dx)>7||Math.abs(dz)>7||y<0)return false;
+  const localX=dx*bellTowerC-dz*bellTowerS,localZ=dx*bellTowerS+dz*bellTowerC;
+  const u=Math.abs(localX),v=Math.abs(localZ);
+  const {radius,spring,length,thickness,inside}=bellTowerPier;
+  if(y>=4.80)return u<4.4&&v<4.89&&y<=6.54;
+  if(u>=inside&&u<=inside+thickness&&v<=length&&y<=3.84){
+    return v>=radius||y>=spring+Math.sqrt(radius**2-v*v);
+  }
+  if(Math.abs(localX+3.39)<.56&&Math.abs(localZ-4.95)<.20&&y<=1.21)return true;
+  // Freestanding posts and screens occupy both street elevations. The main
+  // opening and the two transverse archways remain separate public passages.
+  if(Math.abs(v-4.7)<.28){
+    if([2.30,3.94].some(c=>Math.abs(u-c)<(y<.34?.275:.205)))return true;
+    if(u>=2.575&&u<=3.865&&y<=2.11)return true;
+    if(u<=4.325&&y>4.42)return true;
+  }
+  return false;
+}
 
 // South and north photographs show two shallow apron roofs, an open balcony,
 // and one steep gabled crown. The street passes between the masonry piers.
@@ -7,7 +35,7 @@ export function createPingyaoBellTower(materials) {
   const a=createArchitecture(materials);
 
   function masonryPier(side) {
-    const radius=.84,spring=1.52,length=4.25;
+    const {radius,spring,length,thickness,inside}=bellTowerPier;
     const section=new T.Shape();
     section.moveTo(-length,0);
     section.lineTo(-radius,0);
@@ -17,7 +45,6 @@ export function createPingyaoBellTower(materials) {
     section.lineTo(length,3.84);
     section.lineTo(-length,3.84);
     section.closePath();
-    const thickness=1.64,inside=2.14;
     const pier=new T.ExtrudeGeometry(section,{depth:thickness,bevelEnabled:false,curveSegments:12});
     a.add(pier,'brick',[side*inside,0,0],[1,1,1],side*Math.PI/2);
     pier.dispose();
@@ -117,6 +144,19 @@ export function createPingyaoBellTower(materials) {
   }
 
   for(const side of [-1,1])masonryPier(side);
+  // On the south face the photograph resolves two shallow stone approaches
+  // outside the timber screens and a taller inset block to the west.
+  for(const side of [-1,1]){
+    for(let step=0;step<3;step++){
+      const h=.13*(step+1),z=5.72-step*.30;
+      a.box('stone',side*3.16,h/2,z,1.93,h,.32);
+      a.box('stone',side*3.16,h-.022,z+.143,1.96,.045,.065);
+    }
+    a.box('stone',side*3.18,.23,4.98,1.94,.46,.63);
+  }
+  a.box('stone',-3.39,.77,4.95,1.11,.67,.34);
+  a.box('stone',-3.39,.51,4.95,1.27,.14,.43);
+  a.box('stone',-3.39,1.15,4.95,1.21,.11,.41);
   for(const z of [-4.7,4.7]) {
     for(const x of [-3.94,-2.30,2.30,3.94]) {
       a.box('stone',x,.17,z,.55,.34,.56);
@@ -183,5 +223,7 @@ export function createPingyaoBellTower(materials) {
   const finial=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),12);
   a.add(finial,'towerAmber');
   finial.dispose();
-  return a.finish();
+  const root=a.finish();
+  root.traverse(child=>{if(child.isMesh)child.userData.hasDetailedCollider=true;});
+  return root;
 }

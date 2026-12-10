@@ -6,6 +6,8 @@ import {westNeighbourBlocks,westNeighbourRecords,westNeighbourRoadClearance} fro
 import {civicSiteSurveys,civicSiteIntersects,civicPublicRoads} from './civic-sites-data.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {segments,pointInRing,makeGrid} from './geography.js';
+import {addXingpingEntrance,addXingpingTowerFace,xingpingCourtIntersects} from './xingping-entrance.js';
+import {addShulinFrontage,shulinCourtIntersects} from './shulin-frontage.js';
 
 const neighbourhoodBuildingGrid=makeGrid(64);
 for(const b of [...westNeighbourBlocks,...civicSiteSurveys].flatMap(s=>s.buildings).filter(b=>b.type!=='roof')){
@@ -24,6 +26,8 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  const treePoints=[],paint='#d4d2bd';let lampCount=0;
  function belongs(x,z){return survey.query.contains(x,z)||survey.buildings.some(b=>b.query.contains(x,z));}
  function safe(ring,{buildings=true,lanes=true}={}){
+  if(survey.id==='C04-10'&&(buildings||lanes)&&xingpingCourtIntersects(ring))return false;
+  if(survey.id==='C04-11'&&(buildings||lanes)&&shulinCourtIntersects(ring))return false;
   if(xiguanCoreIntersects(ring)||!ring.every(p=>belongs(...p))||civicSiteIntersects(ring)||!westNeighbourRoadClearance.clear(ring))return false;
   return (!buildings||!neighbourhoodBuildingHit(ring))&&(!lanes||neighbourhoodLaneClearance.clear(ring));
  }
@@ -56,11 +60,13 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   if(Math.round(z/step)%20===0)yield;
  }
  for(const [index,p] of survey.buildings.entries()){
-  const b=s.building({...p,trimColor:p.levels>=10?'#ded6bf':'#c4baa7',glassColor:'#596c70',roofColor:p.pitched?'#836d5c':'#8d9084'},{photoLevels:true});
+  if(p.shulinFront){s.root.userData.shulinPassage=addShulinFrontage(s,p,distant);yield;continue;}
+  const b=s.building({...p,trimColor:p.levels>=10?'#ded6bf':'#c4baa7',glassColor:'#596c70',roofColor:p.pitched?'#836d5c':'#8d9084'},{photoLevels:true,windows:!p.xingpingTower});
   distant.box(p.color,b.u,b.base+b.h/2,b.v,b.w,b.h,b.d,p.angle);
   distant.box('#8c8879',b.u,b.base+b.h+.3,b.v,b.w+.2,.5,b.d+.2,p.angle);
   if(p.pitched)distant.part('roof','#776b5e',b.u,b.base+b.h+.45,b.v,b.w+.35,Math.min(2.5,b.d*.18),b.d+.35,p.angle);
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,col,x,y,z,w,h,d,a=0)=>fn(col,b.u+x*c+z*sn,b.base+y,b.v-x*sn+z*c,w,h,d,p.angle+a);
+  if(p.xingpingTower){addXingpingTowerFace(b,at,box,glass);yield;continue;}
   if(p.pitched){
    const rise=Math.min(2.5,b.d*.18);part('roof','#776b5e',b.u,b.base+b.h+.45,b.v,b.w+.35,rise,b.d+.35,p.angle);
    at(box,'#b2a28c',0,b.h+rise+.52,0,b.w+.4,.16,.2);
@@ -182,6 +188,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   }
  }
  if(lampCount===0){const p=details.trees[0];if(p)lamp(p.x+3,p.z);}
+ const releaseGate=survey.id==='C04-10'?addXingpingEntrance(s,survey.origin):null;
  s.root.userData.neighbourhoodDetails=details;
  const surfaceController=ground.finish(),controller=s.finish(),release=controller.dispose,baseUpdate=controller.update;
  const nearMeshes=[];s.root.traverse(o=>{if(o.isInstancedMesh&&o.userData.chunkId)nearMeshes.push(o);});
@@ -191,7 +198,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   for(const chunk of chunks.values()){const [cx,cz]=chunk.id.split(':').map(Number),x=survey.origin[0]+(cx+.5)*100,z=survey.origin[1]+(cz+.5)*100,distance=Math.hypot(camera.position.x-x,camera.position.z-z,(camera.position.y??0)-10);chunk.near=distance<(chunk.near?470:370);chunk.nearMeshes.forEach(m=>m.visible=chunk.near);chunk.farMeshes.forEach(m=>m.visible=!chunk.near);}
  };s.root.userData.detailChunks=chunks;
  let disposed=false;
- controller.dispose=()=>{if(disposed)return;disposed=true;surfaceController.dispose();release();};controller.record=westNeighbourRecords.find(r=>r.id===survey.id);return controller;
+ controller.dispose=()=>{if(disposed)return;disposed=true;releaseGate?.();surfaceController.dispose();release();};controller.record=westNeighbourRecords.find(r=>r.id===survey.id);return controller;
 }
 export async function addWestNeighbourhood(scene,survey,checkpoint=async()=>{}){
  const steps=createWestNeighbourhoodSteps(scene,survey);let next=steps.next(),start=performance.now();

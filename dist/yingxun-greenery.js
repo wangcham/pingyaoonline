@@ -1,6 +1,8 @@
 import {isMoatCorridor} from './moat-data.js';
 import {isGateApproach} from './gate-approaches.js';
+import {inYingxunSquare} from './yingxun-square.js';
 import {moatTerrainGroundHeight} from './moat-terrain.js';
+import {liugenGroundPieces,liugenRoadsideReserved} from './liugen-underpass.js';
 import {sample} from './geography.js';
 import * as T from 'three';
 import {createSurveySurfaces} from './survey-surfaces.js';
@@ -12,7 +14,7 @@ import {yingxunParkBoundary,yingxunClearings,yingxunPonds,yingxunParkPaths,isYin
 export function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
   const chunkSize=180;
-  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)}),paths=createSurveySurfaces(root),batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
+  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8),clipFace:liugenGroundPieces}),paths=createSurveySurfaces(root,{clipFace:liugenGroundPieces}),batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
   surfaces.polygon(yingxunParkBoundary,'#768060',.012,'grass',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#b6b3a2',.055,'paving');
   let pathSegments=0,flowerBeds=0;
@@ -21,19 +23,19 @@ export function addYingxunGreenery(scene){
     const steps=Math.ceil(line.length/5),dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
     for(let i=0;i<steps;i++){
       const a=sample(line,i/steps),b=sample(line,(i+1)/steps),mid=sample(line,(i+.5)/steps);
-      if(!isYingxunPark(...a)||!isYingxunPark(...b)||isGateApproach(...mid,width/2))continue;
+      if(!isYingxunPark(...a)||!isYingxunPark(...b)||isGateApproach(...mid,width/2)||inYingxunSquare(...mid))continue;
       paths.strip(a,b,width+.38,'#9f977f',.15,'paving');paths.strip(a,b,width,'#d8cfb6',.18,'paving');pathSegments++;
       if(i%8!==2)continue;
       for(const side of [-1,1]){
         const x=mid[0]-dz*side*(width/2+3.4),z=mid[1]+dx*side*(width/2+3.4);
-        if(!canPlantYingxun(x,z,1.6))continue;
+        if(!canPlantYingxun(x,z,1.6)||liugenRoadsideReserved(x,z,1.6))continue;
         for(let j=0;j<3;j++)batch.part('foliage',j%2?'#7b8c57':'#81995c',x+dx*(j-1)*.75,.42,z+dz*(j-1)*.75,1.1,.7,1.1);
         for(let j=0;j<5;j++)batch.part('globe',flowerBeds%3?'#c8b56a':'#ad82a0',x+dx*(j-2)*.45,.78,z+dz*(j-2)*.45,.19,.15,.19);flowerBeds++;
       }
     }
   }
   const plan=planYingxunPlanting();
-  plan.trees.forEach((p,i)=>trees.tree({...p,form:i%3===0?'willow':'broadleaf'},i));
+  plan.trees.forEach(p=>trees.tree({...p,form:!p.row&&p.seed%3===0?'willow':'broadleaf'},p.seed));
   plan.shrubs.forEach(p=>trees.shrub(p.x,p.z,p.width,p.height,.03));
   // A handful of benches at path nodes. There is no fence across the gate plaza.
   for(const [x,z,angle] of [[-41,849,.16],[-83,855,.16],[-275,883,.2],[-328,865,.2],[62,823,.15],[100,907,.15]]){
@@ -72,6 +74,6 @@ export function addYingxunGreenery(scene){
     return changed;
   };
   root.update({position:new T.Vector3(center[0],2,center[1])},0);
-  root.userData={approximate:true,survey:'Amap satellite visual interpretation + existing OSM paths/water',treeCount:plan.trees.length,shrubCount:plan.shrubs.length,pathSegments,flowerBeds,fountain:{center,nozzles:jets.length,estimated:true},people:0};
+  root.userData={approximate:true,survey:'Amap satellite visual interpretation + OSM paths, water and mapped tree rows',treeCount:plan.trees.length,rowTreeCount:plan.rowTrees.length,shrubCount:plan.shrubs.length,pathSegments,flowerBeds,fountain:{center,nozzles:jets.length,estimated:true},people:0};
   return root;
 }

@@ -1,4 +1,4 @@
-import {createOldTownLife,oldTownLifeShapes} from './old-town-life.js';
+import {createOldTownLife,oldTownLifeShapes,addOldTownApron} from './old-town-life.js';
 import * as T from 'three';
 import {setWindowNight,createLanternLighting} from './building-lighting.js';
 import {oldTownFrontages,oldTownStreetRoutes,wuTemple,oldTownStreetProfiles} from './old-town-streets-data.js';
@@ -6,8 +6,15 @@ import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createPavingMaterial} from './paving.js';
 import {createArchitecture,createHeritageMaterials} from './landmarks/architecture.js';
+import {createMijiaCourtyard} from './mijia-courtyard.js';
+import {createWenmiaoStreetScreen} from './landmarks/WenmiaoStreetScreen.js';
+import {addYingxunInnerLane} from './yingxun-inner-lane.js';
+import {addChangshengWinery} from './changshengyuan-winery.js';
+import {southwestSegmentId} from './southwest-passage.js';
 import {segments} from './geography.js';
 import {visibleGateRoadRuns} from './gate-approaches.js';
+import {oldTownStonePavingRuns} from './street-survey.js';
+import {marketRoadSegments,addMarketTowerPaving} from './market-tower-road.js';
 import {moatBridgeSurface} from './moat-data.js';
 import {stableDetailVisibility} from './render-stability.js';
 
@@ -23,6 +30,8 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
  const yard=createUrbanBatch(root,{paving:createPavingMaterial('yard'),chunkSize:160});
  const labelRows=[],lampMaterials=[],controllers=[],heritageMaterials=createHeritageMaterials();
  const report={approximate:true,frontages:frontages.length,businesses:[],streets:{},refinedStreets:{},courtyardEntrances:[],courtyardDetails:[],characterFronts:{},latticePanels:0,lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
+ report.yingxunInnerLane=addYingxunInnerLane(shell,a);
+ root.userData.heightRecords=[report.yingxunInnerLane.sideBuilding];
  function at(p,u,y,v){const c=Math.cos(p.angle),s=Math.sin(p.angle);return [p.x+u*c+v*s,y,p.z-u*s+v*c];}
  function block(batch,p,kind,color,u,y,v,w,h,d){batch.box(kind,color,...at(p,u,y,v),w,h,d,p.angle);}
  function timber(p,color,u,y,v,w,h,d){a.box(color,...at(p,u,y,v),w,h,d,p.angle);}
@@ -278,22 +287,71 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
    }
   }
  }
+ function wumiaoRestaurantFront(p){
+  const front=p.d/2,wood='#89674e',trim='#634634',span=p.w-.44,bay=span/3;
+  for(let i=0;i<=3;i++)timber(p,wood,-span/2+i*bay,2.19,front+.07,.14,4.12,.18);
+  // Three bays and four tall glazed upper sashes per bay are visible in the
+  // mapped storefront photograph. Dimensions are fitted to this existing lot.
+  for(const center of [-bay,0,bay]){
+   for(let i=0;i<4;i++){
+    const w=bay/4-.047,x=center-bay/2+(i+.5)*bay/4;
+    windowBatch.window('#899493',...at(p,x,3.57,front+.03),w,1.03,.04,p.angle);
+    for(const side of [-1,1])timber(p,trim,x+side*w/2,3.57,front+.075,.048,1.13,.071);
+    for(const y of [3.03,3.42,3.81,4.12])timber(p,wood,x,y,front+.087,w,.044,.075);
+   }
+   timber(p,wood,center,2.66,front+.095,bay-.14,.48,.15);
+   for(const side of [-1,1]){
+    const hinge=center+side*(bay/2-.11),angle=side*.87,c=Math.cos(angle),s=Math.sin(angle);
+    const leaf=(color,u,y,z,w,h,d)=>{
+     const along=u-side*.25;
+     a.box(color,...at(p,hinge+along*c+z*s,y,front+.1-along*s+z*c),w,h,d,p.angle+angle);
+    };
+    leaf(wood,0,.66,0,.47,.9,.11);
+    leaf('#a58868',0,.69,.07,.36,.57,.037);
+    for(const edge of [-1,1])leaf(wood,edge*.23,1.79,0,.045,1.36,.10);
+    for(const y of [1.12,1.45,2.08,2.45])leaf(wood,0,y,0,.49,.043,.10);
+    for(const offset of [-.14,.14])leaf(trim,offset,1.76,0,.025,1.16,.08);
+   }
+  }
+  for(const x of [-bay,bay])block(skin,p,'glass','#596360',x,1.36,front-.26,bay-.93,2.2,.04);
+  // Two pale food-photo sheets on the right-hand glazing. Their small
+  // photographs are represented by coloured plates rather than invented text.
+  for(const x of [bay-.43,bay+.43]){
+   timber(p,'#e2ded5',x,1.72,front-.19,.66,1.12,.024);
+   for(let row=0;row<4;row++)for(let col=0;col<2;col++){
+    const u=x+(col-.5)*.29,y=2.12-row*.25;
+    a.part('globe','#bab9b4',...at(p,u,y,front-.16),.245,.16,.035,p.angle);
+    a.part('globe',['#8d5944','#807347','#a97c4c','#ac955f'][(row+col)%4],...at(p,u,y,front-.138),.18,.10,.023,p.angle);
+   }
+  }
+  for(const side of [-1,1])lantern(p,side*bay/2,3.95,front+.47);
+  block(skin,p,'stone','#a29c91',0,.185,front+.15,span,.11,.58);
+  board(p,p.business.name,0,2.67,front+.24,bay*.66,.41,p.business.board,p.business.ink);
+ }
  for(const p of frontages){
   const {w,d,height:h,variant:v}=p,front=d/2,profile=oldTownStreetProfiles[p.streetProfile??p.street],wood=p.business?.kind==='lacquer'?'#62352c':profile?profile.wood[p.detailSeed%3]:['#844e35','#8e4839','#6e5840','#985b3f'][v%4];
-  life(p);
+  const photoFront=p.business?.id==='B0FFH5S24N';
+  if(!photoFront&&!p.winery)life(p);
   if(p.business)report.businesses.push({id:p.business.id,name:p.business.name,kind:p.business.kind,x:p.x,z:p.z,source:p.business.source,positionMethod:p.business.positionMethod});
   report.streets[p.street]=(report.streets[p.street]??0)+1;
   if(profile){report.refinedStreets[p.street]=(report.refinedStreets[p.street]??0)+1;if(p.entranceType==='courtyard'){courtyardEntrance(p,profile);continue;}}
+  if(p.winery){
+   const shop=addChangshengWinery(root);controllers.push(shop);report.lanterns+=shop.root.userData.lanternCount;
+   continue;
+  }
   const wallColor=profile?profile.walls[p.detailSeed%3]:['#c3b197','#b5b9a1','#d0bea0','#b3afa1'][v%4];
   if(p.business){
    for(const side of [-1,1])block(shell,p,'brick',wallColor,side*(w/2-.16),h/2+.22,0,.32,h,d);
    block(shell,p,'brick',wallColor,0,h/2+.22,-front+.16,w,h,.32);
-   block(shell,p,'brick',wallColor,0,(h+3.1)/2+.22,0,w,h-3.1,d);
-   for(const side of [-1,1])block(shell,p,'stone','#676b67',side*(w/4+.5),.4,front-.1,w/2-1,.7,.25);
+   const lintel=photoFront?4.15:3.1;
+   block(shell,p,'brick',wallColor,0,(h+lintel)/2+.22,0,w,h-lintel,d);
+   if(!photoFront)for(const side of [-1,1])block(shell,p,'stone','#676b67',side*(w/4+.5),.4,front-.1,w/2-1,.7,.25);
   }else{
    block(shell,p,'brick',wallColor,0,h/2+.22,0,w,h,d);
    block(shell,p,'stone','#676b67',0,.4,0,w+.05,.7,d+.05);
   }
+  if(photoFront)wumiaoRestaurantFront(p);
+  else{
   // Recessed dark shop interior, separate door leaves, transoms and stone thresholds.
   if(!p.business){
    timber(p,'#242720',0,1.64,front+.03,w-.85,2.72,.06);
@@ -320,6 +378,7 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   block(skin,p,'stone','#c0b7a2',0,.36,front+.22,1.8,.13,.55);
   timber(p,wood,0,3.16,front+.22,w-.4,.2,.34);
   board(p,p.business?.name??trades[v],0,3.65,front+.35,w*.67,.62,p.business?.board??(v%3===0?'#594536':'#292e2b'),p.business?.ink??'#d4b575');
+  }
   // Painted beam panels and exposed rafter tails below projecting gray tile eaves.
   for(let u=-w/2+.45;u<w/2;u+=.56){
    timber(p,'#504132',u,h-.06,front+.25,.085,.13,1.4);
@@ -329,7 +388,7 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
    timber(p,'#477768',u,h-.43,front+.2,.87,.3,.12);
    timber(p,'#b4a67a',u,h-.43,front+.27,.65,.055,.035);
   }
-  for(const side of [-1,1]){
+  if(!photoFront)for(const side of [-1,1]){
    const u=side*(p.primary?1.37:w*.36),y=2.88+(p.lifeSeed%3)*.085;
    timber(p,wood,u,y+.81,front+.6,.079,.083,1.21);
    lantern(p,u,y,front+1.1);
@@ -352,30 +411,61 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   timber(p,'#68706a',0,roofY+roofH+.1,0,w+.7,.2,.28);
   for(const side of [-1,1])timber(p,'#59625c',side*w/2,roofY+roofH+.3,0,.18,.5,.25);
   // Small street-side displays stay on the apron, clear of the road and doorway.
-  mingqingShop(p);
+  if(!photoFront)mingqingShop(p);
   if(p.business)businessInterior(p);
-  if(profile){streetJoinery(p,profile);characterFront(p,profile);}
+  if(profile&&!photoFront){streetJoinery(p,profile);characterFront(p,profile);}
  }
  // Real jointed paving continues along the mapped polylines; thin gutter channels
  // and intermittent grates replace the former featureless road margins.
- for(const [,width,name,path] of routes)for(const original of segments(path))for(const [start,end] of visibleGateRoadRuns(original,width,moatBridgeSurface)){
+ const southShopfronts=frontages.filter(p=>p.street==='南大街'),marketSurface=[];
+ for(const [,layoutWidth,name,path] of routes)for(const original of segments(path))
+ for(const [a0,b0,width] of oldTownStonePavingRuns(name,original,layoutWidth))
+ for(const [a1,b1] of visibleGateRoadRuns({start:a0,end:b0,length:Math.hypot(b0[0]-a0[0],b0[1]-a0[1])},layoutWidth,moatBridgeSurface))
+ for(const [start,end,byTower] of marketRoadSegments(name,a1,b1)){
   const line={start,end,length:Math.hypot(end[0]-start[0],end[1]-start[1])};
   const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length,angle=-Math.atan2(dz,dx);
-  pavement.part('paving','#d2cec1',(line.start[0]+line.end[0])/2,.164,(line.start[1]+line.end[1])/2,line.length,.025,width,angle);
-  if(oldTownStreetProfiles[name])for(const side of [-1,1]){
+  if(byTower)marketSurface.push([start,end,width]);
+  else pavement.part('paving','#d2cec1',(line.start[0]+line.end[0])/2,.164,(line.start[1]+line.end[1])/2,line.length,.025,width,angle);
+  if(width<layoutWidth&&name==='南大街'){
+   const depth=(layoutWidth-width)/2,offset=(layoutWidth+width)/4;
+   for(const side of [-1,1]){
+    const aprons=[];
+    for(const p of southShopfronts){
+     // Match the actual outer edge of the existing brick apron to this street leg.
+     const [edgeX,,edgeZ]=at(p,0,0,p.d/2+2.1);
+     const across=(edgeZ-start[1])*dx-(edgeX-start[0])*dz;
+     if(Math.abs(across-side*layoutWidth/2)>.01||Math.abs(Math.cos(p.angle)*dx-Math.sin(p.angle)*dz)<.99999)continue;
+     const along=(edgeX-start[0])*dx+(edgeZ-start[1])*dz,radius=(p.w+.58)/2;
+     const lo=Math.max(0,along-radius),hi=Math.min(line.length,along+radius);
+     if(hi>lo)aprons.push({p,lo,hi});
+    }
+    aprons.sort((a,b)=>a.lo-b.lo);
+    for(let i=1;i<aprons.length;i++){
+     const prev=aprons[i-1],next=aprons[i];
+     if(next.lo-prev.hi<.30)prev.hi=next.lo=(prev.hi+next.lo)/2;
+    }
+    for(const {p,lo,hi} of aprons){
+     const t=(lo+hi)/2;
+     addOldTownApron(yard,p,start[0]+dx*t-dz*side*offset,start[1]+dz*t+dx*side*offset,hi-lo,depth,angle);
+    }
+   }
+  }
+  if(!byTower&&oldTownStreetProfiles[name])for(const side of [-1,1]){
    const x=(line.start[0]+line.end[0])/2-dz*side*(width/2-.54),z=(line.start[1]+line.end[1])/2+dx*side*(width/2-.54);
    pavement.part('paving',name==='东大街'?'#c3b79b':'#d5c9ad',x,.182,z,line.length,.018,.43,angle);
   }
+  if(southwestSegmentId(original.start,original.end)===751432144)continue;
   for(const side of [-1,1])for(let t=.55;t<line.length-.5;t+=1.1){
    const x=line.start[0]+dx*t-dz*side*(width/2-.18),z=line.start[1]+dz*t+dx*side*(width/2-.18);
    a.box('#737970',x,.185,z,1.075,.065,.24,angle);
-   if(Math.round(t*10)%33===6){
+   if(!byTower&&Math.round(t*10)%33===6){
     a.box('#333c37',x,.224,z,.65,.02,.28,angle);
     for(let j=-3;j<=3;j++)a.box('#7d847b',x+dx*j*.08,.242,z+dz*j*.08,.025,.025,.28,angle);
     report.drains++;
    }
   }
  }
+ addMarketTowerPaving(root,marketSurface);
  // Repaired Wu Temple gate: three stepped glazed roofs, dark timber posts,
  // blue/green painted brackets and yellow lanterns, as visible in the 2022 photos.
  const wp={x:wuTemple.position[0],z:wuTemple.position[1],angle:wuTemple.angle},wa=createArchitecture(heritageMaterials,{enclosedGables:true});
@@ -431,6 +521,8 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   }
  }
  const templeRoot=wa.finish();templeRoot.name='武庙 · 实景参考建筑';templeRoot.position.set(wp.x,0,wp.z);templeRoot.rotation.y=wp.angle;root.add(templeRoot);
+ const mijiaRoot=createMijiaCourtyard(heritageMaterials),wenmiaoScreen=createWenmiaoStreetScreen(heritageMaterials);
+ root.add(mijiaRoot,wenmiaoScreen);
  board(wp,'威靈震疊',0,4.8,47,5.2,.9,'#294d6c','#e1bf6a');
  board(wp,'平遥武庙',-7.2,2,47,2.3,.65,'#514535','#dfc27f');
  for(const side of [-1,1]){lantern(wp,side*1.8,4.05,47,true);for(let u=4;u<8.4;u+=.34)timber(wp,'#554c40',side*u,1.65,47,.1,2.6,.14);}
@@ -466,7 +558,7 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
  const fineMeshes=[];fineRoot.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();fineMeshes.push(o);}});
  const center=new T.Vector3(),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
  return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
-  update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}const detail=templeRoot.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(templeRoot.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}return changed;},
+  update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}for(const site of [templeRoot,mijiaRoot,wenmiaoScreen]){const detail=site.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(site.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}}return changed;},
   dispose(){const geos=new Set(),mats=new Set(),maps=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});Object.values(heritageMaterials).forEach(m=>mats.add(m));for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])maps.add(m[k]);m.dispose();}maps.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());root.removeFromParent();},
  };
 }

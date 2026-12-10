@@ -46,7 +46,9 @@ assert.ok(testRenderer.scene.getObjectByName('古城四面护城河与河岸绿�
 assert.ok(testRenderer.scene.getObjectByName('城外主干道沿街店面').userData.shops.length>900);
 assert.ok(testRenderer.scene.getObjectByName('小南门石桥'));
 assert.equal(testRenderer.scene.getObjectByName('古城内部连续院落（布局示意）').userData.infillCount,168);
-assert.equal(testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport.businesses.length,10);
+const oldTownShopsAtBoot=testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport.businesses;
+assert.equal(oldTownShopsAtBoot.filter(p=>p.id!=='changshengyuan-41').length,10);
+assert.equal(oldTownShopsAtBoot.filter(p=>p.id==='changshengyuan-41'&&p.name==='长升源黄酒庄').length,1);
 assert.ok(testRenderer.scene.getObjectByName('护城河下切地形与县城地面'));
 assert.ok(testRenderer.scene.getObjectByName('人工湖石岸与亲水步道'));
 assert.ok(testRenderer.scene.getObjectByName('高铁站周边与绿化').userData.trees.length>300);
@@ -338,7 +340,23 @@ for(const {name} of [...bootXiguanStops,...bootXiguanShopStops]){
  openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
  const result=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(result,name+' searchable in full city');result.click();testRenderer.frame(performance.now()+1800);
 }
-const bootXiguan=testRenderer.scene.getObjectByName('西关小学至绿色都城、田森与永安街');assert.equal(bootXiguan.userData.newBuildings,175);assert.equal(bootXiguan.userData.namedShops.length,8);
+const bootXiguan=testRenderer.scene.getObjectByName('西关小学至绿色都城、田森与永安街');
+assert.equal(bootXiguan.userData.namedShops.length,8);
+// The 2026-12-03 inventory matches the frozen standalone's 175 rendered roofs.
+// The verified entrance and the surveyed Yong'an junction replace seven
+// inferred rows. Each unrelated roof must retain its frozen footprint.
+const frozenXiguan=JSON.parse(readFileSync(new URL('../data/xiguan-corridor-review-20261203.json',import.meta.url),'utf8')).buildings;
+const replacedXiguan=new Set([93,94,95,96,97,108,110].map(n=>'xiguan-edge-'+n));
+const unchangedXiguan=frozenXiguan.filter(b=>!replacedXiguan.has(b.id));
+const currentXiguan=new Map(bootXiguan.userData.heightRecords.map(b=>[b.id.replace(/^xiguan-corridor-/,''),b]));
+assert.equal(unchangedXiguan.length,168);
+assert.deepEqual([...currentXiguan.keys()].filter(id=>id!=='xiguan-edge-110-east'),unchangedXiguan.map(b=>b.id));
+for(const b of unchangedXiguan)assert.deepEqual(currentXiguan.get(b.id).ring,b.ring,b.id+' retains its frozen footprint');
+for(const id of replacedXiguan)assert.ok(!currentXiguan.has(id));
+const eastRemnant=currentXiguan.get('xiguan-edge-110-east'),oldEast=frozenXiguan.find(b=>b.id==='xiguan-edge-110');
+assert.ok(Math.abs(eastRemnant.w-14.1813)<.001&&eastRemnant.w<oldEast.w);
+assert.deepEqual([eastRemnant.ring[0],eastRemnant.ring[3]],[oldEast.ring[0],oldEast.ring[3]]);
+assert.ok(testRenderer.scene.getObjectByName('上西关街 · 兴平家园正门'));
 const streetRefinement=testRenderer.scene.getObjectByName('古城实景参考街巷').userData.streetDetailReport;
 assert.equal(streetRefinement.people,0);assert.equal(streetRefinement.courtyardEntrances.filter(p=>['东大街','北大街'].includes(p.street)).length,34);
 for(const street of ['西大街','城隍庙街','文庙街','照壁南街']){assert.ok(streetRefinement.refinedStreets[street]>0);assert.ok(streetRefinement.courtyardDetails.some(p=>p.street===street));}
@@ -352,6 +370,18 @@ const {clearanceRect,clearancePolygonsOverlap}=await import('../dist/road-cleara
 const {tiansenStreetAprons}=await import('../dist/west-sites-data.js');
 const allRecords=collectBuildingRecords(testRenderer.scene),jiajiali=allRecords.find(b=>b.name==='家家利超市');
 const footprint=b=>b.footprint??b.ring??clearanceRect(b.x,b.z,b.w,b.d,b.angle??0);
+{
+const {xingpingWorld:bootGatePoint}=await import('../dist/xingping-entrance.js');
+const {createAvatarClearance:bootGateClearance}=await import('../dist/street-character.js');
+const {mapData:bootGateMap}=await import('../dist/map-data.js');
+const gateBlocker=bootGateClearance([...bootGateMap.buildings.map(([,h,r])=>[r,h]),...allRecords.map(b=>[footprint(b),b.height,b.holes])],()=>0);
+for(const u of [-4.9,-3.45,3.45,4.9])for(let v=-28;v<=39;v++){
+ const [x,z]=bootGatePoint(u,v);assert.ok(!gateBlocker(x,1.75,z),'兴平家园入口双向净空 '+u+' / '+v);
+}
+for(const [u,v] of [[-7.12,0],[7.12,0],[0,-2.4]]){
+ const [x,z]=bootGatePoint(u,v);assert.ok(gateBlocker(x,1.75,z),'门柱与岗亭保留实体碰撞');
+}
+}
 const bookstoreRecord=allRecords.find(b=>b.id==='xinhua-pingyao');assert.ok(bookstoreRecord,'the bookstore must be loaded in the complete city');
 for(const b of allRecords){
  if(b!==jiajiali&&Math.hypot(b.x-jiajiali.x,b.z-jiajiali.z)<100)assert.ok(!clearancePolygonsOverlap(footprint(jiajiali),footprint(b)),`${b.id} overlaps Jiajiali`);
@@ -833,3 +863,36 @@ assert.equal(ids.get('vehicle-name').textContent,'宝马三系');
 assert.ok(!roadCar.parent,'a new car replaces the old mesh');
 exitCar();
 console.log('Driving passed for sustained travel, steering, reverse, in-car replacement and walking views.');
+
+// Put a temporary barrier across the starting road in the test scene only.
+// Exercise the real sampler, camera, UI, and re-spawn path in one sequence.
+pressP();
+testRenderer.camera.position.copy(beforeKeyboardMove);
+vehicleKey('Tab');submitCar('SU7');
+enterCar('小米 SU7');
+assert.equal(ids.get('vehicle-health').textContent,'100%');
+const crashCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7');
+const barrier=new JT.Mesh(new JT.BoxGeometry(14,3,.04));
+barrier.rotation.y=crashCar.rotation.y;
+barrier.position.copy(crashCar.position).add(new JT.Vector3(0,1,-65).applyAxisAngle(JT.Object3D.DEFAULT_UP,barrier.rotation.y));
+testRenderer.scene.add(barrier);
+vehicleKey('KeyV');
+vehicleKey('KeyW',90);
+assert.equal(crashCar.userData.wrecked,true,'a high-speed impact leaves a wreck');
+assert.equal(ids.get('vehicle-health').textContent,'0%');
+assert.equal(ids.get('vehicle-view').textContent,'第三人称');
+assert.equal(ids.get('vehicle-wreck').hidden,false);
+assert.equal(testRenderer.camera.near,.25);
+const blastGroup=testRenderer.scene.getObjectByName('车辆撞击效果');
+assert.ok(blastGroup.children.some(item=>item.visible),'impact effects are playing');
+exitCar();
+vehicleKey('KeyF');
+assert.ok(player.visible&&vehicleHud.hidden,'a wreck cannot be driven');
+vehicleKey('Tab');submitCar('i6');
+assert.ok(!blastGroup.parent&&!crashCar.parent,'replacement cleans up the wreck and smoke');
+enterCar('理想 i6');
+assert.equal(ids.get('vehicle-health').textContent,'100%');
+assert.equal(ids.get('vehicle-wreck').hidden,true);
+exitCar();
+barrier.removeFromParent();barrier.geometry.dispose();barrier.material.dispose();
+console.log('Crash, cockpit exit, wreck, smoke cleanup and full-health replacement passed.');

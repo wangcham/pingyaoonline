@@ -1,0 +1,66 @@
+{
+  "district": "E01",
+  "site": "平遥惠济桥，古陶镇东城村、惠济河上",
+  "coordinateSystem": "沿用工程米制局部平面，X向东、Z向南。OSM原始坐标系为WGS84。",
+  "sources": [
+    {
+      "url": "https://www.sxwhzyw.cn/pd536293558.html",
+      "title": "山西文化资源网《惠济桥》",
+      "observation": "记载平遥此桥全长80米、宽7.4米、高7米，南北有引桥，桥面微拱、石板铺面、两侧石栏，中间五孔有雕饰。长度包括哪些端部的界限、各尺寸的测量基准未明。"
+    },
+    {
+      "url": "https://www.china-qiao.com/ql13/jzql/jzql007.htm",
+      "title": "平遥县惠济桥，老百晓集桥",
+      "observation": "地点为平遥县古陶镇东城村，九孔联拱石桥，石板桥面、两侧栏板和望柱。"
+    },
+    {
+      "url": "https://www.iwenbo.fun/index.php/index/heritage/3449.html",
+      "title": "平遥惠济桥文保条目",
+      "observation": "可检索的条目记载净跨约4.2至4.9米、两侧各50块栏板及上、下游三角石基。未给逐孔尺寸、栏板端点及石基外轮廓测量。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-42-42.jpg",
+      "photographer": "Zhangzhugang",
+      "photoDate": "2013-08-25 07:42:42",
+      "observation": "全侧面可数出9个拱孔，两端收成实心侧墙，顶线缓缓抬起。低矮连续石栏上有短柱头。拍摄当天桥下露出大片浅色河床，并有少量积水。现时或常年水位无法据此确定。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-46-59.jpg",
+      "photographer": "Zhangzhugang",
+      "photoDate": "2013-08-25 07:46:59",
+      "observation": "券脸颜色较浅，圆拱券石以放射状拼接，侧墙层砌，含灰、红褐、黄褐色石块。拱顶位置可见向外突出的雕刻轮廓。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-50-55.jpg",
+      "photographer": "Zhangzhugang",
+      "photoDate": "2013-08-25 07:50:55",
+      "observation": "沿桥面看见暖灰色大块石板，板长与缝宽不一，横向错缝。两侧均有连续栏座、带矩形刻框的实心栏板和望柱，视线沿桥贯通。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Huiji_Qiao_2013.08.25_07-56-52.jpg",
+      "photographer": "Zhangzhugang",
+      "photoDate": "2013-08-25 07:56:52",
+      "observation": "近照显示桃尖形柱头，也有雕狮个例。没有逐柱位置和雕纹清单，模型仅保留短柱及简化桃尖轮廓。"
+    }
+  ],
+  "mapGeometry": {
+    "centre": [645.65,-576.7],
+    "bridge": {"url":"https://www.openstreetmap.org/way/240517140","version":3,"lastEdit":"2019-08-08","tags":{"bridge":"yes","layer":"1","name":"惠济桥"},"south":[630.9,-542.7],"north":[660.4,-610.7],"axisLengthMetres":74.1232},
+    "northApproach": {"url":"https://www.openstreetmap.org/way/240517139","lastEdit":"2025-11-06"},
+    "southApproach": {"url":"https://www.openstreetmap.org/way/240518539","lastEdit":"2019-08-08"},
+    "river": {"url":"https://www.openstreetmap.org/way/421657143","lastEdit":"2025-05-10","name":"惠济河"},
+    "imageryDate": null,
+    "note": "地图编辑日期与影像拍摄时间不同。"
+  },
+  "model": {
+    "old": "OSM桥段沿用7米等级路宽和水平路面。旧河水带与桥面位于相近高度，没有可穿透的券洞。",
+    "new": "保留两端折线和道路朝向，桥身宽按文献取7.4米，九个孔均有券圈、内拱面和墩间实体。桥身范围按74.12米地图桥段，文献80米与地图长度的差额暂分配给两端引道，各约2.94米。按两侧各50块表现栏板，石栏在端部保持开口。",
+    "estimates": "桥长与引道的具体分界、路拱纵坡、石板与石栏的单块尺寸、逐孔跨度分配、券石块数、桥基尖端长度、雕刻外廓均为估算。栏板仅表现矩形刻框与栏座，拱顶凸石保留外廓；单件雕刻未复原。桥心至中央河床约7米是模型相对高差。现有河道中心线用于布置水带，河床断面、河水宽度、深度及标高缺少现场测量。照片的施工场地没有作为当代设施加入。",
+    "regionalDetails": "2013-08-25 07:50:55 的桥面实拍显示桥栏限定了石桥两侧边界；07:42:42 的侧照可见外缘石墙及露出的河床。北门外街区加载后，通用灯杆曾成对出现在栏外下切约5.87米处，普通人行道也悬在桥侧。取消桥身地图段上这两盏灯及其附属件、通用铺道和道路井盖，桥头两侧独立路段继续使用原有街具。河床中两棵按道路间距生成的行道树已去除，保留岸上种植位置。既有地形顶点的泥沙底色只加少量明暗变化，河道线、水面和地形高程沿用桥体改造后的数值。"
+  },
+  "cameras": [
+    {"name":"桥面过桥","eye":[632.3,2.15,-545.9],"target":[649,2.7,-584.4]},
+    {"name":"侧看九孔","eye":[705,4.8,-548],"target":[645.65,-1.6,-576.7]}
+  ],
+  "verification": "tests/huiji-bridge.test.mjs 检查九道拱孔、八处中墩和两端实墙的横向射线、桥面宽度、两端道路与引道的接缝、河床水带高度及泥沙色差。普通步行采样器以0.5米间隔连续走过全桥，并检查栏杆侧向阻挡。按正常逐帧加载北门外街区后，桥心120米内岸上5盏灯和3棵树与原坐标相符，原先凹地中的2棵行道树和46处悬空人行道抽样均已清除，远景树冠同步核查。"
+}

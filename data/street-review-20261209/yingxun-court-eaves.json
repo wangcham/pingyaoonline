@@ -1,0 +1,184 @@
+{
+  "site": "迎薰门 · 通行瓮城东西棚檐和独立东侧小院",
+  "checked": "2026-12-10",
+  "coordinates": "工程原点WGS84 [112.1815,37.204]。X向东、Z向南，单位米。",
+  "evidence": [
+    {
+      "source": "贺子毅《平遥古城南门——迎薰门》",
+      "url": "https://www.sohu.com/a/454312350_208685",
+      "published": "2021-03-05",
+      "photos": [
+        {
+          "view": "东南俯视",
+          "url": "https://p8.itc.cn/q_70/images03/20210306/fa56d06654ac45f4aae635374753d3fc.jpeg",
+          "captureTime": null,
+          "observation": "通行院西侧单坡灰瓦檐，隔墙另一侧独立小院中有沿北壁长檐与西面短檐。"
+        },
+        {
+          "view": "近正向",
+          "url": "https://p7.itc.cn/q_70/images03/20210306/7ed84670da254597a5ae5007367193b8.jpeg",
+          "captureTime": null,
+          "observation": "交叉辨认通行院西侧的檐口，主过门路线留空。"
+        },
+        {
+          "view": "东北反向",
+          "url": "https://p6.itc.cn/q_70/images03/20210306/497cebe5ad5a436a95673f0d86109894.jpeg",
+          "captureTime": "2021-02-26 15:01:36（作者附于此图的摄影元数据）",
+          "observation": "东侧小院南壁也有面向院内的长檐；西侧横向短顶反面坡可见。"
+        },
+        {
+          "view": "西南反向",
+          "url": "https://p6.itc.cn/q_70/images03/20210306/c3259f0ece444a1597c2962f764c0d92.jpeg",
+          "captureTime": null,
+          "observation": "主通行院东侧也有檐，位于内券右侧，与另一侧独立小院有墙分隔。"
+        },
+        {
+          "view": "东南斜向",
+          "url": "https://p9.itc.cn/q_70/images03/20210306/f55c0a0f2377484f87ec0f3dd7a390f9.jpeg",
+          "captureTime": null,
+          "observation": "独立小院、砖隔墙、长檐柱列、灰瓦屋面、暗色檐下立面与西侧短双坡均可辨。"
+        }
+      ]
+    },
+    {
+      "source": "高德卫星，18级",
+      "url": "https://www.amap.com/ssr/embed/view?lng=112.18718798375&lat=37.1989443959&zoom=18&maptype=satellite&platform=pc",
+      "date": null,
+      "observation": "按GCJ-02定位，内券与城楼作配准锚点，可核对两处院落关系及灰色长边方向。"
+    },
+    {
+      "source": "Esri World Imagery，18级",
+      "url": "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=112.18068795477,37.1983406396&level=18",
+      "date": null,
+      "observation": "独立WGS84影像复核两院相对方位。地面约0.48米每像素，立面尺寸、高度依斜视照片估算。"
+    },
+    {
+      "source": "OpenStreetMap 平面定位",
+      "url": "https://www.openstreetmap.org/way/792886920",
+      "throughWays": [
+        792886903,
+        792886904,
+        792886905,
+        792886906
+      ],
+      "wallRelation": 11006263,
+      "observation": "可核对通行院和内外券线路。东侧小院各角点、地坪和屋檐由影像判读。"
+    }
+  ],
+  "before": "通行院已按OSM掏空，主路两侧无实际棚檐。东侧小院仍是整面实心墙顶，无法查看实拍中围合院落、三边屋面或院内地坪。",
+  "geometry": {
+    "throughCourtAreaM2": 212.26,
+    "mainY": 0.172,
+    "eastRingXZ": [
+      [
+        -57.93,
+        632.4
+      ],
+      [
+        -46.24,
+        628.15
+      ],
+      [
+        -43.35,
+        638.36
+      ],
+      [
+        -55.17,
+        642.69
+      ]
+    ],
+    "eastAreaM2": 132.61,
+    "eastFloorY": 5.35,
+    "wallDeckY": 10.5,
+    "dividingWallEstimatedWidthM": 0.86,
+    "wings": [
+      {
+        "element": "通行院西侧单坡",
+        "ridgeLengthM": 11.01,
+        "planDepthM": 4.86,
+        "ridgeY": 9.82,
+        "eaveY": 6.83
+      },
+      {
+        "element": "通行院东侧单坡",
+        "ridgeLengthM": 9.82,
+        "planDepthM": 3.99,
+        "ridgeY": 9.51,
+        "eaveY": 6.7
+      },
+      {
+        "element": "东院北侧长檐",
+        "ridgeLengthM": 11.99,
+        "planDepthM": 2.57,
+        "ridgeY": 9.92,
+        "eaveY": 8.04
+      },
+      {
+        "element": "东院南侧长檐",
+        "ridgeLengthM": 12.28,
+        "planDepthM": 2.46,
+        "ridgeY": 9.83,
+        "eaveY": 7.98
+      },
+      {
+        "element": "东院西侧短双坡",
+        "ridgeLengthM": 2.94,
+        "planDepthM": 3.45,
+        "ridgeY": 8.75,
+        "eaveY": 7.68
+      }
+    ]
+  },
+  "uncertainty": "东西院地坪高差、次院深度与墙厚、各檐平面尺度、柱距、坡度、槛墙格数、瓦条节距和色调均为影像估计。平面尺度的局部误差估约1至2米。公开照片未能确认东侧次院游客入口、建筑用途、匾额文字和展品；仅复原可见建筑形体。",
+  "validation": {
+    "eavesAndEastRimTriangles": 7684,
+    "wholeCityWallTriangles": 407698,
+    "wholeCityWallBatches": 16,
+    "roofsSampled": 5,
+    "eastFloorSamples": 12,
+    "portalEyeLines": 12,
+    "mainPathPostCollisionSamples": 300,
+    "test": "tests/yingxun-court-eaves.test.mjs"
+  },
+  "cameras": [
+    {
+      "name": "东侧城墙步道俯看独立小院",
+      "eye": [
+        -42.87,
+        12.16,
+        632.57
+      ],
+      "target": [
+        -54.15,
+        7.23,
+        636.79
+      ]
+    },
+    {
+      "name": "东南俯视两院与城楼",
+      "eye": [
+        -30,
+        38,
+        668
+      ],
+      "target": [
+        -59.8,
+        9.5,
+        640
+      ]
+    },
+    {
+      "name": "东院地坪向西看横檐",
+      "eye": [
+        -45.74,
+        7.03,
+        634.05
+      ],
+      "target": [
+        -55.22,
+        7.67,
+        636.27
+      ]
+    }
+  ]
+}

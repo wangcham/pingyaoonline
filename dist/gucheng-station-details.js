@@ -1,27 +1,55 @@
 import * as T from 'three';
 import {stationSite,stationWorld,stationLocal,stationParking,stationGreenZones,stationFieldZones} from './gucheng-station-data.js';
+import {addGuchengStationForecourt} from './gucheng-station-forecourt.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createTreeBatch} from './vegetation.js';
-import {pointInRing,segments,projectOnSegment} from './geography.js';
+import {pointInRing,segments,projectOnSegment,createRingQuery} from './geography.js';
 import {regionalRoadClear} from './regional-survey.js';
+import {citySurfaceRoads} from './city-extension.js';
+import {roadEvidenceFor} from './road-evidence.js';
+import {clearanceRect,createRoadClearance,clearancePolygonsOverlap} from './road-clearance.js';
+
+function stationParkingCandidates(lot){
+ const cells=[];
+ if(lot.id==='east'){
+  // Follow each bearing of the surveyed outside edge, facing the mapped
+  // access road. Individual stall lines and vehicle positions are estimates.
+  for(const {start:[ax,az],end:[bx,bz],length} of segments(lot.ring.slice(0,4))){
+   const dx=(bx-ax)/length,dz=(bz-az)/length;
+   for(let along=2.8;along<=length-2.8;along+=2.8){
+    cells.push({x:ax+dx*along-dz*3.4,z:az+dz*along+dx*3.4,angle:-Math.atan2(dz,dx)});
+   }
+  }
+ }else{
+  const {angle}=lot,c=Math.cos(angle),s=Math.sin(angle),us=lot.ring.map(([x,z])=>x*c-z*s),vs=lot.ring.map(([x,z])=>x*s+z*c);
+  for(let u=Math.min(...us)+2;u<Math.max(...us)-2;u+=2.8)for(let v=Math.min(...vs)+3;v<Math.max(...vs)-3;v+=12){
+   cells.push({x:u*c+v*s,z:-u*s+v*c,angle});
+  }
+ }
+ return cells;
+}
 
 export function addGuchengStationDetails(parent){
  const root=new T.Group();root.name='高铁站周边与绿化';parent.add(root);
  const detail=new T.Group();detail.name='高铁站近景设施';root.add(detail);
  const batch=createUrbanBatch(root,{chunkSize:180}),fine=createUrbanBatch(detail,{chunkSize:180}),skin=createCommerceMaterials(root,{chunkSize:180}),surfaces=createSurveySurfaces(root),trees=createTreeBatch(detail,{leafDensity:9,park:true,chunkSize:180});
  const p=stationSite,lights=[],labels=[],report={trees:[],parkingSpaces:[],cars:0,platforms:2,tracks:4,ramps:[],people:0,estimated:true};
+ const lotReservations=stationParking.map(lot=>createRingQuery(lot.ring));
+ const localRoads=citySurfaceRoads.filter(r=>r[3].some(([x,z])=>x>-3700&&x< -3150&&z>5120&&z<5570));
+ const stationWays=new Map(localRoads.map(r=>[roadEvidenceFor(r).id,r]));
+ const streetClearance=createRoadClearance(localRoads);
  const at=(u,y,v)=>{const [x,z]=stationWorld(u,v);return [x,y,z];};
  const box=(color,u,y,v,w,h,d)=>batch.box(color,...at(u,y,v),w,h,d,p.angle);
  const small=(color,u,y,v,w,h,d)=>fine.box(color,...at(u,y,v),w,h,d,p.angle);
  function rect(u,v,w,d,color,y=.12,kind='paving'){surfaces.polygon([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>stationWorld(u+a*w/2,v+b*d/2)),color,y,kind);}
  function line(a,b,width,color,y=.14,kind='paving'){surfaces.strip(stationWorld(...a),stationWorld(...b),width,color,y,kind);}
  function plaque(text,u,y,v,w=4,h=.65,angle=p.angle+Math.PI,bg='#35586a',ink='#f0ead8'){labels.push({text,position:at(u,y,v),w,h,angle,bg,ink});}
- function tree(x,z,height=6.5,crown=5,base=.06){
-  if(!regionalRoadClear(x,z,crown*.48)||report.trees.some(t=>Math.hypot(x-t.x,z-t.z)<5.7))return;
+ function tree(x,z,height=6.5,crown=5,base=.06,fillCrown=true){
+  if(!regionalRoadClear(x,z,crown*.48)||lotReservations.some(query=>query.contains(x,z,crown*.48))||report.trees.some(t=>Math.hypot(x-t.x,z-t.z)<5.7))return;
   const t={x,z,height,crown,base};trees.tree(t,report.trees.length);report.trees.push(t);
-  for(let j=0;j<5;j++){const a=j*2.4+x*.01,spread=j===4?0:crown*.21;batch.part('foliage',['#69814e','#80905a','#5e794c','#8a985f'][j%4],x+Math.cos(a)*spread,base+height*(j===4?.84:.72+(j%2)*.06),z+Math.sin(a)*spread,crown*.58,height*.36,crown*.55,a);}
+  if(fillCrown)for(let j=0;j<5;j++){const a=j*2.4+x*.01,spread=j===4?0:crown*.21;batch.part('foliage',['#69814e','#80905a','#5e794c','#8a985f'][j%4],x+Math.cos(a)*spread,base+height*(j===4?.84:.72+(j%2)*.06),z+Math.sin(a)*spread,crown*.58,height*.36,crown*.55,a);}
  }
  function bench(u,v,angle=p.angle){
   const [x,z]=stationWorld(u,v),c=Math.cos(angle),s=Math.sin(angle);
@@ -33,43 +61,25 @@ export function addGuchengStationDetails(parent){
 
  // Lower forecourt joins both mapped stair approaches and the station road.
  rect(0,-65,153,24,'#beb8a6');
- for(const u of [-41,41]){rect(u,-62,13,28,'#c9c2ae');line([u,-76],[u,-54],.34,'#d8b36c',.14);}
- // Twenty-four 16 cm steps rise to the existing 3.84 m station terrace.
- for(const u of [-41,41])for(let i=0;i<24;i++){
-  const top=(i+1)*.16,v=-50.8+i*.7;
-  box('#b7b5a6',u,top/2,v,12,top,.71);
-  small('#d7d1bb',u,top+.012,v-.31,12,.024,.065);
- }
- for(const u of [-41,41])rect(u,-34.25,12,1,'#c8c1ad',3.88);
- box('#b9b5a7',0,1.92,-36.5,68,3.84,5.2);
- // Central elevated planting, with a clear front walkway and side stairs.
- rect(0,-27,116,13,'#c8c1ad',3.94);
- for(const u of [-24,0,24]){
-  skin.quad('ground','#7a8957',[at(u-9.5,.24,-49),at(u+9.5,.24,-49),at(u+9.5,3.87,-39),at(u-9.5,3.87,-39)]);
-  for(const side of [-1,1])skin.quad('stone','#b5b09a',[at(u+side*9.5,.08,-49),at(u+side*9.5,.08,-39),at(u+side*9.5,3.87,-39),at(u+side*9.5,.24,-49)]);
-  for(const du of [-6,0,6]){const [x,z]=stationWorld(u+du,-41);tree(x,z,4.7,3.8,3.15);}
-  for(let du=-8;du<=8;du+=2.6)batch.part('foliage','#77884e',...at(u+du,1.45,-47),2.4,1.05,1.8,p.angle);
- }
- // Folded ramps to either side of the stairs. Ends have level landings; rails
- // follow the slope and leave the actual route width unobstructed.
- for(const side of [-1,1]){
-  const u0=side*59.7,lanes=5,width=1.8,len=15.5,rise=3.84/lanes;
-  for(let lane=0;lane<lanes;lane++){
-   const u=u0+side*lane*2.2,up=lane%2===0,a=-52.8,b=a+len,y0=lane*rise+.04,y1=(lane+1)*rise+.04;
-   const yAt=t=>up?y0+(y1-y0)*t:y1-(y1-y0)*t;
-   skin.quad('stone','#bcb7a7',[at(u-width/2,yAt(0),a),at(u+width/2,yAt(0),a),at(u+width/2,yAt(1),b),at(u-width/2,yAt(1),b)]);
-   for(const edge of [-1,1]){
-    const x=u+edge*width/2;
-    for(let k=0;k<=8;k++){const t=k/8;small('#a8aea6',x,yAt(t)+.55,a+len*t,.045,1.05,.045);}
-    for(const dy of [.57,1.06])skin.quad('metal','#b4bab2',[at(x,yAt(0)+dy-.03,a),at(x,yAt(1)+dy-.03,b),at(x,yAt(1)+dy+.03,b),at(x,yAt(0)+dy+.03,a)]);
-   }
-   if(lane<lanes-1){const end=up?b+.9:a-.9;rect(u+side*1.1,end,4,1.8,'#bcb7a7',y1);}
-   report.ramps.push({side,lane,u,width,a,b,y0,y1,up});
+ // Mapped footways meet the steps at one end and the single-direction
+ // carriageway at the other. Draw the part over the plaza up to its edge;
+ // the common road mesh owns the rest. Neither crossing has a markings tag.
+ for(const [id,stepAtEnd] of [[1444685805,true],[1444685806,false]]){
+  const way=stationWays.get(id);
+  if(!way)continue;
+  const approach=stepAtEnd?way[3].slice().reverse():way[3];
+  for(const {start,end} of segments(approach)){
+   const [u,v]=stationLocal(...start),[u1,v1]=stationLocal(...end);
+   if(v < -77)break;
+   const t=v1 < -77?(-77-v)/(v1-v):1;
+   line([u,v],[u+(u1-u)*t,v+(v1-v)*t],way[1],'#c9c2ae',.135);
   }
-  // The final landing is connected back along the upper edge to the terrace.
-  rect(side*65.2,-35.6,18,3.4,'#c8c1ad',3.89);
-  rect(side*59.7,-54.5,4.2,3,'#c8c1ad',.06);
-  plaque('无障碍通道',side*77,2,-55,3.4,.6);box('#647872',side*77,.9,-54.7,.08,1.8,.08);
+ }
+ report.forecourt=addGuchengStationForecourt(root);
+ report.ramps=report.forecourt.ramps;
+ // Small trees stand in front of the continuous slope in the plaza photos.
+ for(const [u,v,h,w] of [[-27.3,-69.9,5.6,4.8],[-19.5,-70.6,4.25,3.45],[-12.8,-69.9,5.25,4.25],[-5.8,-70.45,5.85,4.7],[2.0,-70.1,4.15,3.4],[9.3,-70.35,5.45,4.45],[16.5,-69.8,4.8,3.85],[25.1,-70.2,5.35,4.2]]){
+  const [x,z]=stationWorld(u,v);tree(x,z,h,w,.14,false);
  }
  // Circular plaza: jointed paving, quiet bands and small planting islands.
  const plaza=stationLocal(...p.plaza);
@@ -103,24 +113,23 @@ export function addGuchengStationDetails(parent){
  // Parking cells follow the three satellite-visible paved lots. Only fully
  // contained cells are striped; driving aisles and road mouths stay empty.
  for(const lot of stationParking){
-  surfaces.polygon(lot.ring,'#848984',.10,'asphalt');
-  const c=Math.cos(lot.angle),s=Math.sin(lot.angle),local=q=>[q[0]*c-q[1]*s,q[0]*s+q[1]*c],world=(u,v)=>[u*c+v*s,-u*s+v*c],points=lot.ring.map(local),us=points.map(q=>q[0]),vs=points.map(q=>q[1]);
-  for(let u=Math.min(...us)+2;u<Math.max(...us)-2;u+=2.8)for(let v=Math.min(...vs)+3;v<Math.max(...vs)-3;v+=12){
-   const corners=[[-1.25,-2.5],[1.25,-2.5],[1.25,2.5],[-1.25,2.5]].map(([a,b])=>world(u+a,v+b));
-   if(!corners.every(q=>pointInRing(...q,lot.ring)&&regionalRoadClear(...q,.2)))continue;
-   const [x,z]=world(u,v);report.parkingSpaces.push({x,z,angle:lot.angle,lot:lot.id});
-   for(let j=0;j<3;j++)surfaces.strip(corners[j],corners[j+1],.09,'#d9d6be',.125,'paving');
-   const stop=world(u,v-2.2);fine.box('#a19e86',stop[0],.18,stop[1],1.5,.16,.16,lot.angle);
+  surfaces.polygon(lot.ring,'#848984',.075,'asphalt');
+  const placed=[];
+  for(const {x,z,angle} of stationParkingCandidates(lot)){
+   const c=Math.cos(angle),s=Math.sin(angle),world=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
+   const corners=clearanceRect(x,z,2.5,5,angle);
+   if(!corners.every(q=>pointInRing(...q,lot.ring)&&regionalRoadClear(...q,.2))||
+      !streetClearance.clear(corners)||placed.some(ring=>clearancePolygonsOverlap(ring,corners)))continue;
+   placed.push(corners);report.parkingSpaces.push({x,z,angle,lot:lot.id});
+   for(const [a,b] of [[3,0],[0,1],[1,2]])surfaces.strip(corners[a],corners[b],.09,'#d9d6be',.091,'paving');
+   const stop=world(0,-2.2);fine.box('#a19e86',stop[0],.16,stop[1],1.5,.16,.16,angle);
    if(report.parkingSpaces.length%4!==1)continue;
    const color=['#d8d6c9','#657881','#8c8e83','#b6aa94'][report.cars%4];
-   fine.box(color,x,.68,z,1.8,.72,4.3,lot.angle);fine.box('#4e6369',x,1.19,z,1.6,.62,2.25,lot.angle);fine.box(color,x,1.52,z,1.63,.08,2.3,lot.angle);
-   for(const a of [-.92,.92])for(const b of [-1.3,1.3]){const q=world(u+a,v+b);fine.part('globe','#343b39',q[0],.37,q[1],.25,.55,.55,lot.angle);}
+   fine.box(color,x,.68,z,1.8,.72,4.3,angle);fine.box('#4e6369',x,1.19,z,1.6,.62,2.25,angle);fine.box(color,x,1.52,z,1.63,.08,2.3,angle);
+   for(const a of [-.92,.92])for(const b of [-1.3,1.3]){const q=world(a,b);fine.part('globe','#343b39',q[0],.37,q[1],.25,.55,.55,angle);}
    report.cars++;
   }
  }
- // Mapped station-front road remains the carriageway. Crossing stripes and
- // low curb details connect it to the two pedestrian approaches.
- for(const u of [-41,41])for(let k=-4;k<=4;k++)rect(u+k*.8,-81.8,.45,7,'#e1d9c1',.16);
  for(const side of [-1,1])for(let u=75;u<=155;u+=18){const [x,z]=stationWorld(side*u,-67);tree(x,z,6.2,4.8);}
  for(const u of [-99,-62,62,99])lamp(u,-72,7);
  // Bus / taxi waiting shelters: shallow roofs, open sides, seats and signs.
@@ -154,13 +163,6 @@ export function addGuchengStationDetails(parent){
   for(const v of [14,65])box('#87918b',u,6.4,v,.25,12.8,.25);
   box('#7d8783',u,12.8,39.5,.22,.22,51);
  }
- // Forecourt handrails and jointed stone base, avoiding stair/ramp landings.
- for(const side of [-1,1])for(let u=0;u<34;u+=2){
-  const x=side*u;small('#b9b8aa',x,4.55,-34.4,.12,1.2,.12);
- }
- box('#c4c3b4',0,5.13,-34.4,68,.12,.16);
- for(const u of [-18,18]){plaque('进站口',u,5.7,-20,4,.7);}
- plaque('出站口',48,5.7,-20,4,.7);
  // Sign textures are reused by text and colour, not one canvas per platform.
  const signCache=new Map(),signMats=[];
  for(const l of labels){

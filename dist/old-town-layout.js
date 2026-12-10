@@ -2,6 +2,8 @@ import {mapData} from './map-data.js';
 import {landmarkRecords} from './landmarks/data.js';
 import {makeGrid,pointInRing,segments} from './geography.js';
 import {oldTownFrontages,wuTemple} from './old-town-streets-data.js';
+import {gongjiWallBase} from './gongji-layout.js';
+import {mijiaParcel} from './mijia-courtyard.js';
 import {geographicToLocal} from './landmarks/coordinates.js';
 
 // Satellite views checked 2026-12-03: dense roof bands with open central yards.
@@ -37,7 +39,7 @@ export function createOldTownLayout(){
     const a=townLocal(...line.start),b=townLocal(...line.end);index({a,b,pad},[a,b],pad);
   }
   const exclusions=[...mapData.areas.map(([,ring])=>ring),...mapData.buildings.map(([,,ring])=>ring),...landmarkRecords.filter(r=>r.ring).map(r=>r.ring),...mapData.gates.map(([,,[x,z]])=>[[x-27,z-27],[x+27,z-27],[x+27,z+27],[x-27,z+27]])];
-  exclusions.push(wuTemple.ring,...oldTownFrontages.map(p=>p.ring));
+  exclusions.push(wuTemple.ring,gongjiWallBase,mijiaParcel,...oldTownFrontages.map(p=>p.ring));
   for(const ring of exclusions){const polygon=ring.map(p=>townLocal(...p));index({polygon},polygon);}
   const xs=boundary.map(p=>p[0]),zs=boundary.map(p=>p[1]);const plots=[];
   for(const [sx,sz,width,depth,compact] of [[25,34,22,30,false],[17,25,14,21,false],[7,9,10.6,17,true]]) {

@@ -1,0 +1,33 @@
+{
+  "name": "西大街日昇昌票号临街入口",
+  "checkedLocalDate": "2026-12-10",
+  "sources": [
+    {
+      "author": "Zhangzhugang",
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Rishengchang_Jiuzhi_2013.08.25_19-13-15.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/4/42/Pingyao_Rishengchang_Jiuzhi_2013.08.25_19-13-15.jpg",
+      "cameraTimestampAsPublished": "2013-08-25 19:13:15",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "observed": "倾斜的临街全景可辨连续石阶、木梁下四格小透雕、下层木门楣与垂边、门右黑底金字竖牌、相邻开间退入的格栅、灰白底图案板和尽端文保标识。可见四只店面宫灯的红色骨架与浅色灯面。"
+    },
+    {
+      "url": "https://p0.itc.cn/images01/20200825/0f06c925ee814be8ae0b6cd8a4a98772.jpeg",
+      "photoDate": null,
+      "observed": "近摄清楚显示匾下四格镂雕、再下一排分格雕饰和门洞两肩下垂的边饰。拍摄时间未知。此图中的灯与2013年灯型有差异。"
+    },
+    {
+      "url": "https://hummedia.manchester.ac.uk/schools/soss/economics/discussionpapers/EDP-2306.pdf#page=24",
+      "photoDate": null,
+      "observed": "作者拍摄的附录正面照片所在页，门匾与参观者视角右侧的博物馆竖牌可互相核对。"
+    }
+  ],
+  "before": "已有五开间、主匾和灯笼。平台面向街道只有一个边沿。中间开间与邻跨沿用相似的黄底图案板；两旁以整排直杆代表内格栅；没有右门柱博物馆竖牌及尽间国保碑。",
+  "reliefDetail": "以近摄图互证门楣。上层四格保留双侧曲线与中心折线镂空，下层五格按视觉宽窄重排。中格可辨三个人形，两小格可辨小型四足轮廓，端格可见带盖器形与弯枝。垂边内可见瓶形。对上述轮廓建浅浮雕和留空，未据此推断刻像身份、动物种类或典故。",
+  "after": "用三道横贯五开间的低石阶连到站立平台，石材分块错缝。主匾下建四格镂雕及分格下楣和两侧垂边，门柱增设黑底金字竖牌，邻开间换为浅色画板、格心和内退木格窗，端间另设石座文保碑。临街灯笼按2013图改红色骨架，四合院用灯沿用原样。",
+  "limits": "位置朝向与总开间沿用原有地标。石阶高与深、石块长度、门楣雕饰细部、灯笼比例、铭牌和石座宽高皆依照片估示。雕刻和碑座纹饰作轮廓概括。照片所见2013年陈设不代表2026年实时现场。文保碑仅录可确认的主要字样。",
+  "verification": "五开间各量三道踏面，另取一处板缝与退台。横向五个位置、两种眼高的10条射线通入首进。主匾、右柱竖牌和文保碑面均从街侧射中相应字面；四格透雕有立体前缘与后退的暗底。",
+  "eye": [-403.333527,2,-87.304917],
+  "target": [-402.93235,2.65,-78.755703],
+  "rightPierEye": [-409.469458,2.15,-83.958224],
+  "rightPierTarget": [-406.434716,2.6,-78.176109]
+}

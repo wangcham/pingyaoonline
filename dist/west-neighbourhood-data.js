@@ -1,4 +1,6 @@
 import {xiguanCoreIntersects} from './xiguan-corridor-data.js';
+import {xingpingRoofContext} from './xingping-entrance.js';
+import {shulinFrontageRecord} from './shulin-frontage.js';
 import {geographicToLocal,localToGeographic} from './landmarks/coordinates.js';
 import {createRingQuery,pointInRing} from './geography.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
@@ -107,6 +109,14 @@ for(const s of westNeighbourBlocks){s.buildings=s.buildings.filter(b=>{
  let reason=xiguanCoreIntersects(b.ring)?'xiguan-detailed-replacement':civicSiteIntersects(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1))?'existing-detailed-site':!westNeighbourRoadClearance.clear(clearanceRect(b.x,b.z,b.w,b.d,b.angle,1.2))?'public-road':neighbourhoodAccepted.some(p=>clearancePolygonsOverlap(b.ring,p.ring))?'duplicate-roof':null;
  if(reason){westNeighbourOmitted.push({...b,reason});return false;}b.query=createRingQuery(clearanceRect(b.x,b.z,b.w,b.d,b.angle,2));neighbourhoodAccepted.push(b);return true;
 });}
+const xingpingBlock=westNeighbourBlocks.find(s=>s.id==='C04-10');
+xingpingBlock.buildings=xingpingRoofContext(xingpingBlock).map(b=>({...b,query:createRingQuery(clearanceRect(b.x,b.z,b.w,b.d,b.angle,2))}));
+const shulinBlock=westNeighbourBlocks.find(s=>s.id==='C04-11');
+shulinBlock.buildings=shulinBlock.buildings.map(b=>{
+ if(b.id!=='C04-11-23')return b;
+ const traced=shulinFrontageRecord(shulinBlock,b);
+ return {...traced,query:createRingQuery(traced.ring)};
+});
 export function isWestNeighbourhood(x,z,pad=0){return westNeighbourBlocks.some(b=>b.query.contains(x,z,pad)||b.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)));}
 export function westNeighbourIntersects(ring){return westNeighbourBlocks.some(b=>clearancePolygonsOverlap(ring,b.boundary)||b.buildings.some(p=>clearancePolygonsOverlap(ring,p.ring)));}
 export const westNeighbourRecords=westNeighbourBlocks.map(s=>({id:s.id,name:s.name,position:s.focus,coordinate:localToGeographic(s.focus),crs:'WGS84',height:12,scale:1,view:[90,120,150],approximate:true,description:'整片住宅、沿街底商、楼间通道和绿化。地图标注“西城新区”，搜索西城小区亦可定位。',accuracy:s.accuracy,sources:[...new Set([s.source,...s.buildings.map(b=>b.footprintSource)])]}));

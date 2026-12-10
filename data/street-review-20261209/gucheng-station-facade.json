@@ -1,0 +1,70 @@
+{
+  "place": "G03 · 平遥古城站站房临广场一面",
+  "reviewedInPingyaoLocalTime": "2026-12-10",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Gucheng_Railway_Station.jpg",
+      "credit": "Baycrest",
+      "year": 2014,
+      "observed": "从高台斜看门厅。可见中央深挑檐下的棕色分缝、米黄分块石面、深棕色勒脚、十个上排气窗、连排木色窗棂、玻璃门与「进站口」。屋顶红字底部有单独支脚。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyaogucheng_Railway_Station.jpg",
+      "credit": "Zhou Guanhuai",
+      "exifLocal": "2020-07-28 10:13:20",
+      "observed": "从另一侧楼梯可见草坡、上端围栏、站名字与侧向斜撑、中心檐口。站名字与坡中央欢迎语为不同位置。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pingyao_Ancient_City_Railway_Station,_Oct_5_2023.png",
+      "exifLocal": "2023-10-05 08:09:40",
+      "observed": "从西南端台阶下反看正面，能辨认石壁盘长结、右侧翼厅门上方的「出口」、双幅阶道与伸出立面的瓦顶。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20250606_Pingyaogucheng_Zhan.jpg",
+      "credit": "Yumeto",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "exifLocal": "2025-06-06 12:40:20",
+      "exifCameraWGS84": [112.143303,37.155582],
+      "sizePixels": [4096,3072],
+      "exifFocalLength35mm": 27,
+      "observed": "沿整面数到十组上排气窗，每组分三扇；中段玻璃连成四格，旁边窗组能见拐角格与边框。两座米色塔身的结饰、三盏多臂花灯和屋脊站名同框。照片EXIF相机位置只用于核对地点，未把它当作测绘控制点。"
+    },
+    {
+      "url": "https://news.ifeng.com/c/8p9hyGZCCRA",
+      "image": "https://x0.ifengimg.com/res/2025/3BA5E242FE112378E5501D3548E1539AE4A515A3_size159_w1024_h575.jpg",
+      "publishedYear": 2025,
+      "captureDate": null,
+      "observed": "高于广场的近正面照片，左右石壁和屋脊同框；站台面至塔顶约134至142像素，建筑全长约970像素。按116米楼长换算约16至17米。两盏远处花灯位于靠路缘一排，第三盏在更靠镜头的路侧。"
+    },
+    {
+      "url": "https://bkso.baidu.com/item/平遥古城站/0?fromModule=lemma_inlink",
+      "kind": "公开站房尺寸的二手资料",
+      "observed": "开站期资料记载站房长116米、宽39米、最高点16.9米；未定义量高基准。按近正面照片比例将16.9米解释为相对站房所在上层平台的高度。"
+    },
+    {
+      "amap": "https://www.amap.com/ssr/embed/view?lng=112.148933&lat=37.157199&zoom=18&maptype=satellite&platform=pc",
+      "esri": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101892/212732",
+      "captureDate": null,
+      "observed": "两套18级影像分别对到楼体、中央草坡、站前绿化与道路。树冠行可辨，单个灯座远小于可靠判读尺度。"
+    }
+  ],
+  "model": {
+    "horizontalBasis": "既有站区米坐标，主体116×39米；檐口稍超出墙边。",
+    "upperTerraceY": 3.94,
+    "roofAboveTerraceMeters": 16.9,
+    "approxRoofElevationAboveLowerSquare": 20.84,
+    "centralEaveWidthMeters": 65.5,
+    "approxRidgeElevationOfCentralPortico": 19.68,
+    "approxRoofNameWidthMeters": 21.68,
+    "approxNameElevationTop": 22.4,
+    "mastLocalUV": [[27.1,-74.85],[-20.45,-74.85],[-24.8,-89.5]],
+    "mastPlacement": "据照片作透视估计后避让在用车道、树列与栏杆。第三盏底脚在画外，对其落点把握较低。",
+    "changes": "旧版塔心相距80米，窗格按固定间距分三排，屋脊字为一张字体贴片。新版塔心间距约63米，重做十组高窗、分组中窗和门扇；米黄拼石、棕色分缝面板与玻璃反光各自成批。中央瓦顶加深挑檐、做连续檐下板及瓦脊，屋顶五字分别为带镂空与支撑的实体。",
+    "outlineRights": "dist/gucheng-station-sign.js 中五字轮廓由 Yumeto 的上述2025照片裁切、提取、简化后挤出，按 CC BY-SA 4.0 提供。游戏地标介绍中保留署名与许可链接。原照片未嵌入成品。",
+    "limitations": "构件厚度、单个窗门的精确尺寸、花灯数量在画外是否还有、灯位、材料色和量高基准均未现场实测。游戏未把近正面构图说成相机已严格复位。内部门禁与室内空间不在本次街面复原范围。"
+  },
+  "verification": {
+    "specialistTest": "tests/gucheng-facade.test.mjs，检查五字轮廓均有可穿透的字孔，每个字均有真实可见表面，20根支杆、10个气窗、3盏各7球花灯、夜间和日间材质切换、灯座车道净距。",
+    "forecourtVerification": "gucheng-station-forecourt.json"
+  }
+}

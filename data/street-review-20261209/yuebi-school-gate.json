@@ -1,0 +1,65 @@
+{
+  "place": "平遥县岳壁乡第二初级中学校南门及门前村路",
+  "region": "D01",
+  "checked": "2026-12-10",
+  "poi": {
+    "id": "B0FFFEW33P",
+    "page": "https://www.amap.com/place/B0FFFEW33P",
+    "localMetadata": "data/town-school-pois.json",
+    "address": "古陶镇东外环路（峰岩秋雨新城2期东北侧约100米）",
+    "gcj02Center": [112.206128, 37.195224],
+    "localCenterXZ": [1611.35,1040.24],
+    "gcj02Navigation": [112.206494,37.194582],
+    "localNavigationXZ": [1643.88,1111.60],
+    "localGateThresholdXZ": [1642.81,1106.97],
+    "gateWGS84Estimate": [112.2000283,37.1940559],
+    "locationMethod": "学校主点位于后排屋顶。导航点位于前路，与两套影像的蓝色屋顶之间的门口相距约5米。以村路方向配准东西两翼屋檐，从导航点向北偏西移至门槛。绝对落点误差估计约2至4米。"
+  },
+  "photographs": [
+    {
+      "url": "https://store.is.autonavi.com/showpic/d23e52c8be16ae2dba95355c4ebb9a7a",
+      "view": "街外偏西斜看校门，可见左侧瓷砖平顶小门、两道暗红檐边、黄告示和禁烟学校牌，右侧高低斜切的独立白瓷砖门柱、深底红字竖匾与蓝牌。车道无过街横梁，照片里的金属交叉伸缩门处于展开状态。路沿有窄灰石带，门前铺混凝土，路面颜色较深。",
+      "captureDate": null
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/16999a24e33a23aa89d51971cbb284c2",
+      "view": "较近地看东门柱及灰砖墙，门前可见分块路缘，背后橙色两层正面、门廊、修剪灌木与银色帆形雕塑清楚。照片里车道门扇已收拢，右上方树枝向下垂。两幅图记录的开合状态不同。",
+      "captureDate": null
+    },
+    {
+      "url": "https://store.is.autonavi.com/showpic/7b2a820f894c4755c01140d08fa64afb",
+      "view": "与第一幅构图近同，仅按一处视角计数。",
+      "captureDate": null
+    }
+  ],
+  "overhead": [
+    {
+      "provider": "高德卫星底图，GCJ-02，z18",
+      "url": "https://webst01.is.autonavi.com/appmaptile?style=6&x=212778&y=101856&z=18",
+      "captureDate": null
+    },
+    {
+      "provider": "Esri World Imagery，WGS84，z18",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/101857/212773",
+      "captureDate": null
+    }
+  ],
+  "plan": {
+    "originLocalXZ": [1640.90,1108.92],
+    "axisRadians": 0.339,
+    "axes": "u朝东偏北，v朝校外南偏东。以门前街面为基准。两套影像可重复辨认两侧蓝屋顶各三排平行屋脊、门边短檐、院中正面楼、校门东侧巷口与街道路口。建筑可见立面高度和屋面坡度均参考地面样本估算。",
+    "frontStreet": "依影像补近100米路面、入口的落低路缘和灰色排水带，连接既有坐标 [1603.5,1138.9] 到 [1357.9,940.4] 的无名5.5米村道。新增路面宽估5.45米，西接点距既有村道中心线0.04米。东侧巷延至首个已辨区段。",
+    "previous": "工程原来没有该校南门或门前横向村路。GBA源号8194的6.7米LoD1体块位于西侧蓝顶内。regional-east-gate-81的原始估算4层东西长块长68.64米，与东侧蓝屋顶和巷口重叠。",
+    "current": "仅用较矮的蓝顶门房替换GBA源号8194的旧实体，保留原始轮廓资料。东侧原估算楼沿原角度保留52.54米，尽端及远侧街坊保持原位置。逐项比对调整前后2101个地区楼顶名单，一项缩短，其他尺寸和ID一致。",
+    "limits": "屋檐遮住地脚，围墙、门口净宽、门房之间的接缝及服务巷止点仍待实测。黄告示和蓝牌小字、雕塑署名以及远处楼顶文字无法可靠辨读。主要校名按POI与地面样本核对。廊柱、窗格及树干位置作近似，树种未核实。选用第二幅公开照片所见开门状态，仅表现街侧外观；没有当前出入时间或要求的资料。"
+  },
+  "cameras": [
+    {"id":"yuebi-second-school-gate","eye":[1640.75,2.12,1120.37],"target":[1642.06,2.30,1105.54]},
+    {"id":"yuebi-school-street-axis","eye":[1645.94,2.05,1115.10],"target":[1629.60,2.70,1075.26]}
+  ],
+  "test": "tests/yuebi-school-gate.test.mjs",
+  "verified": {
+    "standaloneSceneChecks": "专项2项与原有Atlas 4项合计6/6通过。",
+    "fullScene": "生产 buildCity 场景13/13个区域加载完成，主机位四块门面牌板首个射线命中均为实际牌面。主街横向3条线、东侧巷和门前3条线合计2217个采样位置，11085个人物中心及四周实体点，均无非预期阻挡或地坪突跳。"
+  }
+}

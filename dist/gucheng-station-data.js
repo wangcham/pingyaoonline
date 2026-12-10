@@ -13,7 +13,12 @@ export function guchengImagePoint(u,v){
 const stationTrace=points=>points.map(p=>guchengImagePoint(...p));
 export const stationParking=[
  {id:'west',name:'西侧停车区',ring:stationTrace([[226,799],[337,782],[348,815],[238,844]]),angle:.16},
- {id:'east',name:'东侧停车区',ring:stationTrace([[693,629],[879,471],[910,484],[726,658]]),angle:.70},
+ // OSM way 1444688149 v1, © OpenStreetMap contributors (ODbL).
+ // The first four vertices follow the outer edge from northeast to southwest.
+ {id:'east',name:'东侧停车区',source:'https://www.openstreetmap.org/way/1444688149',ring:[
+  [112.1454511,37.1572152],[112.1450718,37.1567974],[112.1447135,37.1564950],[112.1442419,37.1561570],
+  [112.1440707,37.1563312],[112.1444316,37.1565349],[112.1447925,37.1568100],[112.1452720,37.1573160]
+ ].map(q=>geographicToLocal(q))},
  {id:'southwest',name:'站房西侧停车区',ring:stationTrace([[320,883],[366,863],[412,936],[368,962]]),angle:-1.07},
 ];
 export const stationGreenZones=[
