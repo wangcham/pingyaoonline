@@ -23,7 +23,8 @@ export const yufengStops=[
 ];
 const yufengBoundaryQuery=createRingQuery(yufengBlockBoundary);
 export function isYufengBlock(x,z,radius=0){return yufengBoundaryQuery.contains(x,z,radius+1);}
-export function addYufengBlock(scene,namedBoard){
+export function addYufengBlock(scene,namedBoard,roofIntersects=()=>false){
+  const reserved=ring=>stationStreetIntersects(ring)||roofIntersects(ring);
   const heightRecords=[];
   const a=createUrbanBatch(scene,{paving:createPavingMaterial('yard'),ground:westGroundHeight});
   const laneBuffers=new Map();
@@ -40,7 +41,7 @@ export function addYufengBlock(scene,namedBoard){
     }
     for(let i=0;i<steps;i++){
       const v=[vertex(i/steps,lo),vertex((i+1)/steps,lo),vertex((i+1)/steps,hi),vertex(i/steps,hi)];
-      if(stationStreetIntersects(v.map(p=>[p[0],p[2]])))continue;
+      if(reserved(v.map(p=>[p[0],p[2]])))continue;
       for(const k of [0,1,2,0,2,3])vertices.push(...v[k]);
     }
   }
@@ -57,7 +58,7 @@ export function addYufengBlock(scene,namedBoard){
     mesh.receiveShadow=true;laneRoot.add(mesh);
   }
   function building(x,z,w,d,floors,angle,index){
-    if(stationStreetIntersects(clearanceRect(x,z,w,d,angle,1.2)))return;
+    if(reserved(clearanceRect(x,z,w,d,angle,1.2)))return;
     const heightRecord=resolveBuildingHeight({x,z,w,d,angle,fallbackFloors:floors,buildingType:'residential'});floors=heightRecord.floors;
     heightRecords.push({id:`yufeng-rear-${index}`,x,z,w,d,angle,...heightRecord,footprintSource:'inferred-parcel',footprintEstimated:true});
     const h=heightRecord.height,wall=['#a6a59a','#94978f','#b0a595'][index%3];
@@ -96,20 +97,23 @@ export function addYufengBlock(scene,namedBoard){
   houses.forEach((p,i)=>building(...p,i));
   // Small shared yards behind the northern shop rows, with gates and service details.
   for(const x of [-1572,-1548,-1518]){
-    if(stationStreetIntersects(clearanceRect(x,-98,21,14)))continue;
+    if(reserved(clearanceRect(x,-98,21,14)))continue;
     a.part('paving','#ffffff',x,.04,-98,19,.08,12);
     for(const dx of [-10,10])a.box('#797d76',x+dx,1.1,-98,.3,2.2,14);
     a.box('#76614e',x-4,.45,-98,2,.9,1.1);
   }
   for(const [x,z] of [[-1542,29],[-1534,-42],[-1584,-70],[-1534,-117]]){
+    if(roofIntersects(clearanceRect(x,z,3,2)))continue;
     a.box('#4f5956',x,2.4,z,.13,4.8,.13);a.box('#d7cfaa',x,4.8,z,.45,.15,.7);
     a.box('#546456',x+1,.45,z,.55,.9,.55);
   }
   for(let z=-35;z<33;z+=13){
+    if(roofIntersects(clearanceRect(-1541,z,2,4)))continue;
     a.box('#a7a89b',-1541,.37,z,.22,.7,.22);
     a.box('#555c5c',-1540.8,.21,z+1.3,.4,.05,.7);
   }
   for(let z=-115;z<-73;z+=11){
+    if(roofIntersects(clearanceRect(-1585,z,1,2)))continue;
     a.box('#484f50',-1585,.35,z,.65,.4,1.5);
     for(const dz of [-.5,.5])a.part('globe','#272e30',-1585,.25,z+dz,.38,.45,.38);
     a.box('#626c67',-1585,.7,z,.4,.22,.75);

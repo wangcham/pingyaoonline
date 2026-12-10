@@ -1,3 +1,4 @@
+import {createShunchengLayout} from './shuncheng-layout.js';
 import {addXiguanCorridor} from './xiguan-corridor.js';
 import {xiguanBuildings,xiguanWestFrontages,xiguanNamedFaceReserved,isXiguanBuilding,xiguanBuildingIntersects} from './xiguan-corridor-layout.js';
 import {isXiguanCore,xiguanCoreIntersects} from './xiguan-corridor-data.js';
@@ -25,6 +26,7 @@ import {addRegionalDistricts} from './regional-districts.js';
 import {addNorthGateHotel,northGateHotelSite,northGateHotelOccupies} from './north-gate-hotel.js';
 import {addGuanyunFactoryGate,guanyunGateApron} from './guanyun-factory-gate.js';
 import {addAtlasFootprints} from './atlas-footprints.js';
+import {atlasFootprintRows} from './atlas-footprints-data.js';
 import {addLicunTemple} from './licun-temple.js';
 import {addGuchengStation} from './gucheng-station.js';
 import {addQixiangBlock} from './qixiang-block.js';
@@ -77,6 +79,7 @@ import {locateGates, makeGrid, passageCut, pointInRing, projectOnSegment, sample
 import {addTaggedRoadEdges} from './tagged-road-edges.js';
 
 export async function buildCity(scene,{onProgress=()=>{}}={}) {
+  const shunchengLayout=createShunchengLayout();
   const commerceBuildings=[];
   const windowBatch=createUrbanBatch(scene,{ground:westGroundHeight,chunkSize:180});
   const ordinaryHeightRecords=[];
@@ -184,7 +187,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   addSouthwestPassage(scene);
   for (const [name,height,ring,metadata] of mapData.buildings) {
     if(ring===guanfengBuilding[2]||ring===southwestPassageBuilding[2])continue;
-    if (xiguanCoreIntersects(ring)||xiguanBuildingIntersects(ring)||name==='又见平遥剧场'||name==='又见平遥'||oldTownDetailIntersects(ring)) continue;
+    if (shunchengLayout.intersects(ring)||xiguanCoreIntersects(ring)||xiguanBuildingIntersects(ring)||name==='又见平遥剧场'||name==='又见平遥'||oldTownDetailIntersects(ring)) continue;
     const [cx,cz]=ring.reduce((sum,p)=>[sum[0]+p[0]/ring.length,sum[1]+p[1]/ring.length],[0,0]);
     if (stationStreetIntersects(ring) || schoolSiteIntersects(ring) || westNeighbourIntersects(ring) || isQixiangBlock(cx,cz) || isRegionalBuilding(cx,cz) || isSouthCityStudy(cx,cz) || southLandmarkIntersects(ring) || westSiteIntersectsRing(ring) || westLinkRingsIntersect(ring,westLinkBoundary) || isLandmarkParcel(cx,cz) || ring.some(([x,z])=>isLandmarkParcel(x,z)) || isPingyaoSchoolParcel(cx,cz)) continue;
     const mesh=surface(ring,'#948b7b',.035,height);
@@ -296,7 +299,8 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     if(yonganReserved(x,z,Math.hypot(w,d)/2)&&yonganOverlapsPublic(clearanceRect(x,z,w,d,angle)))return false;
     if(pingyaoInterchangeReserved(x,z,Math.hypot(w,d)/2)||tollPlazaReserved(x,z,Math.hypot(w,d)/2))return false;
     if(Math.abs(x-645)<140&&Math.abs(z+577)<120&&[...clearanceRect(x,z,w,d,angle),[x,z]].some(q=>huijiBedOffset(...q)<-.1))return false;
-    if(schoolSiteIntersects(clearanceRect(x,z,w,d,angle,.45)))return false;
+    const ring=clearanceRect(x,z,w,d,angle,.45);
+    if(shunchengLayout.surveyed(x,z)||shunchengLayout.intersects(ring)||schoolSiteIntersects(ring))return false;
     commerceBuildings.push({x,z,w,d,angle,height:h});
     box(color,x,h/2,z,w,h,d,angle);
     box('#83857d',x,h+.2,z,w+.22,.4,d+.22,angle);
@@ -317,7 +321,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     const foliage=pick(['#52634a','#69704b','#778258','#526953']);
     if(yonganReserved(x,z)||wenjingFrontReserved(x,z))return;
     if(huijiBedOffset(x,z)<-.1||pingyaoInterchangeReserved(x,z,1)||tollPlazaReserved(x,z,1)||liugenReplacesRoadside(x,z,size*.35))return;
-    if(schoolGateForecourtIntersects(clearanceRect(x,z,size*.71,size*.71)))return;
+    if(shunchengLayout.contains(x,z,size*.35)||schoolGateForecourtIntersects(clearanceRect(x,z,size*.71,size*.71)))return;
     box('#70513b',x,size*.32,z,.34,size*.64,.34);
     part('foliage',foliage,x,size*.84,z,size*.71,size,size*.71);
     (scene.userData.seasonTrees??=[]).push({x,y:westGroundHeight(x,z),z,height:size,crown:size*.71});
@@ -399,26 +403,33 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   }
   await checkpoint('正在准备下西关街…');
   const heightInventory=new T.Group();heightInventory.name='普通沿街建筑高度记录';heightInventory.userData.heightRecords=ordinaryHeightRecords;scene.add(heightInventory);
-  const streetLighting=addStreetDetails(scene);
+  const streetLighting=addStreetDetails(scene,shunchengLayout);
   await checkpoint('正在准备校园与公共建筑…');
   const school=addPingyaoSchool(scene);
-  const westSites=[addTiansen(scene),addPingyaoThirdSchool(scene)];
+  const westSites=[addTiansen(scene,shunchengLayout.intersects),addPingyaoThirdSchool(scene)];
   for(const site of schoolSites){await checkpoint(`正在准备${site.name}与周边街坊…`);westSites.push(addSchoolSite(scene,site));}
   for(const site of civicSiteSurveys){await checkpoint(`正在准备${site.name}…`);westSites.push(addCivicSite(scene,site));}
   for(const block of westNeighbourBlocks){await checkpoint(`正在准备${block.name}…`);westSites.push(await addWestNeighbourhood(scene,block,checkpoint));}
   await checkpoint('正在准备西城街坊…');
-  const westLink=addWestLinkDistrict(scene,{extraReserved:isXiguanBuilding});
+  const westLink=addWestLinkDistrict(scene,{extraReserved:(x,z,pad)=>isXiguanBuilding(x,z,pad)||shunchengLayout.contains(x,z,pad),excludeRoof:shunchengLayout.intersects});
   await checkpoint('正在准备绿色都城、西关小学与永安街…');
   const xiguanCorridor=addXiguanCorridor(scene);westSites.push(xiguanCorridor);
   await checkpoint('正在准备南城街坊…');
-  const southCity=addSouthCity(scene);
+  const southCity=addSouthCity(scene,shunchengLayout);
   const southLandmarks=addSouthLandmarks(scene);
   await checkpoint('正在准备其他片区…');
-  const regionalCity=addRegionalDistricts(scene,{progressive:true});
+  const regionalCity=addRegionalDistricts(scene,{progressive:true,excludeRoof:shunchengLayout.intersects});
   addXiangheVillageCourt(scene);
   addNorthGateHotel(scene);
   addGuanyunFactoryGate(scene);
-  addAtlasFootprints(scene,yuebiReplacedAtlasIds);
+  const replacedAtlasIds=new Set(yuebiReplacedAtlasIds);
+  for(const [sourceId,,visible,[outer]] of atlasFootprintRows){
+    if(!visible)continue;
+    const ring=[];
+    for(let i=0;i<outer.length;i+=2)ring.push([outer[i]/10,outer[i+1]/10]);
+    if(shunchengLayout.intersects(ring))replacedAtlasIds.add(sourceId);
+  }
+  addAtlasFootprints(scene,replacedAtlasIds);
   const guchengStation=addGuchengStation(scene);
   await checkpoint('正在准备七号巷院落…');
   const qixiangBlock=addQixiangBlock(scene);
@@ -428,14 +439,14 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const moatLandscape=addMoatLandscape(scene);
   const commerceHosts=[...commerceBuildings,...xiguanCorridor.root.userData.heightRecords,...westLink.root.userData.heightRecords,...southCity.root.userData.heightRecords,...regionalCity.groups.flatMap(g=>g.root.userData.heightRecords??[])];
   const occupiedFrontages=[...commerceHosts,...createRegionalLayout().roofs].map(p=>p.ring??clearanceRect(p.x,p.z,p.w,p.d,p.angle??0));
-  const westShopping=planWestShoppingFrontages(occupiedFrontages);
+  const westShopping=planWestShoppingFrontages([...occupiedFrontages,...shunchengLayout.buildings.map(b=>b.ring)]);
   addWestShoppingBuildings(scene,westShopping);
   const ringCommerce=addRingCommerce(scene,commerceHosts,[...westShopping.shops,...xiguanWestFrontages],{reserved:xiguanNamedFaceReserved});
   const campusCommerce=addCampusCommerce(scene);
-  const campusNeighbourhood=addCampusNeighbourhood(scene);
+  const campusNeighbourhood=addCampusNeighbourhood(scene,undefined,shunchengLayout.intersects);
   // Progressive regional details have not started yet. Let their courtyard
   // builder preserve clear entrances on the faces selected for street retail.
-  for(const g of regionalCity.groups){const originalOccupied=g.config.isOccupied,originalClear=g.config.detailClear;g.config.isOccupied=(x,z,pad=0)=>isXiguanBuilding(x,z,pad)||northGateHotelOccupies(x,z,pad)||originalOccupied(x,z,pad);g.config.detailClear=ring=>!xiguanBuildingIntersects(ring)&&originalClear(ring);}
+  for(const g of regionalCity.groups){const originalOccupied=g.config.isOccupied,originalClear=g.config.detailClear;g.config.isOccupied=(x,z,pad=0)=>shunchengLayout.contains(x,z,pad)||isXiguanBuilding(x,z,pad)||northGateHotelOccupies(x,z,pad)||originalOccupied(x,z,pad);g.config.detailClear=ring=>!shunchengLayout.intersects(ring)&&!xiguanBuildingIntersects(ring)&&originalClear(ring);}
   for(const g of regionalCity.groups)g.config.retailFrontages=[...ringCommerce.root.userData.shops,...campusCommerce.root.userData.shops,...campusCommerce.root.userData.infill];
   const courtyardLighting=addOldTownCourtyards(scene,ancientPlots);
   const oldTownStreets=addOldTownStreetDetails(scene,{courtyardLanterns:courtyardLighting.lanternPositions});

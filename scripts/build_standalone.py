@@ -17,13 +17,12 @@ def inline_module(name):
         if dependency not in bundled_paths:
             raise ValueError(f'{name} imports {specifier}, missing from the standalone module list')
     if name == 'street-character.js':
-        for constant, filename in [('embeddedAvatar', 'figure.glb'), ('embeddedNaiwa', 'naiwa.glb'),
-                                   ('embeddedThanos', 'thanos.glb')]:
-            encoded = base64.b64encode((dist / 'avatar' / filename).read_bytes()).decode('ascii')
-            marker = f"const {constant}='';"
-            if marker not in source:
-                raise ValueError(f'Missing avatar embed marker for {filename}')
-            source = source.replace(marker, f"const {constant}='{encoded}';")
+        files = re.findall(r"file:'([\w-]+\.glb)'", source)
+        marker = 'const embeddedStreetModels={};'
+        if not files or source.count(marker) != 1:
+            raise ValueError('Missing avatar catalog or standalone embed marker')
+        models = {name: base64.b64encode((dist / 'avatar' / name).read_bytes()).decode('ascii') for name in files}
+        source = source.replace(marker, f'const embeddedStreetModels={json.dumps(models)};')
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
@@ -110,7 +109,8 @@ school_street_modules = [
 ]
 modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
 modules.insert(modules.index('city.js'), 'street-character.js')
-modules[modules.index('city.js'):modules.index('city.js')] = ['car-models.js', 'car-effects.js', 'driving.js']
+modules[modules.index('city.js'):modules.index('city.js')] = ['car-surfaces.js', 'sedan-fascias.js', 'sedan-trim.js', 'utility-sedan.js', 'electric-bicycle.js', 'helicopter.js', 'helicopter-flight.js', 'car-wheels.js', 'car-models.js', 'car-effects.js', 'driving.js']
+modules[modules.index('city.js'):modules.index('city.js')] = ['pedestrian-dialogue.js', 'pedestrians.js']
 modules.insert(modules.index('school-sites-data.js'), 'xiguan-corridor-data.js')
 modules[modules.index('model.js'):modules.index('model.js')]=['xiguan-corridor-layout.js','xiguan-corridor.js']
 modules.insert(modules.index('campus-refinement.js'),'town-school-facades.js')
@@ -157,6 +157,10 @@ modules.insert(modules.index('wenjing-median.js'),'wenjing-roadside.js')
 modules.insert(modules.index('model.js'),'wenjing-fields.js')
 modules.insert(modules.index('landmarks/YingxunStonework.js'),'landmarks/YingxunCourtEaves.js')
 modules.insert(modules.index('moat-terrain.js'),'yingxun-square.js')
+modules.insert(modules.index('street-detail.js'), 'shuncheng-buildings.js')
+modules[modules.index('model.js'):modules.index('model.js')] = [
+    'shuncheng-buildings-data.js', 'shuncheng-addresses.js', 'shuncheng-layout.js', 'shuncheng-guide.js',
+]
 bundled_paths = {(dist / name).resolve() for name in modules}
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable

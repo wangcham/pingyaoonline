@@ -16,7 +16,7 @@ import {guanyunGateStop} from './guanyun-factory-gate.js';
 import {campusCommerceStops} from './campus-commerce.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
 import {liugenMasonryBlocks,liugenBelowGradeRoad} from './liugen-underpass.js';
-import {createAvatarClearance,createPavementSampler,createStreetCharacter,loadStreetAvatar,loadNaiwaAvatar,loadThanosAvatar} from './street-character.js';
+import {createAvatarClearance,createPavementSampler,createStreetPlayer,loadStreetModel,streetAvatarCatalog} from './street-character.js';
 import {pingyaoInterchangeNavigation} from './pingyao-interchange.js';
 import {tollPlazaDrivingLanes} from './pingyao-toll-plaza.js';
 import {yonganNavigation} from './yongan-crossing.js';
@@ -41,6 +41,9 @@ import {setWindowNight} from './building-lighting.js';
 import {isPingyaoSchoolParcel,schoolLandmarkRecord,schoolStops,schoolBoundary} from './pingyao-school-data.js';
 import {buildCity} from './model.js';
 import {mapData} from './map-data.js';
+import {createShunchengTour} from './shuncheng-guide.js';
+import {createShunchengLayout} from './shuncheng-layout.js';
+import {localToGeographic,wgs84ToGcj02} from './landmarks/coordinates.js';
 import {westGroundHeight} from './west-terrain.js';
 import {streetAtPosition, streetStops} from './street-detail.js';
 import {streetReviewStops} from './street-survey.js';
@@ -55,6 +58,8 @@ import {stableDepthOptions,adaptiveRenderScale} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
 import {createFlightPointer} from './flight-pointer.js';
 import {createDriving,findVehicle,vehicleCatalog} from './driving.js';
+import {createPedestrians} from './pedestrians.js';
+import {setupPedestrianDialogue} from './pedestrian-dialogue.js';
 import {attachFullscreen} from './fullscreen.js';
 import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManager.js';
 
@@ -185,12 +190,14 @@ const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
 const touch = matchMedia('(pointer:coarse)');
 let entered=false,flying=false;
-const [streetAvatar,naiwaAvatar,thanosAvatar]=await Promise.all([
-  loadStreetAvatar().catch(error=>{console.warn('角色模型载入失败',error);return null;}),
-  loadNaiwaAvatar().catch(error=>{console.warn('奶娃模型载入失败',error);return null;}),
-  loadThanosAvatar().catch(error=>{console.warn('灭霸模型载入失败',error);return null;}),
-]);
-const characterBuildings=mapData.buildings.filter(b=>b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding).map(([,height,footprint])=>[footprint,height]);
+const streetAssets=Object.fromEntries(await Promise.all(streetAvatarCatalog.map(async model=>{
+  const asset=await loadStreetModel(model).catch(error=>{console.warn(model.name+'模型载入失败',error);return null;});
+  return [model.id,asset];
+})));
+const shunchengFootprints=createShunchengLayout();
+const characterBuildings=mapData.buildings.filter(b=>
+  b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding&&!shunchengFootprints.intersects(b[2]))
+  .map(([,height,footprint])=>[footprint,height]);
 // Campus and shop records use rings or oriented dimensions, while ordinary
 // buildings may use footprints. All of them must stop the player and camera.
 for(const record of collectBuildingRecords(scene)){
@@ -206,20 +213,29 @@ const [west,north,east,south] = cityExperienceBounds;
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
 const cars=createDriving({scene,camera,roads:[...yonganNavigation(citySurfaceRoads),yuebiPublicLane,...pingyaoInterchangeNavigation,...tollPlazaDrivingLanes],pavement:characterPavement,ground:landscapeWalkingHeight,
   blocked:characterBlocked,min:minBounds,max:maxBounds,belowGradeRoad:liugenBelowGradeRoad});
-const streetCharacter=createStreetCharacter(scene,landscapeWalkingHeight,streetAvatar,
-  (x,y,z)=>characterBlocked(x,y,z)||cars.contains(x,y,z),characterPavement,naiwaAvatar,thanosAvatar);
+const streetCharacter=createStreetPlayer(scene,landscapeWalkingHeight,streetAssets,
+  (x,y,z)=>characterBlocked(x,y,z)||cars.contains(x,y,z),characterPavement);
+const pedestrians=createPedestrians({scene,camera,world,roads:citySurfaceRoads,asset:streetAssets.traveller,
+  ground:landscapeWalkingHeight,pavement:characterPavement,blocked:characterBlocked,cars,
+  player:streetCharacter.root,phrases:setupPedestrianDialogue()});
 const noCharacterKeys=new Set();
-const characterShortcuts=[
-  {id:'naiwa',name:'奶娃',key:'O',asset:naiwaAvatar},
-  {id:'thanos',name:'灭霸',key:'T',asset:thanosAvatar},
-];
+const characterShortcuts=streetAvatarCatalog.filter(choice=>choice.key);
+const characterPicker=get('character-picker');
+const naiwaButton=get('naiwa-toggle');
+for(const {id,name,key} of streetAvatarCatalog){
+  if(!streetAssets[id])continue;
+  const option=document.createElement('option');
+  option.value=id;
+  option.textContent=key?name+' ('+key+')':name;
+  characterPicker.append(option);
+}
 function updateCharacterButtons(){
-  for(const {id,asset} of characterShortcuts){
-    const button=get(id+'-toggle');
-    button.hidden=!entered||cars.driving||!touch.matches||!asset;
-    button.setAttribute('aria-pressed',String(streetCharacter.root.visible&&streetCharacter.avatarId===id));
-  }
-  get('naiwa-action').hidden=get('naiwa-toggle').hidden||!streetCharacter.root.visible||!streetCharacter.isNaiwa;
+  characterPicker.hidden=!entered||cars.driving;
+  characterPicker.value=streetCharacter.root.visible?streetCharacter.avatarId:'';
+  naiwaButton.hidden=!entered||cars.driving||!touch.matches||!streetAssets.naiwa;
+  const naiwaActive=streetCharacter.root.visible&&streetCharacter.isNaiwa;
+  naiwaButton.setAttribute('aria-pressed',String(naiwaActive));
+  get('naiwa-action').hidden=naiwaButton.hidden||!naiwaActive;
 }
 function setCharacterMode(active){
   streetCharacter.root.visible=active;
@@ -233,7 +249,7 @@ function setCharacterMode(active){
   updateCharacterButtons();
 }
 function characterShortcutHelp(selectedId){
-  return characterShortcuts.filter(choice=>choice.asset).map(({id,name,key})=>
+  return characterShortcuts.filter(choice=>streetAssets[choice.id]).map(({id,name,key})=>
     ' · '+key+' '+(id===selectedId?'换回原角色':name)).join('');
 }
 function characterHelp(locked){
@@ -280,7 +296,10 @@ function setFlying(active) {
   updateCharacterButtons();
   keys.clear();
   if(cars.driving){
-    get('help').textContent='W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 刹停 · V 切换视角 · F 下车';
+    get('help').textContent=cars.spec.id==='helicopter'
+      ? (touch.matches?'＋ 升高 · － 下降 · 左右转向 · 松开悬停':'空格 升高 · Q 下降 · W S 前后飞 · A D 转向 · V 视角 · 着陆后 F 离机')
+      : (touch.matches?'点左上角「换车」选择车型 · 按住「刹」急刹'
+        :'Tab 换车 · W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 急刹 · V 切换视角 · F 下车');
     return;
   }
   if(streetCharacter.root.visible){
@@ -397,23 +416,28 @@ function toggleStreetCharacter(avatarId='traveller'){
       :'拖动场景转头 · WASD 移动 · P 召出角色'+characterShortcutHelp();
   }
 }
-function toggleAvatar(choice){
+function selectAvatar(id){
   if(!canMoveCamera()||cars.driving)return;
-  if(!choice.asset){get('help').textContent=choice.name+'模型载入失败，请重新打开页面。';return;}
+  if(!streetAssets[id]){get('help').textContent='角色模型载入失败，请重新打开页面。';return;}
   if(!streetCharacter.root.visible){
-    toggleStreetCharacter(choice.id);
-    return;
+    toggleStreetCharacter(id);
+  }else if(streetCharacter.setAvatar(id)){
+    get('help').textContent=characterHelp(document.pointerLockElement===canvas);
   }
-  const next=streetCharacter.avatarId===choice.id?'traveller':choice.id;
-  if(!streetCharacter.setAvatar(next)){get('help').textContent='原角色模型载入失败，请重新打开页面。';return;}
   updateCharacterButtons();
-  get('help').textContent=characterHelp(document.pointerLockElement===canvas);
+}
+function toggleAvatar(choice){
+  selectAvatar(streetCharacter.root.visible&&streetCharacter.avatarId===choice.id?'traveller':choice.id);
 }
 function playNaiwaLaugh(){
   if(canMoveCamera()&&streetCharacter.root.visible&&streetCharacter.isNaiwa)
     streetCharacter.playEmote('naiWa');
 }
-for(const choice of characterShortcuts)get(choice.id+'-toggle').addEventListener('click',()=>toggleAvatar(choice));
+for(const choice of characterShortcuts)get(choice.id+'-toggle')?.addEventListener('click',()=>toggleAvatar(choice));
+characterPicker.addEventListener('change',()=>{
+  selectAvatar(characterPicker.value);
+  characterPicker.blur();
+});
 get('naiwa-action').addEventListener('click',playNaiwaLaugh);
 const carDialog=get('vehicle-dialog'),carInput=get('vehicle-input');
 const playerPosition=()=>streetCharacter.root.visible?streetCharacter.root.position:camera.position;
@@ -432,14 +456,18 @@ function updateVehicleUI(){
   document.body.classList.toggle('wrecked',wrecked);
   get('vehicle-camera').hidden=wrecked;
   get('vehicle-action').hidden=!cars.driving&&(cars.destroyed||!cars.nearby(playerPosition()));
-  get('vehicle-action-label').textContent=cars.driving?'下车':'上车';
+  get('vehicle-action-label').textContent=cars.spec?.id==='helicopter'
+    ? (cars.driving?'离机':'登机') : (cars.driving?'下车':'上车');
   if(!cars.driving)return;
   const kmh=Math.round(Math.abs(cars.speed)*3.6);
   get('vehicle-name').textContent=cars.spec.name;
   get('vehicle-view').textContent=cars.cockpit?'第一人称':'第三人称';
-  get('vehicle-gear').textContent=wrecked?'×':kmh===0?'P':cars.speed<0?'R':'D';
+  get('vehicle-gear').textContent=wrecked?'×':cars.spec.id==='helicopter'
+    ? (cars.airborne?Math.round(cars.flightHeight)+' m':'地面')
+    : (kmh===0?'P':cars.speed<0?'R':'D');
   get('vehicle-speed').textContent=String(kmh);
-  get('vehicle-meter').style.transform='scaleX('+kmh/200+')';
+  get('vehicle-meter').style.transform='scaleX('+Math.min(1,kmh/(cars.spec.limit*3.6))+')';
+  get('vehicle-condition-row').hidden=cars.spec.id==='helicopter'||cars.spec.id==='ebike';
   get('vehicle-health').textContent=cars.health+'%';
   get('vehicle-condition').style.transform='scaleX('+cars.health/100+')';
   get('vehicle-hud').classList.toggle('damaged',cars.health<=40);
@@ -448,12 +476,17 @@ function updateVehicleUI(){
   get('vehicle-wreck').hidden=!wrecked;
 }
 function syncDriving(){
+  const flyingHelicopter=cars.driving&&cars.spec.id==='helicopter';
   document.body.classList.toggle('driving',cars.driving);
+  document.body.classList.toggle('piloting',flyingHelicopter);
+  get('vehicle-controls').textContent=flyingHelicopter
+    ? '空格 上升 · Q 下降 · W S 前后飞 · A D 转向 · 松开悬停'
+    : 'W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 急刹 · Tab 换车';
   setFlying(flying);
   resize();
   if(cars.driving){
-    get('touch-space').textContent='刹';
-    get('touch-space').setAttribute('aria-label','刹车');
+    get('touch-space').textContent=flyingHelicopter?'＋':'刹';
+    get('touch-space').setAttribute('aria-label',flyingHelicopter?'上升':'刹车');
     cars.update(0,noCharacterKeys,nightActive);
   }else if(streetCharacter.root.visible){
     streetCharacter.update(0,noCharacterKeys,camera,minBounds,maxBounds);
@@ -465,18 +498,19 @@ function syncDriving(){
 }
 function stopDriving(){
   if(!cars.driving)return;
-  cars.park();
+  cars.park(true);
   setCharacterMode(false);
   syncDriving();
 }
 function toggleDriving(){
   if(!canMoveCamera())return;
   if(cars.driving){
+    if(cars.airborne){vehicleMessage('按 Q 或触屏「－」降落，滑橇着地后可离机。');return;}
     if(streetCharacter.teleport){
       const p=cars.position;
       if(!cars.beside(streetCharacter.teleport)&&!(cars.destroyed&&
           streetCharacter.teleport([p.x,p.y,p.z],[p.x-Math.sin(cars.heading),p.y,p.z-Math.cos(cars.heading)]))){
-        vehicleMessage(cars.destroyed?'附近没有落脚点，请按 Tab 换车。':'车门旁空间不足，请把车开到开阔处。');
+        vehicleMessage(cars.destroyed?'附近没有落脚点，请按 Tab 换车。':'车旁空间不足，请把车开到开阔处。');
         return;
       }
       setCharacterMode(true);
@@ -490,7 +524,7 @@ function toggleDriving(){
     cars.park();
   }else{
     if(!cars.nearby(playerPosition())){
-      vehicleMessage('靠近车辆后按 F 上车，或按 Tab 刷车。');
+      vehicleMessage(touch.matches?'点左上角「换车」把车叫到身边。':'靠近车辆后按 F 上车，或按 Tab 换车。');
       return;
     }
     if(!cars.enter()){
@@ -522,18 +556,25 @@ function openCarDialog(){
   escapeArmed=false;
   get('vehicle-error').textContent='';
   carInput.value='';
+  get('vehicle-dialog-note').textContent=cars.airborne?'按 Esc 关闭菜单，按 Q 降落后可换车。':cars.driving?'换车后车速归零，可以直接继续驾驶。'
+    :'选好后靠近车辆，按 F 或点「上车」。';
   carDialog.showModal();
-  carInput.focus();
+  if(touch.matches)get('vehicle-choices').firstElementChild?.focus();
+  else carInput.focus();
 }
 function requestVehicle(choice){
   const error=get('vehicle-error');
   if(!choice){
-    error.textContent='没有找到这款车，请检查名称或选择下方车型。';
+    error.textContent='没有找到这款车，请检查名称或点选上方车型。';
     carInput.focus();
     return;
   }
+  if(cars.airborne){
+    error.textContent='请先降落直升机，再更换载具。';
+    return;
+  }
   if(!cars.spawn(choice,playerPosition(),yaw,nightActive)){
-    error.textContent='附近空间不足，请移到开阔路面后重试。';
+    error.textContent=choice.id==='helicopter'?'附近没有足够的旋翼空间，请移到开阔地面后重试。':'附近空间不足，请移到开阔路面后重试。';
     return;
   }
   carDialog.close();
@@ -557,7 +598,8 @@ function requestVehicle(choice){
       aimAt(p.x,p.y+.85,p.z);
     }
     updateVehicleUI();
-    vehicleMessage(choice.name+' 已就位 · 按 F 上车');
+    const action=choice.id==='helicopter'?'登机':'上车';
+    vehicleMessage(choice.name+' 已就位 · '+(touch.matches?'点「'+action+'」':'按 F '+action));
   }
 }
 get('vehicle-form').addEventListener('submit',event=>{
@@ -580,10 +622,10 @@ get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture()
 window.addEventListener('keydown',event => {
   if(carDialog.open){
     if(event.isComposing)return;
-    if(event.code==='Escape'||event.code==='Tab'){
+    if(event.code==='Escape'){
       event.preventDefault();
       if(!event.repeat)carDialog.close();
-    }
+    }else if(event.code==='Tab'&&event.repeat)event.preventDefault();
     return;
   }
   if(event.code==='Escape'){
@@ -656,6 +698,8 @@ const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
 const allStreetStops=[...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops];
+const shunchengTour=createShunchengTour(allStreetStops);
+const newShunchengStops=shunchengTour.filter(s=>!allStreetStops.includes(s));
 const heritageShortcuts=new Map();
 for(const key of ['gutown-market','gutown-lacquer','gutown-lane','shuanglin','zhenguo','corner-nw','corner-ne','corner-sw','corner-se']){
   const button=get('visit-'+key);
@@ -673,11 +717,12 @@ for (const [, , name, points] of citySurfaceRoads) {
   const [x,z] = sample(road,.42), [tx,tz] = sample(road,.65);
   searchableRoads.set(name,{name,keywords:'',address:'道路位置来自地图',eye:[x,7,z],target:[tx,6,tz],length:road.length});
 }
-const streetRecords = [...allStreetStops,...streetReviewStops,...atlasReviewStops,...searchableRoads.values()].map(stop=>({
+const streetRecords = [...allStreetStops,...newShunchengStops,...streetReviewStops,...atlasReviewStops,...searchableRoads.values()].map(stop=>({
   stop,search:normalizeStreet(stop.name+(stop.keywords??'')+(heritageShortcuts.get(stop)??'')),
 }));
 function visitStreet(stop) {
   streetDialog.close();
+  if(!entered)showExperience();
   stopDriving();
   selectedStreetStop=stop.length ? null : stop;
   showWestShoppingRoute=westShoppingStops.includes(stop);
@@ -706,7 +751,9 @@ function showStreetResults() {
   get('amap-lookup').href=lookup.href;
   get('street-directory').hidden=Boolean(term);
   const resultLimit = term === '街道验收' ? streetRecords.length : term === '顺城路全线' ? 24 : 12;
-  const found = term
+  const isBuildingGuide = term==='顺城路沿街建筑';
+  get('shuncheng-guide-note').hidden=!isBuildingGuide;
+  const found = isBuildingGuide ? shunchengTour : term
     ? streetRecords.filter(item=>item.search.includes(term)).slice(0,resultLimit).map(item=>item.stop)
     : allStreetStops.filter(stop=>stop.keywords!=='下西关街商户');
   results.replaceChildren();
@@ -742,6 +789,13 @@ get('west-neighbourhood').addEventListener('click',()=>visitStreet(westNeighbour
 for(const stop of southLandmarkStops)get(`south-${stop.id}`).addEventListener('click',()=>visitStreet(stop));
 for(const [i,stop] of westShoppingStops.entries())get(`west-shopping-${i}`).addEventListener('click',()=>visitStreet(stop));
 for(const [i,id] of ['hospital','outlets','government','ziyuechen'].entries())get(`civic-${id}`).addEventListener('click',()=>visitStreet(civicSiteStops[i*2]));
+get('shuncheng-buildings').addEventListener('click',()=>openStreetSearch('顺城路沿街建筑'));
+for(const [id,offset] of [['shuncheng-prev',-1],['shuncheng-next',1]]){
+  get(id).addEventListener('click',()=>{
+    const index=shunchengTour.indexOf(selectedStreetStop);
+    if(index>=0&&shunchengTour[index+offset])visitStreet(shunchengTour[index+offset]);
+  });
+}
 get('shuncheng-guide').addEventListener('click',()=>openStreetSearch('顺城路全线'));
 get('street-review-guide').addEventListener('click',()=>openStreetSearch('街道验收'));
 get('street-search').addEventListener('submit',event=>{
@@ -846,7 +900,7 @@ function updateStreetShadow(){
   renderer.shadowMap.needsUpdate=true;
 }
 let lastFrame = performance.now();
-let lastStreetHUD=-Infinity;
+let lastStreetHUD=-Infinity, previousTourIndex=-1;
 function updateStreetHUD(now,altitude){
   if(now-lastStreetHUD<70)return;
   lastStreetHUD=now;
@@ -861,6 +915,17 @@ function updateStreetHUD(now,altitude){
   const localStop=altitude<85&&(selectedStreetStop||
     nearby.reduce((closest,stop)=>!closest||stopDistance(stop)<stopDistance(closest)?stop:closest,null));
   const label=altitude<120&&(localStop?.name||streetNameAt(x,z));
+  const tourIndex=selectedStreetStop?shunchengTour.indexOf(selectedStreetStop):-1;
+  get('shuncheng-step').hidden=tourIndex<0;
+  if(tourIndex>=0&&tourIndex!==previousTourIndex){
+    const [x,,z]=selectedStreetStop.target;
+    const [lng,lat]=wgs84ToGcj02(...localToGeographic([x,z]));
+    get('shuncheng-satellite').href='https://www.amap.com/ssr/embed/view?lng='+lng.toFixed(6)+'&lat='+lat.toFixed(6)+'&zoom=18&maptype=satellite&platform=pc';
+    get('shuncheng-position').textContent=(tourIndex+1)+' / '+shunchengTour.length;
+    get('shuncheng-prev').disabled=tourIndex===0;
+    get('shuncheng-next').disabled=tourIndex===shunchengTour.length-1;
+  }
+  previousTourIndex=tourIndex;
   get('street-location').hidden=!label;
   if(label){
     get('street-name').textContent=label;
@@ -934,6 +999,7 @@ function render(now) {
   if(campusNeighbourhood.update(camera))renderer.shadowMap.needsUpdate=true;
   if(campusCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
+  pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
   updateStreetShadow();
   sun.intensity=baseSunIntensity+weather.flash(now);
   springFestival?.update(camera);
@@ -944,7 +1010,7 @@ function render(now) {
 }
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  for(const asset of [streetAvatar,naiwaAvatar,thanosAvatar]){
+  for(const asset of Object.values(streetAssets)){
     if(asset)await renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
   }
 }

@@ -66,8 +66,8 @@ function pathCurve(points) {
   return new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),false,'centripetal');
 }
 
-export function addWestDistrict(scene,box,namedBoard) {
-  addYufengBlock(scene,namedBoard);
+export function addWestDistrict(scene,box,namedBoard,roofIntersects) {
+  addYufengBlock(scene,namedBoard,roofIntersects);
   for (const plot of commercialPlots) {
     if(['宇峰写字楼','希岸酒店','麗枫酒店'].includes(plot.name)&&addRoadAdjustedCommercial(scene,plot,namedBoard))continue;
     const {x,z,w,d,floors,facade,trim,glass,name,groundShops,face}=plot;

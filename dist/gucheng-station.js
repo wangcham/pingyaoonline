@@ -16,7 +16,7 @@ export function addGuchengStation(scene){
  box('#a5a194',0,1.9,0,118,3.8,41);
  box('#b9b5a7',0,3.82,-23.6,117,.22,7.2);
  box('#b9aa92',0,9.46,0,113,11.10,36.6);
- 
+
  for(const u of [-31.5,31.5])box('#bead95',u,12.25,-9,15.1,16.62,21.8);
  const tileCanvas=document.createElement('canvas');tileCanvas.width=256;tileCanvas.height=128;
  const tileContext=tileCanvas.getContext('2d');

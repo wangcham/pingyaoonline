@@ -24,7 +24,11 @@ export const campusNeighbourhoodStops=campusNeighbourhoodData.zones.map(z=>{
  return p.id==='B0FFGAMFPI'?{...stop,name:'兴平家园 · 上西关街正门',address:'上西关街南侧 · 高德实拍及屋檐复核，尺寸估算',...xingpingView}:stop;
 }),schoolStreetViews,yuebiGateStop,shuguangGardenStreet,shuguangGardenShopStops);
 
-export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData){
+export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersects){
+ if(roofIntersects){
+  const clear=items=>items.filter(p=>!roofIntersects(p.ring));
+  data={...data,sidewalks:clear(data.sidewalks),details:clear(data.details)};
+ }
  const root=new T.Group();root.name='七校周边街道与住宅细节';scene.add(root);
  const batch=createUrbanBatch(root,{chunkSize:140}),skin=createCommerceMaterials(root,{chunkSize:140}),chunks=new Map();
  function surface(p,color,y,kind='paving'){

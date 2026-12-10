@@ -83,7 +83,7 @@ test('G5 Pingyao toll plaza connects four incoming surfaces and ten clear spaces
    pavement,ground:()=>0,blocked:()=>false,min:new T.Vector3(-500,0,3200),max:new T.Vector3(200,100,4100)});
   assert.ok(cars.spawn(vehicleCatalog[0],new T.Vector3(p[0],.1,p[1]),heading+(direction>0?Math.PI:0),false));
   assert.ok(cars.enter());const start=cars.position.clone();
-  for(let i=0;i<96;i++)cars.update(.05,new Set(['KeyW']),false);
+  for(let i=0;i<200&&cars.position.distanceTo(start)<=82;i++)cars.update(.05,new Set(['KeyW']),false);
   assert.equal(cars.health,100);assert.ok(cars.position.distanceTo(start)>82);
  }
 });

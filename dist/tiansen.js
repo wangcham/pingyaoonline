@@ -5,7 +5,7 @@ import {addCommerceMallSkin} from './local-commerce-materials.js';
 import {schoolGroundMaterial,schoolSurfaceScale} from './school-appearance.js';
 import {tiansenSurvey,tiansenBuildings,tiansenNeighbours,tiansenImagePoint,westSiteRecords} from './west-sites-data.js';
 
-export function addTiansen(scene){
+export function addTiansen(scene,roofIntersects){
   const s=createModernSite(scene,tiansenSurvey,{surfaceMaterialFactory:(color,kind)=>schoolGroundMaterial(color,kind==='pavers'?'paving':kind),surfaceScale:schoolSurfaceScale}),{box,glass,line,sign,pad,trees}=s;
   // Adjacent homes are context, not part of the mall's clickable identity.
   const context=createModernSite(scene,{...tiansenSurvey,id:'tiansen-context',name:'田森西侧住宅街坊'});
@@ -91,7 +91,7 @@ export function addTiansen(scene){
     for(const du of [-.72,0,.72]){box('#526458',u+du,y+5.58+(du===0?.35:0),v,.07,.35,.07);s.part('globe','#e8ddbc',u+du,y+5.88+(du===0?.35:0),v,.38,.42,.38);}
   }
   const streetTreePositions=[[986,252],[990,302],[992,352],[996,402],[968,489],[894,501],[838,508]].map(p=>image(...p));
-  const streetDetails=addTiansenStreetDetails(s,masses,[eu,ev],streetTreePositions);
+  const streetDetails=addTiansenStreetDetails(s,masses,[eu,ev],streetTreePositions,roofIntersects);
   addTiansenStreetLife(s,masses,[eu,ev],streetTreePositions);
   const bookstore=addTiansenBookstore(scene);
   const controller=s.finish(),surroundings=context.finish();

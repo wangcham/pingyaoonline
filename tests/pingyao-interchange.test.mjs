@@ -53,15 +53,18 @@ test('eleven Pingyao toll ramps meet G5 and the toll approach; G5 and high-speed
  assert.equal(viaduct.length,2);
  for(const path of viaduct)assert.ok(segments(path).some(l=>!pingyaoOwnsRail(path,l)),'the rest of the regional railway keeps its existing rendering path');
  const routes=[...motorway,...pingyaoInterchangeNavigation];
- for(const [point,yaw,frames,expectedY] of [
-  [[.5,6.71,3875],Math.atan2(-24.7,-72.4),73,6.7175],
-  [[-31,.108,3927.7],Math.atan2(-196.7,173.9),91,.1175]
+ for(const [point,yaw,distance,expectedY] of [
+  [[.5,6.71,3875],Math.atan2(-24.7,-72.4),48,6.7175],
+  [[-31,.108,3927.7],Math.atan2(-196.7,173.9),75,.1175]
  ]){
   const cars=createDriving({scene,camera:new T.PerspectiveCamera(),roads:routes,pavement,ground:landscapeWalkingHeight,blocked:()=>false,
    min:new T.Vector3(-600,0,3400),max:new T.Vector3(500,100,4400)});
   assert.ok(cars.spawn(vehicleCatalog[0],new T.Vector3(...point),yaw,false));
   assert.ok(cars.enter());const start=cars.position.clone();
-  for(let i=0;i<frames;i++){cars.update(.05,new Set(['KeyW']),false);assert.ok(Math.abs(cars.position.y-expectedY)<.02);}
-  assert.equal(cars.health,100);assert.ok(cars.position.distanceTo(start)>45);
+  for(let i=0;i<200&&cars.position.distanceTo(start)<distance;i++){
+   cars.update(.05,new Set(['KeyW']),false);
+   assert.ok(Math.abs(cars.position.y-expectedY)<.02);
+  }
+  assert.equal(cars.health,100);assert.ok(cars.position.distanceTo(start)>=distance);
  }
 });

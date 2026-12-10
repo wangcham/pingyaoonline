@@ -9,12 +9,17 @@ import {mapData} from './map-data.js';
 import {pointInRing} from './geography.js';
 import {schoolImageryGround} from './west-block-data.js';
 
-export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
+export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout){
   const batch=createUrbanBatch(scene);
   const parkingLines=createUrbanBatch(scene,{ground:westGroundHeight});
   const storefrontSigns=[];
-  let buildings=0;const heightRecords=[];
+  let buildings=0,houseNumber=0;const heightRecords=[];
   for(const p of layout.plots){
+    if(p.kind!=='imagery'&&shunchengLayout&&!shunchengLayout.westPlotsWithFacades.has(p)
+      &&(shunchengLayout.surveyed(...p.world)||shunchengLayout.intersects(clearanceRect(...p.world,p.w,p.d,p.angle)))){
+      houseNumber+=2;
+      continue;
+    }
     const wall=p.floors?'#aaa89a':['#b7b4a8','#c3b9a7','#a9ada8','#b8ab9b'][p.variant%4];
     const corners=[[-p.w/2,-p.d/2],[p.w/2,-p.d/2],[p.w/2,p.d/2],[-p.w/2,p.d/2]].map(([x,z])=>westBlockWorld(p.x+x,p.z+z));
     const heights=corners.map(([x,z])=>westGroundHeight(x,z)),base=Math.max(...heights)+.06,low=Math.min(...heights)-.15;
@@ -26,7 +31,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
       buildings++;
       const [px,pz]=local(x,z),record=resolveBuildingHeight({x:px,z:pz,w,d,angle:p.angle+rotation,fallbackFloors:floors,preferRasterHeight:p.kind==='imagery',buildingType:p.use??(sheet?'industrial':p.kind==='imagery'?'unknown':'residential')});
       const h=record.height;floors=record.floors;const storey=(h-.35)/floors;
-      heightRecords.push({id:`west-interior-${buildings}`,name:p.name,zone:p.zone,x:px,z:pz,w,d,angle:p.angle+rotation,...record,roofColor:p.roofColor,footprintSource:p.kind==='imagery'?'Esri World Imagery trace':'inferred-parcel',footprintEstimated:true});
+      heightRecords.push({id:`west-interior-${++houseNumber}`,name:p.name,zone:p.zone,x:px,z:pz,w,d,angle:p.angle+rotation,...record,roofColor:p.roofColor,footprintSource:p.kind==='imagery'?'Esri World Imagery trace':'inferred-parcel',footprintEstimated:true});
       box(wall,x,h/2,z,w,h,d,rotation);
       const c=Math.cos(rotation),s=Math.sin(rotation);
       const at=(dx,dz)=>[x+dx*c+dz*s,z-dx*s+dz*c];
@@ -165,6 +170,7 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard){
   const vertices=[];
   for(const {a,b,width} of layout.laneSegments){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
+    if(shunchengLayout?.intersects(clearanceRect((a[0]+b[0])/2,(a[1]+b[1])/2,len,width,-Math.atan2(b[1]-a[1],b[0]-a[0]))))continue;
     const corners=[[-1,a],[-1,b],[1,b],[1,a]].map(([side,[x,z]])=>{
       const px=x+nx*side*width/2,pz=z+nz*side*width/2;return [px,westGroundHeight(px,pz)+.09,pz];
     });

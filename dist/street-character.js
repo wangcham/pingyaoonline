@@ -8,7 +8,7 @@ export function createAvatarClearance(buildings,ground) {
     const x=footprint.map(point=>point[0]),z=footprint.map(point=>point[1]);
     grid.add({footprint,height,holes,holeHeights},Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z));
   }
-  return (x,y,z)=>y<ground(x,z,y)+.35||grid.at(x,z).some(({footprint,height,holes,holeHeights})=>{
+  return (x,y,z,groundY=ground(x,z,y))=>y<groundY+.35||grid.at(x,z).some(({footprint,height,holes,holeHeights})=>{
     const base=ground(x,z);
     return y>=base-.04&&y<base+height+.35&&pointInRing(x,z,footprint)&&
       !holes.some((ring,i)=>y<base+(holeHeights[i]??Infinity)&&pointInRing(x,z,ring));
@@ -22,7 +22,10 @@ const avatarCache=new Map();
 export function createPavementSampler(scene,terrain) {
   const area=new T.Box3(),bounds=new T.Box3(),sphere=new T.Sphere();
   const matrix=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  let cells,stairs,obstacles,carEdges,bumperY,centerX=Infinity,centerZ=Infinity;
+  let cells,stairs,obstacles,carEdges,bumperY,centerX=Infinity,centerZ=Infinity,radius=8;
+  function covers(x,z,margin=1){
+    return Math.max(Math.abs(x-centerX),Math.abs(z-centerZ))+margin<=radius;
+  }
   // A horizontal cut through the rendered geometry picks up long walls, thin
   // rails and parked cars even when an entire block shares one batched mesh.
   function cacheCarEdge(){
@@ -69,10 +72,11 @@ export function createPavementSampler(scene,terrain) {
         bounds.min.x,bounds.min.z,bounds.max.x,bounds.max.z);
     }
   }
-  function collect(x,z,base){
+  function collect(x,z,base,extent=8){
+    radius=extent;
     centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
     carEdges=makeGrid(3);bumperY=base+.78;
-    area.min.set(x-8,base-5,z-8);area.max.set(x+8,base+5,z+8);
+    area.min.set(x-radius,base-5,z-radius);area.max.set(x+radius,base+5,z+radius);
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
       mesh.updateWorldMatrix(true,false);
@@ -94,7 +98,7 @@ export function createPavementSampler(scene,terrain) {
   }
   function stepHeight(x,z,feetY){
     const base=terrain(x,z,feetY);
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
+    if(!covers(x,z)||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     let highest=-Infinity;
     for(const t of stairs.at(x,z)){
       const y=surfaceAt(t,x,z);
@@ -104,7 +108,7 @@ export function createPavementSampler(scene,terrain) {
   }
   const sample=(x,z,feetY)=>{
     const base=terrain(x,z,feetY);
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
+    if(!covers(x,z)||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     let top=-Infinity;
     for(const t of cells.at(x,z)){
       const y=surfaceAt(t,x,z);
@@ -115,19 +119,24 @@ export function createPavementSampler(scene,terrain) {
     return top===-Infinity?base:top;
   };
   sample.stepHeight=stepHeight;
+  sample.covers=covers;
+  // Keep nearby walkers, the player and the car in one shared surface cache.
+  sample.prepare=(x,z,reach)=>{
+    if(!covers(x,z,reach+1))collect(x,z,terrain(x,z),reach+16);
+  };
   sample.occluded=(x,y,z)=>{
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7)collect(x,z,terrain(x,z));
+    if(!covers(x,z))collect(x,z,terrain(x,z));
     return obstacles.at(x,z).some(b=>x>b.min.x-.15&&x<b.max.x+.15&&z>b.min.z-.15&&z<b.max.z+.15&&y>b.min.y-.15&&y<b.max.y+.15);
   };
   sample.invalidate=()=>{centerX=Infinity;centerZ=Infinity;};
   sample.carEdges=(x,z,feetY)=>{
     const base=terrain(x,z,feetY);
-    if(Math.abs(x-centerX)>4.2||Math.abs(z-centerZ)>4.2||Math.abs(base+.78-bumperY)>.20)collect(x,z,base);
+    if(!covers(x,z,3.8)||Math.abs(base+.78-bumperY)>.20)collect(x,z,base);
     return carEdges.at(x,z);
   };
   sample.blocked=(x,z,feetY=terrain(x,z),padding=.28)=>{
     const base=terrain(x,z,feetY);
-    if(Math.abs(x-centerX)>7||Math.abs(z-centerZ)>7||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
+    if(!covers(x,z)||Math.abs(base+.78-bumperY)>.54)collect(x,z,base);
     // A tall riser stops a sideways approach. The raised landing has a clear
     // passage below it, so its ceiling must not block someone on the ground.
     if(stairs.at(x,z).some(t=>t.bottom<feetY+1.7&&surfaceAt(t,x,z)>feetY+.36))return true;
@@ -136,30 +145,25 @@ export function createPavementSampler(scene,terrain) {
   return sample;
 }
 
-export function loadStreetAvatar() {
-  const embeddedAvatar='';
-  return loadAvatar('./avatar/figure.glb',embeddedAvatar);
-}
+export const streetAvatarCatalog=[
+  {id:'traveller',name:'原角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
+  {id:'naiwa',name:'奶娃',key:'O',file:'naiwa.glb',followRadius:4.15,followHeight:.87,eyeHeight:1.03},
+];
 
-export function loadNaiwaAvatar() {
-  const embeddedNaiwa='';
-  return loadAvatar('./avatar/naiwa.glb',embeddedNaiwa);
-}
-
-export function loadThanosAvatar() {
-  const embeddedThanos='';
-  return loadAvatar('./avatar/thanos.glb',embeddedThanos);
-}
-
-function loadAvatar(url,embedded) {
+const embeddedStreetModels={};
+export function loadStreetModel({file}) {
+  const url='./avatar/'+file;
   if(!avatarCache.has(url)){
-    avatarCache.set(url,readStreetAvatar(url,embedded).catch(error=>{
+    avatarCache.set(url,readStreetAvatar(url,embeddedStreetModels[file]).catch(error=>{
       avatarCache.delete(url);
       throw error;
     }));
   }
   return avatarCache.get(url);
 }
+
+export function loadStreetAvatar(){return loadStreetModel(streetAvatarCatalog[0]);}
+export function loadNaiwaAvatar(){return loadStreetModel(streetAvatarCatalog.find(model=>model.id==='naiwa'));}
 
 async function readStreetAvatar(url,embedded) {
   const {GLTFLoader}=await import('street-avatar-loader');
@@ -188,7 +192,7 @@ function cloneStreetAvatar(source) {
   return clone;
 }
 
-function createStreetRig(asset,id,followRadius,followHeight){
+function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
   if(!asset)return null;
   const avatar=cloneStreetAvatar(asset.scene);
   const avatarMaterials=[];
@@ -217,36 +221,185 @@ function createStreetRig(asset,id,followRadius,followHeight){
   }
   const model=avatar.children.find(child=>child.userData.locomotion);
   const {walkSpeed=1.45,runSpeed=4.5}=model?.userData.locomotion??{};
-  return {id,avatar,avatarMaterials,skin,soles,mixer,actions,walkSpeed,runSpeed,followRadius,followHeight,
+  return {id,avatar,avatarMaterials,skin,soles,mixer,actions,walkSpeed,runSpeed,followRadius,followHeight,eyeHeight,
     walkDuration:actions.walk.getClip().duration,runDuration:actions.run.getClip().duration};
 }
 
-export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null,thanosAsset=null) {
+const pedestrianShirts=['#617e99','#a85649','#668673','#d29a54','#545567','#e4d6c4'];
+const pedestrianWardrobe=new WeakMap();
+function pedestrianGeometry(source){
+  if(!pedestrianWardrobe.has(source))pedestrianWardrobe.set(source,new Map());
+  const variants=pedestrianWardrobe.get(source);
+  const shirt=pedestrianShirts[Math.floor(Math.random()*pedestrianShirts.length)];
+  if(variants.has(shirt))return variants.get(shirt);
+  // figure.glb has one vertex-colored mesh. Share all buffers except the
+  // colors, and leave the light shoes below the waist in their original color.
+  const geometry=new T.BufferGeometry();
+  geometry.setIndex(source.index);
+  for(const [name,attribute] of Object.entries(source.attributes))geometry.setAttribute(name,attribute);
+  const {position,color}=source.attributes;
+  const colors=new T.Uint8BufferAttribute(color.count*3,3,true),tint=new T.Color(shirt);
+  for(let i=0;i<color.count;i++){
+    if(position.getY(i)>.9&&color.getZ(i)>.8)colors.setXYZ(i,tint.r,tint.g,tint.b);
+    else colors.setXYZ(i,color.getX(i),color.getY(i),color.getZ(i));
+  }
+  geometry.setAttribute('color',colors);
+  variants.set(shirt,geometry);
+  return geometry;
+}
+
+let contactShadowMap;
+function createContactShadow(width,depth){
+  if(!contactShadowMap){
+    const pixels=new Uint8Array(32*32*4);
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+      const r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5),i=(y*32+x)*4;
+      pixels[i+3]=Math.round(140*Math.max(0,1-r)**2);
+    }
+    contactShadowMap=new T.DataTexture(pixels,32,32);
+    contactShadowMap.magFilter=T.LinearFilter;
+    contactShadowMap.minFilter=T.LinearFilter;
+    contactShadowMap.needsUpdate=true;
+  }
+  const material=new T.MeshBasicMaterial({map:contactShadowMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false});
+  const shadow=new T.Mesh(new T.PlaneGeometry(width,depth),material);
+  shadow.rotation.x=-Math.PI/2;
+  shadow.renderOrder=1;
+  return shadow;
+}
+
+const pedestrianWatch=new T.Mesh(new T.CylinderGeometry(.035,.035,.036,12),
+  new T.MeshStandardMaterial({color:'#263344',roughness:.48}));
+pedestrianWatch.name='路人腕表';
+pedestrianWatch.position.y=-.18;
+
+// Arm targets are directions in the torso's frame (+Z forward). Aim the
+// forearm relative to the shoulder so the elbow stays connected as it moves.
+function pedestrianGestures(root){
+  const spine=root.getObjectByName('Spine'),head=root.getObjectByName('Head');
+  const left=root.getObjectByName('ShoulderL'),right=root.getObjectByName('ShoulderR');
+  const elbowL=root.getObjectByName('ElbowL'),elbowR=root.getObjectByName('ElbowR');
+  elbowL.add(pedestrianWatch.clone());
+  const joints=[spine,head,left,right,elbowL,elbowR];
+  const base=joints.map(joint=>joint.quaternion.clone());
+  const down=new T.Vector3(0,-1,0),direction=new T.Vector3();
+  const target=new T.Quaternion(),rotation=new T.Euler();
+  let posed=false,weight=0;
+  function arm(shoulder,elbow,x,y,z,fx,fy,fz){
+    target.setFromUnitVectors(down,direction.set(x,y,z).normalize());
+    shoulder.quaternion.slerp(target,weight);
+    direction.set(fx,fy,fz).normalize().applyQuaternion(target.invert());
+    elbow.quaternion.slerp(target.setFromUnitVectors(down,direction),weight);
+  }
+  function tilt(joint,x,y=0,z=0){
+    joint.quaternion.slerp(target.setFromEuler(rotation.set(x,y,z)),weight);
+  }
+  function apply(name,t){
+    if(!name)return;
+    for(let i=0;i<joints.length;i++)base[i].copy(joints[i].quaternion);
+    posed=true;
+    weight=T.MathUtils.smoothstep(Math.min(t,1-t),0,.21);
+    const phase=t*Math.PI*2;
+    switch(name){
+      case 'wave':
+        arm(right,elbowR,.20,.035,.125,.11*Math.sin(phase*3),.26,.06);
+        tilt(head,.035*Math.sin(phase*2),-.07,.09);
+        tilt(spine,.04,-.13,-.055);
+        break;
+      case 'talk':
+        arm(right,elbowR,.065,-.19,.15,-.06,.055+.105*Math.sin(phase*2),.23);
+        arm(left,elbowL,-.06,-.22,.09,.08,-.045-.10*Math.sin(phase*2),.22);
+        tilt(head,.065*Math.sin(phase*2),.11*Math.sin(phase));
+        tilt(spine,.055,.12*Math.sin(phase));
+        break;
+      case 'nod':
+        tilt(head,.08-.17*Math.cos(phase*3),0,.045);
+        tilt(spine,.065-.035*Math.cos(phase*3));
+        break;
+      case 'watch':
+        arm(left,elbowL,-.035,-.15,.19,.245,.11,.075);
+        arm(right,elbowR,.045,-.20,.13,-.20,.125+.02*Math.sin(phase*3),.115);
+        tilt(spine,.15,-.10);
+        tilt(head,.56,-.23);
+        break;
+      case 'look': {
+        const turn=.78*Math.sin(phase);
+        arm(right,elbowR,.05,.135,.20,-.21,.205,-.035);
+        tilt(spine,-.04,turn*.6);
+        tilt(head,-.09,turn*.4);
+        break;
+      }
+      case 'stretch':
+        arm(left,elbowL,-.065,.24,.025,.14,.245,.04);
+        arm(right,elbowR,.065,.24,.025,-.14,.245,.04);
+        tilt(spine,-.12,0,.12*Math.sin(phase));
+        tilt(head,-.20);
+        break;
+    }
+  }
+  function restore(){
+    // The mixer skips unchanged tracks, so undo the last overlay before sampling.
+    if(!posed)return;
+    for(let i=0;i<joints.length;i++)joints[i].quaternion.copy(base[i]);
+    posed=false;
+  }
+  return {apply,restore};
+}
+
+export function createPedestrianRig(asset){
+  if(!asset)return null;
+  const root=cloneStreetAvatar(asset.scene);
+  root.name='街景路人';
+  const skin=root.getObjectByProperty('isSkinnedMesh',true);
+  skin.receiveShadow=true;
+  const model=root.children.find(child=>child.userData.locomotion);
+  const walkSpeed=model?.userData.locomotion?.walkSpeed??1.45;
+  const mixer=new T.AnimationMixer(root);
+  const idle=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'idle'));
+  const walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'));
+  const height=skin.geometry.boundingBox.max.y;
+  skin.geometry=pedestrianGeometry(skin.geometry);
+  const shadow=createContactShadow(.94,1.04);
+  shadow.name='路人接触阴影';
+  shadow.position.y=.012;
+  root.add(shadow);
+  const gestures=pedestrianGestures(root);
+  idle.time=Math.random()*idle.getClip().duration;
+  walk.time=Math.random()*walk.getClip().duration;
+  idle.play();
+  walk.setEffectiveWeight(0).play();
+  let gait=0;
+  function update(dt,speed,gesture,progress){
+    gestures.restore();
+    gait=T.MathUtils.damp(gait,speed>0?1:0,18,dt);
+    idle.setEffectiveWeight(1-gait);
+    walk.setEffectiveWeight(gait).setEffectiveTimeScale(speed/walkSpeed);
+    mixer.update(dt);
+    gestures.apply(gesture,progress);
+  }
+  update(0,0);
+  return {root,update,height};
+}
+
+export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null) {
+  return createStreetPlayer(scene,ground,{traveller:asset,naiwa:naiwaAsset},blocked,pavement);
+}
+
+export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) {
   const root=new T.Group();
   root.name='街景玩家角色';
   root.visible=false;
   scene.add(root);
-  const rigs=[
-    createStreetRig(asset,'traveller',5.6,1.02),
-    createStreetRig(naiwaAsset,'naiwa',4.15,.87),
-    createStreetRig(thanosAsset,'thanos',5.6,1.13),
-  ].filter(Boolean);
+  const rigs=streetAvatarCatalog.map(model=>createStreetRig(assets[model.id],model)).filter(Boolean);
   let rig=rigs[0];
   if(!rig)return {root,avatarId:null,isNaiwa:false,setAvatar:()=>false,setNaiwa:()=>false,playEmote:()=>false};
   root.add(rig.avatar);
   // A cheap local contact shadow follows each animated foot. It needs no
   // per-frame redraw of the entire city's directional shadow map.
-  const shadowPixels=new Uint8Array(32*32*4);
-  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
-    const r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5),i=(y*32+x)*4;
-    shadowPixels[i+3]=Math.round(140*Math.max(0,1-r)**2);
-  }
-  const shadowMap=new T.DataTexture(shadowPixels,32,32);shadowMap.needsUpdate=true;
-  shadowMap.magFilter=T.LinearFilter;shadowMap.minFilter=T.LinearFilter;
   const footShadows=['FootL','FootR'].map(name=>{
-    const shadowMaterial=new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false});
-    const mesh=new T.Mesh(new T.PlaneGeometry(.62,.78),shadowMaterial);
-    mesh.name='角色脚底接触阴影 · '+name;mesh.rotation.x=-Math.PI/2;mesh.renderOrder=1;root.add(mesh);
+    const mesh=createContactShadow(.62,.78);
+    mesh.name='角色脚底接触阴影 · '+name;
+    root.add(mesh);
     return {name,bone:null,mesh,contact:1};
   });
   const target = new T.Vector3();
@@ -493,8 +646,7 @@ export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground
       rig.avatar.visible=false;
       for(const {mesh} of footShadows)mesh.material.opacity=0;
       camera.position.copy(root.position);
-      camera.position.y=pavement(root.position.x,root.position.z,root.position.y)+airGap+
-        (rig.id==='naiwa'?1.03:rig.id==='thanos'?2.05:1.65);
+      camera.position.y=pavement(root.position.x,root.position.z,root.position.y)+airGap+rig.eyeHeight;
       camera.rotation.set(-elevation,orbit,0,'YXZ');
       return;
     }

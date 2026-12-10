@@ -30,7 +30,7 @@ function fixture(spec=vehicleCatalog[0],{dt=.05,slope,thinWall=false}={}){
     for(let i=0;i<frames;i++)cars.update(dt,keys,false);
   }
   function crash(distance){
-    // Set distances relative to the SU7 bumper. Other models vary slightly.
+    // Measure the run-up from the bumper of the current sedan.
     wall=cars.position.z-2.5-distance;
     if(thinWall){
       // Too long to be in the pavement sampler's small-fixture cache.
@@ -99,7 +99,7 @@ test('a long 15 mm wall detected from scene geometry stops the car between slow 
 
 test('successive impacts accumulate, then smoke disperses after exiting the wreck',()=>{
   const {cars,hold,crash,scene}=fixture();
-  crash(34);
+  crash(41);
   assert.ok(cars.health>0&&cars.health<=40);
   const effects=scene.getObjectByName('车辆撞击效果');
   hold('Space',25);
@@ -107,7 +107,7 @@ test('successive impacts accumulate, then smoke disperses after exiting the wrec
   hold('KeyS',20);
   assert.ok(cars.speed<0);
   hold('Space',10);
-  crash(34);
+  crash(41);
   assert.ok(cars.destroyed);
   assert.equal(scene.children.filter(o=>o.name==='车辆撞击效果').length,1);
   cars.park();
@@ -116,8 +116,8 @@ test('successive impacts accumulate, then smoke disperses after exiting the wrec
   assert.equal(cars.destroyed,true);
 });
 
-for(const spec of vehicleCatalog)test(spec.name+' — a high-speed crash disables the wreck until replacement',()=>{
-  const {cars,spawn,hold,crash}=fixture(spec);
+test('a high-speed sedan crash disables the wreck until replacement',()=>{
+  const {cars,spawn,hold,crash}=fixture();
   cars.toggleView();
   assert.equal(cars.cockpit,true);
   assert.ok(crash(130)>110);

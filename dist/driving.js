@@ -1,16 +1,18 @@
 import * as T from 'three';
-import {createCarModel} from './car-models.js';
+import {createHelicopterFlight} from './helicopter-flight.js';
 import {createCarEffects} from './car-effects.js';
+import {createCarModel} from './car-models.js';
 import {segments,projectOnSegment,sample} from './geography.js';
 
 export const vehicleCatalog=[
-  {id:'su7',name:'小米 SU7',aliases:['xiaomisu7'],accel:7.2,limit:52},
-  {id:'yu7',name:'小米 YU7',aliases:['xiaomiyu7'],accel:6.4,limit:48},
-  {id:'i6',name:'理想 i6',aliases:['lixiangi6','lii6'],accel:5.8,limit:45},
-  {id:'l9',name:'理想 L9',aliases:['lixiangl9','lil9'],accel:5.1,limit:43},
-  {id:'model3',name:'特斯拉 Model 3',aliases:['teslamodel3','特斯拉3','毛豆3','m3'],accel:6.7,limit:50},
-  {id:'modely',name:'特斯拉 Model Y',aliases:['teslamodely','特斯拉y','毛豆y','my'],accel:6,limit:47},
-  {id:'330i',name:'宝马三系',aliases:['宝马3系','宝马','3系','三系','bmw3','bmw3series','bmw3系','bmw三系','宝马330i','宝马325i','325i'],accel:5.5,limit:49},
+  {id:'sedan',name:'轿车',aliases:['汽车'],
+    accel:6,limit:47,reverseLimit:10,turnBase:2.9,groundSpan:3,chase:8,eyePitch:.105,
+    probeWidth:.94,probeZ:[-2.45,-1.2,0,1.2,2.45],halfWidth:1.08,halfLength:2.49},
+  {id:'ebike',name:'电瓶车',aliases:['踏板电瓶车','电动自行车','电动车','电单车','自行车','单车','bike','ebicycle'],
+    accel:2.2,limit:25/3.6,reverseLimit:1.5,turnBase:1.15,groundSpan:1.15,chase:4,eyePitch:.35,
+    probeWidth:.44,probeZ:[-.93,-.575,0,.575,.93],halfWidth:.44,halfLength:.93},
+  {id:'helicopter',name:'直升机',aliases:['民用直升机','飞机','heli'],limit:32,reverseLimit:9,
+    chase:13,eyePitch:.08,halfWidth:1.05,halfLength:2.05},
 ];
 export function findVehicle(value){
   const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s._-]/g,'');
@@ -28,6 +30,9 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
   let effects,health=100,shake=0,impact=null,lastHit=null;
   const aim=new T.Vector3(),boom=new T.Vector3();
   const position=()=>model.root.position;
+  const aircraft=createHelicopterFlight({pavement,ground,blocked,min,max});
+  const isHelicopter=()=>spec?.id==='helicopter';
+  const inAir=()=>isHelicopter()&&aircraft.airborne;
   function relative(x,z){
     const p=position(),dx=x-p.x,dz=z-p.z,c=Math.cos(heading),s=Math.sin(heading);
     return [dx*c-dz*s,dx*s+dz*c];
@@ -35,7 +40,8 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
   function contains(x,y,z){
     if(!model||Math.abs(position().y+.9-y)>1.1)return false;
     const [u,v]=relative(x,z);
-    return Math.abs(u)<model.halfWidth+.05&&Math.abs(v)<model.halfLength+.05;
+    if(isHelicopter()&&v>1.5&&v<5.3&&y>position().y+.85)return Math.abs(u)<.35;
+    return Math.abs(u)<spec.halfWidth&&Math.abs(v)<spec.halfLength;
   }
   function nearby(p){
     if(!model||Math.abs(position().y-p.y)>3.5)return false;
@@ -65,9 +71,9 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     const t=(lo+hi)*.5;
     return {u:u+t*du,v:v+t*dv,normal:Math.abs(du)/Math.max(1e-8,Math.hypot(du,dv))};
   }
-  function contact(x,z,angle,shape=model,fromY=model?.root.position.y){
+  function contact(x,z,angle,shape=spec,fromY=model?.root.position.y){
     const c=Math.cos(angle),s=Math.sin(angle),y=ground(x,z,fromY);
-    const w=shape.halfWidth,l=shape.halfLength;
+    const w=shape.probeWidth,l=shape.probeZ.at(-1);
     // Invisible world limits arrest movement without inflicting damage.
     if(x<min.x+3||x>max.x-3||z<min.z+3||z>max.z-3||y< -1&&!belowGradeRoad(x,z,y))return {boundary:true};
     let hit=null;
@@ -78,18 +84,21 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     if(hit)return hit;
     // Retain footprint, low fixture and terrain checks where there is no
     // visible wall at bumper height (e.g. the edge of a bridge).
-    for(const v of [-l,l,-l*.5,l*.5,0]){
+    for(const v of shape.probeZ){
       for(const u of [0,-w,w]){
         const px=x+c*u+s*v,pz=z-s*u+c*v;
-        if(blocked(px,y+.8,pz)||Math.abs(ground(px,pz,y)-y)>.74||pavement.blocked?.(px,pz,y,0)){
+        const groundY=ground(px,pz,y);
+        if(blocked(px,y+.8,pz,groundY)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
           return {u,v,normal:Math.abs(v)===l?1:.35};
         }
       }
     }
     return null;
   }
-  function findSpace(p,yaw,shape){
-    const clear=(x,z,a)=>!contact(x,z,a,shape,p.y);
+  function findSpace(p,yaw,choice){
+    const clear=(x,z,a)=>choice.id==='helicopter'
+      ?aircraft.canLand(x,z,a)
+      :!contact(x,z,a,choice,p.y);
     if(driving&&clear(p.x,p.z,heading))return [p.x,p.z,heading];
     const close=[];
     for(const {line,width,spawnOnCenter} of lanes){
@@ -118,42 +127,43 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     }
   }
   function align(){
-    const p=position(),dx=Math.sin(heading)*1.5,dz=Math.cos(heading)*1.5;
+    const p=position(),dx=Math.sin(heading)*spec.groundSpan/2,dz=Math.cos(heading)*spec.groundSpan/2;
     const front=pavement(p.x-dx,p.z-dz,p.y),rear=pavement(p.x+dx,p.z+dz,p.y);
     p.y=(front+rear)*.5+.01;
-    model.root.rotation.set(Math.atan2(front-rear,3),heading,0,'YXZ');
-  }
-  function disposeCar(car){
-    car.root.removeFromParent();
-    const resources=new Set();
-    car.root.traverse(o=>{
-      if(o.geometry)resources.add(o.geometry);
-      if(o.material)for(const m of [o.material].flat()){
-        resources.add(m);
-        if(m.map)resources.add(m.map);
-      }
-    });
-    for(const resource of resources)resource.dispose();
+    model.root.rotation.set(Math.atan2(front-rear,spec.groundSpan),heading,0,'YXZ');
   }
   function spawn(choice,origin,yaw,night){
-    const next=createCarModel(choice.id);
-    const from=driving?position():origin,fromY=from.y,spot=findSpace(from,yaw,next);
-    if(!spot){disposeCar(next);return false;}
+    if(inAir())return false;
+    const from=driving?position():origin,fromY=from.y;
+    const spot=findSpace(from,yaw,choice);
+    if(!spot)return false;
     if(model){
-      effects.dispose();
-      disposeCar(model);
+      effects?.dispose();
+      scene.remove(model.root);
+      const resources=new Set();
+      model.root.traverse(o=>{
+        if(o.geometry)resources.add(o.geometry);
+        if(o.material)for(const m of [o.material].flat()){
+          resources.add(m);
+          if(m.map)resources.add(m.map);
+        }
+      });
+      for(const resource of resources)resource.dispose();
     }
     spec=choice;
-    model=next;
+    model=createCarModel(spec.id);
     model.root.name='玩家车辆 · '+spec.name;
     model.root.traverse(o=>{if(o.isMesh)o.userData.vehiclePart=true;});
     scene.add(model.root);
     heading=spot[2];
     position().set(spot[0],ground(spot[0],spot[1],fromY),spot[1]);
-    align();
+    if(isHelicopter())aircraft.place(model.root,heading);
+    else align();
+    followDistance=spec.chase;
     speed=steer=orbit=tilt=lookTime=0;
     health=100;impact=null;shake=0;lastHit=null;
-    effects=createCarEffects(model);
+    effects=choice.id==='sedan'?createCarEffects(model):null;
+    model.setRiderMounted?.(driving);
     model.setCockpit(cockpit);
     model.update(0,0,false,0,night);
     lastNight=night;
@@ -172,9 +182,15 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     orbit=tilt=lookTime=0;
     model.setCockpit(first);
   }
-  function park(){
+  function park(force=false){
+    if(inAir()){
+      if(!force)return false;
+      aircraft.returnToLanding(model.root);
+      heading=aircraft.heading;
+    }
     speed=steer=shake=0;
     driving=false;
+    model.setRiderMounted?.(false);
     setView(false);
     if(health)model.update(0,0,false,0,lastNight);
   }
@@ -188,7 +204,7 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     const velocity=speed;
     speed=0;
     align();
-    if(hit.boundary)return;
+    if(hit.boundary||!effects)return;
     const force=Math.abs(velocity)*(.18+.82*hit.normal);
     // Ignore parking taps and sustained throttle against the same wall.
     // Full-on impacts around 100 km/h exhaust an undamaged car in one hit.
@@ -213,22 +229,30 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     impact={loss,health};
   }
   function move(dt,keys){
-    const throttle=Number(keys.has('KeyW'))-Number(keys.has('KeyS'));
+    const forward=keys.has('KeyW'),reverse=keys.has('KeyS');
+    const throttle=Number(forward)-Number(reverse);
     const wheel=Number(keys.has('KeyA'))-Number(keys.has('KeyD'));
-    const braking=keys.has('Space')||throttle*speed<0;
+    const emergencyBrake=keys.has('Space');
+    const braking=emergencyBrake||(forward&&reverse)||throttle*speed<0;
     const magnitude=Math.abs(speed);
+    let travel;
     steer=damp(steer,wheel*.55/(1+.008*magnitude*magnitude),9,dt);
     if(braking||!throttle){
-      const decel=keys.has('Space')?14:braking?10:1.35+.035*magnitude;
-      speed=Math.sign(speed)*Math.max(0,magnitude-decel*dt);
+      const decel=emergencyBrake?23:braking?16:1.35+.035*magnitude;
+      const previousSpeed=speed;
+      const speedDrop=decel*dt;
+      speed=magnitude<=speedDrop?0:speed-Math.sign(speed)*speedDrop;
+      // Include the distance up to the instant of stopping, even on a slow frame.
+      travel=(previousSpeed+speed)*.5*Math.min(dt,magnitude/decel);
     }else{
-      speed=clamp(speed+throttle*(throttle>0?spec.accel:4)*dt,-10,spec.limit);
+      speed=clamp(speed+throttle*(throttle>0?spec.accel:4)*dt,-spec.reverseLimit,spec.limit);
+      travel=speed*dt;
     }
-    if(!speed)return braking;
-    // A swept rectangle is sampled in small increments, including slow frames.
-    const steps=Math.ceil(Math.abs(speed)*dt/.22),distance=speed*dt/steps;
+    if(!travel)return braking;
+    // Limit each collision probe to 22 cm even on a slow rendering frame.
+    const steps=Math.ceil(Math.abs(travel)/.22),distance=travel/steps;
     for(let i=0;i<steps;i++){
-      const angle=heading+distance*Math.tan(steer)/(spec.id==='l9'?3.1:2.9);
+      const angle=heading+distance*Math.tan(steer)/spec.turnBase;
       const p=position(),x=p.x-distance*Math.sin(angle),z=p.z-distance*Math.cos(angle);
       const hit=contact(x,z,angle);
       if(hit){collide(hit);return true;}
@@ -248,11 +272,11 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     const angle=heading+orbit;
     if(cockpit){
       camera.position.copy(model.eye).applyQuaternion(model.root.quaternion).add(p);
-      camera.rotation.set(model.root.rotation.x-.105-tilt,angle,0,'YXZ');
+      camera.rotation.set(model.root.rotation.x-spec.eyePitch-tilt,angle,0,'YXZ');
       return;
     }
     aim.copy(p);aim.y+=1.12;
-    const elevation=(health?.30:.42)+tilt,radius=health?8+Math.abs(speed)*.045:10;
+    const elevation=(health?.30:.42)+tilt,radius=health?spec.chase+Math.abs(speed)*.045:10;
     boom.set(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation));
     let distance=radius;
     for(let i=1;i<=24;i++){
@@ -268,7 +292,15 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     if(!model)return;
     impact=null;
     if(driving){
-      const braking=health>0&&dt>0&&move(dt,keys);
+      let braking=false;
+      if(health&&dt>0){
+        const p=position();
+        if(!inAir()||p.y-ground(p.x,p.z)<12)pavement.prepare?.(p.x,p.z,12);
+        if(isHelicopter()){
+          aircraft.step(model.root,dt,keys,spec);
+          speed=aircraft.speed;heading=aircraft.heading;
+        }else braking=move(dt,keys);
+      }
       if(health)model.update(speed,steer,braking,dt,night);
       follow(dt);
       if(shake>0){
@@ -277,14 +309,16 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
         shake=Math.max(0,shake-dt*.68);
       }
     }else if(health&&lastNight!==night)model.update(0,0,false,0,night);
-    effects.update(dt);
+    effects?.update(dt);
     lastNight=night;
     return impact;
   }
   return {spawn,nearby,contains,beside,park,turn,update,
-    enter(){if(!model||!health)return false;driving=true;followDistance=8;setView(false);return true;},
+    enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true);setView(false);return true;},
     toggleView(){if(driving&&health)setView(!cockpit);},
     get health(){return health;},get destroyed(){return health===0;},
     get position(){return model?.root.position;},get spec(){return spec;},get heading(){return heading;},
+    get airborne(){return inAir();},
+    get flightHeight(){return isHelicopter()?Math.max(0,position().y-ground(position().x,position().z)):0;},
     get driving(){return driving;},get cockpit(){return cockpit;},get speed(){return speed;}};
 }

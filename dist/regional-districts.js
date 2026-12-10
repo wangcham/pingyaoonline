@@ -6,7 +6,7 @@ import {westGroundHeight} from './west-terrain.js';
 import {createRegionalLayout,regionalFrames,regionalOpenGround,regionalAlleys,regionalSurvey,regionalFrameContains,regionalSurfaceOwner,regionalReserved,regionalRoadClear,regionalDetailClear,regionalImagePoint,regionalNames,regionalInRoof} from './regional-survey.js';
 import {citySurfaceRoads} from './city-extension.js';
 
-export function addRegionalDistricts(scene,{progressive=false}={}){
+export function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false}={}){
  const layout=createRegionalLayout(),groups=[],farGeometry=new T.IcosahedronGeometry(.5,1),farMaterial=new T.MeshStandardMaterial({color:'#70815b',roughness:1});
  let night=false,nextUpdate=0,active=null;
  const status={total:0,ready:0,failed:0};
@@ -32,7 +32,7 @@ export function addRegionalDistricts(scene,{progressive=false}={}){
   Object.assign(g,{detail:d,far,treeRoot:d.treeRoot,near:true,state:'ready',iterator:null,staging:null});d.setNight(night);status.ready++;
  }
  for(const frame of regionalFrames){
-  const roofs=layout.roofs.filter(p=>p.renderFrame===frame.id),ground=regionalOpenGround.filter(p=>p.frame===frame.id);
+  const roofs=layout.roofs.filter(p=>p.renderFrame===frame.id&&!excludeRoof(p.ring)),ground=regionalOpenGround.filter(p=>p.frame===frame.id);
   if(!roofs.length&&!ground.length)continue;
   const contains=(x,z,pad=0)=>regionalFrameContains(frame.id,x,z,pad)&&regionalSurfaceOwner(x,z)===frame.id;
   const config={name:`全城街坊 · ${regionalNames[frame.id]}`,layout:()=>({roofs,omitted:layout.omitted.filter(p=>p.id.startsWith(`regional-${frame.id}-`))}),survey:regionalSurvey,openGround:ground,alleys:regionalAlleys,contains,roadClear:regionalRoadClear,reserved:regionalReserved,useRaster:false,roads:citySurfaceRoads,treeSpacing:55,treeSeparation:22,chunkSize:500,fieldTextureOnly:true,courtyardWalls:true,streetFurniture:true,detailClear:regionalDetailClear,isOccupied:regionalInRoof};

@@ -1,11 +1,12 @@
 import * as T from 'three';
+import {campusCommerceShops} from './campus-commerce-data.js';
 import {mapData} from './map-data.js';
 import {sample, segments,createRingQuery} from './geography.js';
 import {geographicToLocal} from './landmarks/coordinates.js';
 import {westGroundHeight} from './west-terrain.js';
 import {atYufengAccess} from './west-road-layout.js';
 import {resolveBuildingHeight} from './building-heights.js';
-import {clearancePolygonsOverlap} from './road-clearance.js';
+import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {createStreetSurfaceMaterial} from './street-surfaces.js';
 import {createUrbanBatch} from './urban-batch.js';
 
@@ -51,31 +52,35 @@ const railStationOpenQueries=railStationOpenAreas.map(createRingQuery);
 const stationReservedRings=[...stationStreetRings,...railStationOpenAreas];
 export function stationStreetIntersects(ring){return stationReservedRings.some(p=>clearancePolygonsOverlap(p,ring));}
 
+// Junction names checked against AMap road-relative addresses (2026-12-09).
+// Place IDs can be opened at https://www.amap.com/place/<id>.
+// 益民 B0MR0RIKVF/B0HKO9JH3G; 柳根 B016200MHT/B0LA9UVM3O; 桃李 B0M2ANXT1F;
+// 金融 B0G3OA8X2F/B0G0X707M7; 艺苑东/西 B0FFI20JDH/B0LKZ1GYEU.
 const junctions = [
   {name:'中都街 × 顺城北路',x:-1721,z:-195,bearing:-.66,type:'station',width:19,
     note:'站前斜接路口 · 平遥站和站前广场',look:[-1757,3,-250]},
   {name:'下西关街 × 顺城北路',x:-1523,z:96,bearing:-.126,type:'mall',width:12,
     note:'陶源丰新天地、宇峰购物广场和万人商厦',eye:[-1540,8,105],look:[-1470,8,99]},
-  {name:'顺城北路 · 西侧支路口',x:-1469,z:662,bearing:-.026,type:'branch',width:6,
-    note:'仅西侧接入 · 路名待核实'},
+  {name:'益民街 × 顺城北路',x:-1469,z:662,bearing:-.026,type:'branch',width:6,
+    note:'益民街从西侧接入 · 田森商场北侧'},
   {name:'上西关街 × 顺城路转盘',x:-1440,z:870,bearing:-.11,type:'roundabout',width:7,
     note:'环形入口和中央绿岛 · 通往上西门与永安路',eye:[-1467,12,911],look:[-1431,3,861]},
-  {name:'柳根街 × 顺城南路',x:-1396,z:1220,bearing:-.183,type:'garden',width:20,
-    note:'柳根街双向车道、街角绿地与住宅街区'},
+  {name:'柳根街 × 顺城北路／顺城南路',x:-1396,z:1220,bearing:-.183,type:'garden',width:20,
+    note:'路西为柳根西街，路东为柳根中街'},
   {name:'顺城南路 · 柳根街南侧支路',x:-1386,z:1303,bearing:-.25,type:'local',width:6,
     note:'东西侧社区支路 · 路名待核实'},
-  {name:'顺城南路 · 曙光街北侧支路',x:-1370,z:1440,bearing:-.16,type:'branch',width:5.5,
-    note:'东侧短接住宅道路 · 路名待核实'},
+  {name:'桃李街 × 顺城南路',x:-1370,z:1440,bearing:-.16,type:'branch',width:5.5,
+    note:'桃李街由东侧接入顺城南路'},
   {name:'曙光街 × 顺城南路',x:-1331,z:1764,bearing:-.16,type:'hotel',width:16,
-    note:'多车道交叉口 · 附近有全季酒店及南城派出所'},
-  {name:'顺城南路 · 曙光街南侧支路',x:-1312,z:1898,bearing:-.18,type:'branch',width:5.5,
-    note:'东侧接入社区支路 · 路名待核实'},
+    note:'多车道交叉口 · 西北侧为全季酒店（曙光西街1号）'},
+  {name:'金融西街 × 顺城南路',x:-1312,z:1898,bearing:-.18,type:'branch',width:5.5,
+    note:'金融西街由东侧接入顺城南路'},
   {name:'顺城南路 · 双林大道北侧支路',x:-1276,z:2152,bearing:.42,type:'local',width:5,
     note:'东侧斜接，随后进入双林大道大路口 · 路名待核实'},
   {name:'双林大道 × 顺城南路',x:-1267,z:2215,bearing:-.19,type:'boulevard',width:32,
     note:'全线最宽的东西向干道之一 · 双幅车道和较长的过街距离'},
-  {name:'艺苑街方向 × 顺城南路',x:-1173,z:2711,bearing:-.191,type:'outer',width:21,
-    note:'城南宽路口 · 艺苑街方向，地图原始路段未标名'},
+  {name:'艺苑街 × 顺城南路',x:-1173,z:2711,bearing:-.191,type:'outer',width:21,
+    note:'路西为艺苑西街，路东为艺苑东街'},
   {name:'顺城南路 · 南段支路',x:-995,z:3596,bearing:-.19,type:'local',width:5.5,
     note:'城南低密度路段 · 东侧接入支路，路名待核实'},
   {name:'顺城南路南端',x:-938,z:3877,bearing:0,type:'end',width:0,
@@ -106,8 +111,8 @@ shunchengStops.push(
 );
 const footprints = [
   {x:-1754,z:-284,w:81,d:23,h:10.5,base:'#b9b9b1',accent:'#72766f',name:'平遥站',kind:'station'},
-  {x:-1399,z:1708,w:42,d:37,h:25,base:'#c5b49c',accent:'#5c594d',name:'全季酒店',kind:'hotel'},
-  {x:-1270,z:1804,w:46,d:32,h:14,base:'#bbbbad',accent:'#355777',name:'南城派出所',kind:'hotel'},
+  // AMap B0FFHCXAE7 is on the mapped hotel roof. B0FFH623HZ places the
+  // police station on 柳根西街, outside this corridor.
 ];
 const landscapeParcels=[
   {x:-1350,z:1169,w:60,d:51}, {x:-1458,z:1258,w:58,d:45},
@@ -115,6 +120,12 @@ const landscapeParcels=[
   {x:-1126,z:2748,w:68,d:48},
 ];
 
+const stationHostNames=new Map(campusCommerceShops.map(p=>[p.hostId,p.name]));
+const stationPlotOwner=p=>p.name??stationHostNames.get(`station-street-${p.x.toFixed(1)}`);
+export const shunchengLandmarkRings = [
+  ...footprints.map(p=>({name:p.name, ring:clearanceRect(p.x,p.z,p.w,p.d,p.kind==='station'?.56:0)})),
+  ...stationStreetPlots.flatMap((p,i)=>stationPlotOwner(p)?[{name:stationPlotOwner(p),ring:stationStreetRings[i]}]:[]),
+];
 const shunchengParcelBoxes=[...footprints,...landscapeParcels];
 const stationParcelQueries=stationStreetPlots.map(p=>({...p,c:Math.cos(p.yaw),s:Math.sin(p.yaw)}));
 export function isShunchengParcel(x,z,radius) {
@@ -177,8 +188,9 @@ function addJiajialiRoofSign(root,w,front,h){
   letters.receiveShadow=true;letters.castShadow=true;root.add(letters);
 }
 
-function addStationStreetFronts(scene,box,namedBoard){
-  for(const p of stationStreetPlots){
+function addStationStreetFronts(scene,box,namedBoard,roofIntersects){
+  for(const [i,p] of stationStreetPlots.entries()){
+    if(!stationPlotOwner(p)&&roofIntersects(stationStreetRings[i]))continue;
     const {x,z,w,d,yaw,roof,wall,name,floors}=p;
     const isJiajiali=name==='家家利超市', isWanfulong=name==='万福隆超市总店';
     const record=resolveBuildingHeight({x,z,w,d,angle:yaw,buildingType:'commercial',
@@ -323,7 +335,7 @@ function addRailStationLetters(root,w,h,front){
   supports.finish().name='平遥站 · 屋顶字支脚';
 }
 
-export function addShuncheng(scene,box,namedBoard) {
+export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
   const buffers=new Map();
   const dashed='#e0d6bb';
   const crossPaint='#dfddd0';
@@ -453,6 +465,7 @@ export function addShuncheng(scene,box,namedBoard) {
   }
 
   for(const {x,z,w,d} of landscapeParcels) {
+    if(roofIntersects(clearanceRect(x,z,w,d)))continue;
     floorStrip('#8a995f',x,z,w,d,.02);
     floorStrip('#b6ad91',x,z,w-8,3,.052,-.17);
     for(let j=0;j<4;j++) {
@@ -468,7 +481,7 @@ export function addShuncheng(scene,box,namedBoard) {
   }
 
   addRailStationForecourt(scene);
-  addStationStreetFronts(scene,box,namedBoard);
+  addStationStreetFronts(scene,box,namedBoard,roofIntersects);
 
   for(const {x,z,w,d,h,base,accent,name,kind} of footprints) {
     const root=new T.Group();

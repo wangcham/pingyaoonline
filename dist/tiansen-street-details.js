@@ -7,12 +7,12 @@ import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {schoolClearance} from './school-sites-data.js';
 import {pointInRing} from './geography.js';
 
-export function addTiansenStreetDetails(s,masses,entrance,treePositions){
+export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofIntersects=()=>false){
  const streetGround=createSurveySurfaces(s.root,{ground:s.ground,textureFactory:schoolTexture,tileScale:schoolSurfaceScale});
  const [eu,ev]=entrance,footprints=masses.map(b=>clearanceRect(b.u,b.v,b.w,b.d,0,.45));
  const aprons=tiansenStreetAprons.map(r=>r.map(p=>worldToSite(tiansenSurvey,...p))),placements=[],paving=[];
  const entrancePass=clearanceRect(eu+5,ev,14,24),treeRings=treePositions.map(p=>clearanceRect(...p,2.7,2.7));
- function safe(r){return ![...footprints,entrancePass,...treeRings].some(p=>clearancePolygonsOverlap(p,r))&&schoolClearance.clear(r.map(p=>siteToWorld(tiansenSurvey,...p)));}
+ function safe(r){const world=r.map(p=>siteToWorld(tiansenSurvey,...p));return !roofIntersects(world)&&![...footprints,entrancePass,...treeRings].some(p=>clearancePolygonsOverlap(p,r))&&schoolClearance.clear(world);}
  // Existing facade is retained; this narrow band supplies real parking rather
  // than inferred houses. Exact scooter counts/colors are illustrative.
  for(let v=-67;v<76;v+=1.2){

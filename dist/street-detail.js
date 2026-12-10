@@ -1,3 +1,4 @@
+import {addShunchengBuildings} from './shuncheng-buildings.js';
 import {xiguanStops} from './xiguan-corridor-data.js';
 import {isJinglinContext} from './jinglin-context-data.js';
 import {moatStops} from './moat-data.js';
@@ -86,7 +87,7 @@ export function isStreetDetailParcel(x,z,radius) {
   return streetDetailCircles.some(([px,pz,size])=>Math.hypot(x-px,z-pz)<size+radius);
 }
 
-export function addStreetDetails(scene) {
+export function addStreetDetails(scene,shunchengLayout) {
   const bulk = new T.BoxGeometry(1,1,1);
   const materialsByColor = new Map();
   function box(group,color,x,y,z,w,h,d,rotation=0) {
@@ -135,10 +136,11 @@ export function addStreetDetails(scene) {
   const westFrontages=addWestFrontages(scene,namedBoard);
   const jinglinContextDetail=addJinglinContext(scene,namedBoard);
   const theater=addTheater(scene,box,namedBoard);
-  addWestDistrict(scene,box,namedBoard);
+  addWestDistrict(scene,box,namedBoard,shunchengLayout?.intersects);
   addWestGreenery(scene);
-  addWestBlocks(scene,undefined,namedBoard);
-  addShuncheng(scene,box,namedBoard);
+  addWestBlocks(scene,undefined,namedBoard,shunchengLayout);
+  addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
+  if(shunchengLayout)addShunchengBuildings(scene,shunchengLayout.buildings,{namedBoard,addressesByBuilding:shunchengLayout.addressesByBuilding});
 
   function frontage({x,z,w,name,body,sign,canopy,food}) {
     const store=new T.Group();

@@ -43,7 +43,7 @@ body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
   body.scene-fullscreen.entered main > header{display:flex!important}
   body.scene-fullscreen.entered main > #touch:not([hidden]){display:grid!important}
-  body.scene-fullscreen.entered header nav > :not(#thanos-toggle,#naiwa-toggle,#naiwa-action,#fullscreen){display:none}
+  body.scene-fullscreen.entered header nav > :not(#naiwa-toggle,#naiwa-action,#fullscreen){display:none}
   body.entered header nav{max-width:100%}
 }
 dialog{width:min(700px,calc(100% - 28px));max-height:88svh;background:#242c24;color:#f4ecdb;border:1px solid #bfa784;padding:24px;border-radius:8px}
@@ -105,6 +105,17 @@ body.entered #scene-settings{display:none}
 #scene-time:focus-visible{outline:2px solid #ffce8a;outline-offset:2px}
 #intro{max-height:calc(100svh - 160px);overflow-y:auto;pointer-events:auto}
 #intro h1{font-size:clamp(3.2rem,6.5vw,6rem)}
+.intro-actions,.dialogue-actions{display:flex;flex-wrap:wrap;gap:10px}
+#dialogue-editor{width:min(490px,calc(100% - 28px));padding:clamp(16px,4vw,24px);background:#1b2822;font-size:.9rem}
+#dialogue-title{margin:0 0 16px;letter-spacing:.08em}
+#dialogue-hint,#dialogue-status{color:#d1cebf;font-size:.8rem;margin:.5rem 0}
+#dialogue-input{display:block;width:100%;max-height:42svh;resize:vertical;padding:.7rem;border:1px solid #f3e7cc56;border-radius:4px;background:#101b16;color:inherit;font:inherit;font-size:1rem;line-height:1.65}
+#dialogue-input:focus{outline:2px solid #e2bf87}
+#dialogue-error{color:#ffb49c;margin:8px 0}
+#dialogue-error:empty{display:none}
+.dialogue-actions{margin-top:18px;gap:8px}
+.dialogue-actions button{padding:.65rem .75rem}
+#dialogue-reset{margin-right:auto}
 @media(max-width:640px){#scene-settings{padding:12px;gap:10px;margin:14px 0}.season-festival-row{gap:10px}.season-festival-row select{font-size:.86rem;padding:.55rem .3rem}#intro{left:20px;width:calc(100% - 40px)}}
 @media(max-height:550px){#intro{top:82px;bottom:65px;transform:none;max-height:none}#intro h1{font-size:2.5rem}#intro .eyebrow{display:none}#scene-settings{gap:7px;margin:8px 0;padding:10px}}
 @media(max-width:1100px){header{align-items:flex-start}nav{flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:73%}nav button{font-size:.78rem;padding:.5rem}.brand{flex-shrink:0;font-size:1rem}.brand small{display:none}}
@@ -121,6 +132,9 @@ body.entered #scene-settings{display:none}
 #vehicle-bar button{padding:.47rem .7rem;background:#19261fee;box-shadow:0 2px 12px #121c1820}
 #vehicle-bar button:hover{border-color:#f6d299}
 #vehicle-bar kbd{display:inline-block;font:600 .8rem ui-monospace,monospace;color:#f6d299;margin-right:3px}
+#vehicle-bar #vehicle-open{background:#e2bf87;border-color:#f5d7a5;color:#28271d;font-weight:700}
+#vehicle-bar #vehicle-open:hover{background:#f4d8a6}
+#vehicle-open kbd{background:#453b2c}
 #vehicle-action:not([hidden]){border-color:#e2bf87}
 #vehicle-hud,#vehicle-notice{pointer-events:none;background:#15221eee;border:1px solid #f8e4bc55;box-shadow:0 6px 24px #14241a33;border-radius:9px}
 #vehicle-hud{bottom:82px;left:clamp(14px,4vw,64px);padding:14px 18px;min-width:284px}
@@ -130,6 +144,7 @@ body.scene-fullscreen #vehicle-hud{bottom:28px}
 .speed-row{display:flex;align-items:baseline;gap:9px;margin:.45rem 0}
 #vehicle-speed{font:600 2.55rem/1 ui-monospace,monospace;letter-spacing:-.04em}
 #vehicle-gear{align-self:center;color:#20291f;background:#f2cf95;border-radius:4px;text-align:center;width:1.45em;line-height:1.5}
+body.piloting #vehicle-gear{width:auto;min-width:2.4em;padding:0 .4em;white-space:nowrap}
 .speed-track{height:3px;background:#ffffff29;margin:10px 0 8px}
 #vehicle-meter{display:block;height:100%;background:#f2cf95;transform-origin:left}
 #vehicle-hud{--condition-color:#94dbb0}
@@ -145,24 +160,27 @@ body.wrecked #vehicle-gear{background:#ff9c7d}
 body.wrecked #touch{display:none!important}
 #vehicle-notice{top:20%;left:50%;transform:translateX(-50%);padding:10px 18px;text-align:center;font-size:.93rem}
 #vehicle-dialog{width:min(490px,calc(100% - 28px));padding:24px;background:#1b2822;box-shadow:0 16px 90px #0007}
-#vehicle-title{margin:0 0 16px;letter-spacing:.08em}
+#vehicle-title{margin:0;letter-spacing:.08em}
+.vehicle-dialog-hint{margin:.55rem 0}
 #vehicle-close{float:right;padding:.25rem .65rem;font-size:1.2rem}
 #vehicle-form{float:none;font-size:.9rem}
 #vehicle-form .search-row{margin-top:10px}
 #vehicle-input:focus{outline:2px solid #e2bf87}
-#vehicle-choices{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
-#vehicle-choices button{padding:.55rem .7rem;border-radius:6px}
+#vehicle-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 18px}
+#vehicle-choices button{min-height:42px;padding:.55rem .7rem;border-radius:6px}
+#vehicle-dialog-note{display:block;margin-top:14px}
 #vehicle-error{color:#ffb49c;margin:8px 0 0}
-#vehicle-error:empty,body.driving #touch button[data-key="KeyQ"]{display:none}
+#vehicle-error:empty,body.driving:not(.piloting) #touch button[data-key="KeyQ"]{display:none}
 @media(pointer:coarse),(max-width:740px){
  #vehicle-bar{top:73px;left:14px}
- #vehicle-bar button{font-size:.78rem;padding:.45rem .55rem}
+ #vehicle-bar button{min-height:42px;font-size:.78rem;padding:.45rem .55rem}
  #vehicle-bar kbd,#vehicle-hud>small,body.driving #instruments{display:none}
  #vehicle-hud,body.scene-fullscreen #vehicle-hud{left:auto;right:14px;bottom:76px;min-width:0;padding:10px}
  #vehicle-view{float:none;display:block}#vehicle-speed{font-size:1.8rem}
  #vehicle-wreck{max-width:9rem;font-size:.77rem}
  #street-location{top:122px}
 }
+@media(pointer:fine) and (max-width:740px){#vehicle-bar #vehicle-open kbd{display:inline-block}}
 
 /* Keep the directory and its search field together at the top of the sheet. */
 #street-dialog{overscroll-behavior:contain}
@@ -200,3 +218,14 @@ body.wrecked #touch{display:none!important}
   .heritage-quick .heritage-towers{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
   #street-dialog .search-row input{padding-inline:.45rem}
 }
+
+#shuncheng-step{margin-top:.5rem;pointer-events:auto}
+#shuncheng-step button{padding:.3rem .65rem}
+#shuncheng-position{font-variant-numeric:tabular-nums;margin:0 .4rem}
+.map-lookup{flex-wrap:wrap}
+
+body.scene-fullscreen main > #street-dialog[open],
+body.scene-fullscreen main > #street-location:not([hidden]):has(#shuncheng-step:not([hidden])){display:block!important}
+#shuncheng-satellite{font-size:.85rem;margin-left:.4rem}
+
+#shuncheng-guide-note{font-size:.85rem;color:#e1d8c6}

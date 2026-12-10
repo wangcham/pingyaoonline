@@ -8,7 +8,7 @@ class Element extends EventTarget{
   append(...items){this.children.push(...items);}appendChild(item){this.children.push(item);}add(item){this.children.push(item);}replaceChildren(...items){this.children=items;}
   setAttribute(){}getBoundingClientRect(){return {left:0,top:0,width:1280,height:720};}
   getContext(kind){return kind==='webgl2'?{getExtension:()=>null,getParameter:()=>24}:context;}
-  close(){this.open=false;}showModal(){this.open=true;}focus(){}click(){this.dispatchEvent(new Event('click'));}
+  close(){this.open=false;}showModal(){this.open=true;}focus(){}blur(){}click(){this.dispatchEvent(new Event('click'));}
 }
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const ids=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
@@ -22,7 +22,7 @@ doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.dispatchEvent(new Event
 globalThis.document=doc;globalThis.window=new Element();window.devicePixelRatio=1;
 const coarsePointer={matches:false};
 globalThis.Option=Element;globalThis.matchMedia=query=>query==='(pointer:coarse)'?coarsePointer:{matches:false};globalThis.ResizeObserver=class{observe(){}};
-const avatarFiles=['figure.glb','naiwa.glb','thanos.glb'];
+const avatarFiles=['figure.glb','naiwa.glb'];
 const originalFetch=globalThis.fetch;
 globalThis.fetch=(url,...options)=>{
  if(!avatarFiles.some(file=>url==='./avatar/'+file))return originalFetch(url,...options);
@@ -33,9 +33,13 @@ if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
  const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
  assert.ok(app,'standalone must contain its scene entry point');
+ const embeddedSource=app.match(/const embeddedStreetModels=(\{[^\n]*\});/);
+ assert.ok(embeddedSource,'standalone contains an avatar inventory');
+ const embedded=JSON.parse(embeddedSource[1]);
+ assert.deepEqual(Object.keys(embedded).sort(),avatarFiles,'standalone embeds exactly the selectable avatars');
  for(const file of avatarFiles){
-  const avatarBytes=readFileSync(new URL('../dist/avatar/'+file,import.meta.url));
-  assert.ok(app.includes(avatarBytes.toString('base64')),file+' matches the model in the modular game');
+  const bytes=readFileSync(new URL('../dist/avatar/'+file,import.meta.url));
+  assert.ok(bytes.equals(Buffer.from(embedded[file],'base64')),file+' matches the model in the modular game');
  }
  const previousError=console.error;let bootError;console.error=error=>{bootError=error;};
  try{await import('data:text/javascript,'+encodeURIComponent(app.replace("import('three')","await import('three')")));}finally{console.error=previousError;}
@@ -81,10 +85,26 @@ function clickScene(){
  bootCanvas.dispatchEvent(event);
 }
 clickScene();assert.equal(pointerRequests,0,'splash must wait for Start');
+const dialogueInput=ids.get('dialogue-input');
+ids.get('dialogue-open').click();
+assert.ok(ids.get('dialogue-editor').open);
+dialogueInput.value='哇'.repeat(33);
+ids.get('dialogue-save').click();
+assert.ok(ids.get('dialogue-editor').open&&ids.get('dialogue-error').textContent);
+dialogueInput.value='这句台词是我写的。';
+ids.get('dialogue-save').click();
+assert.equal(ids.get('dialogue-editor').open,false);
+ids.get('dialogue-open').click();
+assert.equal(dialogueInput.value,'这句台词是我写的。');
+ids.get('dialogue-cancel').click();
 ids.get('start').click();
-assert.equal(ids.get('vehicle-action').hidden,false,'initial SU7 is within F range');
-const initialCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7');
+assert.equal(ids.get('vehicle-action').hidden,false,'initial sedan is within F range');
+const initialCar=testRenderer.scene.getObjectByName('玩家车辆 · 轿车');
 assert.ok(initialCar&&initialCar.position.distanceTo(testRenderer.camera.position)<8.5);
+const sedanWheels=initialCar.getObjectsByProperty('name','轿车 · 轮组');
+assert.equal(sedanWheels.length,4);
+assert.deepEqual(sedanWheels.map(tire=>Number(tire.parent.position.z.toFixed(4))).sort((a,b)=>a-b),[-1.5025,-1.5025,1.3875,1.3875]);
+assert.ok(sedanWheels.every(tire=>tire.parent.position.y===.365));
 assert.ok(!testRenderer.scene.getObjectByName('沿街电动车-wheel'),'no street scooter wheels');
 assert.equal(doc.fullscreenElement,doc.documentElement);
 assert.equal(doc.pointerLockElement,null,'fullscreen entry leaves the cursor free');
@@ -94,6 +114,29 @@ assert.equal(pointerRequests,0,'slider must not capture the pointer');
 assert.equal(ids.get('intro').hidden,true,'slider must not restore intro');
 const beforeKeyboardMove=testRenderer.camera.position.clone();
 let keyboardCheckTime=performance.now();
+testRenderer.frame(keyboardCheckTime+=50);
+const crowd=testRenderer.scene.getObjectByName('街道路人');
+const passers=crowd.children.filter(o=>o.visible&&!o.isSprite);
+assert.ok(passers.length>=2&&passers.length<=6,'the school street has two to six pedestrians');
+const skins=passers.map(o=>o.getObjectByProperty('isSkinnedMesh',true));
+assert.ok(skins.every(s=>s?.name==='StreetAvatar'),'only the ordinary traveller walks the streets');
+assert.notEqual(skins[0].skeleton.bones[0],skins[1].skeleton.bones[0]);
+const positions=passers.map(o=>o.position.clone());
+const drawnLines=[];
+context.fillText=line=>drawnLines.push(line);
+for(let i=0;i<16;i++)testRenderer.frame(keyboardCheckTime+=50);
+delete context.fillText;
+assert.ok(drawnLines.includes('这句台词是我写的。'),'the bubble uses the saved custom text');
+assert.ok(passers.some((o,i)=>o.position.distanceTo(positions[i])>.4),'pedestrians walk independently');
+const bubble=crowd.getObjectByName('路人对话');
+assert.ok(bubble.visible&&passers.some(o=>o.position.x===bubble.position.x&&o.position.z===bubble.position.z&&
+  bubble.position.y-o.position.y>1.65),'a bubble follows a pedestrian above their head');
+const greeter=passers.find(o=>o.position.x===bubble.position.x&&o.position.z===bubble.position.z);
+const greetingSpot=greeter.position.clone();
+for(let i=0;i<20;i++)testRenderer.frame(keyboardCheckTime+=50);
+const raisedHand=greeter.getObjectByName('ElbowR').localToWorld(new JT.Vector3(0,-.25,0));
+assert.ok(greeter.position.equals(greetingSpot)&&raisedHand.y>greetingSpot.y+1.4,
+  'the first speaker stops and waves to the viewer');
 function pressForFrame(...codes){
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
  testRenderer.frame(keyboardCheckTime+=50);
@@ -485,7 +528,6 @@ const pressCharacterKey=(code,options={})=>window.dispatchEvent(Object.assign(ne
 assert.equal(ids.has('character-start'),false);
 pressP();
 pressCharacterKey('KeyO');
-pressCharacterKey('KeyT');
 assert.equal(player.visible,false);
 ids.get('start').click();
 testRenderer.camera.position.set(-608,bootGround(-608,-46)+20,-46);
@@ -499,40 +541,25 @@ testRenderer.scene.add(testRoad);
 const floorRay=new JT.Raycaster();
 floorRay.ray.direction.set(0,-1,0);
 openStreetDirectory();
-pressCharacterKey('KeyT');
-assert.equal(player.visible,false,'typing T in street search leaves the view alone');
+pressCharacterKey('KeyO');
+assert.equal(player.visible,false,'typing O in street search leaves the view alone');
 ids.get('street-dialog').close();
 for(const options of [{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},{repeat:true}]){
- pressCharacterKey('KeyT',options);
- assert.equal(player.visible,false,'modifier keys, composition and key repeat do not summon Thanos');
+ pressCharacterKey('KeyO',options);
+ assert.equal(player.visible,false,'modifiers, composition and key repeat do not summon a character');
 }
 const originalSpawn=testRenderer.camera.position.clone();
-pressCharacterKey('KeyT');
-const thanosSkin=player.getObjectByName('ThanosAvatar');
-assert.ok(player.visible&&thanosSkin?.isSkinnedMesh,'T enters street view as Thanos');
-assert.equal(pressCharacterKey('Digit1'),true,'the Naiwa laugh shortcut stays inactive on Thanos');
-pressCharacterKey('KeyT',{repeat:true});
-assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin,'holding T keeps the selected character');
-const standingHeight=skin=>new JT.Box3().setFromObject(skin,true).getSize(new JT.Vector3()).y;
-const thanosHeight=standingHeight(thanosSkin);
-assert.ok(Math.abs(shoeClearance(thanosSkin))<.015,'Thanos stands on the rendered sloping road');
-const thanosWalk=measurePlayerMove(['KeyW'],10,50,thanosSkin);
-assert.ok(thanosWalk>.3&&measurePlayerMove(['KeyW','ShiftLeft'],10,50,thanosSkin)>thanosWalk*2,'Thanos walks and runs');
-pressCharacterKey('Space');
-const jumpClearances=[];
-for(let i=0;i<20;i++){
- testRenderer.frame(effectsTime+=50);
- jumpClearances.push(shoeClearance(thanosSkin));
-}
-assert.ok(Math.max(...jumpClearances)>.55&&jumpClearances.at(-1)<.015,'Thanos jumps and lands on the pavement');
-window.dispatchEvent(Object.assign(new Event('keyup'),{code:'Space'}));
-const thanosPosition=player.position.clone();
-pressCharacterKey('KeyT');
-assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'pressing T again restores the traveller');
-assert.ok(player.position.distanceTo(thanosPosition)<.001,'switching models preserves the street position');
-const travellerHeight=standingHeight(playerSkin),heightRatio=thanosHeight/travellerHeight;
-assert.ok(heightRatio>1.08&&heightRatio<1.16,`Thanos is modestly taller than the traveller (${heightRatio.toFixed(3)}×)`);
-console.log(`Street character heights: Thanos ${thanosHeight.toFixed(2)} m, traveller ${travellerHeight.toFixed(2)} m.`);
+const picker=ids.get('character-picker');
+assert.deepEqual(picker.children.map(option=>option.value).sort(),['naiwa','traveller']);
+picker.value='naiwa';
+picker.dispatchEvent(new Event('change'));
+assert.ok(player.visible&&player.getObjectByName('NaiWaAvatar')?.isSkinnedMesh,'the picker enters the street as Naiwa');
+const pickerPosition=player.position.clone();
+picker.value='traveller';
+picker.dispatchEvent(new Event('change'));
+assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'the picker restores the traveller');
+assert.ok(player.position.distanceTo(pickerPosition)<.001,'switching preserves the player position');
+assert.equal(pressCharacterKey('Digit1'),true,'the laugh shortcut stays inactive on the traveller');
 pressP();
 testRenderer.camera.position.copy(originalSpawn);
 pressP();
@@ -721,18 +748,18 @@ assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'O restores the o
 assert.ok(beforeSwap.distanceTo(player.position)<.001&&cameraBeforeSwap.distanceTo(testRenderer.camera.position)<.001);
 coarsePointer.matches=true;
 pressCharacterKey('KeyO');
-const thanosButton=ids.get('thanos-toggle');
-assert.equal(thanosButton.hidden,false,'touch players can switch to Thanos from Naiwa');
-thanosButton.click();
-assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin);
-assert.equal(ids.get('naiwa-action').hidden,true);
-pressCharacterKey('KeyO');
-assert.equal(player.getObjectByName('NaiWaAvatar'),naiwaSkin,'O selects Naiwa from Thanos');
+const naiwaButton=ids.get('naiwa-toggle');
+assert.equal(naiwaButton.hidden,false,'touch players can switch characters');
+assert.equal(picker.value,'naiwa','the picker reflects the keyboard selection');
 assert.equal(ids.get('naiwa-action').hidden,false);
-pressCharacterKey('KeyT');
-assert.equal(player.getObjectByName('ThanosAvatar'),thanosSkin,'T selects Thanos from Naiwa');
-thanosButton.click();
+naiwaButton.click();
 assert.equal(player.getObjectByName('StreetAvatar'),playerSkin,'the touch toggle restores the traveller');
+assert.equal(picker.value,'traveller');
+assert.equal(ids.get('naiwa-action').hidden,true);
+naiwaButton.click();
+assert.equal(player.getObjectByName('NaiWaAvatar'),naiwaSkin,'the touch toggle selects Naiwa');
+assert.equal(ids.get('naiwa-action').hidden,false);
+naiwaButton.click();
 coarsePointer.matches=false;
 const cameraProbe=testRenderer.camera;
 const {createAvatarClearance,createStreetCharacter}=await import('../dist/street-character.js');
@@ -799,21 +826,29 @@ function exitCar(){
  assert.equal(vehicleHud.hidden,true);
  assert.equal(player.visible,true,'F returns the driver to the street');
 }
-vehicleKey('Tab');
+ids.get('vehicle-open').click();
 assert.ok(vehicleDialog.open);
 assert.equal(doc.pointerLockElement,null,'the command field releases mouse capture');
+assert.deepEqual(ids.get('vehicle-choices').children.map(button=>button.textContent),
+ ['轿车','电瓶车','直升机']);
 submitCar('不存在的车');
 assert.ok(vehicleDialog.open&&ids.get('vehicle-error').textContent,'invalid names can be corrected in place');
 vehicleKey('KeyF');
 assert.ok(vehicleDialog.open&&player.visible,'typing in the dialog does not enter a car');
-submitCar('小米su7');
+submitCar('轿车');
 assert.equal(vehicleDialog.open,false);
-enterCar('小米 SU7');
+enterCar('轿车');
 const chasePosition=testRenderer.camera.position.clone();
 assert.equal(ids.get('vehicle-view').textContent,'第三人称');
 vehicleKey('KeyV');
 assert.equal(ids.get('vehicle-view').textContent,'第一人称');
 assert.ok(testRenderer.camera.position.distanceTo(chasePosition)>1,'cockpit and chase cameras use different positions');
+const dialReadings=[];
+context.fillText=value=>dialReadings.push(value);
+vehicleKey('KeyW',5);
+delete context.fillText;
+assert.ok(dialReadings.includes('D')&&dialReadings.includes(ids.get('vehicle-speed').textContent),
+  'the sedan driver display follows the gear and speed of the car');
 vehicleKey('KeyV');
 assert.equal(ids.get('vehicle-view').textContent,'第三人称');
 const beforeDrive=testRenderer.camera.position.clone();
@@ -823,29 +858,39 @@ assert.ok(testRenderer.camera.position.distanceTo(beforeDrive)>.25,'the camera f
 vehicleKey('Space',20);
 assert.equal(Number(ids.get('vehicle-speed').textContent),0,'holding Space stops the car');
 exitCar();
-enterCar('小米 SU7');
+enterCar('轿车');
 exitCar();
-for(const [command,label] of [
- ['YU7','小米 YU7'],['理想i6','理想 i6'],['L9','理想 L9'],['特斯拉model3','特斯拉 Model 3'],
- ['Model Y','特斯拉 Model Y'],['宝马三系','宝马三系'],['su7','小米 SU7']
-]){
- pressP();
- testRenderer.camera.position.copy(beforeKeyboardMove);
- vehicleKey('Tab');
- assert.ok(vehicleDialog.open);
- submitCar(command);
- assert.equal(vehicleDialog.open,false,command+' is recognized');
- enterCar(label);
- exitCar();
-}
-console.log('Driving passed for seven models, keyboard commands, both cameras, braking and re-entry.');
+vehicleKey('Tab');
+submitCar('电瓶车');
+enterCar('电瓶车');
+const bicycleChase=testRenderer.camera.position.clone();
+vehicleKey('KeyV');
+assert.equal(ids.get('vehicle-view').textContent,'第一人称');
+assert.ok(testRenderer.camera.position.distanceTo(bicycleChase)>1);
+vehicleKey('KeyW',12);
+assert.ok(Number(ids.get('vehicle-speed').textContent)>0);
+vehicleKey('Space',20);
+assert.equal(ids.get('vehicle-speed').textContent,'0');
+exitCar();
+vehicleKey('Tab');
+submitCar('汽车');
+console.log('Both vehicles passed menu, keyboard, camera, braking and re-entry checks.');
 vehicleKey('KeyV');
 assert.ok(testRenderer.camera.position.distanceTo(player.position)<2.2,'on-foot first person');
 vehicleKey('KeyV');
 assert.ok(testRenderer.camera.position.distanceTo(player.position)>2.2,'on-foot follow camera');
-enterCar('小米 SU7');
-const roadCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7'),roadStart=roadCar.position.clone();
-vehicleKey('KeyW',72);
+enterCar('轿车');
+const roadCar=testRenderer.scene.getObjectByName('玩家车辆 · 轿车'),roadStart=roadCar.position.clone();
+const pooledPassers=new Set(crowd.children.filter(o=>!o.isSprite));
+pressCharacterKey('KeyW');
+// The sedan accelerates at 6 m/s² and covers 48 m in four seconds.
+for(let i=0;i<80;i++){
+ testRenderer.frame(effectsTime+=50);
+ const visible=crowd.children.filter(o=>!o.isSprite&&o.visible);
+ assert.ok(visible.length<=3&&visible.every(o=>pooledPassers.has(o)),
+   'driving reuses the walking crowd and limits active pedestrians');
+}
+window.dispatchEvent(Object.assign(new Event('keyup'),{code:'KeyW'}));
 assert.ok(roadStart.distanceTo(roadCar.position)>40,'the starting road supports sustained driving');
 const straight=roadCar.rotation.y;
 vehicleKey('KeyA',5);
@@ -857,27 +902,54 @@ vehicleKey('Tab');
 const paused=roadCar.position.clone();
 vehicleKey('KeyW',3);
 assert.equal(paused.distanceTo(roadCar.position),0,'command entry holds the car still');
-submitCar('宝马3系');
+for(const retired of ['su7','BMW','i6','l9','model3','yu7','Model Y','毛豆y']){
+ submitCar(retired);
+ assert.ok(vehicleDialog.open&&ids.get('vehicle-error').textContent,retired+' must be rejected');
+ assert.equal(testRenderer.scene.getObjectByName('玩家车辆 · 轿车'),roadCar,'invalid commands preserve the active car');
+ assert.equal(ids.get('vehicle-name').textContent,'轿车');
+}
+ids.get('vehicle-choices').children.find(button=>button.textContent==='电瓶车').click();
 assert.equal(vehicleHud.hidden,false);
-assert.equal(ids.get('vehicle-name').textContent,'宝马三系');
+assert.equal(ids.get('vehicle-name').textContent,'电瓶车');
 assert.ok(!roadCar.parent,'a new car replaces the old mesh');
 exitCar();
 console.log('Driving passed for sustained travel, steering, reverse, in-car replacement and walking views.');
+
+vehicleKey('Tab');
+submitCar('直升机');
+assert.equal(vehicleDialog.open,false,'a helicopter fits on the starting road');
+enterCar('直升机');
+const aircraftRoot=testRenderer.scene.getObjectByName('玩家车辆 · 直升机');
+const landingY=aircraftRoot.position.y;
+vehicleKey('Space',25);
+assert.ok(aircraftRoot.position.y>landingY+3,'Space lifts the skids off the road');
+vehicleKey('KeyV');
+assert.equal(ids.get('vehicle-view').textContent,'第一人称');
+vehicleKey('KeyF');
+assert.equal(vehicleHud.hidden,false,'exiting in midair keeps the pilot seated');
+vehicleKey('Tab');
+submitCar('轿车');
+assert.ok(vehicleDialog.open&&aircraftRoot.parent,'changing vehicles in midair keeps the aircraft');
+vehicleDialog.close();
+vehicleKey('KeyQ',100);
+assert.ok(Math.abs(aircraftRoot.position.y-landingY)<.1,'Q returns to the landing surface');
+exitCar();
+console.log('Helicopter passed takeoff, cockpit, airborne exit protection and landing.');
 
 // Put a temporary barrier across the starting road in the test scene only.
 // Exercise the real sampler, camera, UI, and re-spawn path in one sequence.
 pressP();
 testRenderer.camera.position.copy(beforeKeyboardMove);
-vehicleKey('Tab');submitCar('SU7');
-enterCar('小米 SU7');
+vehicleKey('Tab');submitCar('轿车');
+enterCar('轿车');
 assert.equal(ids.get('vehicle-health').textContent,'100%');
-const crashCar=testRenderer.scene.getObjectByName('玩家车辆 · 小米 SU7');
+const crashCar=testRenderer.scene.getObjectByName('玩家车辆 · 轿车');
 const barrier=new JT.Mesh(new JT.BoxGeometry(14,3,.04));
 barrier.rotation.y=crashCar.rotation.y;
-barrier.position.copy(crashCar.position).add(new JT.Vector3(0,1,-65).applyAxisAngle(JT.Object3D.DEFAULT_UP,barrier.rotation.y));
+barrier.position.copy(crashCar.position).add(new JT.Vector3(0,1,-82).applyAxisAngle(JT.Object3D.DEFAULT_UP,barrier.rotation.y));
 testRenderer.scene.add(barrier);
 vehicleKey('KeyV');
-vehicleKey('KeyW',90);
+vehicleKey('KeyW',112);
 assert.equal(crashCar.userData.wrecked,true,'a high-speed impact leaves a wreck');
 assert.equal(ids.get('vehicle-health').textContent,'0%');
 assert.equal(ids.get('vehicle-view').textContent,'第三人称');
@@ -888,11 +960,31 @@ assert.ok(blastGroup.children.some(item=>item.visible),'impact effects are playi
 exitCar();
 vehicleKey('KeyF');
 assert.ok(player.visible&&vehicleHud.hidden,'a wreck cannot be driven');
-vehicleKey('Tab');submitCar('i6');
+vehicleKey('Tab');submitCar('轿车');
 assert.ok(!blastGroup.parent&&!crashCar.parent,'replacement cleans up the wreck and smoke');
-enterCar('理想 i6');
+enterCar('轿车');
 assert.equal(ids.get('vehicle-health').textContent,'100%');
 assert.equal(ids.get('vehicle-wreck').hidden,true);
 exitCar();
 barrier.removeFromParent();barrier.geometry.dispose();barrier.material.dispose();
 console.log('Crash, cockpit exit, wreck, smoke cleanup and full-health replacement passed.');
+
+const corridorGroup=testRenderer.scene.getObjectByName('顺城路沿街建筑');
+const corridorRecords=corridorGroup.userData.heightRecords;
+assert.ok(corridorRecords.length>160 && corridorRecords.every(p=>p.ring.length>=3&&p.height>0));
+assert.ok(corridorRecords.some(p=>p.z>3600)&&corridorRecords.some(p=>p.z<0));
+openStreetDirectory();
+ids.get('shuncheng-buildings').click();
+const corridorChoices=ids.get('street-results').children;
+assert.ok(corridorChoices.length>=corridorRecords.length);
+corridorChoices[0].click();
+testRenderer.frame(effectsTime+=150);
+assert.equal(ids.get('shuncheng-prev').disabled,true);
+ids.get('shuncheng-next').click();
+testRenderer.frame(effectsTime+=150);
+assert.equal(ids.get('shuncheng-position').textContent,'2 / '+corridorChoices.length);
+assert.equal(new URL(ids.get('shuncheng-satellite').href).searchParams.get('maptype'),'satellite');
+ids.get('shuncheng-prev').click();
+testRenderer.frame(effectsTime+=150);
+assert.equal(ids.get('street-name').textContent,corridorChoices[0].children[0].textContent);
+console.log('Shuncheng buildings and north-to-south tour passed.');

@@ -1,0 +1,200 @@
+{
+ "dataset": "GlobalBuildingAtlas GBA.Height",
+ "doi": "https://doi.org/10.14459/2025mp1782307",
+ "authors": "Zhu, Chen, Zhang, Shi and Wang (2025)",
+ "license": "CC BY-NC 4.0",
+ "archive": "Height/asiaeast/e110_n40_e115_n35.zip",
+ "source": "https://mediatum.ub.tum.de/1782307",
+ "imageryYears": [
+  2018,
+  2019
+ ],
+ "tile": "Height/asiaeast/e110_n40_e115_n35/112.0_37.2_112.2_37.0_sr_ss.tif",
+ "rasterSha256": "83f12c52e3fee8ba1e2780602eba9ded92bc0dca50c3e9a3bcb42262fb5c922f",
+ "samples": {
+  "shuncheng-north-1-19": {
+   "footprint": "6d298f1178c9a4b3",
+   "height": 3.3,
+   "validPixels": 24,
+   "interiorPixels": 34,
+   "q25": 3.0,
+   "q75": 3.4
+  },
+  "shuncheng-north-2-19": {
+   "footprint": "5c8670b011d3b647",
+   "height": 3.5,
+   "validPixels": 19,
+   "interiorPixels": 25,
+   "q25": 3.4,
+   "q75": 3.7
+  },
+  "shuncheng-north-3-04": {
+   "footprint": "f1a3bff2f03900d1",
+   "height": 3.6,
+   "validPixels": 58,
+   "interiorPixels": 79,
+   "q25": 3.3,
+   "q75": 3.9
+  },
+  "shuncheng-north-3-15": {
+   "footprint": "08a0c5d96d256a52",
+   "height": 5.9,
+   "validPixels": 115,
+   "interiorPixels": 118,
+   "q25": 5.0,
+   "q75": 6.2
+  },
+  "shuncheng-north-4-01": {
+   "footprint": "9add78e20be3499d",
+   "height": 4.0,
+   "validPixels": 114,
+   "interiorPixels": 152,
+   "q25": 3.0,
+   "q75": 5.2
+  },
+  "shuncheng-north-4-21": {
+   "footprint": "c4f235d5027b75d3",
+   "height": 5.1,
+   "validPixels": 246,
+   "interiorPixels": 269,
+   "q25": 3.7,
+   "q75": 5.8
+  },
+  "shuncheng-north-4-09": {
+   "footprint": "b7168362be6aafe4",
+   "height": 3.9,
+   "validPixels": 35,
+   "interiorPixels": 42,
+   "q25": 3.0,
+   "q75": 4.8
+  },
+  "shuncheng-north-5-02": {
+   "footprint": "55af17788657377e",
+   "height": 3.3,
+   "validPixels": 38,
+   "interiorPixels": 50,
+   "q25": 2.9,
+   "q75": 3.7
+  },
+  "shuncheng-north-5-17": {
+   "footprint": "39d587ad4efb7e70",
+   "height": 3.9,
+   "validPixels": 24,
+   "interiorPixels": 24,
+   "q25": 3.1,
+   "q75": 4.6
+  },
+  "shuncheng-north-6-02": {
+   "footprint": "5f53260763666afe",
+   "height": 3.1,
+   "validPixels": 67,
+   "interiorPixels": 83,
+   "q25": 2.9,
+   "q75": 3.3
+  },
+  "shuncheng-north-6-01": {
+   "footprint": "7a54a9e94c30bcee",
+   "height": 2.9,
+   "validPixels": 38,
+   "interiorPixels": 42,
+   "q25": 2.9,
+   "q75": 3.2
+  },
+  "shuncheng-north-6-04": {
+   "footprint": "7e50e4d54aaf6e72",
+   "height": 3.8,
+   "validPixels": 8,
+   "interiorPixels": 8,
+   "q25": 3.4,
+   "q75": 3.9
+  },
+  "shuncheng-mid-3-10": {
+   "footprint": "bb79ef2d977d2fc1",
+   "height": 7.2,
+   "validPixels": 119,
+   "interiorPixels": 120,
+   "q25": 6.2,
+   "q75": 7.7
+  },
+  "shuncheng-mid-3-11": {
+   "footprint": "96385e172a5fc6c8",
+   "height": 5.9,
+   "validPixels": 119,
+   "interiorPixels": 119,
+   "q25": 5.1,
+   "q75": 6.4
+  },
+  "shuncheng-mid-3-17": {
+   "footprint": "ab67785779f723bd",
+   "height": 3.7,
+   "validPixels": 26,
+   "interiorPixels": 29,
+   "q25": 3.1,
+   "q75": 4.2
+  },
+  "shuncheng-mid-3-24": {
+   "footprint": "90bf5d9e912e36a1",
+   "height": 6.5,
+   "validPixels": 216,
+   "interiorPixels": 225,
+   "q25": 5.3,
+   "q75": 7.3
+  },
+  "shuncheng-mid-3-28": {
+   "footprint": "1582de5761f21be4",
+   "height": 7.8,
+   "validPixels": 241,
+   "interiorPixels": 247,
+   "q25": 6.3,
+   "q75": 8.6
+  },
+  "shuncheng-mid-3-22": {
+   "footprint": "d716b5993d652319",
+   "height": 4.0,
+   "validPixels": 58,
+   "interiorPixels": 65,
+   "q25": 3.5,
+   "q75": 5.0
+  },
+  "shuncheng-mid-3-21": {
+   "footprint": "985ce68d71b27c50",
+   "height": 11.9,
+   "validPixels": 30,
+   "interiorPixels": 30,
+   "q25": 10.4,
+   "q75": 13.2
+  },
+  "shuncheng-mid-4-11": {
+   "footprint": "8ca150f1ca52c260",
+   "height": 5.2,
+   "validPixels": 18,
+   "interiorPixels": 18,
+   "q25": 3.9,
+   "q75": 6.3
+  },
+  "shuncheng-mid-4-16": {
+   "footprint": "58567398fc37c87a",
+   "height": 4.1,
+   "validPixels": 21,
+   "interiorPixels": 22,
+   "q25": 3.8,
+   "q75": 4.5
+  },
+  "shuncheng-mid-4-32": {
+   "footprint": "3a8d19e9bc9372fa",
+   "height": 4.2,
+   "validPixels": 37,
+   "interiorPixels": 39,
+   "q25": 3.3,
+   "q75": 4.6
+  },
+  "shuncheng-mid-4-33": {
+   "footprint": "af7481154e6af0b9",
+   "height": 3.4,
+   "validPixels": 41,
+   "interiorPixels": 46,
+   "q25": 3.2,
+   "q75": 3.6
+  }
+ }
+}

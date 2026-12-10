@@ -2,9 +2,24 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {GLTFLoader} from '../dist/vendor/loaders/GLTFLoader.js';
-import {createPavementSampler,createStreetCharacter} from '../dist/street-character.js';
+import {createPavementSampler,createStreetCharacter,createStreetPlayer,createPedestrianRig,streetAvatarCatalog} from '../dist/street-character.js';
 const bytes=readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url));
 const asset=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+const passer=createPedestrianRig(asset);
+const hand=side=>passer.root.getObjectByName('Elbow'+side).localToWorld(new T.Vector3(0,-.25,0));
+const passerHead=passer.root.getObjectByName('Head');
+for(const name of ['wave','talk','nod','watch','look','stretch']){
+  for(let i=1;i<=30;i++)passer.update(.05,0,name,i/60);
+  if(name==='wave')assert.ok(hand('R').y>1.45&&hand('R').x>.3);
+  if(name==='talk')assert.ok(hand('R').z>.25&&hand('L').z>.2);
+  if(name==='nod')assert.ok(passerHead.rotation.x>.2);
+  if(name==='watch')assert.ok(hand('L').y>1.1&&passerHead.rotation.x>.45);
+  if(name==='look')assert.ok(hand('R').y>1.57&&hand('R').z>.12);
+  if(name==='stretch')assert.ok(hand('R').y>passer.height&&hand('L').y>passer.height);
+  passer.update(.05,0);
+  assert.ok(hand('R').y<.85&&hand('L').y<.85&&Math.abs(passerHead.rotation.x)<.01,
+    name+' does not leave a pose on the next idle frame');
+}
 const flat=()=>0,noWall=()=>false,min=new T.Vector3(-100,0,-100),max=new T.Vector3(100,10,100),keys=new Set();
 const scene=new T.Scene();
 const trunk=new T.InstancedMesh(new T.BoxGeometry(.6,3,.6),new T.MeshStandardMaterial(),1);
@@ -134,3 +149,25 @@ for(let i=0;i<75;i++){
 }
 assert.ok(turning.root.position.z<turnStart.z-.6&&Math.cos(turning.root.rotation.y)<-.9,'S completes the turn and moves towards the camera');
 console.log('Avatar: scale, camera, obstacles, planted soles at two frame rates, turning and stopping passed.');
+
+assert.deepEqual(streetAvatarCatalog.map(model=>model.id).sort(),['naiwa','traveller']);
+for(const model of streetAvatarCatalog){
+ const data=readFileSync(new URL('../dist/avatar/'+model.file,import.meta.url));
+ const gltf=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const walker=createStreetPlayer(new T.Scene(),flat,{[model.id]:gltf},noWall);
+ assert.ok(walker.teleport([0,1,0],[0,1,4]));
+ assert.ok(['idle','walk','run','jump'].every(name=>gltf.animations.some(clip=>clip.name===name)),model.id+' has every player animation');
+ travel(walker,forwardKeys,1.5,60);
+ const distance=walker.root.position.length();
+ travel(walker,runKeys,1.5,60);
+ assert.ok(distance>.6&&walker.root.position.length()-distance>distance*1.7,model.id+' walks and runs');
+ walker.setFirstPerson(true);
+ travel(walker,keys,.4,60);
+ assert.ok(Math.abs(strideCamera.position.y-model.eyeHeight)<.001,model.id+' uses its own eye height');
+ walker.jump();
+ travel(walker,keys,.3,60);
+ assert.ok(strideCamera.position.y>model.eyeHeight+.5,model.id+' leaves the pavement');
+ travel(walker,keys,1,60);
+ assert.ok(Math.abs(strideCamera.position.y-model.eyeHeight)<.001,model.id+' lands on the pavement');
+}
+console.log('Playable avatars: walk, run, jump, landing and first-person height passed.');
