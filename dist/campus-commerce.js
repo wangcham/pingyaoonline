@@ -16,10 +16,11 @@ import {isXuefuShop,paintXuefuShopSign,addXuefuShopShell,addXuefuShopFront} from
 import {isShuanglinMarket,paintShuanglinMarket,addShuanglinMarketShell,addShuanglinMarketFront} from './shuanglin-market-pair.js';
 import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunleiGrocerFront} from './chunlei-grocers.js';
 import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
-import {yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
+import {kaikaiPoi,kaikaiSign,addKaikaiFront} from './yiyuan-kaikai.js';
+import {yiyuanAlleyStops,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
 export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
- const close=p.agencyRow||isSouthShop(p.id),distance=close?8.4:14;
+ const close=p.agencyRow||isSouthShop(p.id)||p.id===kaikaiPoi,distance=close?8.4:14;
  return {id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*distance,close?2.16:3,p.z+Math.cos(p.angle)*distance],target:[p.x,2.2,p.z]};
 });
 campusCommerceStops.push(yonganCornerStop);
@@ -27,7 +28,7 @@ for(const stop of yiyuanStationeryStops){
  const current=campusCommerceStops.find(p=>p.id===stop.id);
  if(current)Object.assign(current,{eye:stop.eye,target:stop.target,address:stop.address});else campusCommerceStops.push(stop);
 }
-campusCommerceStops.push(yiyuanStationeryView);
+campusCommerceStops.push(yiyuanStationeryView,...yiyuanAlleyStops);
 const yiyuanUnlocated=campusCommerceStops.find(p=>p.id==='campus-shop-B0MGT18PFB');
 if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场，照片可读店名，所在门洞待核。';
 // Both the generic retail layer and progressive courtyard details use these
@@ -147,6 +148,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
    if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(p.id===kaikaiPoi){kaikaiSign(ctx,x,y);return;}
    if(isSouthShop(p.id)){southSign(ctx,x,y,p.id);return;}
    if(isAgencyRow(p.id)){agencyArt(ctx,x,y,p.id);return;}
    if(isPastryRow(p.id)){pastryArt(ctx,x,y,p.id);return;}
@@ -213,7 +215,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    else{addChunleiGrocerShell(p,grocerRole,box,tex,at,skin.quad);h=6.54;}
    const center=at(0,0,-p.depth/2);
    heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d:p.depth,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:p.levels,levels:p.levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.45});
-  }else if(p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)){
+  }else if(p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
    const changhelin=p.id===changhelinPoi;
    const d=p.depth,levels=p.levels,h=3.8+(levels-1)*3.05,wall=f.upperWall??(p.school==='pingyao'?['#caa17e','#c0b7a4','#b4826f'][toneIndex%3]:p.school==='experimental'?'#b38b72':['#c5b9a4','#b5a997','#c2b8aa'][toneIndex%3]);
    tex('plaster',wall,0,h/2,-d/2,w,h,d);box('#8b8778',0,.14,-d/2,w,.28,d);
@@ -270,6 +272,10 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
    details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
    continue;
+  }
+  if(p.id===kaikaiPoi){
+   const {record,detail}=addKaikaiFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   heightRecords.push(record);details.push(detail);continue;
   }
   if(isSouthShop(p.id)){
    details.push(addSouthShop(p,{box,tex,round,ball,at,solid,sign:signQuad}));continue;

@@ -12,7 +12,7 @@ export const yiyuanStationeryOblique={eye:[-661.2961,2.2,2588.5139],target:[-653
 // The photographs show one uninterrupted shop row through these older
 // shell locations. One close-up cannot be tied to an individual opening.
 export const yiyuanRetailIds=new Set(['B0FFHXN5TV','B0FFH6GBNZ','B0GKPHXSBJ','B0FFFTRRKO','B0MGT18PFB','B0JD4LLW9U','B0JDPZTMGO']);
-const west=-23.48,centre=-3.15,east=8.46,far=42.73;
+const west=-23.48,centre=-3.15,east=8.46,far=38.756;
 const portions=[
  {id:'B0GKPHXSBJ',l:west,r:-19.00,label:'熙品铺子',color:'#565550',ink:'#eee6d8'},
  {l:-19.00,r:-14.95,label:'冷冻饮品',color:'#334b73',ink:'#edece1'},
@@ -43,6 +43,131 @@ export const yiyuanStationeryStops=portions.filter(p=>p.id).map(p=>{
  const u=doorAt(p),[x,z]=yiyuanStationeryWorld(u,10.4),[tx,tz]=yiyuanStationeryWorld(u,groundFront(u));
  return {id:'campus-shop-'+p.id,name:p.label+' · 艺苑东街',address:yiyuanStationeryView.address,keywords:yiyuanStationeryView.keywords+' '+p.label,eye:[x,2.03,z],target:[tx,2.48,tz]};
 });
+
+// The service lane on the school map resumes on both sides of the shops.
+// Keep the two segments at full width and taper only in the gap between
+// the west end of 凯凯 and the unlabelled east bays of the glass block.
+export function yiyuanAlleyLinks(){
+ const chain=[[42.01,-5.342,3.535],[41.018,-3.224,3.258],[41.018,-1.118,3.258],
+  [41.018,6.86,3.258],[41.317,9.84,3.531]];
+ const edge=([x,z,w],side)=>yiyuanStationeryWorld(x+side*w/2,z);
+ return chain.slice(1).map((end,i)=>{
+  const start=chain[i],a=yiyuanStationeryWorld(...start),b=yiyuanStationeryWorld(...end);
+  const dx=b[0]-a[0],dz=b[1]-a[1];
+  return {kind:'lane',school:'vocational',x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,w:Math.hypot(dx,dz),
+   d:(end[2]+start[2])/2,angle:-Math.atan2(dz,dx),base:0,top:[.195,.245,.321,.322][i],yiyuan:true,
+   ring:[edge(start,1),edge(end,1),edge(end,-1),edge(start,-1)]};
+ });
+}
+
+const alleyView=([u,y,v])=>{const [x,z]=yiyuanStationeryWorld(u,v);return [x,y,z];};
+export const yiyuanAlleyStops=[
+ ["艺苑东街巷口",[40.277,2.207,18.341],[41.407,1.897,-6.741]],
+ ["巷内南望",[42.418,2.301,-16.107],[40.813,1.899,10.816]],
+ ["巷内北望",[41.204,2.105,6.054],[42.687,1.856,-19.701]],
+ ["山墙和路面",[40.418,1.974,-3.814],[40.154,0.97,-9.871]],
+ ["东楼俯视",[41.216,51.687,14.803],[41.217,0.31,-6.618]],
+ ["凯凯夜灯",[46.871,2.437,14.79],[46.652,2.412,6.115]],
+ ["凯凯门前",[46.75,2.104,13.693],[46.611,2.25,6.116]],
+ ["橱窗立牌",[45.009,1.888,9.89],[44.327,1.487,6.28]],
+ ["店内菜单",[46.801,1.906,6.421],[46.631,1.74,-0.126]],
+ ["碗托桌面",[46.313,1.91,4.965],[44.872,1.043,3.997]],
+ ["柜台和方凳",[46.615,1.848,4.66],[48.791,1.637,0.677]],
+ ["东侧前场",[68.137,2.172,14.144],[44.563,2.333,10.164]],
+ ["树池与车位",[29.087,2.013,18.131],[47.065,1.367,19.678]],
+ ["护树围栏",[32.608,2.041,26.571],[35.554,1.319,23.938]],
+ ["东侧步道",[43.941,2.189,27.183],[60.781,1.242,24.663]],
+ ["职中对面",[29.858,60.351,44.637],[29.859,1.675,9.11]]
+].map(([title,eye,target],i)=>({name:'艺苑东街 · '+title,id:'yiyuan-alley-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'艺苑街 春蕾路 职中 凯凯碗托 巷道 '+title,address:'职中对面 · 巷口按地图和原楼体推算，凯凯门面据夜景照片估绘'}));
+
+function addAlleyDetails(shell,trees,floor){
+ const {box,part}=shell;
+ // A continuous passable strip between the brick forecourt and side street.
+ floor('#8c8c83',41.235,10.812,3.586,2.04,.326,.307);
+ floor('#969583',41.165,12.015,3.643,.453,.251,.181);
+ for(const x of [39.276,42.72]){
+  box('#aa9c85',x,.266,2.729,.115,.147,7.611);
+  for(let j=0;j<7;j++)box('#969085',x,.351,-.576+j*1.091,.126,.037,1.063);
+ }
+ // The wall, drain pipes and service doors follow the new gable.
+ for(const z of [-15.813,-11.41,-6.937,-2.894]){
+  box('#846e57',far+.031,1.48,z,.113,2.504,1.374);
+  box('#676c68',far+.112,1.473,z,.077,2.364,1.218);
+  box('#bdb7a1',far+.178,1.331,z-.443,.104,.037,.131);
+  box('#9d9688',far+.254,2.825,z,.536,.109,1.75);
+  shell.window('#677e82',far+.037,5.091,z,.073,1.536,1.862);
+  for(const d of [-.944,0,.944])box('#c6bdab',far+.097,5.093,z+d,.075,1.583,.052);
+  for(const y of [4.304,5.419,5.89])box('#c6bdab',far+.096,y,z,.063,.051,1.928);
+ }
+ for(const z of [-17.137,-9.024,-1.847]){
+  part('stem','#786d61',far+.143,3.593,z,.102,6.959,.104);
+  for(const y of [.407,2.125,3.931,5.763])box('#555d5d',far+.097,y,z,.196,.064,.14);
+ }
+ // Shallow gully with alternating cast iron grates.
+ for(let z=-16.29;z<-.5;z+=.922){
+  box('#777772',39.241,.193,z,.211,.071,.911);
+  for(let j=-3;j<=3;j++)box('#3e4644',39.234,.237,z+j*.116,.155,.025,.045);
+ }
+ floor('#938f83',39.442,-9.419,1.736,16.812,.183,.014);
+ floor('#a89e8f',44.693,-10.48,1.418,14.824,.175,.021);
+ // The street photo shows a concrete edge, white tree bases, red block
+ // paving and frontage parking. Leave the diagonal route to the school clear.
+ floor('#a09c94',53.477,15.91,21.156,8.341,.187,.029);
+ floor('#b7a68f',53.469,20.63,21.159,1.164,.188,.027);
+ for(let u=43.657;u<64;u+=2.731)floor('#e4dfd3',u,15.06,.069,5.536,.201,.189);
+ floor('#e4dfd3',53.341,17.799,19.419,.064,.199,.188);
+ for(const u of [25.512,32.821,46.938,57.912]){
+  const v=23.692-(u-25.512)*.0145;
+  floor('#a99c8c',u,v,5.352,2.363,.354,.128);
+  floor('#626f41',u,v,5.161,2.162,.374,.326);
+  for(let j=0;j<6;j++)for(const k of [-1,1]){
+   const a=u-2.063+j*.827,b=v+k*.648;
+   part('foliage',j%2?'#445c36':'#607848',a,.702,b,1.144,.895,.923);
+   if(j%2)part('globe',k>0?'#bd6a53':'#dfa767',a-.152,1.021,b,.152,.131,.178);
+  }
+  trees.tree({x:u,z:v,base:.382,height:5.954,crown:3.566},Math.round(u*127));
+  part('stem','#d2d0bd',u,.921,v,.284,1.272,.288);
+  for(const k of [-1,1]){
+   box('#4b534d',u+.461*k,1.121,v+.42,.051,1.553,.056);
+   box('#4b534d',u+.461*k,1.121,v-.42,.051,1.553,.056);
+   box('#4b534d',u,1.722,v+k*.42,.964,.042,.046);
+   box('#4b534d',u+k*.461,1.722,v,.048,.046,.877);
+  }
+ }
+ for(const x of [29.12,50.873]){
+  const v=23.62-(x-29.12)*.0145;
+  for(const k of [-1,1]){
+   const u=x+k*.279;
+   box(k<0?'#477a77':'#6b6962',u,.686,v,.49,.896,.501);
+   box('#3f4649',u,1.204,v,.497,.154,.518);
+   box('#82827b',u,1.327,v,.503,.092,.524);
+   box('#ece0b5',u,.869,v+.257,.276,.103,.022);
+   for(const j of [-1,0,1])box('#c1baa1',u+j*.102,.574,v+.255,.023,.203,.022);
+  }
+  box('#645f55',x,1.417,v,1.183,.103,.666);
+  for(const k of [-1,0,1])box('#56534b',x+.542*k,.83,v,.047,1.213,.57);
+ }
+ for(const x of [23.824,30.219,37.061,44.153,50.747,57.169,63.741]){
+  const z=21.003;
+  box('#6b6c64',x,.222,z,1.093,.082,.302);
+  for(let j=-6;j<=6;j++)box('#444541',x+j*.073,.271,z,.04,.027,.214);
+ }
+ // Compact, unoccupied covered market cart by the eastern parking strip.
+ const x=60.772,z=14.614;
+ for(const k of [-1,1]){
+  for(const a of [-1,1]){
+   part('stem','#393937',x+k*.719,.434,z+a*.676,.487,.127,.487,0,Math.PI/2);
+   part('stem','#b9b8af',x+k*.719,.434,z+a*.676,.275,.141,.275,0,Math.PI/2);
+   box('#999b92',x+k*.923,1.548,z+a*.502,.04,1.967,.042);
+  }
+  box('#3a706f',x,1.291,z+k*.518,2.048,.078,.075);
+  box('#356562',x,2.494,z+k*.323,2.269,.052,.693,0,k*.285);
+ }
+ box('#7c8b85',x,.906,z,2.041,.756,1.064);
+ box('#cac7b8',x,1.326,z,2.154,.083,1.127);
+ for(let i=0;i<4;i++)box(i%2?'#a18d68':'#b59568',x-.736+i*.478,1.514,z,.452,.308,.697);
+}
 
 function lettering(root,panels){
  const W=2048,H=2048,tw=1024,th=160,atlas=document.createElement('canvas');atlas.width=W;atlas.height=H;
@@ -111,7 +236,7 @@ export function addYiyuanStationeryRow(parent){
    holeHeights:holes.map(()=>2.84),estimated:true,footprintEstimated:true,heightSource:'two-overheads-and-ground-photos'};
  }
  function floor(color,u,v,w,d,top,base=.031){slab(color,u,(top+base)/2,v,w,top-base,d);}
- const walkWest=west-.23,walkEast=far+.25,walkMid=(walkEast+walkWest)/2,walkW=walkEast-walkWest;
+ const walkWest=west-.23,walkEast=42.797,walkMid=(walkEast+walkWest)/2,walkW=walkEast-walkWest;
  // Meet the existing service road and the photographed covered car on its
  // 0.18 m surface. The paved footway rises 0.13 m at the block kerb.
  floor('#a8a192',walkMid,4.26,walkW,11.0,.312,-.02);
@@ -236,7 +361,7 @@ export function addYiyuanStationeryRow(parent){
   box('#a39d8d',l+.09,1.72,face-.04,.18,3.13,.26);shell.window('#768684',u,1.60,face-.12,w-.23,2.40,.11);
   box('#adab98',u,3.24,face+.015,w-.04,.85,.22);}
  const trees=createTreeBatch(root,{leafDensity:32});
- for(const [i,u] of [-20.7,-11.9,23.3,38.7].entries()){
+ for(const [i,u] of [-20.7,-11.9,23.3,36.72].entries()){
   const v=[10.4,13.8,12.8,10.4][i],pit=v<11.8?.321:.196;
   floor('#948b77',u,v,1.44,1.53,pit,pit-.055);trees.tree({x:u,z:v,base:pit,height:6.5+(i%2)*.84,crown:3.48+(i%2)*.66},i);
   shell.part('stem','#c4c3ad',u,.78,v,.23,1.14,.23);
@@ -245,6 +370,7 @@ export function addYiyuanStationeryRow(parent){
  for(const [i,p] of [[0,[-14.95,5.3]],[1,[16.0,5.32]]]){
   const [u,v]=p;clipped.tree({x:u,z:v,base:.314,height:2.54,crown:2.15},i+22);
  }
+ addAlleyDetails(shell,trees,floor);
  trees.finish();clipped.finish();shell.finish();const steps=ground.finish();
  for(const mesh of steps.children)mesh.userData.walkableStairs=true;
  const material=lettering(root,panels);
