@@ -4,6 +4,7 @@ import * as T from 'three';
 import {addYonganNorth,yonganNorthStops} from '../dist/yongan-north.js';
 import {xiguanNamedShops,xiguanHostBuildings,xiguanRoadClearance} from '../dist/xiguan-corridor-layout.js';
 import {clearancePolygonsOverlap as overlap,buildingRoadClearance} from '../dist/road-clearance.js';
+import {pointInRing} from '../dist/geography.js';
 import {addXinhuaResidence} from '../dist/xinhua-residence.js';
 
 test('永安北路两家橱窗沿用地图铺位，今度烘焙退到东南角，过街、沿街与进店路线通畅',()=>{
@@ -22,6 +23,11 @@ test('永安北路两家橱窗沿用地图铺位，今度烘焙退到东南角�
    assert.equal(p.buildingId,w.host);
    assert.ok(p.distance<9);
    assert.ok(site.root.getObjectByName(w.name+' · 永安北路'));
+  }
+  // Between the corner slab and the skewed road edge there used to be
+  // small exposed wedges of the far-ground mesh, especially in the NE.
+  for(const [x,z] of [[91,10.449],[102,10.31],[102,17.913],[113,9.546],[124,7.698],[114,17.35],[128,15.72]]){
+   assert.ok(pads.some(r=>pointInRing(x,z,r)),[x,z].join(','));
   }
   const fixed=fixtures.concat(windows);
   for(const ring of pads.concat(fixed.map(p=>p.ring))){

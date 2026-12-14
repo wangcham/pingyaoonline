@@ -64,6 +64,7 @@
   <small id="vehicle-controls">W 加速 · S 刹车 / 倒车 · A D 转向 · 空格 急刹 · Tab 换车</small>
   <div id="vehicle-wreck" hidden>车辆已炸毁 · F 下车 / Tab 换车</div>
 </aside>
+<div id="basket-aim" hidden aria-hidden="true"></div>
 <div id="trail-hud" hidden><span id="trail-message"></span><button type="button" id="trail-try">拍照 K</button><button type="button" id="trail-close" aria-label="结束挑战">×</button></div>
 <div id="vehicle-notice" role="status" hidden></div>
 <dialog id="vehicle-dialog" aria-labelledby="vehicle-title">
@@ -103,7 +104,9 @@
 <div id="street-directory">
 <details id="campus-tours"><summary>三校参观 · 可进入室内</summary><div id="campus-links"></div></details>
 <details id="town-trails">
-  <summary>街坊挑战 · 采风相册与西大街接驳</summary>
+  <summary>街坊挑战 · 采风、接驳和面包店</summary>
+  <p>在今度烘焙挑三种点心，正好花完指定金额。对准货架按 K 装袋，再按一次放回。凑好后对准收银台按 K 结账。标价仅用于游戏，不扣经营余额。</p>
+  <button type="button" id="trail-basket">去今度烘焙凑满一袋</button>
   <p>选一处街景，调整角度再按 K 拍照。照片保存在本机。<strong id="trail-count"></strong></p>
   <div id="trail-album"></div>
   <p>从西口开轿车或观光小巴，沿西大街向东接驳三站。每站停稳按 K。时速控制在 30 公里内，保持车辆完好可获金牌。</p>

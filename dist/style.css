@@ -37,7 +37,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world,#school-visit,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
+body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -264,6 +264,12 @@ body.driving #instruments{display:block}
 
 #trail-hud:not([hidden]){position:fixed;z-index:12;left:50%;top:13%;transform:translateX(-50%);display:flex;align-items:center;gap:.55rem;background:#132c29ef;color:#ffeac0;padding:.6rem .9rem;border:1px solid #ecd19655;border-radius:12px;max-width:94vw;width:max-content;font-size:13px}
 #trail-message{white-space:pre-line;line-height:1.65}
+#basket-aim:not([hidden]){position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:10px;height:10px;border:2px solid white;box-shadow:0 0 0 1px #422716,0 0 6px #37241199;pointer-events:none;z-index:7}
+#basket-aim.on-tray{background:#f5b149}
+#trail-hud.basket-hud:not([hidden]){background:#38271bf5;color:#fff0ce;border-color:#dfb880;top:max(13%,65px);font-variant-numeric:tabular-nums}
+#trail-hud.basket-hud button{background:#f7d497;color:#482912;border-color:#f7d497}
+#trail-hud.basket-hud #trail-close{background:none;border-color:transparent;color:#fff0ce}
+@media(max-width:540px),(max-height:440px){#trail-hud.basket-hud:not([hidden]){top:7px;font-size:11px;gap:4px;padding:5px 7px}#trail-hud.basket-hud button{padding:5px}}
 #trail-hud button{flex-shrink:0;padding:.5rem}
 #trail-album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
 #trail-album button{font-size:12px;border-radius:6px;padding:8px;white-space:normal}

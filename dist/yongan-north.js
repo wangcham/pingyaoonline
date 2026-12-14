@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bakeryCounter,bakeryMenu} from './bakery-basket.js';
 import {xinhuaResidence} from './xinhua-residence.js';
 import {createModernSite} from './modern-site.js';
 import {setWindowNight} from './building-lighting.js';
@@ -34,8 +35,47 @@ function glassPane(site,x,y,z,w,h,a,material){
  pane.position.set(x,y,z);pane.rotation.y=a;site.root.add(pane);
 }
 
+// Render every card from one atlas. Price and name use the same menu as
+// the shopping challenge. The east and west cases face in opposite directions.
+function pastryCards(site){
+ const {x,span,first,gap,levels}=bakeryCounter;
+ const canvas=document.createElement('canvas'),w=448,h=184;
+ canvas.width=w*3;canvas.height=h*2;
+ const ctx=canvas.getContext('2d'),pos=[],uv=[],indices=[];
+ bakeryMenu.forEach(({name,price},i)=>{
+  const left=i%3*w,top=Math.floor(i/3)*h;
+  ctx.fillStyle='#fff5d7';ctx.fillRect(left,top,w,h);
+  ctx.fillStyle='#a64823';ctx.fillRect(left+16,top+121,186,6);
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='bold 65px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle='#462b1c';ctx.fillText(name,left+16,top+78,271);
+  ctx.fillStyle='#a23b20';ctx.font='bold 87px "Microsoft YaHei",sans-serif';
+  ctx.fillText('¥'+price,left+302,top+92,132);
+  ctx.fillStyle='#79523b';ctx.font='bold 33px "Microsoft YaHei",sans-serif';
+  ctx.fillText('今日出炉',left+17,top+151,171);
+  for(const side of [-1,1])for(const y of levels){
+   const base=pos.length/3;
+   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+    pos.push(x+side*(span-.552),y+.095+(b-.5)*.166,first+i*gap+side*(a-.5)*.407);
+    uv.push((left+3+a*(w-6))/canvas.width,1-(top+3+(1-b)*(h-6))/canvas.height);
+   }
+   indices.push(base,base+1,base+2,base,base+2,base+3);
+  }
+ });
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setIndex(indices);geometry.computeVertexNormals();
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+ const cards=new T.Mesh(geometry,new T.MeshStandardMaterial({map,roughness:.75,emissive:'#ffeede',emissiveMap:map,emissiveIntensity:.26}));
+ cards.name='今度烘焙 · 游戏价签';site.root.add(cards);cards.material.addEventListener('dispose',()=>map.dispose());
+}
+
 function pastryShop(site,glass){
- const {box,part}=site,x=133.47,front=25.04;
+ const {box,part}=site,x=bakeryCounter.x,front=25.04;
+ pastryCards(site);
+ // Keep one warm light inside the shop, separate from the street light pool.
+ const glow=new T.PointLight('#ffd59c',12,5.78,1.72);
+ glow.name='今度烘焙 · 柜台暖光';glow.position.set(x,3.352,29.351);
+ glow.visible=false;site.root.add(glow);
  const cream='#d7ccba',frame='#534638';
  box('#b0aaa0',x,.14,29.47,10.7,.281,8.96);
  box(cream,x,2.503,33.848,10.7,4.576,.219);
@@ -74,22 +114,28 @@ function pastryShop(site,glass){
  }
  // Tray counter with low-iron panels, slatted boards and card holders.
  for(const side of [-1,1]){
-  const u=x+side*3.353;
+  const u=x+side*bakeryCounter.span;
   box('#9f7958',u,.577,29.451,1.061,.568,5.172);
-  for(const y of [.893,1.354]){
+  for(const y of bakeryCounter.levels){
    for(let j=-36;j<=36;j++)box('#dbb683',u,y,29.45+j*.07,.963,.041,.045);
-   for(let i=0;i<6;i++){
-    const z=27.296+i*.859;
-    const tint=['#b86829','#d59345','#78442b','#e4b066','#995529','#c78035'][i];
+   for(const [i,{tint}] of bakeryMenu.entries()){
+    const z=bakeryCounter.first+i*bakeryCounter.gap;
     for(const k of [-1,0,1])for(const b of [-1,1]){
-     if(i%2===0)part('globe',tint,u+k*.254,y+.113,z+b*.147,.239,.205,.253);
+     if(i%2===0){
+      const a=u+k*.254,d=z+b*.147;
+      part('globe',tint,a,y+.113,d,.243,.207,.255);
+      for(let j=-1;j<=1;j++){
+       const col=i===0?'#f3c17e':i===2?'#462516':'#ecb058';
+       part('globe',col,a+j*.045,y+.211-j*j*.012,d+.019*Math.sin(j+k),.061,.028,.079);
+      }
+     }
      else{
       box(tint,u+k*.257,y+.121,z+b*.172,.232,.186,.297);
-      box('#e2b16b',u+k*.257,y+.227,z+b*.172,.201,.032,.262);
+      box(i===1?'#efc269':i===3?'#c98a42':'#cc8136',u+k*.257,y+.227,z+b*.172,.216,.032,.266);
+      for(let m=-1;m<=1;m++)box(i===5?'#ecac58':'#ffde99',u+k*.257,y+.249,z+b*.172+m*.064,.183,.015,.018,.177);
      }
     }
-    box('#423831',u-side*.511,y+.106,z,.039,.165,.241);
-    box('#ead9b8',u-side*.536,y+.104,z,.014,.11,.191);
+    box('#423831',u-side*.521,y+.095,z,.041,.199,.446);
    }
   }
   glassPane(site,u-side*.563,1.265,29.447,5.235,1.074,Math.PI/2,glass);
@@ -101,6 +147,18 @@ function pastryShop(site,glass){
  box('#373a37',x+.85,1.621,32.341,.702,.531,.165);
  for(let j=-13;j<=13;j++)box('#a07f57',x+.34*j,2.321,33.703,.071,4.02,.061);
  site.sign('今度烘焙',x,2.731,33.603,3.79,.855,Math.PI,'#866247','#ffdfb5');
+ site.sign('收 银 台',x,.881,31.744,1.417,.363,Math.PI,'#654330','#ffdfb5');
+ for(const a of [-1,1]){
+  // Two stacks of kraft bags and handles at the register.
+  for(let j=0;j<3;j++){
+   const u=x+a*(1.411+.16*j),z=32.38+.103*j;
+   box('#b78b58',u,1.601,z,.428,.561,.193);
+   box('#8d5734',u,1.87,z,.433,.035,.205);
+   for(const k of [-1,1])box('#826847',u+.092*k,1.961,z,.019,.177,.025);
+   box('#826847',u,2.049,z,.198,.019,.025);
+  }
+ }
+ return glow;
 }
 
 // Keep the host walls intact. The two shallow shop windows are recessed
@@ -177,7 +235,7 @@ export function addYonganNorth(scene,shopBays){
   const x=(v,b)=>axis(v)+k*b;
   for(const [lo,hi] of [[-57,k>0?9.321:9.947],[18.011,109.472]]){
    const far=k>0?8.851:8.834;
-   slab([[x(lo,3.587),lo],[x(lo,far),lo],[x(hi,far),hi],[x(hi,3.587),hi]]);
+   slab([[x(lo,3.524),lo],[x(lo,far),lo],[x(hi,far),hi],[x(hi,3.524),hi]]);
    surface.strip([x(lo,4.047),lo],[x(hi,4.047),hi],.174,'#857868',.229,'paving');
    for(let z=lo+.642;z<hi-.635;z+=1.285){
     if(Math.abs(z-14)<9)continue;
@@ -189,6 +247,15 @@ export function addYonganNorth(scene,shopBays){
    }
   }
  }
+ // Short inset aprons reach the skewed asphalt edge at the junction.
+ // Stay a few centimetres inside the walk, clear of the road marking mesh.
+ for(const ring of [
+  [[76,10.398],[99.166,10.398],[99.166,9.91],[104.211,9.91],[104.211,10.524],[76,10.495]],
+  [[76,17.584],[104.174,17.595],[104.174,18.052],[99.082,18.051],[99.082,17.727],[76,17.727]],
+  [[111.366,9.261],[116.71,9.217],[116.71,9.488],[111.366,10.071]],
+  [[116.664,6.504],[137.314,6.51],[145.724,6.885],[145.724,7.492],[137.302,7.149],[116.664,9.479]],
+  [[111.304,17.248],[116.352,16.671],[137.308,14.302],[145.65,14.635],[145.65,15.261],[137.311,14.502],[116.23,18.041],[111.304,18.028]]
+ ])slab(ring,'#aaa9a1',.179);
  // End each apron on the corresponding approach. The east arm bends
  // twice before it reaches the parallel residential lane.
  slab([[76,5.227],[99.07,5.227],[99.181,10.414],[76,10.414]]);
@@ -201,7 +268,7 @@ export function addYonganNorth(scene,shopBays){
  yard(125.223,144.941,23.413,109.472);
  for(const [n,b] of [[41.119,47.219],[65.109,71.206],[89.088,109.472]])yard(115.423,125.246,n,b);
  const windows=shopBays.filter(p=>['明旺电器','赵一鸣零食'].includes(p.name)).map(p=>displayWindow(site,p,glass));
- pastryShop(site,glass);mark('bakery',133.47,28.968,11.193,10.678);
+ const glow=pastryShop(site,glass);mark('bakery',133.47,28.968,11.193,10.678);
  function planter(x,z,w,d,n){
   mark('bed',x,z,w,d);
   box('#aba695',x,.308,z,w,.276,d);box('#6e7951',x,.459,z,w-.201,.043,d-.189);
@@ -262,7 +329,12 @@ export function addYonganNorth(scene,shopBays){
  cars.finish();
  const scooters=addParkedScooters(root,bikes,()=>.222),ground=surface.finish(),controller=site.finish();
  let disposed=false;
- return {...controller,setNight(value){controller.setNight(value);setWindowNight(root,value);},dispose(){
+ const lightPosition=glow.getWorldPosition(new T.Vector3());
+ return {...controller,update(camera){
+  glow.visible=!disposed&&camera.position.distanceToSquared(lightPosition)<38*38;
+ },setNight(value){
+  controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
+ },dispose(){
   if(disposed)return;disposed=true;labels.material.map.dispose();scooters.dispose();ground.dispose();controller.dispose();
  }};
 }
