@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addYiyuanCourts} from './yiyuan-courts.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch} from './vegetation.js';
 import {clearanceRect} from './road-clearance.js';
@@ -80,6 +81,30 @@ export const yiyuanAlleyStops=[
  ["职中对面",[29.858,60.351,44.637],[29.859,1.675,9.11]]
 ].map(([title,eye,target],i)=>({name:'艺苑东街 · '+title,id:'yiyuan-alley-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'艺苑街 春蕾路 职中 凯凯碗托 巷道 '+title,address:'职中对面 · 巷口按地图和原楼体推算，凯凯门面据夜景照片估绘'}));
+
+export const yiyuanCourtStops=[
+ ["凯凯后门",[46.116,1.996,-10.781],[50.661,1.478,-3.236]],
+ ["后勤院",[62.788,2.231,-9.812],[57.596,1.554,-6.113]],
+ ["楼口北望",[54.576,2.281,-13.966],[55.062,1.875,-33.998]],
+ ["院内活动角",[46.681,1.967,-27.857],[55.144,1.384,-24.847]],
+ ["一号入户路",[46.822,2.183,-34.067],[71.612,1.916,-33.059]],
+ ["单元门与棚架",[62.697,2.172,-33.529],[68.043,1.631,-39.413]],
+ ["一号车道",[70.777,2.238,-47.974],[113.766,2.242,-46.688]],
+ ["楼间向西",[133.742,2.117,-46.054],[78.915,2.153,-47.726]],
+ ["两单元间",[105.69,2.298,-46.971],[101.087,1.678,-50.389]],
+ ["中庭东望",[46.498,2.185,-48.612],[70.862,1.844,-47.781]],
+ ["石凳和棋盘",[59.301,2.071,-61.577],[60.721,1.156,-59.642]],
+ ["二号入户路",[47.896,2.083,-63.931],[71.896,1.902,-62.922]],
+ ["二号车道",[70.786,2.185,-77.874],[125.913,2.215,-76.224]],
+ ["北侧向南",[54.117,2.052,-79.975],[54.112,1.945,-62.051]],
+ ["南院近景",[65.821,2.112,-15.118],[97.253,1.959,-14.193]],
+ ["院落俯瞰",[86.551,114.58,-23.116],[86.552,0,-40.818]],
+ ["楼前树池",[85.371,1.849,-46.705],[81.499,1.614,-43.979]],
+ ["南侧停车带",[89.802,2.411,-14.82],[106.423,1.504,-9.912]],
+ ["充电车位",[130.424,1.983,-10.835],[130.255,1.073,-4.983]],
+ ["健身步行器",[48.372,1.951,-27.358],[49.422,1.142,-24.886]]
+].map(([title,eye,target],i)=>({name:'艺苑东街北院 · '+title,id:'yiyuan-court-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'艺苑东街 职中 住宅楼间 院落 健身器材 象棋 凯凯碗托 '+title,address:'艺苑东街北侧 · 住宅楼和巷道依地图定位，院内设施及相对位置为推测'}));
 
 function addAlleyDetails(shell,trees,floor){
  const {box,part}=shell;
@@ -371,6 +396,9 @@ export function addYiyuanStationeryRow(parent){
   const [u,v]=p;clipped.tree({x:u,z:v,base:.314,height:2.54,crown:2.15},i+22);
  }
  addAlleyDetails(shell,trees,floor);
+ const courtyardTrees=createTreeBatch(root,{leafDensity:16,park:true});
+ root.userData.courts=addYiyuanCourts({shell,ground,trees:courtyardTrees,world:yiyuanStationeryWorld});
+ courtyardTrees.finish();
  trees.finish();clipped.finish();shell.finish();const steps=ground.finish();
  for(const mesh of steps.children)mesh.userData.walkableStairs=true;
  const material=lettering(root,panels);
