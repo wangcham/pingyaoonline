@@ -1,3 +1,4 @@
+import {yingxunFountainStops} from './yingxun-greenery.js';
 import {addXinhuaResidence,xinhuaResidenceStops} from './xinhua-residence.js';
 import {addShangxiguanCourt,shangxiguanCourtStops} from './shangxiguan-court.js';
 import {addShunchengGallery,shunchengGalleryStops} from './shuncheng-gallery.js';
@@ -64,6 +65,7 @@ export const streetStops = [
   ...shunchengGalleryStops,
   ...shangxiguanCourtStops,
   ...xinhuaResidenceStops,
+  ...yingxunFountainStops,
   ...westStops,
   ...theaterStops,
 ];
