@@ -106,6 +106,30 @@ export const yiyuanCourtStops=[
 ].map(([title,eye,target],i)=>({name:'艺苑东街北院 · '+title,id:'yiyuan-court-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'艺苑东街 职中 住宅楼间 院落 健身器材 象棋 凯凯碗托 '+title,address:'艺苑东街北侧 · 住宅楼和巷道依地图定位，院内设施及相对位置为推测'}));
 
+export const yiyuanParkStops=[
+ ["艺苑东街向东",[65.221,2.154,21.099],[98.697,2.017,20.282]],
+ ["街口树池",[70.472,1.993,28.467],[71.923,1.022,24.228]],
+ ["单元门前",[77.264,2.194,16.734],[79.222,2.052,6.931]],
+ ["花池与窗台",[82.032,1.972,11.281],[85.658,2.096,8.419]],
+ ["楼东角",[91.753,2.097,13.772],[87.594,2.529,9.341]],
+ ["车位外望",[130.162,2.079,-3.204],[122.12,1.83,13.665]],
+ ["林间长廊",[107.174,2.028,3.872],[98.851,1.704,2.057]],
+ ["廊下歇脚",[101.884,1.986,2.758],[98.561,1.135,1.297]],
+ ["树下花台",[106.826,2.084,13.881],[103.178,1.011,9.93]],
+ ["球台南望",[112.434,1.979,3.311],[112.434,1.145,9.645]],
+ ["球网近景",[113.879,1.406,7.073],[112.385,1.051,8.889]],
+ ["活动场地",[123.488,2.218,13.119],[113.721,1.384,7.615]],
+ ["碎石小径",[136.967,1.946,8.139],[127.791,0.306,8.481]],
+ ["园路向西",[139.772,2.479,16.627],[102.014,2.072,16.604]],
+ ["球台全景",[117.333,2.178,17.992],[116.046,1.755,4.844]],
+ ["街边夜景",[135.516,2.283,20.644],[104.231,1.841,20.986]],
+ ["树下车棚",[101.761,2.027,26.389],[104.918,1.378,22.53]],
+ ["砖路与座椅",[94.261,2.173,19.693],[87.413,1.741,24.526]],
+ ["口袋公园",[114.417,54.611,30.491],[114.418,0.305,7.201]],
+ ["东段鸟瞰",[107.914,99.124,42.381],[107.915,0.419,9.097]]
+].map(([title,eye,target],i)=>({name:'艺苑东街东段 · '+title,id:'yiyuan-park-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'艺苑东街 职中 乒乓球 葡萄架 口袋公园 车棚 '+title,address:'艺苑街北侧 · 沿街铺砖参照店前照片，楼前与小游园为游戏内估绘'}));
+
 function addAlleyDetails(shell,trees,floor){
  const {box,part}=shell;
  // A continuous passable strip between the brick forecourt and side street.
@@ -236,7 +260,7 @@ function lettering(root,panels){
  const obj=new T.Mesh(g,m);obj.name='艺苑东街 · 实拍门牌';obj.userData.panels=panels;obj.userData.hasDetailedCollider=true;root.add(obj);return m;
 }
 
-function brickPaving(root,u,v,w,d){
+function brickPaving(root,u,v,w,d,h=.315,a=0){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#84766a';ctx.fillRect(0,0,128,128);
  const tones=['#ae9384','#b29587','#aa8e80','#b19989','#a98d7f'];
@@ -247,7 +271,7 @@ function brickPaving(root,u,v,w,d){
  const texture=new T.CanvasTexture(canvas);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(w/1.02,d/1.02);
  texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map:texture,roughness:.97}),mesh=new T.Mesh(new T.PlaneGeometry(w,d),mat);
- mesh.rotation.x=-Math.PI/2;mesh.position.set(u,.315,v);mesh.receiveShadow=true;mesh.name='艺苑街错缝红砖人行道';mesh.userData.walkableStairs=true;root.add(mesh);
+ mesh.rotation.set(-Math.PI/2,a,0,'YXZ');mesh.position.set(u,h,v);mesh.receiveShadow=true;mesh.name='艺苑街错缝红砖人行道';mesh.userData.walkableStairs=true;root.add(mesh);
 }
 
 export function addYiyuanStationeryRow(parent){
@@ -397,7 +421,7 @@ export function addYiyuanStationeryRow(parent){
  }
  addAlleyDetails(shell,trees,floor);
  const courtyardTrees=createTreeBatch(root,{leafDensity:16,park:true});
- root.userData.courts=addYiyuanCourts({shell,ground,trees:courtyardTrees,world:yiyuanStationeryWorld});
+ root.userData.courts=addYiyuanCourts({shell,ground,trees:courtyardTrees,world:yiyuanStationeryWorld,root,brick:(...args)=>brickPaving(root,...args)});
  courtyardTrees.finish();
  trees.finish();clipped.finish();shell.finish();const steps=ground.finish();
  for(const mesh of steps.children)mesh.userData.walkableStairs=true;

@@ -2,7 +2,9 @@
 // existing east-side links and three rotated housing footprints. No new POIs.
 import {clearanceRect} from './road-clearance.js';
 
-export function addYiyuanCourts({shell,ground,trees,world}){
+import {addYiyuanPark} from './yiyuan-park.js';
+
+export function addYiyuanCourts({shell,ground,trees,world,root,brick}){
  const {box,part}=shell,fixtures=[];
  const mark=(kind,u,v,w,d,a=0)=>fixtures.push({kind,u,v,ring:clearanceRect(...world(u,v),w,d,.18+a)});
  const pad=(col,u,v,w,d,h=.166,a=0)=>ground.box(col,u,(h+.032)/2,v,w,h-.032,d,a);
@@ -180,6 +182,11 @@ export function addYiyuanCourts({shell,ground,trees,world}){
  bench(75.057,-11.434,-1);bins(89.266,-11.478);
  for(let i=0;i<16;i++){
   const x=92.485+2.908*i,z=-9.305+.0872*i;
+  if(i===0){
+   // Leave a passage from the courtyard drive to the park and sidewalk.
+   for(let j=-4;j<=4;j++)band('#d9d6b8',x,z+j*.564,2.391,.236,.177,-.03);
+   continue;
+  }
   band('#e4dec5',x-1.45,z-.044,.084,5.471,.171,-.03);
   band('#e1dec5',x,z+2.636,2.924,.093,.171,-.03);
   if(i===15)band('#e4dec5',x+1.45,z+.044,.084,5.471,.171,-.03);
@@ -196,7 +203,7 @@ export function addYiyuanCourts({shell,ground,trees,world}){
    for(const k of [-1,1])box('#414444',x+k*.194,.687,z+2.939,.046,.567,.044);
    box('#414444',x,.396,z+2.939,.431,.052,.044);
   }
-  if([1,5,6,9,13].includes(i))continue;
+  if([5,6,9,13].includes(i))continue;
   mark('car',x,z-.334,2.203,4.407);
   const paint=['#d5d4c7','#39434c','#667884','#a24a42','#bcbeb9','#656561','#e2e2da'][i%7];
   const b=(col,u,y,v,w,h,d)=>box(col,x+u,y,z-.334+v,w,h,d);
@@ -217,5 +224,8 @@ export function addYiyuanCourts({shell,ground,trees,world}){
   b(i>11?'#7eac81':'#425c87',0,.669,-2.195,.513,.172,.046);
   b('#2d3939',0,.887,-2.186,.664,.149,.044);
  }
+ const end=fixtures.length;
+ addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,bench,brick});
+ root.userData.park=fixtures.splice(end);
  return fixtures;
 }

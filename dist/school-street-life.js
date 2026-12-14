@@ -47,6 +47,15 @@ function schoolStreetPavementTexture(kind) {
   return map;
 }
 
+// The new brick strip and tree-pit apron sit above the old grass.
+export function yiyuanParkFurniture(p){
+  if(p.school!=='vocational'||p.shopId)return p;
+  const x=p.x+643.25,z=p.z-2564.8,c=Math.cos(.18),s=Math.sin(.18);
+  const u=x*c-z*s,v=x*s+z*c;
+  if(u<63||u>142||v<18||v>27)return p;
+  return {...p,y:v<23?.167:.132};
+}
+
 export function addSchoolStreetLife(parent) {
   const root=new T.Group();root.name='校门外沿街生活与铺装';parent.add(root);
   const controllers=[],surfaces=[];
@@ -63,7 +72,7 @@ export function addSchoolStreetLife(parent) {
       paving.polygon(p.ring,colors[p.kind],p.kind==='edge-line'?.156:.18,p.kind);
     }
     surfaces.push(paving.finish());
-    controllers.push(addPingnanFurniture(group,schoolStreetFixtures.filter(p=>p.school===school&&schoolStreetFixtureVisible(p))));
+    controllers.push(addPingnanFurniture(group,schoolStreetFixtures.filter(p=>p.school===school&&schoolStreetFixtureVisible(p)).map(yiyuanParkFurniture)));
   }
   const approaches=addSchoolStreetApproaches(root);
   let disposed=false;
