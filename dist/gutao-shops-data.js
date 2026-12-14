@@ -365,10 +365,10 @@ export const gutaoShops=[
   "id": "B0H1JHPQU3",
   "name": "复康眼镜",
   "section": "east",
-  "u": 206,
-  "w": 10,
+  "u": 218,
+  "w": 9.4,
   "role": "optics",
-  "tone": "#bd8a56",
+  "tone": "#e8b078",
   "upper": false,
   "coordinate": [
    112.16441,
@@ -383,10 +383,10 @@ export const gutaoShops=[
   "id": "B0FFL2D7O8",
   "name": "Sweet Cake 法式甜品",
   "section": "east",
-  "u": 217,
-  "w": 9,
+  "u": 204,
+  "w": 8,
   "role": "bakery",
-  "tone": "#d6c3a1",
+  "tone": "#efefea",
   "upper": false,
   "coordinate": [
    112.16448,
@@ -394,7 +394,7 @@ export const gutaoShops=[
   ],
   "address": "柳根路检察院西100米",
   "source": "https://www.amap.com/place/B0FFL2D7O8",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
@@ -524,4 +524,6 @@ export const gutaoShops=[
   "placementEstimated": true
  }
 ];
-export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3}];
+export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3,
+ // Recessed interiors are only as deep as the photographed display zones.
+ shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4])}}];

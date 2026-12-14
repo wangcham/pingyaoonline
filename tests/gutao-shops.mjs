@@ -27,6 +27,22 @@ for(const shop of d.named){
   const doorRay=new T.Raycaster(eye,target.clone().sub(eye).normalize(),0,eye.distanceTo(target));assert.equal(doorRay.intersectObject(site.root,true).length,0,`${shop.name}: street display blocks its door`);
  }
 }
+assert.equal(d.scooters.length,9);
+for(const bike of d.scooters)for(const shop of ground.filter(p=>p.building==='gutao-retail-east'))
+ assert.ok(Math.abs(bike.u-shop.door)>1,'parked scooters must leave a clear door approach');
+const glasses=d.named.find(p=>p.id==='B0H1JHPQU3'),tiles=d.named.find(p=>p.id==='B0H3AUCZZG');
+assert.ok(tiles.u-tiles.w/2-glasses.u-glasses.w/2<.5,'Fukang directly adjoins the ceramic showroom in the shared photo');
+assert.equal(tiles.u,d.named.find(p=>p.id==='B0H09UKBT3').u,'upper GOLDME and ground floor Ourlife share a bay');
+for(const id of ['B0FFL2D7O8','B0H3AUCZZG']){
+ const q=d.named.find(shop=>shop.id===id);
+ assert.equal(q.recess,4.6);
+ const eye=site.root.localToWorld(new T.Vector3(q.door,1.9,q.front+1.9));
+ const inside=site.root.localToWorld(new T.Vector3(q.door,1.9,q.front-1.9));
+ const ray=new T.Raycaster(eye,inside.clone().sub(eye).normalize(),0,eye.distanceTo(inside));
+ assert.equal(ray.intersectObject(site.root,true).length,0,'front wall must be cut away at '+q.name);
+ ray.far=8;
+ assert.ok(ray.intersectObject(site.root,true).length>0,'a fitted back wall must close '+q.name);
+}
 site.setNight(true);assert.ok(d.named.every(p=>site.root.getObjectByName(`古陶商铺门头-${p.id}`).material.emissiveIntensity>0));site.setNight(false);
 assert.ok(!site.root.userData.schoolDetails.enclosures.some(p=>p.parcel===2),'open shopping row must not be fenced off as housing');
 site.dispose();assert.equal(scene.children.length,0);

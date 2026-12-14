@@ -1,3 +1,4 @@
+import {addLiuxiFront,addLiuxiPaving} from './liuxi-fronts.js';
 import {gutaoShops} from './gutao-shops-data.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {schoolWorld,schoolClearance} from './school-sites-data.js';
@@ -8,6 +9,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
  const section=p.section??'central',named=gutaoShops.filter(q=>q.section===section),front=b.v+b.d/2;
  const report=s.root.userData.gutaoShops??={named:[],anonymous:[],aprons:[],checked:'2026-11-27',placementEstimated:true};
  const {box,glass,sign}=s,at=(fn,col,x,y,z,w,h,d)=>fn(col,x,b.base+y,front+z,w,h,d);
+ if(section==='east')addLiuxiPaving(s,b,surfaces,report);
  const bays=named.filter(q=>!q.upper).map(q=>({...q}));
  const occupied=bays.map(q=>[q.u-q.w/2-.25,q.u+q.w/2+.25]).sort((a,b)=>a[0]-b[0]);
  let cursor=b.u-b.w/2+.2;
@@ -15,6 +17,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
   const gap=start-cursor;if(gap>1.6){const n=Math.ceil(gap/6);for(let i=0;i<n;i++)bays.push({u:cursor+(i+.5)*gap/n,w:gap/n-.15,role:'unknown',tone:['#65776c','#9a7f68','#737c85'][i%3]});}cursor=Math.max(cursor,end);
  }
  for(const q of bays){
+  if(addLiuxiFront(s,b,q,report))continue;
   const x=q.u,w=q.w-.2,tone=q.tone,door=x+w*.29,display=x-w*.22;
   const ink=q.role==='optics'?'#234877':q.role==='print'?'#e9cb64':q.id==='B0HULU5DP8'?'#4b504b':'#f2e9d3';
   at(box,'#d7cbbb',x,1.65,.22,w,3.3,.22);
@@ -73,7 +76,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
  for(const q of named.filter(q=>q.upper)){
   const y=q.id==='B0H09UKBT3'?8.9:6.8;
   at(box,q.tone,q.u,y,.46,q.w,1.05,.18);
-  const label=sign(q.name,q.u,b.base+y,front+.59,q.w-.3,.9,0,q.tone,'#eee5cf');label.name=`古陶商铺门头-${q.id}`;label.userData.poi=q.id;
+  const label=sign(q.id==='B0H09UKBT3'?'GOLDME  金牌亚洲瓷砖':q.name,q.u,b.base+y,front+.59,q.w-.3,.9,0,q.tone,'#eee5cf');label.name=`古陶商铺门头-${q.id}`;label.userData.poi=q.id;
   report.named.push({...q,building:p.id,front,signHeight:y});
  }
  s.root.userData.schoolGateShopBays=(s.root.userData.schoolGateShopBays??0)+bays.length;

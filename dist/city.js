@@ -5,6 +5,7 @@ import {pancakeStop,createPancakeMorning} from './pingyao-mornings.js';
 import {lanternShowStop,createYingxunShow} from './yingxun-show.js';
 import {createYingxunAudience,pingyaoMinutes} from './yingxun-audience.js';
 import {createTownTrails} from './town-trails.js';
+import {liuxiStops} from './liuxi-fronts.js';
 import {addCommunityCourts,yardStops,villageArchStops} from './community-courts.js';
 import {createOpenLand} from './open-land.js';
 import {createWestMeals,createWestSweeper,mealStops} from './west-meals.js';
@@ -960,7 +961,7 @@ function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.ope
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[junctionReview,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...schoolTours,...bikeParking.stops];
+const allStreetStops=[junctionReview,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...liuxiStops,...schoolTours,...bikeParking.stops];
 const shunchengTour=createShunchengTour(allStreetStops);
 const newShunchengStops=shunchengTour.filter(s=>!allStreetStops.includes(s));
 const heritageShortcuts=new Map();
