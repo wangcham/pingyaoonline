@@ -65,7 +65,9 @@
   <div id="vehicle-wreck" hidden>车辆已炸毁 · F 下车 / Tab 换车</div>
 </aside>
 <div id="basket-aim" hidden aria-hidden="true"></div>
-<div id="trail-hud" hidden><span id="trail-message"></span><button type="button" id="trail-try">拍照 K</button><button type="button" id="trail-close" aria-label="结束挑战">×</button></div>
+<div id="trail-hud" hidden><span id="shot-marks" aria-hidden="true"></span><span id="trail-message" role="status"></span>
+  <div id="shot-meter" hidden aria-hidden="true"><span id="shot-track"><i id="shot-cursor"></i></span></div>
+  <button type="button" id="trail-try">拍照 K</button><button type="button" id="trail-close" aria-label="结束挑战">×</button></div>
 <div id="vehicle-notice" role="status" hidden></div>
 <dialog id="vehicle-dialog" aria-labelledby="vehicle-title">
   <button type="button" id="vehicle-close" aria-label="关闭换车菜单" title="关闭（Esc）">×</button>
@@ -104,7 +106,9 @@
 <div id="street-directory">
 <details id="campus-tours"><summary>三校参观 · 可进入室内</summary><div id="campus-links"></div></details>
 <details id="town-trails">
-  <summary>街坊挑战 · 采风、接驳和面包店</summary>
+  <summary>街坊挑战 · 投篮、采风、接驳和面包店</summary>
+  <p>院里投五球。等白针进入中间的亮区，按 K 定方向，再等白针回到亮区按 K 出手。也可以直接点按钮。</p>
+  <button type="button" id="trail-hoops">去永安北路投篮</button>
   <p>在今度烘焙挑三种点心，正好花完指定金额。对准货架按 K 装袋，再按一次放回。凑好后对准收银台按 K 结账。标价仅用于游戏，不扣经营余额。</p>
   <button type="button" id="trail-basket">去今度烘焙凑满一袋</button>
   <p>选一处街景，调整角度再按 K 拍照。照片保存在本机。<strong id="trail-count"></strong></p>

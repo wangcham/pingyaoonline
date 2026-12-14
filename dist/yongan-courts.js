@@ -1,4 +1,5 @@
 import {xinhuaResidence} from './xinhua-residence.js';
+import {yonganCourt} from './yongan-hoops.js';
 import {woodSeat} from './tiansen-apron.js';
 import {clearanceRect} from './road-clearance.js';
 
@@ -151,7 +152,7 @@ export function fillSouthCourts(site,surface,tools){
 // Fictional neighbourhood recreation area in the gap between the roof
 // traces. The court is longitudinal, with its north basket facing south.
 function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
- const {box,part}=site,x=216.6,z=162.334;
+ const {box,part}=site,{x,z}=yonganCourt;
  mark('court',x,z,19.2,32.4);
  rect(x,z,19.18,32.38,'#66857d',.22,'asphalt');
  rect(x,z,15,28,'#a5634c',.235,'asphalt');
@@ -163,20 +164,20 @@ function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
   }
  }
  for(const k of [-1,1]){
-  const goal=z+k*12.425;
-  rect(x,z+k*11.1,4.9,5.8,'#57766e',.247,'asphalt');
+  const goal=z+k*yonganCourt.goal;
+  rect(x,z+k*11.1,4.9,5.8,'#57766e',yonganCourt.floor,'asphalt');
   box(paint,x+7.5*k,y,z,.06,.015,28.055);
   box(paint,x,y,z+14*k,15,.015,.06);
-  box(paint,x,y,z+k*8.2,4.945,.015,.06);
+  box(paint,x,y,z+k*yonganCourt.line,4.945,.015,.06);
   for(const side of [-1,1]){
    box(paint,x+side*2.45,y,z+11.1*k,.06,.015,5.8);
    box(paint,x+side*6.6,y,z+k*12.505,.06,.015,2.997);
   }
-  arc(x,z+k*8.2,1.8,0,Math.PI*2,36);
+  arc(x,z+k*yonganCourt.line,1.8,0,Math.PI*2,36);
   const a=Math.acos(6.6/6.75),centre=k===1?Math.PI:0;
   arc(x,goal,6.75,centre-Math.PI/2+a,centre+Math.PI/2-a,46);
   // Cantilever support, painted board with contrasting edges and a net.
-  const post=z+k*15.235,board=z+k*12.804;
+  const post=z+k*15.235,board=z+k*yonganCourt.board;
   box('#355554',x,.585,post,1.113,.674,1.711);
   box('#315454',x,2.017,post,.298,3.213,.313);
   box('#315454',x,3.537,(post+board)/2,.276,.198,2.44);
@@ -189,7 +190,7 @@ function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
    box('#b45336',x,3.541+i*.214,board-.077*k,.615,.041,.018);
   }
   box('#b8532a',x,3.289,board-.138*k,.158,.043,.234);
-  arc(x,goal,.227,0,2*Math.PI,20,.026,3.286);
+  arc(x,goal,yonganCourt.rim,0,2*Math.PI,20,.026,yonganCourt.height);
   for(let j=0;j<12;j++){
    const a=j*Math.PI/6;
    box('#e9e6d6',x+.186*Math.sin(a),3.077,goal+.186*Math.cos(a),.012,.417,.012,a,.196);

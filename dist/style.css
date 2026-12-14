@@ -270,6 +270,34 @@ body.driving #instruments{display:block}
 #trail-hud.basket-hud button{background:#f7d497;color:#482912;border-color:#f7d497}
 #trail-hud.basket-hud #trail-close{background:none;border-color:transparent;color:#fff0ce}
 @media(max-width:540px),(max-height:440px){#trail-hud.basket-hud:not([hidden]){top:7px;font-size:11px;gap:4px;padding:5px 7px}#trail-hud.basket-hud button{padding:5px}}
+#shot-marks{display:none}
+#trail-hud.hoops-hud:not([hidden]){
+  top:auto;bottom:max(4.5%,env(safe-area-inset-bottom,0px));width:min(426px,94vw);display:grid;
+  grid-template-columns:1fr auto auto;gap:6px 12px;padding:12px 14px 14px;
+  background:#142724f7;border-color:#a4bba078;box-shadow:0 7px 24px #10221d52;
+  font-variant-numeric:tabular-nums;color:#fff2d6
+}
+.hoops-hud #shot-marks{display:block;grid-column:1;letter-spacing:6px;color:#ffb36c;font:700 17px/1.1 monospace}
+.hoops-hud #trail-message{grid-column:1;line-height:1.35;font-size:13px}
+.hoops-hud #trail-try{grid-column:2;grid-row:1/4;background:#ffc38a;color:#32180c;font-size:15px;font-weight:700;min-height:49px;min-width:77px;border-radius:9px;touch-action:manipulation}
+.hoops-hud #trail-close{grid-column:3;grid-row:1/4;font-size:20px;border:0;background:transparent;min-height:44px;min-width:32px}
+#shot-meter{grid-column:1;display:flex;align-items:center;gap:6px;color:#dedecd;font-size:11px;line-height:16px}
+#shot-meter::before{content:'左'}#shot-meter::after{content:'右'}
+#shot-meter.power::before{content:'轻'}#shot-meter.power::after{content:'重'}
+#shot-track{display:block;position:relative;flex:1;height:10px;background:linear-gradient(90deg,#7b5643,#aa8455 42.75%,#70dfb2 42.75% 57.25%,#aa8455 57.25%,#7b5643);border-radius:4px}
+#shot-cursor{position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:white;box-shadow:0 0 0 1px #173127;transform:translateX(-50%)}
+#shot-meter.sweet #shot-track{box-shadow:0 0 0 2px #88dfb6}
+main:has(#trail-hud.hoops-hud:not([hidden])) :is(#street-location,#instruments,#touch,footer,#vehicle-bar){display:none!important}
+@media(max-width:550px),(max-height:450px){
+  #trail-hud.hoops-hud:not([hidden]){bottom:max(10px,env(safe-area-inset-bottom,0px));gap:5px;padding:9px 8px 10px}
+  .hoops-hud #trail-message{font-size:12px}
+  .hoops-hud #trail-try{min-width:63px;font-size:13px}
+  .hoops-hud #trail-close{min-width:29px}
+}
+@media(max-height:455px){
+  #trail-hud.hoops-hud:not([hidden]){max-width:44vw;left:9px;transform:none;width:335px;grid-template-columns:1fr auto auto}
+  .hoops-hud #trail-message{font-size:11px}
+}
 #trail-hud button{flex-shrink:0;padding:.5rem}
 #trail-album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
 #trail-album button{font-size:12px;border-radius:6px;padding:8px;white-space:normal}

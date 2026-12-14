@@ -374,7 +374,7 @@ const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('ä
 const business=createTownBusiness({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
 const trails=createTownTrails(get,camera,cars,(stop,time)=>{
   selectSceneTime(time);visitStreet(stop);
-},()=>currentClock.minutes,business);
+},()=>currentClock.minutes,business,scene,()=>streetAudio.chime());
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
@@ -1437,6 +1437,7 @@ function render(now) {
   if(seasons.update(now,nightActive)){weather.refresh();weather.invalidate();renderer.shadowMap.needsUpdate=true;}
   weather.update(now,nightActive);
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
+  if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
   renderer.render(scene,camera);
   if(entered)trails.update(canvas);
 }

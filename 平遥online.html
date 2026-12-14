@@ -273,6 +273,34 @@ body.driving #instruments{display:block}
 #trail-hud.basket-hud button{background:#f7d497;color:#482912;border-color:#f7d497}
 #trail-hud.basket-hud #trail-close{background:none;border-color:transparent;color:#fff0ce}
 @media(max-width:540px),(max-height:440px){#trail-hud.basket-hud:not([hidden]){top:7px;font-size:11px;gap:4px;padding:5px 7px}#trail-hud.basket-hud button{padding:5px}}
+#shot-marks{display:none}
+#trail-hud.hoops-hud:not([hidden]){
+  top:auto;bottom:max(4.5%,env(safe-area-inset-bottom,0px));width:min(426px,94vw);display:grid;
+  grid-template-columns:1fr auto auto;gap:6px 12px;padding:12px 14px 14px;
+  background:#142724f7;border-color:#a4bba078;box-shadow:0 7px 24px #10221d52;
+  font-variant-numeric:tabular-nums;color:#fff2d6
+}
+.hoops-hud #shot-marks{display:block;grid-column:1;letter-spacing:6px;color:#ffb36c;font:700 17px/1.1 monospace}
+.hoops-hud #trail-message{grid-column:1;line-height:1.35;font-size:13px}
+.hoops-hud #trail-try{grid-column:2;grid-row:1/4;background:#ffc38a;color:#32180c;font-size:15px;font-weight:700;min-height:49px;min-width:77px;border-radius:9px;touch-action:manipulation}
+.hoops-hud #trail-close{grid-column:3;grid-row:1/4;font-size:20px;border:0;background:transparent;min-height:44px;min-width:32px}
+#shot-meter{grid-column:1;display:flex;align-items:center;gap:6px;color:#dedecd;font-size:11px;line-height:16px}
+#shot-meter::before{content:'左'}#shot-meter::after{content:'右'}
+#shot-meter.power::before{content:'轻'}#shot-meter.power::after{content:'重'}
+#shot-track{display:block;position:relative;flex:1;height:10px;background:linear-gradient(90deg,#7b5643,#aa8455 42.75%,#70dfb2 42.75% 57.25%,#aa8455 57.25%,#7b5643);border-radius:4px}
+#shot-cursor{position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:white;box-shadow:0 0 0 1px #173127;transform:translateX(-50%)}
+#shot-meter.sweet #shot-track{box-shadow:0 0 0 2px #88dfb6}
+main:has(#trail-hud.hoops-hud:not([hidden])) :is(#street-location,#instruments,#touch,footer,#vehicle-bar){display:none!important}
+@media(max-width:550px),(max-height:450px){
+  #trail-hud.hoops-hud:not([hidden]){bottom:max(10px,env(safe-area-inset-bottom,0px));gap:5px;padding:9px 8px 10px}
+  .hoops-hud #trail-message{font-size:12px}
+  .hoops-hud #trail-try{min-width:63px;font-size:13px}
+  .hoops-hud #trail-close{min-width:29px}
+}
+@media(max-height:455px){
+  #trail-hud.hoops-hud:not([hidden]){max-width:44vw;left:9px;transform:none;width:335px;grid-template-columns:1fr auto auto}
+  .hoops-hud #trail-message{font-size:11px}
+}
 #trail-hud button{flex-shrink:0;padding:.5rem}
 #trail-album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
 #trail-album button{font-size:12px;border-radius:6px;padding:8px;white-space:normal}
@@ -428,7 +456,9 @@ THE SOFTWARE.
   <div id="vehicle-wreck" hidden>车辆已炸毁 · F 下车 / Tab 换车</div>
 </aside>
 <div id="basket-aim" hidden aria-hidden="true"></div>
-<div id="trail-hud" hidden><span id="trail-message"></span><button type="button" id="trail-try">拍照 K</button><button type="button" id="trail-close" aria-label="结束挑战">×</button></div>
+<div id="trail-hud" hidden><span id="shot-marks" aria-hidden="true"></span><span id="trail-message" role="status"></span>
+  <div id="shot-meter" hidden aria-hidden="true"><span id="shot-track"><i id="shot-cursor"></i></span></div>
+  <button type="button" id="trail-try">拍照 K</button><button type="button" id="trail-close" aria-label="结束挑战">×</button></div>
 <div id="vehicle-notice" role="status" hidden></div>
 <dialog id="vehicle-dialog" aria-labelledby="vehicle-title">
   <button type="button" id="vehicle-close" aria-label="关闭换车菜单" title="关闭（Esc）">×</button>
@@ -467,7 +497,9 @@ THE SOFTWARE.
 <div id="street-directory">
 <details id="campus-tours"><summary>三校参观 · 可进入室内</summary><div id="campus-links"></div></details>
 <details id="town-trails">
-  <summary>街坊挑战 · 采风、接驳和面包店</summary>
+  <summary>街坊挑战 · 投篮、采风、接驳和面包店</summary>
+  <p>院里投五球。等白针进入中间的亮区，按 K 定方向，再等白针回到亮区按 K 出手。也可以直接点按钮。</p>
+  <button type="button" id="trail-hoops">去永安北路投篮</button>
   <p>在今度烘焙挑三种点心，正好花完指定金额。对准货架按 K 装袋，再按一次放回。凑好后对准收银台按 K 结账。标价仅用于游戏，不扣经营余额。</p>
   <button type="button" id="trail-basket">去今度烘焙凑满一袋</button>
   <p>选一处街景，调整角度再按 K 拍照。照片保存在本机。<strong id="trail-count"></strong></p>
@@ -21316,6 +21348,186 @@ function addMercuryWindow(site,{mark,pad,surface,garden,seat,pole,bin,cycleRack,
 }
 
 return {mercuryStops,mercuryPOI,addMercuryWindow};})();
+const {yonganCourt,freeThrowStop,basketballShot,newHoopsRound,createFreeThrows}=(()=>{
+
+// Static markings, backboard and ball all use this same local court frame.
+// Axes in the simulation point right, up, and back towards the foul line.
+const yonganCourt={x:216.6,z:162.334,goal:12.425,board:12.804,line:8.2,rim:.227,height:3.286,floor:.247};
+const {x,z,goal,board,line,rim,height,floor}=yonganCourt;
+const {origin,angle}=xinhuaResidence,c=Math.cos(angle),s=Math.sin(angle);
+const world=(dx,y,dz)=>[origin[0]+(x+dx)*c+(z-goal+dz)*s,y,origin[1]-(x+dx)*s+(z-goal+dz)*c];
+const freeThrowStop={
+ name:'永安北路 · 院里投五球',freeCamera:true,
+ eye:world(0,2.03,goal-line+.937),target:world(0,3.56,0),
+ address:'社区活动场 · 看准中间亮区按两次 K，先定方向再出手。走离罚球线可退出。'
+};
+const radius=.119,release=goal-line-.183,releaseHeight=2.124;
+const step=1/240,gravity=9.81,flight=1.074;
+
+// Advance at a fixed rate even on slower devices. Resolve contact with the
+// nearest point on the rim, the board face and the ground before scoring.
+function basketballShot(lateral,power){
+ const p=new T.Vector3(0,releaseHeight,release);
+ const reach=.039+power*(power<0?.343:.56);
+ const v=new T.Vector3(lateral*.309/flight,(height-releaseHeight)/flight+gravity*flight/2,(-release-reach)/flight);
+ const normal=new T.Vector3(),boardFace=goal-board+.084;
+ let ticks=0,time=0,made=false,boardHit=false,rimHit=false,landed=false;
+ function tick(){
+  const oldY=p.y;
+  p.addScaledVector(v,step);p.y-=gravity*step*step/2;v.y-=gravity*step;
+  if(p.z<boardFace+radius&&p.z>boardFace-radius&&v.z<0&&
+   Math.abs(p.x)<.9+radius&&p.y>3.229-radius&&p.y<4.279+radius){
+   p.z=boardFace+radius;v.z*=-.71;boardHit=true;
+  }
+  const d=Math.hypot(p.x,p.z);
+  if(!made&&d>1e-9&&Math.abs(p.y-height)<radius+.013){
+   normal.set(p.x*(1-rim/d),p.y-height,p.z*(1-rim/d));
+   const gap=normal.length();
+   if(gap<radius+.013){
+    if(gap===0)normal.set(0,1,0);else normal.multiplyScalar(1/gap);
+    p.addScaledVector(normal,radius+.013-gap);
+    const speed=v.dot(normal);
+    if(speed<0){v.addScaledVector(normal,-1.61*speed);rimHit=true;}
+   }
+  }
+  if(!made&&!landed&&oldY>height&&p.y<=height&&v.y<0&&Math.hypot(p.x,p.z)<=rim-radius-.012){
+   made=true;
+   // Net absorbs forward momentum and guides the ball down.
+   v.x*=.12;v.z*=.12;v.y*=.8;
+  }
+  if(p.y<floor+radius){
+   p.y=floor+radius;v.y=Math.abs(v.y)*.65;v.x*=.79;v.z*=.79;landed=true;
+  }
+ }
+ return {p,get made(){return made;},get boardHit(){return boardHit;},get rimHit(){return rimHit;},
+  get landed(){return landed;},get done(){return ticks>=540;},
+  advance(seconds){
+   time+=seconds;
+   const target=Math.min(540,Math.floor(time/step+1e-7));
+   while(ticks<target){tick();ticks++;}
+  }};
+}
+
+// The meter is driven by the last displayed frame, including touch input.
+// A K press only locks the needle that was actually visible to the player.
+function newHoopsRound(){
+ let phase='aim',age=0,offset=0,shot=null,streak=0,best=0,score=0,previous='';
+ const attempts=[];
+ function needle(){
+  const n=attempts.length;
+  const progress=age*(.6+.052*n+(phase==='power'?.055:0))%2;
+  return (1-2*Math.abs(1-progress))*((n+(phase==='power'?1:0))%2?-1:1);
+ }
+ function result(){
+  if(shot.made)return shot.boardHit?'打板命中':shot.rimHit?'颠进去了':'空心入网';
+  if(shot.rimHit)return '碰筐弹出';
+  if(shot.boardHit)return '打板偏出';
+  if(Math.abs(offset)>.58)return offset<0?'偏左了':'偏右了';
+  return '没投进';
+ }
+ return {get phase(){return phase;},get shot(){return shot;},get needle(){return needle();},
+  get tally(){return {attempts:[...attempts],score,best,streak};},
+  get marks(){
+   const record=attempts.map(v=>v?'●':'×');
+   if(shot?.made||shot?.landed)record.push(shot.made?'●':'×');
+   return record.join('')+'○'.repeat(5-record.length);
+  },
+  get status(){
+   if(phase==='done')return {message:(score===5?'五投全中！':score>=3?'手感不错！':'再练一轮吧')+'  '+score+' / 5 命中 · 最长连中 '+best,action:'再来 K'};
+   const summary='第 '+(attempts.length+1)+' / 5 球  ·  已中 '+(score+(shot?.made?1:0));
+   if(phase==='flight')return {message:summary+'  ·  '+(shot.made||shot.landed?result():'出手了'),action:shot.made?'进球 +1':shot.landed?'未命中':'飞行中'};
+   const aim=phase==='aim';
+   return {message:summary+'  ·  '+(aim?(previous||'亮区定方向'):'方向已定'),action:aim?'定向 K':'出手 K'};
+  },
+  press(){
+   if(phase==='aim'){offset=needle();phase='power';age=0;}
+   else if(phase==='power'){shot=basketballShot(offset,needle());phase='flight';age=0;}
+  },
+  advance(seconds){
+   if(phase==='done')return;
+   age+=seconds;
+   if(phase!=='flight')return;
+   shot.advance(seconds);
+   if(!shot.done)return;
+   attempts.push(shot.made);
+   if(shot.made){score++;streak++;best=Math.max(best,streak);}else streak=0;
+   previous=streak>=2?streak+' 球连中':result();
+   phase=attempts.length===5?'done':'aim';age=0;shot=null;
+  }
+ };
+}
+
+// A spinning game ball with recessed-looking channels. It exists only while
+// the challenge is active and never participates in vehicle or NPC picking.
+function createFreeThrows(scene,get,onScore){
+ const root=new T.Group(),ball=new T.Group();
+ root.name='永安北路 · 罚球练习';root.position.fromArray(world(0,0,0));root.rotation.y=angle;
+ scene.add(root);root.add(ball);
+ const orange=new T.MeshStandardMaterial({color:'#e36b27',roughness:.76});
+ const ink=new T.MeshStandardMaterial({color:'#381e18',roughness:.91});
+ ball.add(new T.Mesh(new T.SphereGeometry(radius,36,24),orange));
+ function seam(curve){
+  const points=Array.from({length:96},(_,j)=>curve(j*Math.PI/48).normalize().multiplyScalar(radius));
+  ball.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points,true),96,.00236,5,true),ink));
+ }
+ seam(a=>new T.Vector3(Math.cos(a),Math.sin(a),0));
+ seam(a=>new T.Vector3(Math.cos(a),0,Math.sin(a)));
+ for(const k of [-1,1])seam(a=>new T.Vector3(k*(.53-.36*Math.cos(2*a)),Math.sin(a),Math.cos(a)));
+ const shadow=new T.Mesh(new T.CircleGeometry(radius,32),new T.MeshBasicMaterial({
+  color:'#331c16',transparent:true,opacity:.35,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;root.add(shadow);
+ const meter=get('shot-meter'),cursor=get('shot-cursor'),message=get('trail-message'),button=get('trail-try');
+ const originEye=new T.Vector3(...freeThrowStop.eye),forward=new T.Vector3(...freeThrowStop.target).sub(originEye).normalize();
+ const direction=new T.Vector3(),marks=get('shot-marks');
+ let round=newHoopsRound(),spin=.38,closed=false;
+ function draw(){
+  const {phase,needle,shot,status}=round;
+  const ready=phase==='aim'||phase==='power';
+  const record=round.marks;
+  if(marks.textContent!==record)marks.textContent=record;
+  if(message.textContent!==status.message)message.textContent=status.message;
+  if(button.textContent!==status.action)button.textContent=status.action;
+  button.disabled=phase==='flight';
+  meter.hidden=!ready;
+  if(ready){
+   cursor.style.left=((needle+1)*50).toFixed(2)+'%';
+   meter.classList.toggle('sweet',Math.abs(needle)<=.145);
+   meter.classList.toggle('power',phase==='power');
+  }
+  ball.visible=shadow.visible=phase!=='done';
+  if(shot)ball.position.copy(shot.p);
+  else ball.position.set(0,releaseHeight,release);
+  ball.rotation.set(spin,.32,.27);
+  const p=ball.position;
+  shadow.position.set(p.x,.284,p.z);
+  shadow.scale.setScalar(1+p.y*.095);
+  shadow.material.opacity=.49/(1+p.y*.38);
+ }
+ draw();
+ return {inPosition(camera){
+   return camera.position.distanceTo(originEye)<1.25&&camera.getWorldDirection(direction).dot(forward)>.82;
+  },
+  act(){
+   if(round.phase==='done')round=newHoopsRound();
+   else round.press();
+   draw();
+  },
+  update(dt){
+   const shot=round.shot,scored=shot?.made;
+   if(shot)spin+=dt*9.88;else spin=.38;
+   round.advance(dt);
+   if(!scored&&shot?.made)onScore?.();
+   draw();
+  },
+  dispose(){
+   if(closed)return;closed=true;
+   meter.hidden=true;marks.textContent='';button.disabled=false;
+   root.removeFromParent();root.traverse(m=>m.geometry?.dispose());
+   orange.dispose();ink.dispose();shadow.material.dispose();
+  }};
+}
+
+return {yonganCourt,freeThrowStop,basketballShot,newHoopsRound,createFreeThrows};})();
 const {southCourtStops,fillSouthCourts}=(()=>{
 
 const {origin:[ox,oz],angle}=xinhuaResidence,c=Math.cos(angle),s=Math.sin(angle);
@@ -21467,7 +21679,7 @@ function fillSouthCourts(site,surface,tools){
 // Fictional neighbourhood recreation area in the gap between the roof
 // traces. The court is longitudinal, with its north basket facing south.
 function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
- const {box,part}=site,x=216.6,z=162.334;
+ const {box,part}=site,{x,z}=yonganCourt;
  mark('court',x,z,19.2,32.4);
  rect(x,z,19.18,32.38,'#66857d',.22,'asphalt');
  rect(x,z,15,28,'#a5634c',.235,'asphalt');
@@ -21479,20 +21691,20 @@ function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
   }
  }
  for(const k of [-1,1]){
-  const goal=z+k*12.425;
-  rect(x,z+k*11.1,4.9,5.8,'#57766e',.247,'asphalt');
+  const goal=z+k*yonganCourt.goal;
+  rect(x,z+k*11.1,4.9,5.8,'#57766e',yonganCourt.floor,'asphalt');
   box(paint,x+7.5*k,y,z,.06,.015,28.055);
   box(paint,x,y,z+14*k,15,.015,.06);
-  box(paint,x,y,z+k*8.2,4.945,.015,.06);
+  box(paint,x,y,z+k*yonganCourt.line,4.945,.015,.06);
   for(const side of [-1,1]){
    box(paint,x+side*2.45,y,z+11.1*k,.06,.015,5.8);
    box(paint,x+side*6.6,y,z+k*12.505,.06,.015,2.997);
   }
-  arc(x,z+k*8.2,1.8,0,Math.PI*2,36);
+  arc(x,z+k*yonganCourt.line,1.8,0,Math.PI*2,36);
   const a=Math.acos(6.6/6.75),centre=k===1?Math.PI:0;
   arc(x,goal,6.75,centre-Math.PI/2+a,centre+Math.PI/2-a,46);
   // Cantilever support, painted board with contrasting edges and a net.
-  const post=z+k*15.235,board=z+k*12.804;
+  const post=z+k*15.235,board=z+k*yonganCourt.board;
   box('#355554',x,.585,post,1.113,.674,1.711);
   box('#315454',x,2.017,post,.298,3.213,.313);
   box('#315454',x,3.537,(post+board)/2,.276,.198,2.44);
@@ -21505,7 +21717,7 @@ function addCommon(site,surface,{mark,garden,pole,bin,bays,cycleRack},rect){
    box('#b45336',x,3.541+i*.214,board-.077*k,.615,.041,.018);
   }
   box('#b8532a',x,3.289,board-.138*k,.158,.043,.234);
-  arc(x,goal,.227,0,2*Math.PI,20,.026,3.286);
+  arc(x,goal,yonganCourt.rim,0,2*Math.PI,20,.026,yonganCourt.height);
   for(let j=0;j<12;j++){
    const a=j*Math.PI/6;
    box('#e9e6d6',x+.186*Math.sin(a),3.077,goal+.186*Math.cos(a),.012,.417,.012,a,.196);
@@ -45267,13 +45479,13 @@ function shuttleVerdict(car,stop){
  if(Math.abs(car.speed)>.35)return '请先停车';
  return '';
 }
-function createTownTrails(get,camera,cars,visit,minutes,business){
+function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
  const hud=get('trail-hud'),album=get('trail-album'),msg=get('trail-message');
  const direction=new T.Vector3(),prev=new T.Vector3();
  let mode='',index=0,requested=false,last='',hasPrev=false,stop=null,clean=true;
  const photos=new Map();
  const dot=get('basket-aim'),tryButton=get('trail-try');
- let basket=null,round=0;
+ let basket=null,round=0,hoops=null;
  function basketView(pick){
   const status=basket.status(pick);
   if(status.done){finish(status.message);return;}
@@ -45303,6 +45515,10 @@ function createTownTrails(get,camera,cars,visit,minutes,business){
   if(business.job){get('trail-count').textContent='请先完成或取消经营行程';return;}
   end();
   mode=type;index=i;requested=false;clean=true;hasPrev=false;last='';stop=s;
+  if(mode==='hoops'){
+   visit(stop,990);hud.hidden=false;hud.classList.add('hoops-hud');
+   hoops=createFreeThrows(scene,get,onScore);return;
+  }
   if(mode==='basket'){
    basket=newBakeryBasket([15,17,16,18][round++%4]);
    visit(stop,990);hud.hidden=false;dot.hidden=false;
@@ -45311,10 +45527,18 @@ function createTownTrails(get,camera,cars,visit,minutes,business){
   visit(stop,mode==='photo'?(s===pancakeStop?360:s===lanternShowStop?1200:930):570);
   hud.hidden=false;get('trail-try').textContent=type==='photo'?'拍照 K':'停靠 K';
  }
- function end(){hud.hidden=true;dot.hidden=true;hud.classList.remove('basket-hud');mode='';requested=false;stop=null;basket=null;}
+ function end(){
+  hoops?.dispose();hoops=null;hud.hidden=true;dot.hidden=true;
+  hud.classList.remove('basket-hud','hoops-hud');mode='';requested=false;stop=null;basket=null;
+ }
+ function atCourt(){return !cars.driving&&!business.job&&hoops.inPosition(camera);}
  function finish(text){dot.hidden=true;last=text;mode='done';msg.textContent=text;get('trail-try').textContent='收起 K';}
  function act(){
   if(!mode)return false;
+  if(hoops){
+   if(!atCourt())end();else hoops.act();
+   return true;
+  }
   if(mode==='done'){end();return true;}
   if(mode==='basket'){
    if(cars.driving||business.job){end();return true;}
@@ -45332,11 +45556,17 @@ function createTownTrails(get,camera,cars,visit,minutes,business){
   }
   return true;
  }
+ get('trail-hoops').addEventListener('click',()=>begin('hoops',0,freeThrowStop));
  get('trail-basket').addEventListener('click',()=>begin('basket',0,basketStart));
  get('trail-shuttle').addEventListener('click',()=>begin('ride',0,townStops[0]));
  get('trail-try').addEventListener('click',act);get('trail-close').addEventListener('click',end);
  draw();hud.hidden=true;
- return {act,end,update(canvas){
+ return {act,end,step(seconds){
+  if(!hoops)return;
+  if(!atCourt()){end();return;}
+  hoops.update(seconds);
+ },update(canvas){
+  if(hoops)return;
   if(!stop||mode==='done')return;
   if(business.job){end();return;}
   if(mode==='basket'){
@@ -45716,7 +45946,7 @@ const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('�
 const business=createTownBusiness({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
 const trails=createTownTrails(get,camera,cars,(stop,time)=>{
   selectSceneTime(time);visitStreet(stop);
-},()=>currentClock.minutes,business);
+},()=>currentClock.minutes,business,scene,()=>streetAudio.chime());
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
@@ -46779,6 +47009,7 @@ function render(now) {
   if(seasons.update(now,nightActive)){weather.refresh();weather.invalidate();renderer.shadowMap.needsUpdate=true;}
   weather.update(now,nightActive);
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
+  if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
   renderer.render(scene,camera);
   if(entered)trails.update(canvas);
 }
