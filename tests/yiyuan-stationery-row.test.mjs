@@ -11,7 +11,7 @@ import {cityRegionAt} from '../dist/city-plan-data.js';
 import {clearancePolygonsOverlap} from '../dist/road-clearance.js';
 import {schoolStreetFixtures} from '../dist/school-street-layout.js';
 
-test('艺苑东街六间连续门脸与东邻、旧商铺位置、关闭玻璃门和路缘通行',()=>{
+test('艺苑东街七间连续门脸与东邻、旧商铺位置、关闭玻璃门和路缘通行',()=>{
  const prior=globalThis.document,noop=()=>{},ctx=new Proxy({},{get:(obj,k)=>obj[k]??noop});
  globalThis.document={createElement:()=>({getContext:()=>ctx})};
  try{
@@ -27,7 +27,7 @@ test('艺苑东街六间连续门脸与东邻、旧商铺位置、关闭玻璃�
    assert.equal(fresh.newBuilding,false);if(id==='B0MGT18PFB')assert.equal(c.root.userData.details.find(p=>p.id===id).doorWidth,null);
    else assert.ok(Math.hypot(old.x-fresh.x,old.z-fresh.z)>6.2);
   }
-  const shops=c.root.userData.details.filter(p=>p.front==='photo-located-shop-row');assert.equal(shops.length,6);
+  const shops=c.root.userData.details.filter(p=>p.front==='photo-located-shop-row');assert.equal(shops.length,7);assert.equal(shops.find(s=>s.id==='B0H3X93IPN')?.role,'drinks');
   const art=row.getObjectByName('艺苑东街 · 实拍门牌'),labels=art.userData.panels.filter(p=>p.u>-3.15&&p.y<4);
   assert.deepEqual(labels.map(p=>p.label),['智宸书苑','文昌苑文具','智宸书苑','易得商店','一三五超市','美术用品','酥先生烤鱼饭','张亮麻辣烫']);
   const meshes=[];row.traverseVisible(p=>{if(p.isMesh)meshes.push(p);});
