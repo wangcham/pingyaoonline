@@ -4,6 +4,7 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {isShuguangWestShop,paintShuguangWest,addShuguangWestFront} from './shuguang-west-fronts.js';
 import {isShuguangShop,paintShuguangSign,addShuguangShopFront} from './shuguang-shopfronts.js';
 import {chunleiNoodleId,isChunleiFlank,paintChunleiNoodle,addChunleiNoodleShell,addChunleiNoodleFront,addChunleiFlank} from './chunlei-noodle-front.js';
 import {isXuefuShop,paintXuefuShopSign,addXuefuShopShell,addXuefuShopFront} from './xuefu-pair.js';
@@ -137,6 +138,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
    if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(isShuguangWestShop(p.id)){paintShuguangWest(ctx,x,y,p.id);return;}
    if(isShuguangShop(p.id)){paintShuguangSign(ctx,x,y,p.id);return;}
    if(p.id===chunleiNoodleId){paintChunleiNoodle(ctx,x,y);return;}
    if(isXuefuShop(p.id)){paintXuefuShopSign(ctx,x,y,p.id);return;}
@@ -253,6 +255,11 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   if(isXiguanShopPair(p.id)){
    const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
    details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
+   continue;
+  }
+  if(isShuguangWestShop(p.id)){
+   const front=addShuguangWestFront(p,{box,tex,round,ball,sign:signQuad,at,quad:skin.quad,solid});
+   details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:false,...front});
    continue;
   }
   if(isShuguangShop(p.id)){

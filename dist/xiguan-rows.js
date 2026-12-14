@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addShuguangWestCourt} from './shuguang-west-court.js';
 import {marketYard} from './market-yard.js';
 import {fillLiugenMarket} from './liugen-market.js';
 import {fillYonganSouth} from './yongan-south.js';
@@ -278,6 +279,9 @@ export function addXiguanRows(site,surface,cars,shopBays){
  const yardStart=bikes.length;
  const yardLanes=marketYard(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
  site.root.userData.yard={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:yardLanes,bikes:bikes.slice(yardStart),estimated:true};
+ const westStart=bikes.length;
+ const westLanes=addShuguangWestCourt(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
+ site.root.userData.shuguangWest={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:westLanes,bikes:bikes.slice(westStart),estimated:true};
  const labels=binLabels(site.root,bins);labels.name='上西关街 · 院巷分类桶';
  const scooters=addParkedScooters(site.root,bikes,()=>.214);
  site.root.userData.rows={pads,fixtures,lanes,bikes:bikes.slice(0,firstBike),estimated:true};
