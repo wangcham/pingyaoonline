@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {campusCommerceShops,campusCommerceInfill} from '../dist/campus-commerce-data.js';
+import {dessertProjection} from '../dist/shuguang-dessert-fronts.js';
 import {surveyedYiyuanShop} from '../dist/yiyuan-stationery-row.js';
 import {addCampusCommerce,campusCommerceStops,campusCommerceFaceReserved} from '../dist/campus-commerce.js';
 import {clearancePolygonsOverlap,createRoadClearance} from '../dist/road-clearance.js';
@@ -26,7 +27,7 @@ const helao=campusCommerceShops.find(p=>p.id==='B0FFHIXR83');
 const [acrossOffset,acrossDistance]=jinglinContextLocal(helao.x,helao.z);
 assert.ok(acrossDistance>15&&acrossDistance<30&&Math.abs(acrossOffset)<6,'Helao noodles must be across the street from Jinglin, not shifted into the same-side row');
 assert.ok(Math.cos(helao.angle-jinglinContext.yaw)<-.95,'the opposite storefront faces Jinglin');
-const allCampusFacades=[...campusCommerceShops,...campusCommerceInfill];
+const allCampusFacades=[...campusCommerceShops.map(dessertProjection),...campusCommerceInfill];
 for(const p of allCampusFacades){
  for(const r of [p.apron,...p.newBuilding?[p.ring]:[]]){assert.ok(roads.clear(r),p.name+' blocks road');assert.ok(reserved.every(b=>!clearancePolygonsOverlap(b,r)),p.name+' blocks school / Jinglin lane');}
  if(!p.contextOnly)assert.ok(p.offsetMetres<=34,p.name+' too far from POI');
@@ -104,6 +105,9 @@ assert.ok(door&&Math.hypot(opticsFront.doorCenter[0]-door.point.x,opticsFront.do
 for(const d of controller.root.userData.details){
  if(d.id==='B0MGT18PFB'){assert.equal(d.front,'unlocated-photo');assert.equal(d.doorWidth,null);assert.equal(d.goods,null);continue;}
  if(['B0FFFTRRKO','B0JD4LLW9U','B0JDPZTMGO'].includes(d.id)){assert.equal(d.goods,0);assert.ok(d.doorWidth>=1.1);continue;}
+ if(d.id==='B0JAFUCU2Q'){
+  assert.equal(d.goods,0);assert.ok(d.interiorPhoto&&d.doorWidth>1.5);continue;
+ }
  if(d.id==='B0MDUR150X'){
   assert.ok(d.facadePhotoReviewed&&d.doorWidth>=1.1);
   assert.equal(d.front,'curtain-and-gold-seal');

@@ -26,7 +26,7 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
-    if name in {'shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
+    if name in {'shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
                 'yingxun-inner-lane.js', 'landmarks/YingxunCourtEaves.js'}:
         names = ','.join(exports)
         return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
@@ -91,6 +91,7 @@ modules[modules.index('city.js'):modules.index('city.js')]=['weather-quality.js'
 modules.insert(0,'campus-commerce-data.js')
 modules.insert(modules.index('ring-commerce.js'),'campus-commerce.js')
 modules.insert(modules.index('campus-commerce.js'),'xiguan-shop-pair.js')
+modules.insert(modules.index('campus-commerce.js'),'shuguang-dessert-fronts.js')
 modules.insert(modules.index('campus-commerce.js'),'shuguang-west-fronts.js')
 modules.insert(modules.index('campus-commerce.js'),'shuguang-shopfronts.js')
 modules.insert(modules.index('campus-commerce.js'),'chunlei-noodle-front.js')
@@ -169,6 +170,7 @@ modules.insert(modules.index('street-detail.js'), 'shangxiguan-court.js')
 modules.insert(modules.index('street-detail.js'), 'xinhua-walk.js')
 modules.insert(modules.index('street-detail.js'), 'xinhua-residence.js')
 modules.insert(modules.index('street-detail.js'), 'bakery-basket.js')
+modules.insert(modules.index('street-detail.js'), 'shuguang-dessert-court.js')
 modules.insert(modules.index('street-detail.js'), 'shuguang-west-court.js')
 modules.insert(modules.index('street-detail.js'), 'market-yard.js')
 modules.insert(modules.index('street-detail.js'), 'liugen-market.js')
