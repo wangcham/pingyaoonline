@@ -1,6 +1,6 @@
 import {xinhuaResidence} from './xinhua-residence.js';
 import {createUrbanBatch} from './urban-batch.js';
-import {westLinkRoofs} from './west-link-survey.js';
+import {createWestLinkLayout} from './west-link-survey.js';
 
 const {origin:[ox,oz],angle}=xinhuaResidence,c=Math.cos(angle),s=Math.sin(angle);
 const view=([u,y,v])=>[ox+u*c+v*s,y,oz-u*s+v*c];
@@ -39,8 +39,8 @@ function shedFront(site,mark,p,k,side,produce){
  for(let j=0;j<n;j++){
   const u=(j+.5)*w-p.w/2,seed=k*13+j+(side<0?5:0);
   const [mx,mz]=at(u,1.592);
-  // Some original shed ends lie over a service lane. Omit those bays.
-  if((k>=3&&k<=5&&mx<241)||(k===5&&mx>307)||(k===9&&mx>393))continue;
+  // Leave the end bays beside the side lanes clear for turning.
+  if((k>=3&&k<=5&&mx<243)||(k===5&&mx>307)||(k===9&&mx>393)||(k===6&&mx>300&&side>0))continue;
   mark('loading',mx,mz,w-.092,3.089,a);
   box('#9a9586',u,.212,1.551,w-.12,.101,2.96);
   box('#77807b',u,1.722,.737,w-.1,3.047,.207);
@@ -140,7 +140,8 @@ export function fillLiugenMarket(site,tools){
   const n=north(l(414))+.057,m=north(r(414))+.065;
   pad([[l(n),n],[r(m),m],[r(b),b],[l(b),b]],'#b0afa3',.166,'paving');
   const road=boundaries[i+1];
-  surface.strip([road(411),411],[road(b),b],6.318,'#837e74',.092,'asphalt');
+  const subgradeEnd=[528,536,514][i];
+  surface.strip([road(411),411],[road(subgradeEnd),subgradeEnd],6.318,'#837e74',.092,'asphalt');
   const end=[528,531,513][i];
   const walk=[[l(n),n+2.04],[r(m),m+2.04]];
   surface.strip(...walk,3.9,'#c5bfb0',.221,'paving');
@@ -188,7 +189,8 @@ export function fillLiugenMarket(site,tools){
  // Preserve the silhouettes of the tables, crates and produce trays at distance.
  const produce=createUrbanBatch(site.root,{chunkSize:44});
  for(let k=0;k<10;k++){
-  const roof=westLinkRoofs.find(p=>p.id==='link-south-'+k);
+  const roof=createWestLinkLayout().roofs.find(p=>p.id==='link-south-'+k);
+  if(!roof)continue;
   for(const side of [-1,1])shedFront(site,mark,roof,k,side,produce);
  }
  for(const x of [153,171,189,207,245,264,283,300,331,353,375]){

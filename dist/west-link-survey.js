@@ -5,7 +5,7 @@ import {mapData} from './map-data.js';
 import {westSiteIntersectsRing} from './west-sites-data.js';
 import {isWestDistrictParcel} from './west-district.js';
 import {subtractQixiangBlock,qixiangStops} from './qixiang-block-data.js';
-import {clearancePolygonsOverlap} from './road-clearance.js';
+import {clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 
 // Amap's documented /ssr/embed/view, 1280 × 720 CSS px, north-up zoom 17.
 // Only hand-interpreted vectors are stored. No imagery or API credentials.
@@ -141,7 +141,16 @@ const westLinkRoadEdges=mapData.roads.flatMap(([type,width,name,points])=>segmen
 const westLinkRoadGrid=makeGrid(80);
 for(const item of westLinkRoadEdges){const {line,width}=item,pad=width/2+41;westLinkRoadGrid.add(item,Math.min(line.start[0],line.end[0])-pad,Math.min(line.start[1],line.end[1])-pad,Math.max(line.start[0],line.end[0])+pad,Math.max(line.start[1],line.end[1])+pad);}
 export function westLinkRoadClear(x,z,radius=0){return !(radius<=40?westLinkRoadGrid.at(x,z):westLinkRoadEdges).some(({line,width})=>projectOnSegment([x,z],line).distance<width/2+radius+1);}
-function linkRoadPieces(p){return splitSurveyRoof(p,westLinkRoadEdges);}
+// The three central blue roofs were traced through the west service
+// road. Trim only the intersecting ends, keeping the other gable fixed.
+const marketAccess=createRoadClearance(westLinkAlleys.map(a=>['service',a.width,'巷道',a.points]));
+function linkRoadPieces(p){
+  if(/^link-south-[345]$/.test(p.id)){
+    const clipped=splitSurveyRoof(p,marketAccess.conflicts(linkRoofRing(p)));
+    if(clipped.length===1)p={...clipped[0],id:p.id};
+  }
+  return splitSurveyRoof(p,westLinkRoadEdges);
+}
 const surveyRoadBounds=new WeakMap();
 export function splitSurveyRoof(p,edges){
   // Roof rows are connected homes, not indivisible surveyed buildings. Where
