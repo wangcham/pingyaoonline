@@ -17,7 +17,7 @@ import {isShuanglinMarket,paintShuanglinMarket,addShuanglinMarketShell,addShuang
 import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunleiGrocerFront} from './chunlei-grocers.js';
 import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
 import {kaikaiPoi,kaikaiSign,addKaikaiFront} from './yiyuan-kaikai.js';
-import {yiyuanBackyardStops,yiyuanParkStops,yiyuanCourtStops,yiyuanAlleyStops,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
+import {yiyuanXipinStops,yiyuanBackyardStops,yiyuanParkStops,yiyuanCourtStops,yiyuanAlleyStops,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
 export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
  const close=p.agencyRow||isSouthShop(p.id)||p.id===kaikaiPoi,distance=close?8.4:14;
@@ -28,7 +28,7 @@ for(const stop of yiyuanStationeryStops){
  const current=campusCommerceStops.find(p=>p.id===stop.id);
  if(current)Object.assign(current,{eye:stop.eye,target:stop.target,address:stop.address});else campusCommerceStops.push(stop);
 }
-campusCommerceStops.push(yiyuanStationeryView,...yiyuanAlleyStops,...yiyuanCourtStops,...yiyuanParkStops,...yiyuanBackyardStops);
+campusCommerceStops.push(yiyuanStationeryView,...yiyuanAlleyStops,...yiyuanCourtStops,...yiyuanParkStops,...yiyuanBackyardStops,...yiyuanXipinStops);
 const yiyuanUnlocated=campusCommerceStops.find(p=>p.id==='campus-shop-B0MGT18PFB');
 if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场，照片可读店名，所在门洞待核。';
 // Both the generic retail layer and progressive courtyard details use these
