@@ -61,6 +61,8 @@ export function landPatch(i,j){
     (pointInRing(x,z,mapData.wall)||isMoatCorridor(x,z,20)||isGateApproach(x,z,20)))return;
  // Avoid all foundations on the graded stretch of lower West Street.
  if(x>-2180&&x< -1160&&z> -115&&z<305)return;
+ // The photographed Xinhua courtyard has a clear drive behind the gate.
+ if(z===924&&(x===-2076||x===-2100))return;
  // Dedicated estate landscaping takes precedence over the procedural layer.
  if(x> -2860&&x< -2410&&z>580&&z<1050)return;
  // Liu Xi's east apron and planting beds are modelled with the shop row.

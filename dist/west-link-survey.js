@@ -192,6 +192,21 @@ export function createWestLinkLayout(){
     accepted.push({...p,ring});
     }
   }
+  // One long roof trace spans several properties. The entrance photograph
+  // shows a four-storey home to the west of the driveway. Do not raise the
+  // entire 71 m row or add another overlapping footprint.
+  const index=accepted.findIndex(p=>p.id==='link-north-48');
+  if(index>=0){
+    const p=accepted[index];
+    const piece=(a,b,suffix)=>{
+      const u=(a+b)/2,x=p.x+u*Math.cos(p.angle),z=p.z-u*Math.sin(p.angle);
+      const part={...p,x,z,w:b-a,coordinate:localToGeographic([x,z]),id:p.id+suffix};
+      if(!suffix)Object.assign(part,{kind:'residential',levels:4,wallColor:'#e1cda6',
+        heightSource:'place-photos-estimated',xinhuaResidence:true});
+      return {...part,ring:linkRoofRing(part)};
+    };
+    accepted.splice(index,1,piece(-p.w/2,-20.42,'-west'),piece(-20.4,9.8,''),piece(9.82,p.w/2,'-east'));
+  }
   westLinkLayoutCache={roofs:accepted,omitted};return westLinkLayoutCache;
 }
 export const westLinkStops=[

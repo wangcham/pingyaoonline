@@ -1,3 +1,4 @@
+import {addXinhuaResidence,xinhuaResidenceStops} from './xinhua-residence.js';
 import {addShangxiguanCourt,shangxiguanCourtStops} from './shangxiguan-court.js';
 import {addShunchengGallery,shunchengGalleryStops} from './shuncheng-gallery.js';
 import {addEastShuncheng,eastShunchengStops} from './tiansen-opposite.js';
@@ -62,6 +63,7 @@ export const streetStops = [
   ...eastShunchengStops,
   ...shunchengGalleryStops,
   ...shangxiguanCourtStops,
+  ...xinhuaResidenceStops,
   ...westStops,
   ...theaterStops,
 ];
@@ -193,6 +195,7 @@ export function addStreetDetails(scene,shunchengLayout) {
   const apron=addTiansenApron(scene);
   const eastCourt=addEastShuncheng(scene);
   const northeast=addShangxiguanCourt(scene);
+  const bookCourt=addXinhuaResidence(scene);
 
   function streetSign(name,x,z,face,w=6) {
     box(scene,'#64736e',x,2.13,z,.13,4.26,.13);
@@ -221,5 +224,5 @@ export function addStreetDetails(scene,shunchengLayout) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){gallery?.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){gallery?.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  return {root:experience.root,setNight(value){gallery?.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){gallery?.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

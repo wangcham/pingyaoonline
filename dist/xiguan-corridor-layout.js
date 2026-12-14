@@ -46,9 +46,15 @@ for(const [,width,road,path] of xiguanRouteRoads)for(const line of segments(path
 }
 // The photographed compound entrance interrupts the inferred two-storey street row.
 const yonganReplacedRows=xiguanBuildings.filter(yonganConflictingRow);
+const xinhuaOldRows=[];
 for(let i=xiguanBuildings.length-1;i>=0;i--){
  const p=xiguanBuildings[i];
- if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
+ // The mapped entrance to 上西关街西5号 interrupts a generic shop bay.
+ if(p.footprintMethod==='observed-street-row-infill-estimate'&&Math.hypot(p.x+2081.394,p.z-936.36)<.1){
+  xinhuaOldRows.push(p);
+  const cut=6.574,w=p.w-cut,x=p.x-cut/2*Math.cos(p.angle),z=p.z+cut/2*Math.sin(p.angle);
+  xiguanBuildings[i]={...p,x,z,u:x,v:z,w,ring:clearanceRect(x,z,w,p.d,p.angle),entranceTrim:'B0L2B5JWV7'};
+ }else if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
  else if(p.footprintMethod==='observed-street-row-infill-estimate'&&xingpingCourtIntersects(p.ring))
   xiguanBuildings.splice(i,1,...splitXingpingRow(p,-11.6,13));
 }
@@ -86,7 +92,7 @@ export const xiguanWestFrontages=xiguanFrontages.filter(p=>p.x< -2200&&!xiguanNa
 export function xiguanBuildingIntersects(ring){return xiguanBuildings.some(p=>clearancePolygonsOverlap(ring,p.ring));}
 export function isXiguanBuilding(x,z,pad=0,preserveInfillSeed=false){
  const inside=p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;};
- return xiguanBuildings.some(inside)||(preserveInfillSeed&&yonganReplacedRows.some(inside));
+ return xiguanBuildings.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
 }
 
 export const xiguanShopStops=xiguanNamedShops.map(p=>({name:p.name,keywords:'西城 绿色都城 上西关街 店面',address:p.address+' · 门面近似',eye:[p.x+Math.sin(p.angle)*8,3,p.z+Math.cos(p.angle)*8],target:[p.x,2.5,p.z]}));
