@@ -1,4 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
+import {addYonganNorth,yonganNorthStops} from './yongan-north.js';
 import {addXinhuaResidence,xinhuaResidenceStops,xinhuaWalkStops} from './xinhua-residence.js';
 import {addShangxiguanCourt,shangxiguanCourtStops} from './shangxiguan-court.js';
 import {addShunchengGallery,shunchengGalleryStops} from './shuncheng-gallery.js';
@@ -56,7 +57,7 @@ export const streetStops = [
   secondSchoolGateStop,
   {name:'顺城路 × 上西关街', keywords:'顺城路交叉路口 转盘 田森汇', address:'顺城路与上西关街交叉口 · 转盘来自地图', eye:[-1465,13,909], target:[-1430,2,861]},
   {name:'上西门外 · 永定门', keywords:'上西门外面街道 上西关街 永定门', address:'上西关街东段至上西门', eye:[-1138,5.4,830], target:[-1049,8,809]},
-  {name:'今度烘焙', keywords:'今度烘焙平遥上西关店 永安路', address:'上西关街永安路口东南角 · 店址近似', eye:[-1942,3.2,928], target:[-1942,2.8,949]},
+  ...yonganNorthStops,
   ...westDistrictStops,
   ...shunchengStops,
   ...shunchengIslandStops,
@@ -102,7 +103,7 @@ export function isStreetDetailParcel(x,z,radius) {
   return streetDetailCircles.some(([px,pz,size])=>Math.hypot(x-px,z-pz)<size+radius);
 }
 
-export function addStreetDetails(scene,shunchengLayout) {
+export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
   const bulk = new T.BoxGeometry(1,1,1);
   const materialsByColor = new Map();
   function box(group,color,x,y,z,w,h,d,rotation=0) {
@@ -158,40 +159,7 @@ export function addStreetDetails(scene,shunchengLayout) {
   const gallery=shunchengLayout&&addShunchengGallery(scene,shunchengLayout.buildings);
   if(shunchengLayout)addShunchengBuildings(scene,shunchengLayout.buildings,{namedBoard,addressesByBuilding:shunchengLayout.addressesByBuilding,replaceFront:gallery?.replace});
 
-  function frontage({x,z,w,name,body,sign,canopy,food}) {
-    const store=new T.Group();
-    store.position.set(x,westGroundHeight(x,z),z);
-    scene.add(store);
-    box(store,body,0,2.25,0,w,4.5,6);
-    box(store,'#a7a093',0,.12,-3.4,w+.75,.24,1.45);
-    box(store,'#393632',0,1.35,-3.035,w*.82,2.5,.09);
-    box(store,'#596e6a',-w*.18,1.47,-3.095,w*.38,2.14,.08);
-    box(store,'#d7cfb1',-w*.18,1.25,-3.15,w*.4,.18,.17);
-    box(store,'#85827a',w*.19,1.47,-3.105,w*.21,2.4,.11);
-    box(store,'#a0b3b3',w*.19,1.56,-3.17,w*.17,2.1,.04);
-    for (const offset of [-.44,-.04,.34,.44]) box(store,'#353a34',w*offset,1.4,-3.18,.12,2.55,.14);
-    namedBoard(store,name,0,3.62,-3.07,w*.96,1.15,Math.PI,sign);
-    if (canopy) {
-      for(let i=0;i<12;i++) {
-        box(store,i%2?canopy:'#f1e2c6',(i-5.5)*w/12,2.67,-3.72,w/12+.025,.14,1.46).rotation.x=-.16;
-      }
-    }
-    if(food) {
-      box(store,'#a79f8d',-1.5,.78,-3.5,2.55,1.45,.75);
-      box(store,'#d6cdb6',-1.5,1.54,-3.5,2.67,.1,.82);
-      const pastry=new T.SphereGeometry(.19,10,5);
-      const gold=new T.MeshStandardMaterial({color:'#c98832',roughness:.72});
-      for(let i=0;i<10;i++) {
-        const cake=new T.Mesh(pastry,gold);
-        cake.scale.y=.48;
-        cake.position.set(-2.52+i%5*.33,1.65,-3.35-Math.floor(i/5)*.30);
-        store.add(cake);
-      }
-    }
-  }
-  // The oil-cake shop now belongs to the connected lower-west frontage row.
-  frontage({x:-1942,z:952,w:12,name:'今度烘焙',body:'#bea98e',sign:'#3b3330',canopy:'#6b4833'});
-
+  const northCorner=addYonganNorth(scene,shopBays);
   const secondSchool=addSecondSchool(scene);
 
   const island=addShunchengIsland(scene);
@@ -227,5 +195,5 @@ export function addStreetDetails(scene,shunchengLayout) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){gallery?.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){gallery?.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  return {root:experience.root,setNight(value){northCorner.setNight(value);gallery?.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){northCorner.dispose();gallery?.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

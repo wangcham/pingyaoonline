@@ -97,6 +97,8 @@ export function addXiguanCorridor(scene){
  s.sign('西关小学',gx,base+3.5,gz,9,.9,ga,'#b9b4a0','#93483a');
  const greenGate=xiguanImage('green',402,516),gbase=s.ground(...greenGate);s.sign('绿色都城',greenGate[0],gbase+3.5,greenGate[1],6.5,.85,.17,'#b3b6a1','#3e6252');
  for(const p of xiguanNamedShops){
+  // The dedicated corner displays include their own fascia and interior shelves.
+  if(p.name==='赵一鸣零食'||p.name==='明旺电器')continue;
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,p.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
   at(box,'#d1c9b5',0,1.55,.08,p.w,3.1,.16);at(glass,'#536d74',0,1.4,.2,p.w-.3,2.6,.08);
   for(const u of [-p.w/2+.15,-p.w*.15,p.w*.15,p.w/2-.15])at(box,'#d5d0be',u,1.4,.27,.075,2.6,.1);

@@ -1,6 +1,6 @@
 import {createShunchengLayout} from './shuncheng-layout.js';
 import {addXiguanCorridor} from './xiguan-corridor.js';
-import {xiguanBuildings,xiguanWestFrontages,xiguanNamedFaceReserved,isXiguanBuilding,xiguanBuildingIntersects} from './xiguan-corridor-layout.js';
+import {xiguanNamedShops,xiguanBuildings,xiguanWestFrontages,xiguanNamedFaceReserved,isXiguanBuilding,xiguanBuildingIntersects} from './xiguan-corridor-layout.js';
 import {isXiguanCore,xiguanCoreIntersects} from './xiguan-corridor-data.js';
 import {addCampusNeighbourhood} from './campus-neighbourhood.js';
 import {addCampusCommerce} from './campus-commerce.js';
@@ -403,7 +403,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   }
   await checkpoint('正在准备下西关街…');
   const heightInventory=new T.Group();heightInventory.name='普通沿街建筑高度记录';heightInventory.userData.heightRecords=ordinaryHeightRecords;scene.add(heightInventory);
-  const streetLighting=addStreetDetails(scene,shunchengLayout);
+  const streetLighting=addStreetDetails(scene,shunchengLayout,xiguanNamedShops);
   await checkpoint('正在准备校园与公共建筑…');
   const school=addPingyaoSchool(scene);
   const westSites=[addTiansen(scene,shunchengLayout.intersects),addPingyaoThirdSchool(scene)];
