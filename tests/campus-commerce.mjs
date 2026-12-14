@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {campusCommerceShops,campusCommerceInfill} from '../dist/campus-commerce-data.js';
+import {agencyProjection} from '../dist/shuguang-agency.js';
 import {dessertProjection} from '../dist/shuguang-dessert-fronts.js';
 import {surveyedYiyuanShop} from '../dist/yiyuan-stationery-row.js';
 import {addCampusCommerce,campusCommerceStops,campusCommerceFaceReserved} from '../dist/campus-commerce.js';
@@ -27,7 +28,7 @@ const helao=campusCommerceShops.find(p=>p.id==='B0FFHIXR83');
 const [acrossOffset,acrossDistance]=jinglinContextLocal(helao.x,helao.z);
 assert.ok(acrossDistance>15&&acrossDistance<30&&Math.abs(acrossOffset)<6,'Helao noodles must be across the street from Jinglin, not shifted into the same-side row');
 assert.ok(Math.cos(helao.angle-jinglinContext.yaw)<-.95,'the opposite storefront faces Jinglin');
-const allCampusFacades=[...campusCommerceShops.map(dessertProjection),...campusCommerceInfill];
+const allCampusFacades=[...campusCommerceShops.map(dessertProjection).map(agencyProjection),...campusCommerceInfill];
 for(const p of allCampusFacades){
  for(const r of [p.apron,...p.newBuilding?[p.ring]:[]]){assert.ok(roads.clear(r),p.name+' blocks road');assert.ok(reserved.every(b=>!clearancePolygonsOverlap(b,r)),p.name+' blocks school / Jinglin lane');}
  if(!p.contextOnly)assert.ok(p.offsetMetres<=34,p.name+' too far from POI');
