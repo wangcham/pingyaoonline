@@ -289,6 +289,13 @@ body.driving #instruments{display:block}
 #shot-meter.power::before{content:'轻'}#shot-meter.power::after{content:'重'}
 #shot-track{display:block;position:relative;flex:1;height:10px;background:linear-gradient(90deg,#7b5643,#aa8455 42.75%,#70dfb2 42.75% 57.25%,#aa8455 57.25%,#7b5643);border-radius:4px}
 #shot-cursor{position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:white;box-shadow:0 0 0 1px #173127;transform:translateX(-50%)}
+.rally-hud #shot-meter::before{content:'早'}
+.rally-hud #shot-meter::after{content:'晚'}
+.rally-hud #shot-track{background:linear-gradient(90deg,#394e53,#537177 34%,#71dbac 34% 45%,#fff3ab 45% 55%,#71dbac 55% 66%,#537177 66%,#394e53)}
+.rally-hud #shot-marks{color:#98e1ca;font-size:15px;letter-spacing:4px}
+.rally-hud #trail-try{background:#a3e7d0;color:#12372c}
+.rally-hud:has(.sweet) #trail-try{background:#fff3ab}
+.rally-hud #trail-try:disabled{background:#476560;color:#e5e9dd}
 #shot-meter.sweet #shot-track{box-shadow:0 0 0 2px #88dfb6}
 main:has(#trail-hud.hoops-hud:not([hidden])) :is(#street-location,#instruments,#touch,footer,#vehicle-bar){display:none!important}
 @media(max-width:550px),(max-height:450px){
@@ -497,7 +504,9 @@ THE SOFTWARE.
 <div id="street-directory">
 <details id="campus-tours"><summary>三校参观 · 可进入室内</summary><div id="campus-links"></div></details>
 <details id="town-trails">
-  <summary>街坊挑战 · 投篮、采风、接驳和面包店</summary>
+  <summary>街坊挑战 · 乒乓球、投篮、采风、接驳和面包店</summary>
+  <p>艺苑东街树下接八球。按 K 或点按钮开球，等球在近台弹起，白针进绿区再接。八球由慢到快。◆ 正点，● 接回，× 漏接。</p>
+  <button type="button" id="trail-rally">去艺苑东街打乒乓球</button>
   <p>院里投五球。等白针进入中间的亮区，按 K 定方向，再等白针回到亮区按 K 出手。也可以直接点按钮。</p>
   <button type="button" id="trail-hoops">去永安北路投篮</button>
   <p>在今度烘焙挑三种点心，正好花完指定金额。对准货架按 K 装袋，再按一次放回。凑好后对准收银台按 K 结账。标价仅用于游戏，不扣经营余额。</p>
@@ -19468,6 +19477,7 @@ function addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,bench,brick
   band('#e2dcb0',115.331+k*5.92,8.183,.061,11.503,.198);
  }
  band('#d4d5ae',115.331,8.183,.063,11.495,.198);
+ const resting=createUrbanBatch(root);
  for(const [u,v] of yiyuanTables){
   mark('ping-pong',u,v,1.923,2.779);
   for(const k of [-1,1]){
@@ -19490,13 +19500,15 @@ function addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,bench,brick
   for(let i=-25;i<=25;i++)box('#2a3f50',u+i*.034,1.027,v,.006,.154,.006);
   for(let j=0;j<6;j++)box('#314353',u,.963+j*.025,v,1.756,.005,.005);
   box('#fcf5da',u,1.101,v,1.787,.013,.015);
+  const gear=u===yiyuanTables[0][0]?resting:shell;
   for(const k of [-1,1]){
    const x=u+k*.389,z=v+k*1.027;
-   part('globe',k<0?'#ab3125':'#2f2e32',x,.966,z,.162,.021,.18);
-   box('#b08256',x,.966,z+k*.117,.032,.027,.122);
+   gear.part('globe',k<0?'#ab3125':'#2f2e32',x,.966,z,.162,.021,.18);
+   gear.box('#b08256',x,.966,z+k*.117,.032,.027,.122);
   }
-  part('globe','#f5e6b5',u+.362,.971,v-.482,.041,.041,.041);
+  gear.part('globe','#f5e6b5',u+.362,.971,v-.482,.041,.041,.041);
  }
+ resting.finish().name='艺苑东街 · 西台球拍';
  for(const x of [110.469,120.172])lamp(x,1.369);
  // The planted eastern edge catches roof runoff. Cobble bed crossed on
  // spaced stone slabs, with a second route on either side.
@@ -50222,6 +50234,217 @@ function addCommunityCourts(scene){
 }
 
 return {communityCourts,yardStops,villageArchStops,addCommunityCourts};})();
+const {rallyStop,rallyArc,newRally,createTableRally}=(()=>{
+
+const [u,v]=yiyuanTables[0];
+function point(x,y,z){
+ const [a,b]=yiyuanStationeryWorld(u+x,v+z);
+ return [a,y,b];
+}
+const rallyStop={
+ name:'艺苑东街 · 树下接八球',freeCamera:true,
+ eye:point(0,2.078,3.514),target:point(0,1.046,.285),
+ address:'小游园西侧球台 · 等球在近台落一次，白针进绿区按 K 回球。走开或转身退出。'
+};
+
+const contact=1.56,reach=.358,top=.971,g=9.81,total=8;
+const lanes=[-.287,.329,.088,-.382,.269,-.136,.364,-.331];
+
+// Each stroke has two ballistic arcs. Solve the first velocity for a
+// point on the other half of the table, then lose speed on contact.
+// Positive z points toward the player. Times here are simulation seconds.
+function rallyArc(start,toX,sign,index){
+ const impact=.552+.031*(index%4),bounce=.532-.006*(index%3);
+ const z0=sign*start.z,vz=(impact-z0)/bounce;
+ const vy=(top-start.y)/bounce+g*bounce/2;
+ const duration=bounce+(contact-impact)/(.924*vz);
+ const dx=(toX-start.x)/(bounce+.924*(duration-bounce));
+ function at(t){
+  const before=Math.min(t,bounce),after=t-before,travel=before+after*.924;
+  const y=after>0?top+after*((g*bounce-vy)*.836-after*g/2):start.y+before*(vy-before*g/2);
+  return new T.Vector3(start.x+travel*dx,y,sign*(z0+vz*travel));
+ }
+ return {bounce,duration,at};
+}
+
+function newRally(){
+ let phase='ready',arc=null,t=0,best=0,run=0,precise=false,last='',committed=false;
+ const marks=[];
+ const start=new T.Vector3(.21,1.232,-contact);
+ const pos=()=>arc?arc.at(t):start.clone();
+ function launch(next,target){
+  const from=pos();
+  arc=rallyArc(from,target,next==='incoming'?1:-1,marks.length);
+  phase=next;t=0;committed=false;
+ }
+ function record(hit){
+  if(committed)return;
+  committed=true;marks.push(hit?(precise?'◆':'●'):'×');
+  run=hit?run+1:0;best=Math.max(run,best);
+ }
+ function next(){
+  if(marks.length===total){phase='done';arc=null;return;}
+  if(phase==='miss'){phase='ready';arc=null;return;}
+  launch('incoming',lanes[marks.length]);
+ }
+ function miss(reason){last=reason;phase='miss';record(false);}
+ const canHit=()=>phase==='incoming'&&Math.abs(pos().z-contact)<=reach;
+ return {
+  get phase(){return phase;},get position(){return pos();},
+  get marks(){return marks.join('')+'○'.repeat(total-marks.length);},
+  get tally(){return {hits:marks.filter(m=>m!=='×').length,perfect:marks.filter(m=>m==='◆').length,best,run,played:marks.length};},
+  get canHit(){return canHit();},
+  get cursor(){
+   if(!arc)return 0;
+   if(t<arc.bounce)return .183*t/arc.bounce;
+   const dz=pos().z-contact;
+   if(dz< -reach)return .183+.157*(t-arc.bounce)/(arc.duration-arc.bounce)/(1-reach/(contact-arc.at(arc.bounce).z));
+   return T.MathUtils.clamp(.5+dz*.16/reach,0,1);
+  },
+  get bounce(){return arc&&t>=arc.bounce?{point:arc.at(arc.bounce),age:t-arc.bounce}:null;},
+  get stroke(){return arc?{from:arc.at(0),to:arc.at(arc.duration),progress:t/arc.duration}:null;},
+  get status(){
+   const {hits,perfect,played}=this.tally;
+   if(phase==='done')return [hits===total?'八球全接！':'接回 '+hits+' / 8 球','正点 '+perfect+' 球 · 最长连击 '+best,'再来 K'];
+   const n=played+(committed?0:1);
+   const title='第 '+n+' / 8 球 · 连击 '+run;
+   if(phase==='ready')return [title,last?last+'，再接下一球':'球落近台，白针进绿区就按 K','开球 K'];
+   if(phase==='miss')return [title,last,'漏接'];
+   if(phase==='return')return [title,committed?last:'等球落在对面',committed?'得分':'回球中'];
+   return [title,canHit()?'就是现在！':t<arc.bounce?'等球落在近台':'盯住白针','接球 K'];
+  },
+  press(){
+   if(phase==='ready'){launch('incoming',lanes[marks.length]);return;}
+   if(phase!=='incoming')return;
+   if(!canHit()){miss('挥拍早了');return;}
+   const error=(pos().z-contact)/reach;
+   precise=Math.abs(error)<.31;
+   launch('return',.557*error-.15*lanes[marks.length]);
+  },
+  advance(seconds){
+   if(!arc||seconds<=0||!Number.isFinite(seconds))return;
+   // Practice starts in slow motion and speeds up as the rally advances.
+   // Process each event even if the frame straddles a bounce or a stroke.
+   while(seconds>0&&arc){
+    const pace=.596+.036*(marks.length-Number(committed));
+    let event=arc.duration;
+    if(phase==='incoming')event+=(arc.duration-arc.bounce)*reach/(contact-arc.at(arc.bounce).z);
+    if(phase==='miss')event+=.39;
+    if(phase==='return'&&!committed)event=arc.bounce;
+    if(t+seconds*pace<event){t+=seconds*pace;break;}
+    seconds-=(event-t)/pace;t=event;
+    if(phase==='incoming')miss('球已经过去了');
+    else if(phase==='return'&&!committed){record(true);last=precise?'正点回球！':'落台得分';}
+    else next();
+   }
+  }
+ };
+}
+
+// The practice rackets are independent of the pedestrian and vehicle layers.
+function createTableRally(scene,get,onScore){
+ const root=new T.Group();
+ root.name='艺苑东街 · 乒乓练习';root.rotation.y=.18;root.position.fromArray(point(0,0,0));
+ const idle=scene.getObjectByName('艺苑东街 · 西台球拍'),wasVisible=idle?.visible;
+ if(idle)idle.visible=false;
+ scene.add(root);
+ const meshes=[];
+ function mesh(parent,geometry,color,unlit=false){
+  const mat=unlit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.76});
+  const m=new T.Mesh(geometry,mat);parent.add(m);meshes.push(m);return m;
+ }
+ const ball=mesh(root,new T.SphereGeometry(.022,20,14),'#ffbf26',true);
+ const shadow=mesh(root,new T.CircleGeometry(.033,20),'#143745',true);
+ shadow.rotation.x=-Math.PI/2;shadow.material.transparent=true;shadow.material.depthWrite=false;
+ function paddle(side){
+  const bat=new T.Group();root.add(bat);
+  for(const j of [-1,0,1]){
+   const pad=mesh(bat,new T.CylinderGeometry(.087,.087,j?.005:.011,32),!j?'#eece90':j===side?'#b72d27':'#282c35');
+   pad.scale.z=1.129;pad.rotation.x=Math.PI/2;pad.position.z=j*.008;
+  }
+  const handle=mesh(bat,new T.BoxGeometry(.032,.128,.025),'#ba844d');
+  handle.position.y=-.142;
+  for(const k of [-1,1]){
+   const grip=mesh(bat,new T.BoxGeometry(.022,.105,.005),'#325264');
+   grip.position.set(0,-.146,k*.014);
+  }
+  return bat;
+ }
+ const near=paddle(1),far=paddle(-1);
+ const halo=mesh(root,new T.RingGeometry(.048,.056,32),'#a3ffd7',true);
+ const ripple=mesh(root,new T.RingGeometry(.85,1,40),'#fff4bc',true);
+ ripple.rotation.x=-Math.PI/2;ripple.material.transparent=true;ripple.material.depthWrite=false;
+ const meter=get('shot-meter'),cursor=get('shot-cursor'),message=get('trail-message');
+ const marks=get('shot-marks'),button=get('trail-try');
+ const eye=new T.Vector3(...rallyStop.eye),forward=new T.Vector3(...rallyStop.target).sub(eye).normalize();
+ const dir=new T.Vector3();
+ let game=newRally(),closed=false;
+ function draw(){
+  const [title,info,action]=game.status,p=game.position;
+  const line=title+'\n'+info;
+  if(message.textContent!==line)message.textContent=line;
+  if(marks.textContent!==game.marks)marks.textContent=game.marks;
+  if(button.textContent!==action)button.textContent=action;
+  button.disabled=game.phase==='return'||game.phase==='miss';
+  meter.hidden=game.phase!=='incoming';
+  cursor.style.left=(100*game.cursor).toFixed(2)+'%';
+  meter.classList.toggle('sweet',game.canHit);meter.classList.remove('power');
+  ball.visible=game.phase!=='done'&&p.y>.2&&p.z<2.758;
+  ball.position.copy(p);
+  const overTable=Math.abs(p.z)<1.37;
+  shadow.visible=ball.visible;
+  shadow.position.set(p.x,overTable?.959:.201,p.z);
+  shadow.material.opacity=overTable?.58:.22;
+  halo.visible=game.canHit;halo.position.copy(p);halo.rotation.x=-.32;
+  const {bounce,stroke}=game;
+  ripple.visible=!!bounce&&bounce.age<.15;
+  if(ripple.visible){
+   ripple.position.set(bounce.point.x,.961,bounce.point.z);
+   ripple.scale.setScalar(.037+bounce.age*.97);
+   ripple.material.opacity=1-bounce.age/.15;
+   ripple.material.color.set(game.phase==='return'?'#87ffd1':'#ffed86');
+  }
+  // Both bats pivot around the actual contact point. Interpolate in
+  // simulation time so a dropped frame cannot move a bat to a stale hit.
+  const returning=game.phase==='return';
+  const progress=stroke?.progress??0;
+  const follow=returning?1-T.MathUtils.smoothstep(progress,0,.4):T.MathUtils.smoothstep(progress,.12,.84);
+  const track=returning?stroke.from:stroke?.to;
+  const strike=returning?follow:0;
+  const hand=track?track.x*follow:0;
+  near.position.set(hand+(.101-hand*.33)*(1-strike),1.149+strike*((track?.y??1.149)-1.149),
+   1.66+strike*((track?.z??1.66)+.033-1.66)-.163*Math.sin(strike*Math.PI));
+  near.rotation.set(-.24*(1-strike),-.26*(1-strike),.83-hand*.46);
+  const feeder=returning?stroke.to:stroke?.from??p;
+  const extend=returning?T.MathUtils.smoothstep(progress,.37,1):1-T.MathUtils.smoothstep(progress,0,.5);
+  far.position.set(feeder.x*extend,1.19+(feeder.y-1.19)*extend,-1.761+.168*extend);
+  far.rotation.set(.124*(1-extend),-.12*(1-extend),-.73);
+ }
+ draw();
+ return {
+  inPosition(camera){return camera.position.distanceTo(eye)<.83&&camera.getWorldDirection(dir).dot(forward)>.9;},
+  act(){
+   if(game.phase==='done')game=newRally();
+   else game.press();
+   draw();
+  },
+  update(dt){
+   const hits=game.tally.hits;
+   game.advance(dt);
+   if(game.tally.hits>hits)onScore?.();
+   draw();
+  },
+  dispose(){
+   if(closed)return;closed=true;
+   if(idle)idle.visible=wasVisible;
+   root.removeFromParent();
+   for(const m of meshes){m.geometry.dispose();m.material.dispose();}
+   button.disabled=false;marks.textContent='';meter.hidden=true;meter.classList.remove('sweet');
+  }
+ };
+}
+
+return {rallyStop,rallyArc,newRally,createTableRally};})();
 const {photoWalk,photoVerdict,shuttleVerdict,createTownTrails}=(()=>{
 
 // The camera trail preserves actual player compositions in browser storage.
@@ -50247,7 +50470,7 @@ function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
  let mode='',index=0,requested=false,last='',hasPrev=false,stop=null,clean=true;
  const photos=new Map();
  const dot=get('basket-aim'),tryButton=get('trail-try');
- let basket=null,round=0,hoops=null;
+ let basket=null,round=0,court=null;
  function basketView(pick){
   const status=basket.status(pick);
   if(status.done){finish(status.message);return;}
@@ -50277,9 +50500,10 @@ function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
   if(business.job){get('trail-count').textContent='请先完成或取消经营行程';return;}
   end();
   mode=type;index=i;requested=false;clean=true;hasPrev=false;last='';stop=s;
-  if(mode==='hoops'){
+  if(mode==='hoops'||mode==='rally'){
    visit(stop,990);hud.hidden=false;hud.classList.add('hoops-hud');
-   hoops=createFreeThrows(scene,get,onScore);return;
+   hud.classList.toggle('rally-hud',mode==='rally');
+   court=(mode==='rally'?createTableRally:createFreeThrows)(scene,get,onScore);return;
   }
   if(mode==='basket'){
    basket=newBakeryBasket([15,17,16,18][round++%4]);
@@ -50290,15 +50514,15 @@ function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
   hud.hidden=false;get('trail-try').textContent=type==='photo'?'拍照 K':'停靠 K';
  }
  function end(){
-  hoops?.dispose();hoops=null;hud.hidden=true;dot.hidden=true;
-  hud.classList.remove('basket-hud','hoops-hud');mode='';requested=false;stop=null;basket=null;
+  court?.dispose();court=null;hud.hidden=true;dot.hidden=true;
+  hud.classList.remove('basket-hud','hoops-hud','rally-hud');mode='';requested=false;stop=null;basket=null;
  }
- function atCourt(){return !cars.driving&&!business.job&&hoops.inPosition(camera);}
+ function atCourt(){return !cars.driving&&!business.job&&court.inPosition(camera);}
  function finish(text){dot.hidden=true;last=text;mode='done';msg.textContent=text;get('trail-try').textContent='收起 K';}
  function act(){
   if(!mode)return false;
-  if(hoops){
-   if(!atCourt())end();else hoops.act();
+  if(court){
+   if(!atCourt())end();else court.act();
    return true;
   }
   if(mode==='done'){end();return true;}
@@ -50318,17 +50542,18 @@ function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
   }
   return true;
  }
+ get('trail-rally').addEventListener('click',()=>begin('rally',0,rallyStop));
  get('trail-hoops').addEventListener('click',()=>begin('hoops',0,freeThrowStop));
  get('trail-basket').addEventListener('click',()=>begin('basket',0,basketStart));
  get('trail-shuttle').addEventListener('click',()=>begin('ride',0,townStops[0]));
  get('trail-try').addEventListener('click',act);get('trail-close').addEventListener('click',end);
  draw();hud.hidden=true;
  return {act,end,step(seconds){
-  if(!hoops)return;
+  if(!court)return;
   if(!atCourt()){end();return;}
-  hoops.update(seconds);
+  court.update(seconds);
  },update(canvas){
-  if(hoops)return;
+  if(court)return;
   if(!stop||mode==='done')return;
   if(business.job){end();return;}
   if(mode==='basket'){

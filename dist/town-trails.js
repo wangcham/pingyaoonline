@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {rallyStop,createTableRally} from './yiyuan-rally.js';
 import {freeThrowStop,createFreeThrows} from './yongan-hoops.js';
 import {basketStart,bakeryPick,newBakeryBasket} from './bakery-basket.js';
 import {pancakeStop,pancakeTime} from './pingyao-mornings.js';
@@ -29,7 +30,7 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
  let mode='',index=0,requested=false,last='',hasPrev=false,stop=null,clean=true;
  const photos=new Map();
  const dot=get('basket-aim'),tryButton=get('trail-try');
- let basket=null,round=0,hoops=null;
+ let basket=null,round=0,court=null;
  function basketView(pick){
   const status=basket.status(pick);
   if(status.done){finish(status.message);return;}
@@ -59,9 +60,10 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
   if(business.job){get('trail-count').textContent='请先完成或取消经营行程';return;}
   end();
   mode=type;index=i;requested=false;clean=true;hasPrev=false;last='';stop=s;
-  if(mode==='hoops'){
+  if(mode==='hoops'||mode==='rally'){
    visit(stop,990);hud.hidden=false;hud.classList.add('hoops-hud');
-   hoops=createFreeThrows(scene,get,onScore);return;
+   hud.classList.toggle('rally-hud',mode==='rally');
+   court=(mode==='rally'?createTableRally:createFreeThrows)(scene,get,onScore);return;
   }
   if(mode==='basket'){
    basket=newBakeryBasket([15,17,16,18][round++%4]);
@@ -72,15 +74,15 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
   hud.hidden=false;get('trail-try').textContent=type==='photo'?'拍照 K':'停靠 K';
  }
  function end(){
-  hoops?.dispose();hoops=null;hud.hidden=true;dot.hidden=true;
-  hud.classList.remove('basket-hud','hoops-hud');mode='';requested=false;stop=null;basket=null;
+  court?.dispose();court=null;hud.hidden=true;dot.hidden=true;
+  hud.classList.remove('basket-hud','hoops-hud','rally-hud');mode='';requested=false;stop=null;basket=null;
  }
- function atCourt(){return !cars.driving&&!business.job&&hoops.inPosition(camera);}
+ function atCourt(){return !cars.driving&&!business.job&&court.inPosition(camera);}
  function finish(text){dot.hidden=true;last=text;mode='done';msg.textContent=text;get('trail-try').textContent='收起 K';}
  function act(){
   if(!mode)return false;
-  if(hoops){
-   if(!atCourt())end();else hoops.act();
+  if(court){
+   if(!atCourt())end();else court.act();
    return true;
   }
   if(mode==='done'){end();return true;}
@@ -100,17 +102,18 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
   }
   return true;
  }
+ get('trail-rally').addEventListener('click',()=>begin('rally',0,rallyStop));
  get('trail-hoops').addEventListener('click',()=>begin('hoops',0,freeThrowStop));
  get('trail-basket').addEventListener('click',()=>begin('basket',0,basketStart));
  get('trail-shuttle').addEventListener('click',()=>begin('ride',0,townStops[0]));
  get('trail-try').addEventListener('click',act);get('trail-close').addEventListener('click',end);
  draw();hud.hidden=true;
  return {act,end,step(seconds){
-  if(!hoops)return;
+  if(!court)return;
   if(!atCourt()){end();return;}
-  hoops.update(seconds);
+  court.update(seconds);
  },update(canvas){
-  if(hoops)return;
+  if(court)return;
   if(!stop||mode==='done')return;
   if(business.job){end();return;}
   if(mode==='basket'){

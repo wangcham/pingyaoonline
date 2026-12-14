@@ -2,6 +2,7 @@
 // Keep their original positions. Everything past the last shop is an
 // estimated public space, not a surveyed park or a new business.
 import * as T from 'three';
+import {createUrbanBatch} from './urban-batch.js';
 
 export const yiyuanTables=[[112.434,8.889],[118.229,8.889]];
 
@@ -197,6 +198,7 @@ export function addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,benc
   band('#e2dcb0',115.331+k*5.92,8.183,.061,11.503,.198);
  }
  band('#d4d5ae',115.331,8.183,.063,11.495,.198);
+ const resting=createUrbanBatch(root);
  for(const [u,v] of yiyuanTables){
   mark('ping-pong',u,v,1.923,2.779);
   for(const k of [-1,1]){
@@ -219,13 +221,15 @@ export function addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,benc
   for(let i=-25;i<=25;i++)box('#2a3f50',u+i*.034,1.027,v,.006,.154,.006);
   for(let j=0;j<6;j++)box('#314353',u,.963+j*.025,v,1.756,.005,.005);
   box('#fcf5da',u,1.101,v,1.787,.013,.015);
+  const gear=u===yiyuanTables[0][0]?resting:shell;
   for(const k of [-1,1]){
    const x=u+k*.389,z=v+k*1.027;
-   part('globe',k<0?'#ab3125':'#2f2e32',x,.966,z,.162,.021,.18);
-   box('#b08256',x,.966,z+k*.117,.032,.027,.122);
+   gear.part('globe',k<0?'#ab3125':'#2f2e32',x,.966,z,.162,.021,.18);
+   gear.box('#b08256',x,.966,z+k*.117,.032,.027,.122);
   }
-  part('globe','#f5e6b5',u+.362,.971,v-.482,.041,.041,.041);
+  gear.part('globe','#f5e6b5',u+.362,.971,v-.482,.041,.041,.041);
  }
+ resting.finish().name='艺苑东街 · 西台球拍';
  for(const x of [110.469,120.172])lamp(x,1.369);
  // The planted eastern edge catches roof runoff. Cobble bed crossed on
  // spaced stone slabs, with a second route on either side.
