@@ -76,7 +76,7 @@ function frontagePlan(){
  return {footprint,arc,doors,fixtures,existingTrees,estimated:true};
 }
 
-function litterStation(batch,u,v){
+export function litterStation(batch,u,v){
  const box=(color,x,y,z,w,h,d)=>batch.box(color,u+x,.223+y,v+z,w,h,d);
  const frame='#414948';
  box(frame,0,.073,0,.546,.127,.955);
@@ -97,7 +97,7 @@ function litterStation(batch,u,v){
  box('#282e2a',0,1.166,0,.141,.023,.216);
 }
 
-function binLabels(root,fixtures){
+export function binLabels(root,fixtures){
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=144;
  const ctx=canvas.getContext('2d');
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 67px "Microsoft YaHei", sans-serif';
@@ -116,7 +116,7 @@ function binLabels(root,fixtures){
  labels.computeBoundingSphere();root.add(labels);
 }
 
-function woodSeat(batch,x,z){
+export function woodSeat(batch,x,z){
  for(let j=0;j<5;j++)batch.box(j%2?'#a77952':'#967152',x-.224+.111*j,.694,z,.095,.051,2.094);
  for(let j=0;j<4;j++)batch.box('#a5794d',x+.263+j*.023,.834+j*.104,z,.052,.086,2.094);
  for(const k of [-1,0,1]){
