@@ -1,3 +1,4 @@
+import {addEastShuncheng,eastShunchengStops} from './tiansen-opposite.js';
 import {addTiansenApron,tiansenApronStops} from './tiansen-apron.js';
 import {addShunchengIsland,shunchengIslandStops} from './shuncheng-island.js';
 import {addShunchengBuildings} from './shuncheng-buildings.js';
@@ -56,6 +57,7 @@ export const streetStops = [
   ...shunchengStops,
   ...shunchengIslandStops,
   ...tiansenApronStops,
+  ...eastShunchengStops,
   ...westStops,
   ...theaterStops,
 ];
@@ -184,6 +186,7 @@ export function addStreetDetails(scene,shunchengLayout) {
 
   const island=addShunchengIsland(scene);
   const apron=addTiansenApron(scene);
+  const eastCourt=addEastShuncheng(scene);
 
   function streetSign(name,x,z,face,w=6) {
     box(scene,'#64736e',x,2.13,z,.13,4.26,.13);
@@ -212,5 +215,5 @@ export function addStreetDetails(scene,shunchengLayout) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  return {root:experience.root,setNight(value){eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

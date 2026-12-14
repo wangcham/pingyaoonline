@@ -25,6 +25,8 @@ export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofInte
   placements.push({u,v,angle:a,side:'mall',ring:r});
  }
  for(let z=688;z<821;z+=1.3){
+  // Leave the two access lanes through the opposite block unobstructed.
+  if((z>742&&z<756)||(z>797.3&&z<807.7))continue;
   const t=(z-670)/170,x=-1433+24*t,[u,v]=worldToSite(tiansenSurvey,x,z),a=-Math.PI/2+.13,r=clearanceRect(u,v,1,2,a);
   if(!r.every(p=>pointInRing(...p,aprons[1]))||!safe(r))continue;
   placements.push({u,v,angle:a,side:'opposite',ring:r});

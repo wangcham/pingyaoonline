@@ -26,7 +26,7 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
-    if name in {'tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
+    if name in {'tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
                 'yingxun-inner-lane.js', 'landmarks/YingxunCourtEaves.js'}:
         names = ','.join(exports)
         return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
@@ -161,8 +161,10 @@ modules.insert(modules.index('moat-terrain.js'),'yingxun-square.js')
 modules.insert(modules.index('street-detail.js'), 'shuncheng-buildings.js')
 modules.insert(modules.index('street-detail.js'), 'shuncheng-island.js')
 modules.insert(modules.index('street-detail.js'), 'tiansen-apron.js')
+modules.insert(modules.index('street-detail.js'), 'shuncheng-buildings-data.js')
+modules.insert(modules.index('street-detail.js'), 'tiansen-opposite.js')
 modules[modules.index('model.js'):modules.index('model.js')] = [
-    'shuncheng-buildings-data.js', 'shuncheng-addresses.js', 'shuncheng-layout.js', 'shuncheng-guide.js',
+    'shuncheng-addresses.js', 'shuncheng-layout.js', 'shuncheng-guide.js',
 ]
 modules.insert(modules.index('city.js'),'school-interiors.js')
 modules[modules.index('moat-terrain.js'):modules.index('moat-terrain.js')]=['open-land-data.js','open-land.js']

@@ -73,7 +73,7 @@ function frontagePlan(){
   if(limit(v-1.29)<58.574)continue;
   reserve(i%5===1?'empty':'car',55.91,v,4.91,2.55);
  }
- return {footprint,doors,fixtures,existingTrees,estimated:true};
+ return {footprint,arc,doors,fixtures,existingTrees,estimated:true};
 }
 
 function litterStation(batch,u,v){
@@ -137,6 +137,8 @@ export function addTiansenApron(scene){
  const surface=createSurveySurfaces(root,{ground}),batch=createUrbanBatch(root,{ground});
  const green=createTreeBatch(root,{ground,park:true,leafDensity:19});
  const cars=createShunchengParking(root,ground);
+ // Cap the small clearance between the curved paving and the asphalt disc.
+ for(let i=1;i<plan.arc.length;i++)surface.strip(plan.arc[i-1],plan.arc[i],.434,'#bcb7a6',.215,'ground');
  surface.polygon(plan.footprint,'#bebdb5',.207,'paving');
  surface.polygon([[53.395,first],[58.49,first],[58.49,last],[53.395,last]],'#96978f',.213,'ground');
  for(const ring of doors){

@@ -18,6 +18,10 @@ const parking=sites[0].root.userData.streetParking;
 assert.ok(parking.placements.some(p=>p.side==='mall')&&parking.placements.some(p=>p.side==='opposite'));
 const mallFootprints=sites[0].root.userData.heightRecords.map(b=>clearanceRect(b.u,b.v,b.w,b.d));
 for(const [i,p]of parking.placements.entries()){
+ if(p.side==='opposite'){
+  const [,z]=siteToWorld(tiansenSurvey,p.u,p.v);
+  assert.ok(!(z>742.1&&z<755.9)&&!(z>797.4&&z<807.6),'keep the opposite service lanes open');
+ }
  assert.ok(schoolClearance.clear(p.ring.map(q=>siteToWorld(tiansenSurvey,...q))),'scooter occupies carriageway');
  assert.ok(![parking.entrancePass,parking.stairsPass,...parking.shopPasses,...mallFootprints,...parking.placements.slice(i+1).map(q=>q.ring)].some(r=>clearancePolygonsOverlap(r,p.ring)),'scooter crosses entrance, building or another scooter');
 }
