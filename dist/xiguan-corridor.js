@@ -1,7 +1,8 @@
+import {addGreenSouth} from './green-south-row.js';
 import {addGreenGate} from './green-estate.js';
 import {createModernSite} from './modern-site.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
-import {xiguanBuildings,xiguanNamedShops,xiguanRoadClearance,isXiguanBuilding,xiguanOmitted} from './xiguan-corridor-layout.js';
+import {xiguanBuildings,xiguanNamedShops,xiguanWestFrontages,xiguanRoadClearance,isXiguanBuilding,xiguanOmitted} from './xiguan-corridor-layout.js';
 import {xiguanCores,xiguanImage,xiguanSchoolGround,xiguanAccuracy,xiguanSource} from './xiguan-corridor-data.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {segments,sample,pointInRing} from './geography.js';
@@ -12,10 +13,12 @@ export function addXiguanCorridor(scene){
  const buildings=[],paving=[],trees=[],gates=[];
  const safe=(x,z,w,d,a=0)=>!isXiguanBuilding(x,z,Math.hypot(w,d)/2)&&xiguanRoadClearance.clear(clearanceRect(x,z,w,d,a));
  for(const [i,p] of xiguanBuildings.entries()){
-  const b=s.building({...p,name:`${p.zone} · ${p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true});buildings.push(b);
+  const southRow=p.id==='xiguan-roof-1';
+  const b=s.building({...p,name:`${p.zone} · ${p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true,customFront:southRow});buildings.push(b);
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,b.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
   if(p.type==='residential'){
-   for(let u=-p.w/2+7;u<p.w/2-3;u+=13){
+   if(southRow)s.root.userData.greenSouth=addGreenSouth(s,b,[...xiguanNamedShops,...xiguanWestFrontages].filter(q=>q.buildingId===p.id));
+   else for(let u=-p.w/2+7;u<p.w/2-3;u+=13){
     at(glass,'#354b51',u,1.25,p.d/2+.25,1.8,2.5,.1);at(box,'#a5a797',u,2.7,p.d/2+.7,2.7,.18,1.4);
     for(let f=1;f<p.levels;f++){at(box,'#ccc6ae',u,f*3.1+.45,p.d/2+.43,3,.16,.8);at(glass,'#80928b',u,f*3.1+1.35,p.d/2+.72,2.8,1.6,.08);}
    }
@@ -99,7 +102,7 @@ export function addXiguanCorridor(scene){
  const greenGate=addGreenGate(s);
  for(const p of xiguanNamedShops){
   // The dedicated corner displays include their own fascia and interior shelves.
-  if(p.name==='赵一鸣零食'||p.name==='明旺电器'||p.name==='牛牛麻辣拌')continue;
+  if(p.name==='亲亲花艺'||p.name==='赵一鸣零食'||p.name==='明旺电器'||p.name==='牛牛麻辣拌')continue;
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,p.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
   at(box,'#d1c9b5',0,1.55,.08,p.w,3.1,.16);at(glass,'#536d74',0,1.4,.2,p.w-.3,2.6,.08);
   for(const u of [-p.w/2+.15,-p.w*.15,p.w*.15,p.w/2-.15])at(box,'#d5d0be',u,1.4,.27,.075,2.6,.1);
