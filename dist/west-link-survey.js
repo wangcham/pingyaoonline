@@ -218,9 +218,8 @@ export function createWestLinkLayout(){
   }
   // The one-storey run from the barbecue shop to the salon occupies the
   // west end of this roof trace. Preserve the east gable and the raw survey.
-  const row=accepted.find(p=>p.id==='link-south-43');
-  if(row){
-    const trim=6.711;
+  for(const [id,trim] of [['link-south-43',6.711],['link-south-44',5.944]]){
+    const row=accepted.find(p=>p.id===id);if(!row)continue;
     row.x+=Math.cos(row.angle)*trim/2;row.z-=Math.sin(row.angle)*trim/2;
     row.w-=trim;row.coordinate=localToGeographic([row.x,row.z]);row.ring=linkRoofRing(row);
     row.wallColor='#dfb679';row.shuguangRetailTrim=trim;

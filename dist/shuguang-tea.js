@@ -55,6 +55,9 @@ export function teaArt(ctx,x,y,id){
  }else{
   title('君子吴一烟酒商行',366,62,673,67,'#f5d39f');
   fill('#c79f6d',18,106,688,4);
+  fill('#d6c4ab',740,0,284,128);fill('#2c867b',740,104,284,24);
+  circle('#fff8ea',768,53,19);
+  title('于明虎中医诊所',900,54,216,67,'#167475');
  }
  ctx.restore();
 }

@@ -267,7 +267,8 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    continue;
   }
   if(isAgencyRow(p.id)){
-   const {record,detail}=addAgencyFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   const {record,detail,extra}=addAgencyFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   if(extra)heightRecords.push(extra);
    heightRecords.push(record);details.push(detail);continue;
   }
   if(isPastryRow(p.id)){

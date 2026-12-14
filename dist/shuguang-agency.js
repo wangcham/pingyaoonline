@@ -1,10 +1,11 @@
+import {noodleShops,isNoodleShop,noodleArt,addNoodleRoom,addShuguangClinicShutter} from './shuguang-noodles.js';
 import {teaShops,isTeaShop,teaArt,teaRoom} from './shuguang-tea.js';
 import {campusCommerceShops} from './campus-commerce-data.js';
 import {clearanceRect} from './road-clearance.js';
 
 const chicken='B0H0GHEQER',copyShop='B0FFKMWY03',agency='B0JGXLAQMH';
-const order=[teaShops[0],teaShops[1],chicken,copyShop,agency,teaShops[2],teaShops[3]];
-export const isAgencyRow=id=>order.includes(id);
+const order=[teaShops[0],teaShops[1],chicken,copyShop,agency,teaShops[2],'clinic-shutter',teaShops[3],...noodleShops];
+export const isAgencyRow=id=>id!=='clinic-shutter'&&order.includes(id);
 
 // The adjacent signs in the restaurant, photocopier and travel agency
 // photographs establish their order. The original POIs remain untouched.
@@ -12,17 +13,18 @@ export function agencyProjection(p){
  if(!isAgencyRow(p.id)||p.agencyRow)return p;
  const anchor=campusCommerceShops.find(q=>q.id===copyShop);
  // A wider photo shows the same row continuing through the salon.
- // Project all seven bays onto one line inside the original 34 m POI tolerance.
+ // Project the shop bays onto one line inside the original 34 m POI tolerance.
  const shift=12.537+(order.indexOf(p.id)-3)*6.78;
  const x=anchor.x+shift*Math.cos(anchor.angle),z=anchor.z-shift*Math.sin(anchor.angle);
  const move=ring=>ring.map(([u,v])=>[u+(x-anchor.x),v+(z-anchor.z)]);
- return {...p,agencyRow:true,x,z,ring:move(anchor.ring),apron:move(anchor.apron),levels:1,
+ return {...p,agencyRow:true,x,z,w:anchor.w,ring:move(anchor.ring),apron:move(anchor.apron),levels:1,
   newBuilding:true,hostId:undefined,depth:anchor.depth,base:anchor.base,angle:anchor.angle,
   offsetMetres:Math.hypot(x-p.poiPosition[0],z-p.poiPosition[1]),
   placementEstimated:true,locationStatus:'photographed neighbours, bay widths estimated'};
 }
 
 export function agencyArt(ctx,x,y,id){
+ if(isNoodleShop(id))return noodleArt(ctx,x,y,id);
  if(isTeaShop(id))return teaArt(ctx,x,y,id);
  const meal=id===chicken,copy=id===copyShop;
  const fill=(col,u,v,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x+u,y+v,w,h);};
@@ -130,10 +132,11 @@ export function addAgencyFront(p,parts){
  // Shutters, adjustable canvas, scalloped hem and tracks.
  const bottom=meal?2.61:2.946;
  for(let i=0;i<(meal?10:5);i++)box(i%2?'#99948a':'#b3aca1',0,bottom+i*.064,.264,4.785,.061,.306);
- if(!meal&&p.id!==teaShops[0]&&p.id!==teaShops[1]){
-  box('#dbd4c1',0,2.859,.759,4.873,.091,1.143);
-  for(let i=-15;i<=15;i++)ball('#dcd6bf',i*.156,2.778,1.298,.225,.197,.049);
-  box('#cec6b9',0,2.806,1.295,4.891,.119,.054);
+ if(!meal&&p.id!==teaShops[0]&&p.id!==teaShops[1]&&p.id!==noodleShops[3]&&p.id!==noodleShops[0]){
+  const canvas=p.id===noodleShops[1]?'#8daace':p.id===noodleShops[2]?'#be7881':null;
+  box(canvas??'#dbd4c1',0,2.859,.759,4.873,.091,1.143);
+  for(let i=-15;i<=15;i++)ball(canvas??'#dcd6bf',i*.156,2.778,1.298,.225,.197,.049);
+  box(canvas??'#cec6b9',0,2.806,1.295,4.891,.119,.054);
  }
  for(const k of [-1,1]){
   const edge=k*opening/2,span=2.354-opening/2,u=k*(2.354+opening/2)/2;
@@ -179,10 +182,11 @@ export function addAgencyFront(p,parts){
   round('#70412c',-1.677,.443,-.551,.497,.536,.463);
   for(let j=0;j<12;j++)ball(j%2?'#65834c':'#465c33',-1.677+.199*Math.cos(j),.859+.201*Math.sin(j*2),-.558+.15*Math.sin(j),.284,.336,.249);
  }
- const goods=isTeaShop(p.id)?teaRoom(p,parts):meal?addChickenRoom(parts):addOffice(parts,copy);
- return {record,detail:{id:p.id,role:p.role,goods,doorCenter:at(0,0,0),doorWidth:opening-.069,
+ const extra=p.id===teaShops[3]?addShuguangClinicShutter(p,parts):null;
+ const goods=isNoodleShop(p.id)?addNoodleRoom(p,parts,fan):isTeaShop(p.id)?teaRoom(p,parts):meal?addChickenRoom(parts):addOffice(parts,copy);
+ return {record,extra,detail:{id:p.id,role:p.role,goods,doorCenter:at(0,0,0),doorWidth:opening-.069,
   apron:p.apron,front:'open-shop',signStyle:'shuguang-single-storey',facadePhotoReviewed:p.id!==teaShops[3],
-  interiorPhoto:meal,entryPhoto:p.id===agency,estimatedInterior:true,walkIn:true}};
+  interiorPhoto:meal||p.id===noodleShops[3],entryPhoto:p.id===agency||p.id===noodleShops[2],estimatedInterior:true,walkIn:true}};
 }
 
 function addChickenRoom({box,tex,round,ball,sign}){
