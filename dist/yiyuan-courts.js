@@ -2,6 +2,7 @@
 // existing east-side links and three rotated housing footprints. No new POIs.
 import {clearanceRect} from './road-clearance.js';
 
+import {addYiyuanBackyard} from './yiyuan-backyard.js';
 import {addYiyuanPark} from './yiyuan-park.js';
 
 export function addYiyuanCourts({shell,ground,trees,world,root,brick}){
@@ -227,5 +228,7 @@ export function addYiyuanCourts({shell,ground,trees,world,root,brick}){
  const end=fixtures.length;
  addYiyuanPark({root,shell,pad,band,mark,bed,lamp,bins,grate,bench,brick});
  root.userData.park=fixtures.splice(end);
+ addYiyuanBackyard({shell,mark,pad,band,post,bed,bench,lamp,bins,grate,brick});
+ root.userData.backyard=fixtures.splice(end);
  return fixtures;
 }
