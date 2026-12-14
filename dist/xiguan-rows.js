@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fillSouthCourts} from './yongan-courts.js';
 import {xinhuaResidence} from './xinhua-residence.js';
 import {clearanceRect} from './road-clearance.js';
 import {woodSeat,litterStation,binLabels} from './tiansen-apron.js';
@@ -258,8 +259,11 @@ export function addXiguanRows(site,surface,cars,shopBays){
  }
  bays(163.477,44.524,7);bays(222.414,44.684,7);bays(168.002,104.13,7);bays(201.999,105.017,8);
  cycleRack(233.91,46.926,8,Math.PI/2);cycleRack(96.604,45.151,4);
+ const firstPad=pads.length,firstFixture=fixtures.length,firstBike=bikes.length;
+ const paths=fillSouthCourts(site,surface,{garden,seat,pole,bin,cycleRack,bays,mark,pad});
+ site.root.userData.courts={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:paths,bikes:bikes.slice(firstBike),estimated:true};
  const labels=binLabels(site.root,bins);labels.name='上西关街 · 院巷分类桶';
  const scooters=addParkedScooters(site.root,bikes,()=>.214);
- site.root.userData.rows={pads,fixtures,lanes,bikes,estimated:true};
+ site.root.userData.rows={pads,fixtures,lanes,bikes:bikes.slice(0,firstBike),estimated:true};
  return {dispose(){labels.material.map.dispose();scooters.dispose();}};
 }

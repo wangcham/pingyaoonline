@@ -1,4 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
+import {southCourtStops} from './yongan-courts.js';
 import {xiguanRowStops} from './xiguan-rows.js';
 import {addYonganNorth,yonganNorthStops} from './yongan-north.js';
 import {addXinhuaResidence,xinhuaResidenceStops,xinhuaWalkStops} from './xinhua-residence.js';
@@ -60,6 +61,7 @@ export const streetStops = [
   {name:'上西门外 · 永定门', keywords:'上西门外面街道 上西关街 永定门', address:'上西关街东段至上西门', eye:[-1138,5.4,830], target:[-1049,8,809]},
   ...yonganNorthStops,
   ...xiguanRowStops,
+  ...southCourtStops,
   ...westDistrictStops,
   ...shunchengStops,
   ...shunchengIslandStops,
