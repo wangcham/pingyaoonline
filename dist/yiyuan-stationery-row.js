@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addYiyuanForecourt,forecourtTrees,forecourtHedges} from './yiyuan-forecourt.js';
 import {eastEndBays,eastEndOpenings,addEastEnd} from './yiyuan-east-end.js';
 import {addYiyuanMeals,isMealBay,mealDepth,mealOpening} from './yiyuan-meals.js';
 import {addYiyuanMarkets,isMarketBay,marketDepth,marketOpening} from './yiyuan-markets.js';
@@ -255,6 +256,30 @@ export const yiyuanMealStops=[
 ].map(([title,eye,target],i)=>({name:'艺苑东街餐馆 · '+title,id:'yiyuan-meal-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'职中 烤鱼饭 粗粮渔粉 酥先生 张亮麻辣烫 艺苑东街 '+title,address:'职中对面 · 门面按公开实拍还原，后厨、餐桌和配菜为游戏内推测'}));
 
+export const yiyuanForecourtStops=[
+ ["西街门前",[-14.32,13.8,15.63],[-13.04,0.56,5.91]],
+ ["红棚望东",[-19.41,2.12,7.01],[-9.58,1.15,4.98]],
+ ["绿篱和石边",[-16.81,1.73,6.83],[-14.98,0.97,5.22]],
+ ["西侧大树",[-18.68,1.96,8.67],[-20.58,0.68,10.37]],
+ ["画材店停车",[-10.21,2.19,8.38],[-6.31,1.16,4.78]],
+ ["挡风被",[-8.91,1.99,6.88],[-7.12,1.38,5.34]],
+ ["文具店前场",[1.95,13.11,13.21],[2.13,0.65,4.67]],
+ ["铺砖和车位",[4.11,2.34,10.88],[0.16,0.58,4.11]],
+ ["书苑门口夜景",[-1.34,2.24,8.24],[1.32,1.61,-0.53]],
+ ["路缘和落水口",[4.38,1.69,14.12],[5.86,0.31,11.91]],
+ ["超市树池",[15.09,2.12,8.27],[16,1.24,5.3]],
+ ["东侧双桶",[22.04,2.07,7.38],[23.88,1.22,5.23]],
+ ["烤鱼店西望",[22.68,2.24,6.97],[15.34,1.28,4.65]],
+ ["东侧车架",[26.04,1.99,11.31],[28.77,0.95,9.66]],
+ ["弯管车挡",[31.46,2.03,7.37],[29.65,0.92,9.76]],
+ ["巷口树池",[34.75,2.01,8.09],[36.8,0.68,10.18]],
+ ["街沿向西",[37.18,2.34,15.28],[20.34,1.48,9.49]],
+ ["东段停车带",[24.16,23.13,22.64],[24.61,0.63,7.74]],
+ ["夜间车列",[-10.08,2.04,7.48],[-14.28,1.64,2.78]],
+ ["全段俯视",[7.9,39.14,25.16],[7.72,0.43,7.91]]
+].map(([title,eye,target],i)=>({name:'艺苑东街门前 · '+title,id:'yiyuan-apron-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'艺苑东街 职中 电动车 绿篱 树池 停车 '+title,address:'职中对面 · 绿篱、停放和树池参考街面照片，车数和小设施落位为估算'}));
+
 export const yiyuanEndStops=[
  ["最东三间",[31.378,2.109,8.572],[33.425,2.444,-1.121]],
  ["牛约堡门前",[30.135,2.061,3.193],[30.161,2.018,-1.081]],
@@ -491,8 +516,9 @@ export function addYiyuanStationeryRow(parent){
  floor('#af8f80',walkMid,9.00,walkW,5.67,.314);
  brickPaving(root,walkMid,9.00,walkW-.04,5.63);
  // The brick apron continues under the pointed tent and parked cycles.
- brickPaving(root,-13.479,4.419,20.406,3.489,.318);
- brickPaving(root,(east+far)/2,4.419,far-east,3.489,.318);
+ brickPaving(root,(walkWest+far)/2,4.419,far-walkWest,3.489,.318);
+ for(let j=0;j<=13;j++)floor('#918d81',centre+(east-centre)*j/13,1.188,.018,2.947,.317,.306);
+ for(let j=0;j<4;j++)floor('#918d81',(centre+east)/2,.161+j*.797,east-centre,.016,.316,.306);
  for(let j=0;j<37;j++)floor('#918d81',8.551+j*.828,1.092,.014,3.158,.317,.303);
  for(let j=0;j<4;j++)floor('#918d81',(east+far)/2,.166+j*.819,far-east,.013,.316,.305);
  for(let j=0;j<22;j++)floor('#918d81',-23.648+j*.96,1.512,.019,2.198,.317,.305);
@@ -627,15 +653,18 @@ export function addYiyuanStationeryRow(parent){
    facadePhotoReviewed:true,interiorPhoto:false,estimatedDepth:p.depth,front:'estimated-east-bay'});
  }
  const trees=createTreeBatch(root,{leafDensity:32});
- for(const [i,u] of [-20.7,-11.9,23.3,36.72].entries()){
-  const v=[10.4,13.8,12.8,10.4][i],pit=v<11.8?.321:.196;
+ for(const [i,[u,v]] of forecourtTrees.entries()){
+  const pit=v<11.8?.321:.196;
   floor('#948b77',u,v,1.44,1.53,pit,pit-.055);trees.tree({x:u,z:v,base:pit,height:6.5+(i%2)*.84,crown:3.48+(i%2)*.66},i);
-  shell.part('stem','#c4c3ad',u,.78,v,.23,1.14,.23);
+  const limeHeight=(6.5+(i%2)*.84)*.13;
+  shell.part('stem','#dddcd0',u,pit+limeHeight/2,v,.526,limeHeight,.526);
+  shell.part('stem','#86493c',u,pit+limeHeight,v,.431,.057,.431);
  }
  const clipped=createTreeBatch(root,{leafDensity:24});
- for(const [i,p] of [[0,[-14.95,5.3]],[1,[16.0,5.32]]]){
-  const [u,v]=p;clipped.tree({x:u,z:v,base:.314,height:2.54,crown:2.15},i+22);
+ for(const [i,p] of forecourtHedges.entries()){
+  const [u,v]=p;clipped.tree({x:u,z:v,base:.314,height:2.54,crown:i?1.72:2.15},i+22);
  }
+ root.userData.forecourt=addYiyuanForecourt({root,shell,floor});
  addAlleyDetails(shell,trees,floor);
  const courtyardTrees=createTreeBatch(root,{leafDensity:16,park:true});
  root.userData.courts=addYiyuanCourts({shell,ground,trees:courtyardTrees,world:yiyuanStationeryWorld,root,brick:(...args)=>brickPaving(root,...args)});
