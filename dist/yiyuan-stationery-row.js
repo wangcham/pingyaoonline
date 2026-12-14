@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {eastEndBays,eastEndOpenings,addEastEnd} from './yiyuan-east-end.js';
 import {addYiyuanMeals,isMealBay,mealDepth,mealOpening} from './yiyuan-meals.js';
 import {addYiyuanMarkets,isMarketBay,marketDepth,marketOpening} from './yiyuan-markets.js';
 import {addYiyuanDrinks,drinkOpening,drinkDepth} from './yiyuan-drinks.js';
@@ -254,6 +255,35 @@ export const yiyuanMealStops=[
 ].map(([title,eye,target],i)=>({name:'艺苑东街餐馆 · '+title,id:'yiyuan-meal-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'职中 烤鱼饭 粗粮渔粉 酥先生 张亮麻辣烫 艺苑东街 '+title,address:'职中对面 · 门面按公开实拍还原，后厨、餐桌和配菜为游戏内推测'}));
 
+export const yiyuanEndStops=[
+ ["最东三间",[31.378,2.109,8.572],[33.425,2.444,-1.121]],
+ ["牛约堡门前",[30.135,2.061,3.193],[30.161,2.018,-1.081]],
+ ["花盆与贴纸",[30.259,1.751,1.076],[28.951,1.368,-0.861]],
+ ["门帘和脚垫",[29.312,1.953,1.445],[30.328,1.294,-0.842]],
+ ["进店点餐",[30.125,1.918,-1.119],[30.005,1.491,-5.651]],
+ ["窗边小桌",[30.524,1.782,-2.253],[29.125,1.274,-3.485]],
+ ["汉堡和托盘",[29.923,1.797,-2.777],[29.082,1.212,-3.614]],
+ ["外带台",[30.092,1.883,-4.891],[30.023,1.639,-7.93]],
+ ["门店夜景",[30.263,2.183,4.087],[30.24,2.159,-1.129]],
+ ["中间空铺",[33.399,1.998,3.328],[33.674,2.035,-1.108]],
+ ["门锁与招租牌",[34.348,1.921,0.979],[33.575,1.611,-1.176]],
+ ["油泼面店",[36.727,2.051,3.035],[36.971,2.021,-1.221]],
+ ["折门与保温柜",[36.293,1.871,1.316],[37.216,1.624,-0.912]],
+ ["店旁电动车",[36.263,1.877,2.376],[37.943,1.103,0.353]],
+ ["面馆进门",[36.49,1.902,-1.137],[37.045,1.448,-5.967]],
+ ["面馆墙边",[36.758,1.91,-2.851],[38.112,1.482,-4.325]],
+ ["砂锅与餐筷",[37.224,1.769,-4.353],[37.99,1.238,-4.612]],
+ ["收银与后场",[36.794,1.943,-5.714],[37.172,1.582,-8.858]],
+ ["店里夜景",[37.077,2.052,-6.831],[36.863,1.573,0.498]],
+ ["巷边俯视",[41.678,11.381,14.225],[33.572,2.128,-0.353]]
+].map(([title,eye,target],i)=>({name:'职中东巷 · '+title,id:'yiyuan-end-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'职中 艺苑东街 砂锅油泼面 肉大大 牛约堡 招租 '+title,address:'职中对面 · 牛约堡所在开间、铺内陈设和招租状态为按照片推测'}));
+for(const p of eastEndBays.filter(b=>b.id)){
+ const x=(p.l+p.r)/2;
+ yiyuanEndStops.push({id:'campus-shop-'+p.id,name:p.name+'（职中店）',eye:alleyView([x,2.117,3.487]),target:alleyView([x,2.063,-1.03]),
+  keywords:'春蕾苑 职中 艺苑东街 '+p.name,address:'艺苑东街北侧 · 参考高德店面照片，具体开间待核实'});
+}
+
 function addAlleyDetails(shell,trees,floor){
  const {box,part}=shell;
  // A continuous passable strip between the brick forecourt and side street.
@@ -462,9 +492,9 @@ export function addYiyuanStationeryRow(parent){
  brickPaving(root,walkMid,9.00,walkW-.04,5.63);
  // The brick apron continues under the pointed tent and parked cycles.
  brickPaving(root,-13.479,4.419,20.406,3.489,.318);
- brickPaving(root,18.43,4.419,19.95,3.489,.318);
- for(let j=0;j<25;j++)floor('#918d81',8.551+j*.828,1.092,.014,3.158,.317,.303);
- for(let j=0;j<4;j++)floor('#918d81',18.433,.166+j*.819,19.956,.013,.316,.305);
+ brickPaving(root,(east+far)/2,4.419,far-east,3.489,.318);
+ for(let j=0;j<37;j++)floor('#918d81',8.551+j*.828,1.092,.014,3.158,.317,.303);
+ for(let j=0;j<4;j++)floor('#918d81',(east+far)/2,.166+j*.819,far-east,.013,.316,.305);
  for(let j=0;j<22;j++)floor('#918d81',-23.648+j*.96,1.512,.019,2.198,.317,.305);
  for(let j=0;j<3;j++)floor('#918d81',-13.478,.787+j*.781,20.414,.019,.316,.306);
  floor('#aaa89c',walkMid,15.94,walkW,8.28,.186,-.026);
@@ -490,7 +520,7 @@ export function addYiyuanStationeryRow(parent){
    solidBack(lo,end,marketDepth);
    const lastMeal=selected.find(p=>p.kind==='spicy').r;
    solidBack(end,lastMeal,mealDepth);
-   solidBack(lastMeal,hi,2.15);
+   for(const p of eastEndBays)solidBack(p.l,p.r,p.depth);
   }else solidBack(lo,hi,2.15);
   for(const x of [lo+.10,hi-.10])box('#aaa596',x,1.78,(back+face)/2,.20,3.20,d);
   box(role==='东侧通窗楼'?'#c4c1b4':stone,u,(3.49+top)/2,(back+face)/2,w,top-3.49,d);
@@ -500,6 +530,7 @@ export function addYiyuanStationeryRow(parent){
    isMarketBay(p)?marketOpening(p,face,yiyuanStationeryWorld):
    isMealBay(p)?mealOpening(p,face,yiyuanStationeryWorld):
    p.kind==='stationery'?rect(doorAt(p),face+.01,1.47,.51):rect(doorAt(p),face-.67,Math.min(1.47,p.r-p.l-.40),1.91));
+  if(role==='东侧通窗楼')holes.push(...eastEndOpenings(face,yiyuanStationeryWorld));
   records.push(record(role,lo,hi,back,face,top+.14,holes));
   floor('#aca99c',u,face-.65,w,1.65,.367,.048);
   if(role==='三窗石面楼'){
@@ -589,11 +620,12 @@ export function addYiyuanStationeryRow(parent){
    facadePhotoReviewed:true,front:'photo-located-shop-row',apron:rect(door,face+1,dw+.40,2)});}
  }
  portions.forEach(bay);
- // At the east end the contemporary names change between the wider views.
- // Only carry the visible commercial glazing and roof to their mapped joint.
- for(let l=28.4;l<far-.2;l+=3.6){const r=Math.min(far,l+3.6),w=r-l,u=(l+r)/2,face=groundFront(u);
-  box('#a39d8d',l+.09,1.72,face-.04,.18,3.13,.26);shell.window('#768684',u,1.60,face-.12,w-.23,2.40,.11);
-  box('#adab98',u,3.24,face+.015,w-.04,.85,.22);}
+ const eastMaterial=addEastEnd({root,floor,face:groundFront(far)});
+ for(const p of eastEndBays.filter(b=>b.id)){
+  const [x,z]=yiyuanStationeryWorld(p.door,groundFront(p.door));
+  details.set(p.id,{id:p.id,role:p.kind,walkIn:true,doorWidth:1.268,doorCenter:[x,.41,z],
+   facadePhotoReviewed:true,interiorPhoto:false,estimatedDepth:p.depth,front:'estimated-east-bay'});
+ }
  const trees=createTreeBatch(root,{leafDensity:32});
  for(const [i,u] of [-20.7,-11.9,23.3,36.72].entries()){
   const v=[10.4,13.8,12.8,10.4][i],pit=v<11.8?.321:.196;
@@ -612,5 +644,5 @@ export function addYiyuanStationeryRow(parent){
  for(const mesh of steps.children)mesh.userData.walkableStairs=true;
  const material=lettering(root,panels);
  details.set('B0MGT18PFB',{id:'B0MGT18PFB',role:'food',goods:null,doorWidth:null,facadePhotoReviewed:true,front:'unlocated-photo',apron:null});
- return {root,records,details,material};
+ return {root,records,details,material,eastMaterial};
 }

@@ -20,7 +20,7 @@ test('艺苑东街七间连续门脸与东邻、旧商铺位置、关闭玻璃�
   const point=(u,y,v)=>{const [x,z]=at(u,v);return new T.Vector3(x,y,z);};
   assert.equal(cityRegionAt(...at(3,-.53)),'E03');assert.ok(campusCommerceStops.includes(yiyuanStationeryView));
   const records=collectBuildingRecords(c.root),r=records.filter(p=>p.id.startsWith('campus-retail-yiyuan-'));
-  assert.equal(r.length,3);assert.deepEqual(r.map(p=>p.holes.length),[5,3,5]);assert.ok(r[1].height>r[2].height+3.2);
+  assert.equal(r.length,3);assert.deepEqual(r.map(p=>p.holes.length),[5,3,7]);assert.ok(r[1].height>r[2].height+3.2);
   for(const a of r)for(const b of records)if(!r.includes(b))assert.equal(clearancePolygonsOverlap(a.ring,b.ring),false,'exterior '+b.id);
   for(const id of yiyuanRetailIds){
    assert.ok(!records.some(p=>p.id==='campus-retail-'+id));const old=campusCommerceShops.find(p=>p.id===id),fresh=c.root.userData.shops.find(p=>p.id===id);
