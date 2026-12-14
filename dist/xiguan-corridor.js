@@ -1,3 +1,4 @@
+import {addGreenGate} from './green-estate.js';
 import {createModernSite} from './modern-site.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {xiguanBuildings,xiguanNamedShops,xiguanRoadClearance,isXiguanBuilding,xiguanOmitted} from './xiguan-corridor-layout.js';
@@ -95,7 +96,7 @@ export function addXiguanCorridor(scene){
  const [gx,gz]=xiguanSchoolGround.gate,ga=1.23,gc=Math.cos(ga),gs=Math.sin(ga),base=s.ground(gx,gz);
  for(const side of [-1,1]){const x=gx+side*5.8*gc,z=gz-side*5.8*gs;box('#bcb7a5',x,base+1.8,z,.8,3.6,.8,ga);gates.push([x,z]);}
  s.sign('西关小学',gx,base+3.5,gz,9,.9,ga,'#b9b4a0','#93483a');
- const greenGate=xiguanImage('green',402,516),gbase=s.ground(...greenGate);s.sign('绿色都城',greenGate[0],gbase+3.5,greenGate[1],6.5,.85,.17,'#b3b6a1','#3e6252');
+ const greenGate=addGreenGate(s);
  for(const p of xiguanNamedShops){
   // The dedicated corner displays include their own fascia and interior shelves.
   if(p.name==='赵一鸣零食'||p.name==='明旺电器'||p.name==='牛牛麻辣拌')continue;
@@ -106,6 +107,6 @@ export function addXiguanCorridor(scene){
   at(box,p.color,0,2.68,.6,p.w,.12,1);
   for(let i=0;i<3;i++)at(box,p.name.includes('花')?'#869758':p.name.includes('菜鸟')?'#ae9069':'#c29864',-p.w*.31+i*.45,.65,.32,.32,.65,.25);
  }
- ground.finish();const controller=s.finish();controller.root.userData={...controller.root.userData,newBuildings:xiguanBuildings.length,namedShops:xiguanNamedShops,paving,trees,gates,omitted:xiguanOmitted,schoolGround:xiguanSchoolGround};
+ ground.finish();const controller=s.finish();controller.root.userData={...controller.root.userData,greenGate,newBuildings:xiguanBuildings.length,namedShops:xiguanNamedShops,paving,trees,gates,omitted:xiguanOmitted,schoolGround:xiguanSchoolGround};
  const focus=xiguanImage('green',338,485);controller.record={id:survey.id,name:survey.name,position:focus,height:5,scale:1,view:[30,120,200],approximate:true,accuracy:xiguanAccuracy,description:'上西关街与永安街连续街景，含绿色都城楼排、西关小学和紫悦城连接段。',sources:[xiguanSource('green'),xiguanSource('school'),xiguanSource('east')]};return controller;
 }
