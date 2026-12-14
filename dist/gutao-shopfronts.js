@@ -10,7 +10,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
  const report=s.root.userData.gutaoShops??={named:[],anonymous:[],aprons:[],checked:'2026-11-27',placementEstimated:true};
  const {box,glass,sign}=s,at=(fn,col,x,y,z,w,h,d)=>fn(col,x,b.base+y,front+z,w,h,d);
  if(section==='east')addLiuxiPaving(s,b,surfaces,report);
- const bays=named.filter(q=>!q.upper).map(q=>({...q}));
+ const bays=named.filter(q=>!q.upper||q.streetEntrance).map(q=>({...q}));
  const occupied=bays.map(q=>[q.u-q.w/2-.25,q.u+q.w/2+.25]).sort((a,b)=>a[0]-b[0]);
  let cursor=b.u-b.w/2+.2;
  for(const [start,end] of [...occupied,[b.u+b.w/2-.2,b.u+b.w/2]]){
@@ -73,7 +73,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
   at(box,'#c9c8b9',x-w*.35,4.0,.29,.72,.52,.42);
   for(let n=0;n<5;n++)at(box,'#7e867c',x-w*.35,3.83+n*.075,.52,.59,.022,.02);
  }
- for(const q of named.filter(q=>q.upper)){
+ for(const q of named.filter(q=>q.upper&&!q.streetEntrance)){
   const y=q.id==='B0H09UKBT3'?8.9:6.8;
   at(box,q.tone,q.u,y,.46,q.w,1.05,.18);
   const label=sign(q.id==='B0H09UKBT3'?'GOLDME  金牌亚洲瓷砖':q.name,q.u,b.base+y,front+.59,q.w-.3,.9,0,q.tone,'#eee5cf');label.name=`古陶商铺门头-${q.id}`;label.userData.poi=q.id;

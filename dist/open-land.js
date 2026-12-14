@@ -63,6 +63,8 @@ export function landPatch(i,j){
  if(x>-2180&&x< -1160&&z> -115&&z<305)return;
  // Dedicated estate landscaping takes precedence over the procedural layer.
  if(x> -2860&&x< -2410&&z>580&&z<1050)return;
+ // Liu Xi's east apron and planting beds are modelled with the shop row.
+ if(x> -2022&&x< -1974&&z>1281&&z<1316)return;
  const urban=x> -3500&&x<2500&&z> -2200&&z<2800;
  const clear=openLandClear(x,z,11);
  const edge=!openLandClear(x,z,45);

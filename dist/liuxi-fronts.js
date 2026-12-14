@@ -1,3 +1,4 @@
+import {addClinicBay,addDryingRackBay} from './liuxi-clinic.js';
 import {addParkedScooters} from './street-scooters.js';
 import {clearanceRect} from './road-clearance.js';
 import {schoolClearance,schoolSites,schoolWorld} from './school-sites-data.js';
@@ -29,20 +30,100 @@ for(const [i,id] of adjacentIds.entries()){
  if(i===2)liuxiStops.push({name:'柳西商铺 · 鲸鱼财税前厅',keywords:'办公室 店内',address:q.address,eye:view(q.u-.27,1.83,.07),target:view(q.u+.12,1.51,-3.4)});
 }
 
+const clinic=gutaoShops.find(s=>s.id==='B0MAU1UW7H'),taxOffice=gutaoShops.find(s=>s.id==='B0K3MZSSAW');
+const westEdge=taxOffice.u+taxOffice.w/2,eastEdge=clinic.u-clinic.w/2;
+for(const [name,eye,target] of [
+ ['道虎壁王氏妇科',[.4,2.1,12.6],[0,4.87,0]],
+ ['彩绘檐廊与宫灯',[-3,1.7,5.85],[.11,3.3,.69]],
+ ['木药柜与戥秤',[1.62,1.72,-.86],[.84,1.46,-3.15]],
+ ['沿街晾晒架',[-5.01,1.66,6.52],[-6.1,1.76,1.1]]
+]){
+ const point=([u,h,d])=>{const [x,z]=schoolWorld(liuxiSite,clinic.u+u,liuxiFront.v+liuxiFront.d/2+d);return [x,h,z];};
+ liuxiStops.push({name:'柳西商铺 · '+name,keywords:'古陶一中 柳西商铺205 王氏妇科 药铺 晾衣架',eye:point(eye),target:point(target),
+  address:'高德照片参考 · 室内楼层、布置与门面尺度含推测'});
+}
+
+{
+ const point=(u,h,v)=>{const [x,z]=schoolWorld(liuxiSite,u,v);return [x,h,z];};
+ liuxiStops.push({name:'柳西商铺 · 东侧街角绿地',keywords:'分类垃圾桶 休息椅 花池',address:'空地补景 · 布置为推测',
+  eye:point(285.1,2,81.4),target:point(295,1.71,71.9)});
+}
+
+// Fill the narrow, unoccupied strip east of the retail block. The street edge
+// is surveyed, the planting and furniture arrangement is illustrative.
+function eastGarden(site,surfaces,report){
+ const trees=[],bins=[],benches=[];
+ const box=(c,u,h,v,a,b,d)=>site.box(c,u,site.ground(u,v)+h,v,a,b,d);
+ const clear=(u,v,w,d)=>schoolClearance.clear(clearanceRect(u,v,w,d).map(p=>schoolWorld(liuxiSite,...p)));
+ for(let u=278;u<=324;u+=2)for(let v=54;v<=86;v+=2){
+  if(!clear(u,v,2,2))continue;
+  const path=u<287||u>321||Math.abs(u-305)<3||v<57||v>73||Math.abs(v-65)<2;
+  surfaces.polygon(clearanceRect(u,v,2,2),path?v<75?'#949693':'#a6a7a2':'#708152',.239,path?'paving':'grass');
+ }
+ for(const u of [295,313])for(const v of [60,70]){
+  if(!clear(u,v,16,6))continue;
+  for(const s of [-1,1]){
+   box('#848784',u,.327,v+s*2.887,15.96,.199,.194);
+   box('#858883',u+s*7.9,.327,v,.19,.199,5.74);
+  }
+  for(let i=-3;i<=3;i++)box('#505952',u+2*i,.431,v+2.887,.014,.008,.195);
+  for(const k of [-1,0,1]){
+   const x=u+k*5.22,z=v+.59*Math.cos(u*k+v);
+   site.trees.tree({x,z,height:5.5+Math.sin(x)*1.39,crown:4.1,base:.26});
+   trees.push([x,z]);
+  }
+  for(let i=0;i<12;i++){
+   const x=u-7.1+1.28*i;
+   site.trees.shrub(x,v+1.92,1.23,.7+.175*Math.sin(x*5),.258);
+   for(let j=0;j<3;j++)site.part('globe',['#c08b48','#ba5c50','#eadbbb'][(i+j)%3],x+.32*(j-1),site.ground(x,v)+.946+.15*Math.cos(i+j),v+2.11,.155,.143,.167);
+  }
+ }
+ for(const u of [291,299,308,317]){
+  if(!clear(u,73.77,2.5,1.32))continue;
+  benches.push([u,73.77]);
+  for(const s of [-1,1]){
+   box('#384440',u+s*.898,.484,73.739,.088,.479,.5);
+   box('#384440',u+s*.898,.88,73.51,.088,.65,.069);
+  }
+  for(let k=0;k<4;k++)box('#986746',u,.721,73.53+k*.134,2.18,.063,.117);
+  for(let k=0;k<3;k++)box('#8c5f45',u,.9+.124*k,73.58,2.18,.102,.062);
+ }
+ for(const u of [288,320]){
+  const v=73.88;
+  if(!clear(u,v,1.66,1.02))continue;
+  bins.push([u,v]);
+  box('#454d48',u,.341,v,1.4,.17,.69);
+  box('#404946',u,1.432,v,1.45,.114,.8);
+  for(const k of [-1,0,1])box('#41443e',u+.66*k,.91,v,.064,1.07,.61);
+  for(const s of [-1,1]){
+   const color=s<0?'#2e6480':'#595955',x=u+s*.337;
+   box(color,x,.91,v,.593,.965,.576);
+   box('#1d2425',x,1.223,v+.294,.46,.172,.024);
+   site.sign(s<0?'可回收物':'其他垃圾',x,site.ground(x,v)+.965,v+.301,.515,.205,0,color,'#f6efe1');
+   box('#b3b7a4',x,.593,v+.302,.189,.02,.014);
+  }
+ }
+ report.eastGarden={trees,bins,benches,estimated:true};
+}
+
 // The shared storefront photo shows a single continuous paved forecourt.
 export function addLiuxiPaving(site,b,surfaces,report){
+ eastGarden(site,surfaces,report);
  const front=b.v+b.d/2,bikes=[];
- const parking=[[-3.3,3.5],[-3,2.8],[-6.6,-5.5,-4.1,-1.3,7.4],[3.1],[-1.52,2.21],[2.2]];
- for(let u=184;u<276;u+=2){
+ const parking=new Map([
+  [liuxiIds[0],[-3.3,3.5]],[liuxiIds[1],[-3,2.8]],[liuxiIds[2],[-6.6,-5.5,-4.1,-1.3,7.4]],
+  [adjacentIds[0],[3.1]],[adjacentIds[1],[-1.52,2.21]],[taxOffice.id,[2.2,3.32,5.92,7.04]]
+ ]);
+ for(let u=184;u<278;u+=2){
   for(let d=0;d<14;d+=2){
    const ring=clearanceRect(u,front+d+1,2,2);
    if(!schoolClearance.clear(ring.map(a=>schoolWorld(liuxiSite,...a))))break;
    surfaces.polygon(ring,d<6?'#aeaea7':'#999c97',.239,'paving');
   }
  }
- for(const [i,id] of [...liuxiIds,...adjacentIds].entries()){
+ for(const [id,spaces] of parking){
   const q=gutaoShops.find(s=>s.id===id);
-  for(const offset of parking[i]){
+  for(const offset of spaces){
    const u=q.u+offset,v=front+3.47;
    if(!schoolClearance.clear(clearanceRect(u,v,1.08,2.2).map(a=>schoolWorld(liuxiSite,...a))))continue;
    bikes.push({u,v,side:'柳根西路 · 柳西商铺',angle:Math.PI+.21*Math.sin(u*4)});
@@ -195,6 +276,10 @@ function addAdjacentShop(site,host,q,report){
 
 // Exposed reception and display areas only. Shop depths are not floor plans.
 export function addLiuxiFront(site,host,q,report){
+ if(q.id===clinic.id)return addClinicBay(site,host,q,report);
+ // Only the gap visible between these two identified fronts. No invented map ID.
+ if(!q.id&&host.id===liuxiSite.id+'-'+liuxiFront.id&&q.u>westEdge&&q.u<eastEdge)
+  return addDryingRackBay(site,host,westEdge,eastEdge,report);
  if(adjacentIds.includes(q.id))return addAdjacentShop(site,host,q,report);
  const i=liuxiIds.indexOf(q.id);if(i<0)return false;
  const x=q.u,w=q.w-.2,y=host.base,v=host.v+host.d/2;

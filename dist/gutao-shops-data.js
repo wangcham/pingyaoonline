@@ -524,10 +524,11 @@ export const gutaoShops=[
   "id": "B0MAU1UW7H",
   "name": "道虎壁王氏妇科 · 二层",
   "section": "east",
-  "u": 270,
-  "w": 10,
+  "u": 273.95,
+  "w": 6.8,
   "role": "service",
-  "tone": "#849390",
+  "tone": "#302622",
+  "streetEntrance": true,
   "upper": true,
   "coordinate": [
    112.165017,
@@ -535,10 +536,10 @@ export const gutaoShops=[
   ],
   "address": "古陶镇柳根西路柳西商铺205室2层",
   "source": "https://www.amap.com/place/B0MAU1UW7H",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  }
 ];
 export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3,
  // Recessed interiors are only as deep as the photographed display zones.
- shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4])}}];
+ shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4]).sort((a,b)=>a[0]-b[0])}}];

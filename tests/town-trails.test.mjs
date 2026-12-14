@@ -41,6 +41,8 @@ test('Infill respects the geometry mask and county limits',()=>{
   assert.equal(openLandClear(x0+(n%cols+.5)*step,z0+(Math.floor(n/cols)+.5)*step,0),false);
  }
  assert.equal(openLandClear(x0,z0,1),false);
+ // No generic grove in the dedicated Liu Xi pocket garden or across its paths.
+ for(const [x,z] of [[-2004,1284],[-2004,1308],[-1980,1284]])assert.equal(landPatch((x-12)/24,(z-12)/24),undefined);
  const seen=new Set();
  for(let i=-165;i<90;i+=2)for(let j=-110;j<96;j+=2){
   const patch=landPatch(i,j);if(!patch)continue;
