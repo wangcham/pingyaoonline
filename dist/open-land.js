@@ -62,7 +62,9 @@ export function landPatch(i,j){
  // Avoid all foundations on the graded stretch of lower West Street.
  if(x>-2180&&x< -1160&&z> -115&&z<305)return;
  // The photographed Xinhua courtyard has a clear drive behind the gate.
- if(z===924&&(x===-2076||x===-2100))return;
+ if(z===924&&(x===-2076||x===-2100||x===-2124||x===-2148))return;
+ // Bespoke north-side storage courts, parking bays and trellises.
+ if(z===900&&(x===-2028||x===-2004))return;
  // Dedicated estate landscaping takes precedence over the procedural layer.
  if(x> -2860&&x< -2410&&z>580&&z<1050)return;
  // Liu Xi's east apron and planting beds are modelled with the shop row.

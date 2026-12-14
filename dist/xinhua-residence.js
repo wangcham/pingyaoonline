@@ -1,3 +1,5 @@
+import {addXinhuaWalk} from './xinhua-walk.js';
+import {setWindowNight} from './building-lighting.js';
 import {addParkedScooters} from './street-scooters.js';
 import {createModernSite} from './modern-site.js';
 import {geographicToLocal} from './landmarks/coordinates.js';
@@ -28,6 +30,22 @@ export const xinhuaResidenceStops=[
  ['西侧车棚',[-28.515,1.963,-10.726],[-34.21,1.469,-14.215]]
 ].map(([label,eye,target])=>({name:xinhuaResidence.name+' · '+label,keywords:'新华书店小区 上西关街西5号 西关 单元楼 '+label,
  address:'上西关街西5号 · 高德坐标与两张照片参考，院界、尺寸及陈设估计',eye:view(eye),target:view(target)}));
+
+export const xinhuaWalkStops=[
+ ["巷口俯瞰",[0,126,18],[0,0,14]],
+ ["沿街向东",[-49,2.26,13.11],[-8,2.114,10.1]],
+ ["对街向西",[39,1.958,16.93],[6,2.157,20.96]],
+ ["北侧街角",[18.2,1.971,15.31],[23.2,1.237,8.79]],
+ ["巷口",[13.61,1.971,12.89],[18.23,1.646,27.51]],
+ ["夜间街景",[-12.23,2.34,15.93],[4,2.341,8.782]],
+ ["东侧院落",[21.44,1.79,-5.29],[28.71,2.414,-19.005]],
+ ["对街楼下",[-1,2.11,34.675],[-19.254,1.803,45.52]],
+ ["西侧墙根",[-42.221,1.873,-3.148],[-51.05,1.972,-17.41]],
+ ["西院晾衣",[-54.83,1.837,-15.89],[-54.22,1.43,-9.088]],
+ ["棋桌",[23.163,1.746,-11.356],[23.336,1.132,-13.571]],
+ ["老砖墙",[-1.414,1.928,-5.438],[2.064,2.21,-11.558]]
+].map(([label,eye,target])=>({name:'上西关街西5号 · '+label,keywords:'新华书店小区 上西关街 巷子 '+label,
+ address:'西5号周边 · 道路依地图，院落与设施推测布置',eye:view(eye),target:view(target)}));
 
 function addHouse(site,host){
  const [cx,cz]=site.local([host.x,host.z]),a=host.angle-angle,ca=Math.cos(a),sa=Math.sin(a);
@@ -184,10 +202,11 @@ export function addXinhuaResidence(scene){
   }
   if(i!==2)cars.car(u+.032*Math.sin(i),v,.197,i%3?Math.PI:0,['#e6e3d9','#52585d','#d6d7ce','#d5d6d0','#eeede9','#485058','#e8e6e4','#deddd6'][i],4.47,i%3?1.63:1.47);
  }
+ const walk=addXinhuaWalk(site,cars);
  cars.finish();
- const scooters=addParkedScooters(site.root,Array.from({length:7},(_,i)=>({
+ const scooters=addParkedScooters(site.root,[...walk.scooters,...Array.from({length:7},(_,i)=>({
   u:-34.414,v:-18.916+i*1.087,side:'新华书店小区 · 车棚',angle:-Math.PI/2
- })),()=>.201);
+ }))],()=>.201);
  for(const u of [-35.744,-33.11]){
   box('#435351',u,2.648,-15.671,.113,.127,8.57);
   for(const v of [-19.784,-15.666,-11.513])box('#4a5854',u,1.41,v,.089,2.464,.091);
@@ -203,13 +222,13 @@ export function addXinhuaResidence(scene){
   for(const k of [-1,1])site.trees.tree({x:u+k*w*.29,z:v,height:v< -20?3.95:5.418,crown:3.345,base:.465});
  }
  woodSeat(site,5.541,-11.264);litterStation(site,5.562,-9.236);
- const labels=binLabels(site.root,[{u:5.562,v:-9.236,kind:'bin'}]);
+ const labels=binLabels(site.root,[{u:5.562,v:-9.236,kind:'bin'},...walk.bins]);
  labels.name='新华书店小区 · 分类桶';labels.material.addEventListener('dispose',()=>labels.material.map.dispose());
  site.lamp(4.921,-6.671,4.014);
  site.root.userData.court={paving,beds,stalls,host:host?.id,estimated:true};
  const controller=site.finish();
  let disposed=false;
- return {...controller,dispose(){
-  if(disposed)return;disposed=true;scooters.dispose();controller.dispose();
+ return {...controller,setNight(value){controller.setNight(value);setWindowNight(site.root,value);},dispose(){
+  if(disposed)return;disposed=true;walk.dispose();scooters.dispose();controller.dispose();
  }};
 }

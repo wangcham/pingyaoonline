@@ -1,5 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
-import {addXinhuaResidence,xinhuaResidenceStops} from './xinhua-residence.js';
+import {addXinhuaResidence,xinhuaResidenceStops,xinhuaWalkStops} from './xinhua-residence.js';
 import {addShangxiguanCourt,shangxiguanCourtStops} from './shangxiguan-court.js';
 import {addShunchengGallery,shunchengGalleryStops} from './shuncheng-gallery.js';
 import {addEastShuncheng,eastShunchengStops} from './tiansen-opposite.js';
@@ -65,6 +65,7 @@ export const streetStops = [
   ...shunchengGalleryStops,
   ...shangxiguanCourtStops,
   ...xinhuaResidenceStops,
+  ...xinhuaWalkStops,
   ...yingxunFountainStops,
   ...westStops,
   ...theaterStops,
