@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addYiyuanParking,apronRamps} from './yiyuan-parking.js';
 import {addYiyuanForecourt,forecourtTrees,forecourtHedges} from './yiyuan-forecourt.js';
 import {eastEndBays,eastEndOpenings,addEastEnd} from './yiyuan-east-end.js';
 import {addYiyuanMeals,isMealBay,mealDepth,mealOpening} from './yiyuan-meals.js';
@@ -255,6 +256,30 @@ export const yiyuanMealStops=[
  ["通窗楼东段",[29.661,12.163,15.371],[24.319,2.614,-1.558]]
 ].map(([title,eye,target],i)=>({name:'艺苑东街餐馆 · '+title,id:'yiyuan-meal-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'职中 烤鱼饭 粗粮渔粉 酥先生 张亮麻辣烫 艺苑东街 '+title,address:'职中对面 · 门面按公开实拍还原，后厨、餐桌和配菜为游戏内推测'}));
+
+export const yiyuanParkingStops=[
+ ["车位全景",[7.05,39.52,28.72],[7.01,0.48,14.01]],
+ ["红棚外停车",[-18.92,2.01,17.71],[-14.86,1.25,13.97]],
+ ["白色车和绿篱",[-11.81,2.25,17.63],[-15.36,1.18,14.35]],
+ ["车顶行李架",[-14.35,2.45,12.13],[-15.36,1.52,14.4]],
+ ["画材店向西",[-6.27,2.18,11.31],[-13.29,1.27,14.4]],
+ ["两车之间",[-11.54,1.87,17.84],[-8.64,0.82,14.4]],
+ ["银灰色旅行车",[0.79,1.98,18.18],[-3.28,1.05,14.32]],
+ ["轮毂和落叶",[-4.11,1.07,17.04],[-4.6,0.56,15.65]],
+ ["书苑外停车带夜景",[-2.33,2.25,19.76],[-9.69,1.43,14.77]],
+ ["路面补丁",[5.03,2.09,18.07],[3.29,0.31,14.32]],
+ ["过街通道",[13.88,2.17,23.89],[13.99,0.86,10.26]],
+ ["黄色小车",[19.21,1.95,19.07],[23.58,1.32,15.88]],
+ ["树旁车尾",[24.36,2.03,13.87],[22.7,0.95,16.62]],
+ ["深色轿车",[25.79,1.98,18.08],[27.76,1.13,14.02]],
+ ["车窗和后视镜",[26.49,2.12,11.16],[27.14,1.16,14.43]],
+ ["巷口车位",[37.25,2.25,17.53],[31.13,1.14,14.58]],
+ ["东段从南往北",[26.41,11.5,23.92],[26.89,0.64,13.72]],
+ ["路口收边",[39.98,2.57,21.59],[36.68,0.74,16.35]],
+ ["夜间停车带",[36.43,2.28,19.55],[28.71,1.32,13.88]],
+ ["沿街方向",[36.29,2.03,19.49],[-9.22,1.56,13.77]]
+].map(([title,eye,target],i)=>({name:'艺苑东街车位 · '+title,id:'yiyuan-parking-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'艺苑东街 职中 车位 路边停车 '+title,address:'职中对面 · 停车方向与车色据不同日期照片估绘，车辆为静态布景'}));
 
 export const yiyuanForecourtStops=[
  ["西街门前",[-14.32,13.8,15.63],[-13.04,0.56,5.91]],
@@ -526,11 +551,11 @@ export function addYiyuanStationeryRow(parent){
  floor('#aaa89c',walkMid,15.94,walkW,8.28,.186,-.026);
  floor('#a4a193',walkMid,20.70,walkW,1.32,.187,-.02);
  for(let u=walkWest+.38;u<walkEast;u+=.76){
+  if(apronRamps.some(x=>Math.abs(u-x)<.76))continue;
   const w=Math.min(.746,2*(walkEast-u));if(w>.04)floor('#b8b3a2',u,11.80,w,.24,.320,.184);
  }
  for(const u of [-1.9,3.15,8.20])floor('#c8c3aa',u,9.15,.078,4.96,.319,.313);
- for(let u=walkWest+.82;u<walkEast;u+=5.3)floor('#dbd8c4',u,15.35,.104,6.48,.192,.185);
- floor('#d7d4c0',walkMid,18.56,walkW,.10,.192,.185);
+ addYiyuanParking(root,ground);
  // All three roof groups have been rectified independently. The stone middle
  // block has three separate punched windows on each of two upper floors.
  const back=-17.7;
