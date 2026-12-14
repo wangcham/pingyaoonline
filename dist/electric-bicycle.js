@@ -1,12 +1,13 @@
+import {bikePlateMaterial} from './bike-parking.js';
 import * as T from 'three';
 
 // Step-through electric scooter. Dimensions in metres, road at Y=0, forward along -Z.
 // Fixed parts with the same parent share a vertex-colour draw batch.
-export function createElectricBicycle(){
+export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number='06218',traffic=false,cargo=false}={}){
   const root=new T.Group(),eye=new T.Vector3(0,1.61,.07);
   root.name='踏板电动车';
-  const radius=.222,halfBase=.575,tau=2*Math.PI;
-  const frame=0x315564,enamel=0x6394a3,dark=0x283334,tire=0x282729;
+  const radius=pedal?.332:.222,halfBase=.575,tau=2*Math.PI;
+  const frame=0x315564,enamel=paint,dark=0x283334,tire=0x282729;
   const silver=0xb9c4c1,ochre=0xe7a748,leather=0x453e3d;
   const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.60,metalness:.13});
   const headlight=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffebbd});
@@ -32,28 +33,29 @@ export function createElectricBicycle(){
   function rod(parent,a,b,r1,r2,color,sides=12){
     const axis=b.clone().sub(a),mid=a.clone().lerp(b,.5);
     const q=new T.Quaternion().setFromUnitVectors(up,axis.clone().normalize());
-    submit(parent,new T.CylinderGeometry(r2,r1,axis.length(),sides).applyQuaternion(q).translate(mid.x,mid.y,mid.z),color);
+    submit(parent,new T.CylinderGeometry(r2,r1,axis.length(),traffic?6:sides).applyQuaternion(q).translate(mid.x,mid.y,mid.z),color);
   }
   function ellipsoid(parent,x,y,z,rx,ry,rz,color,pitch=0,mat=finish){
-    submit(parent,new T.SphereGeometry(1,18,12).scale(rx,ry,rz).rotateX(pitch).translate(x,y,z),color,mat);
+    submit(parent,new T.SphereGeometry(1,traffic?8:18,traffic?5:12).scale(rx,ry,rz).rotateX(pitch).translate(x,y,z),color,mat);
   }
   function box(parent,x,y,z,w,h,d,color,pitch=0,mat=finish){
     submit(parent,new T.BoxGeometry(w,h,d).rotateX(pitch).translate(x,y,z),color,mat);
   }
   function curve(parent,coords,r,color){
+    if(traffic&&r<.008)return;
     const path=new T.CatmullRomCurve3(coords.map(p=>v(...p)));
-    submit(parent,new T.TubeGeometry(path,Math.max(8,coords.length*3),r,7),color);
+    submit(parent,new T.TubeGeometry(path,traffic?4:Math.max(8,coords.length*3),r,traffic?4:7),color);
   }
   function disc(parent,x,y,z,r,d,color){
     rod(parent,v(x-d/2,y,z),v(x+d/2,y,z),r,r,color,28);
   }
   function hoop(parent,x,r,t,color){
-    submit(parent,new T.TorusGeometry(r,t,8,48).rotateY(Math.PI/2).translate(x,0,0),color);
+    submit(parent,new T.TorusGeometry(r,t,traffic?5:8,traffic?16:48).rotateY(Math.PI/2).translate(x,0,0),color);
   }
   // Superelliptic sections form press-moulded panels with soft corners.
   // Each row contains a station, a centre and the two section radii.
   function shell(parent,vertical,rows,color,roundness=.72,mat=finish){
-    const points=[],indices=[],segments=32;
+    const points=[],indices=[],segments=traffic?10:32;
     const rounded=t=>Math.sign(t)*Math.abs(t)**roundness;
     for(let i=0;i<rows.length;i++){
       const [station,centre,rx,ry]=rows[i];
@@ -81,10 +83,42 @@ export function createElectricBicycle(){
   const front=group(fork,'ebike-front-wheel'),rear=group(root,'ebike-rear-wheel',0,radius,halfBase);
   const stand=group(root,'ebike-centre-stand');
   const deck=group(root,'ebike-footboard'),seat=group(root,'ebike-seat');
+  const crank=pedal?group(root,'自行车曲柄',0,.34,0):null;
+  if(pedal){
+    root.name='自行车居民';
+    for(const wheel of [front,rear]){
+      hoop(wheel,0,.313,.019,tire);
+      hoop(wheel,0,.29,.009,silver);
+      disc(wheel,0,0,0,.031,.08,dark);
+      for(let j=0;j<18;j++){
+        const a=tau*j/18;
+        rod(wheel,v(j%2?.028:-.028,0,0),v(0,.29*Math.cos(a),.29*Math.sin(a)),.002,.002,silver,5);
+      }
+    }
+    const saddlePost=v(0,.82,.16),bottom=v(0,.34,0),stem=v(0,.8,-.44);
+    rod(stand,v(-.044,.34,.13),v(-.24,.012,.32),.012,.012,dark);
+    for(const [a,b] of [[saddlePost,bottom],[bottom,stem],[saddlePost,stem]])rod(root,a,b,.021,.021,enamel);
+    for(const side of [-1,1]){
+      const axle=v(side*.043,radius,halfBase);
+      rod(root,axle,bottom,.012,.012,frame);
+      rod(root,axle,v(side*.12,.66,.66),.007,.007,silver);
+      rod(root,axle,v(side*.12,.66,.37),.007,.007,silver);
+      rod(root,axle,saddlePost,.012,.012,frame);
+      rod(fork,v(side*.04,0,0),v(0,.48,.135),.012,.019,enamel);
+      rod(crank,v(side*.104,0,0),v(side*.104,.15*side,0),.012,.012,silver);
+      rod(crank,v(side*.105,.15*side,0),v(side*.163,.15*side,0),.013,.013,dark);
+    }
+    hoop(crank,.083,.103,.009,dark);
+    rod(fork,v(0,.46,.135),v(0,.72,.204),.017,.017,silver);
+    rod(fork,v(-.32,.72,.204),v(.32,.72,.204),.016,.016,dark);
+    ellipsoid(seat,0,.834,.16,.124,.04,.137,leather);
+    box(root,0,.667,.52,.28,.025,.37,dark);
+    box(root,0,.65,.71,.074,.043,.02,0xdb3823,0,taillight);
+  }else{
   for(const wheel of [front,rear]){
     hoop(wheel,0,.176,.046,tire);
     hoop(wheel,0,.132,.014,0x697473);
-    for(const s of [-1,1]){
+    if(!traffic)for(const s of [-1,1]){
       hoop(wheel,s*.036,.155,.0027,0x4a4d4d);
       hoop(wheel,s*.041,.182,.0018,0x333536);
       hoop(wheel,s*.024,.13,.004,silver);
@@ -169,8 +203,30 @@ export function createElectricBicycle(){
   }
   shell(root,false,[[.773,.706,.144,.038],[.815,.707,.129,.046],[.846,.712,.083,.035]],dark,.63);
   ellipsoid(root,0,.717,.844,.097,.031,.011,0xfa4637,.04,taillight);
-  box(root,0,.558,.806,.13,.124,.013,0x344043,.19);
-  box(root,0,.554,.818,.101,.063,.009,0xd8ded9,.19);
+  box(root,0,.594,.821,.074,.13,.022,dark,-.18);
+  box(root,0,.551,.849,.255,.12,.016,0x163264,-.18);
+  const plate=new T.Mesh(new T.PlaneGeometry(.242,.106),bikePlateMaterial(number));
+  plate.name='电动车后牌';plate.userData.number=number;plate.userData.vehiclePart=true;
+  plate.rotation.x=-.18;plate.position.set(0,.553,.859);root.add(plate);
+
+  if(cargo){
+    // Open electric cargo trike, with the rear axle under the load.
+    const blue=0x23658a;
+    box(root,0,.32,1,.21,.12,1.25,dark);
+    disc(root,0,radius,1.21,.035,.93,dark);
+    box(root,0,.49,1.23,1.08,.09,1.25,blue);
+    for(const s of [-1,1]){
+      box(root,s*.51,.73,1.23,.055,.4,1.25,blue);
+      box(root,s*.51,.94,1.23,.07,.04,1.28,silver);
+      box(root,0,.73,1.23+s*.60,1.02,.4,.05,blue);
+      box(root,s*.37,.54,1.863,.21,.095,.025,0xe13a26);
+      box(root,s*.37,.72,1.863,.2,.045,.02,0xffefbf);
+      for(const z of [.71,1.23,1.75])box(root,s*.546,.73,z,.025,.4,.045,frame);
+      box(root,s*.22,.8,1.28,.414,.53,.83,s===1?0xcb9860:0xab744a);
+      box(root,s*.22,1.07,1.28,.062,.013,.83,0xf3d49c);
+    }
+    plate.position.set(0,.57,1.88);
+  }
 
   // Short steering post, handlebar nacelle, integrated lamp, mirrors and throttle.
   rod(fork,v(0,.352,.085),v(0,.789,.124),.03,.029,dark,18);
@@ -191,12 +247,13 @@ export function createElectricBicycle(){
     ellipsoid(fork,s*.279,1.057,.063,.069,.042,.022,frame);
     ellipsoid(fork,s*.279,1.058,.079,.059,.033,.01,0xb0c7c9);
   }
+  }
   const rider=group(root,'ebike-rider'),head=group(rider,'ebike-rider-head');
-  const jacket=0xd28743,fold=0x9d5c32,stitch=0xf1ba6c,jeans=0x374957;
+  const jacket=coat,fold=0x9d5c32,stitch=0xf1ba6c,jeans=0x374957;
   const skin=0xbb8668,glove=0x493a35,boot=0x76513e,sole=0xe2d6bd;
   // Elliptical tailor's sections shape the seated hips, tapered waist and shoulders.
   function contour(parent,rows,color){
-    const vertices=[],indices=[],n=24;
+    const vertices=[],indices=[],n=traffic?8:24;
     for(let i=0;i<rows.length;i++){
       const [y,z,rx,rz]=rows[i];
       for(let j=0;j<n;j++){
@@ -239,6 +296,13 @@ export function createElectricBicycle(){
     ellipsoid(helmet,s*.109,1.582,.033,.004,.009,.009,silver);
   }
   ellipsoid(helmet,0,1.626,-.055,.093,.013,.053,frame,-.11);
+  // Contrast rim, rear reflector and vents make the shell readable from behind.
+  ellipsoid(helmet,0,1.605,.057,.114,.018,.117,frame,-.06);
+  ellipsoid(helmet,0,1.608,.172,.048,.011,.005,0xe75035);
+  for(const s of [-1,1]){
+    ellipsoid(helmet,s*.036,1.706,.127,.013,.01,.021,dark,.48);
+    curve(helmet,[[s*.042,1.74,.08],[s*.044,1.707,.126],[s*.044,1.668,.147],[s*.044,1.624,.159]],.008,frame);
+  }
   for(const s of [-1,1]){
     curve(helmet,[[s*.057,1.716,-.027],[s*.059,1.738,.018],[s*.058,1.728,.083]],.006,0x677a6f);
   }
@@ -294,9 +358,15 @@ export function createElectricBicycle(){
   function update(speed,steer,braking,dt,night){
     front.rotation.x-=speed*dt/radius;rear.rotation.x=front.rotation.x;
     fork.rotation.y=steer;
+    if(crank)crank.rotation.x-=speed*dt/1.05;
     for(const l of limbs){
       if(!mounted)continue;
-      target.set(l.s*.276,.85,.204).applyQuaternion(fork.quaternion).add(fork.position);
+      if(crank){
+        l.foot.position.set(l.s*.13,.355+l.s*.15*Math.cos(crank.rotation.x),l.s*.15*Math.sin(crank.rotation.x));
+        ankle.copy(l.foot.position);ankle.y+=.056;ankle.z+=.03;
+        pose(l.hip,ankle,kneeBend,.379,.383,l.leg,l.shin,l.knee);
+      }
+      target.set(l.s*.276,pedal?.72:.85,.204).applyQuaternion(fork.quaternion).add(fork.position);
       l.hand.position.copy(target);l.hand.rotation.y=steer;
       pose(l.shoulder,target,armBend,.276,.265,l.sleeve,l.forearm,l.elbow);
     }

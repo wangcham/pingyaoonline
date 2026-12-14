@@ -71,7 +71,7 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
   },loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
 }
 
-export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,groundHeight=()=>0}) {
+export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,canPick=()=>true,groundHeight=()=>0}) {
   const layer=document.createElement('div');layer.id='landmark-labels';layer.hidden=true;world.append(layer);
   const dialog=document.getElementById('landmark-dialog'),list=document.getElementById('landmark-list');
   const card=document.getElementById('landmark-card'),title=document.getElementById('landmark-title');
@@ -118,7 +118,7 @@ export function attachLandmarkUI({manager,camera,canvas,world,pause,visit,ground
   canvas.addEventListener('pointercancel',()=>{down=null;});
   canvas.addEventListener('pointerup',event=>{
     if(!down||down.id!==event.pointerId)return;
-    const click=down.moved<6&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<6;down=null;if(!click)return;
+    const click=down.moved<6&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<6;down=null;if(!click||!canPick())return;
     if(document.fullscreenElement||document.webkitFullscreenElement)return;
     const rect=canvas.getBoundingClientRect(),locked=document.pointerLockElement===canvas;
     const ndc=new T.Vector2(locked?0:(event.clientX-rect.left)/rect.width*2-1,locked?0:1-(event.clientY-rect.top)/rect.height*2);

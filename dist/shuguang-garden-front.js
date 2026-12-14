@@ -1,3 +1,4 @@
+import {parkedBike} from './bike-parking.js';
 import * as T from 'three';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
@@ -258,6 +259,7 @@ export function addShuguangGardenFront(scene){
  }
  const cycles=createUrbanBatch(root,{shapes:{tyre:new T.TorusGeometry(.5,.034,5,24)}});
  function bike(u,v,yaw,tint){
+  cycles.trackBike(parkedBike('bicycle',u,.266,v,yaw-Math.PI/2,tint));
   const c=Math.cos(yaw),s=Math.sin(yaw),at=([x,y,z])=>new T.Vector3(u+x*c+z*s,y+.266,v-x*s+z*c);
   function bar(a,b,r,color='#686e69'){const x=at(a),y=at(b),d=y.clone().sub(x),pos=x.add(y).multiplyScalar(.5);
    const e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize()),'YXZ');
@@ -266,6 +268,7 @@ export function addShuguangGardenFront(scene){
    for(let i=0;i<8;i++){const a=i*Math.PI/4;bar([x,.31,0],[x+.286*Math.cos(a),.31+.286*Math.sin(a),0],.006);}}
   for(const [a,b] of [[[-.47,.31,0],[-.044,.23,0]],[[-.044,.23,0],[-.15,.71,0]],[[-.15,.71,0],[-.47,.31,0]],[[-.044,.23,0],[.39,.68,0]],[[.39,.68,0],[.52,.31,0]]])bar(a,b,.025,tint);
   bar([-.15,.71,0],[-.18,.81,0],.021);bar([-.27,.824,0],[-.09,.824,0],.043,'#434743');bar([.39,.68,0],[.34,.92,0],.019);bar([.34,.92,-.21],[.34,.92,.21],.022);
+  cycles.trackBike(null);
  }
  bike(-9.15,-4.49,-.14,'#8a9182');bike(-25.94,-4.87,-.22,'#657c76');bike(-30.32,-4.68,-.63,'#9d8270');cycles.finish().name='店前自行车';
  const trees=createTreeBatch(root,{leafDensity:34});for(const [i,u] of [-80,-66,-50,-35.4,-9.3,17.7,35.2,53.8].entries()){

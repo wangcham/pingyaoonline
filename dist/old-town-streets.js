@@ -29,7 +29,7 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
  const pavement=createUrbanBatch(root,{paving:createPavingMaterial(),chunkSize:160});
  const yard=createUrbanBatch(root,{paving:createPavingMaterial('yard'),chunkSize:160});
  const labelRows=[],lampMaterials=[],controllers=[],heritageMaterials=createHeritageMaterials();
- const report={approximate:true,frontages:frontages.length,businesses:[],streets:{},refinedStreets:{},courtyardEntrances:[],courtyardDetails:[],characterFronts:{},latticePanels:0,lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
+ const report={approximate:true,frontages:frontages.length,businesses:[],streets:{},refinedStreets:{},courtyardEntrances:[],gatePiers:[0,0,0],courtyardDetails:[],characterFronts:{},latticePanels:0,latticeStyles:[0,0,0,0],doorStyles:[0,0,0,0],lanterns:0,drains:0,mingqingDisplays:[],hangingBoards:0,awnings:0,people:0};
  report.yingxunInnerLane=addYingxunInnerLane(shell,a);
  root.userData.heightRecords=[report.yingxunInnerLane.sideBuilding];
  function at(p,u,y,v){const c=Math.cos(p.angle),s=Math.sin(p.angle);return [p.x+u*c+v*s,y,p.z-u*s+v*c];}
@@ -58,8 +58,40 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   timber(p,'#282922',u,y,v,w,h,.09);
   windowBatch.window('#c7bfa2',...at(p,u,y,v+.052),w-.09,h-.08,.008,p.angle);
   for(const side of [-1,1]){timber(p,'#775c45',u+side*w/2,y,v+.055,.075,h+.12,.09);timber(p,'#8d7152',u,y+side*h/2,v+.06,w,.075,.1);}
-  for(let x=-w/2+.16;x<w/2;x+=p.primary?.23:.38)timber(p,'#775b40',u+x,y,v+.065,.035,h,.05);
-  for(let dy=-h/2+.16;dy<h/2;dy+=p.primary?.25:.4)timber(p,'#806448',u,y+dy,v+.07,w,.035,.05);
+  // Pair the two windows of a bay. Upper storeys may use a lighter grille.
+  const pattern=p.business?0:((p.lifeSeed>>>(y>3?16:11))&3);
+  report.latticeStyles[pattern]++;
+  const stain=['#775b40','#603e2c','#754635','#516052'][pattern];
+  function rail(x1,y1,x2,y2,thick=.035){
+    a.box(stain,...at(p,u+(x1+x2)/2,y+(y1+y2)/2,v+.074),
+      Math.hypot(x2-x1,y2-y1),thick,.05,p.angle,0,Math.atan2(y2-y1,x2-x1));
+  }
+  const X=w/2,Y=h/2;
+  if(pattern===0){
+   for(let x=-X+.16;x<X;x+=p.primary?.23:.38)rail(x,-Y,x,Y);
+   for(let dy=-Y+.16;dy<Y;dy+=p.primary?.25:.4)rail(-X,dy,X,dy);
+  }else if(pattern===1){
+   // Diagonal bars clipped against the glazed opening, in both directions.
+   for(const sign of [-1,1])for(let k=-3;k<=3;k++){
+    const offset=k*(X+Y)/4,lo=Math.max(-X,-Y-offset),hi=Math.min(X,Y-offset);
+    rail(lo,sign*(lo+offset),hi,sign*(hi+offset));
+   }
+  }else if(pattern===2){
+   for(const sign of [-1,1]){
+    rail(-X,sign*Y*.68,X,sign*Y*.68,.048);
+    rail(sign*X*.76,-Y,sign*X*.76,Y,.048);
+    for(let k=-2;k<=2;k++)rail(k*X/4,sign*.68*Y,k*X/4,sign*Y);
+   }
+   for(const k of [-1,0,1])rail(k*X*.38,-Y*.68,k*X*.38,Y*.68);
+  }else{
+   // A central rotated square with crossbars stopping at its four corners.
+   const r=Math.min(X,Y)*.52;
+   for(const sign of [-1,1]){
+    rail(sign*r,0,sign*X,0,.05);rail(0,sign*r,0,sign*Y,.05);
+    rail(-r,0,0,sign*r);rail(r,0,0,sign*r);
+    rail(sign*X*.81,-Y,sign*X*.81,Y);rail(-X,sign*Y*.81,X,sign*Y*.81);
+   }
+  }
   timber(p,'#aea28b',u,y-h/2-.12,v+.12,w+.2,.12,.32);report.latticePanels++;
  }
  const life=createOldTownLife({a,at,skin,yard,report,labelRows});
@@ -134,7 +166,29 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
    block(shell,p,'brick',wall,side*(w/4+.57),1.72,front-.22,(w-2.28)/2,3.44,.44);
    block(shell,p,'stone',profile.roof[seed%3],side*(w/4+.57),3.49,front-.22,(w-2.28)/2+.06,.18,.66);
    block(shell,p,'stone',profile.roof[seed%3],side*(w/2-.22),3.66,0,.58,.16,d);
-   block(skin,p,'stone','#aaa18a',side*1.25,.35,front+.16,.46,.7,.7);
+   // Keep carved gate stones inside the original jamb footprint.
+   const style=(seed>>>3)%3,u=side*1.25,stone=['#aca694','#928f83','#aaa18a'][style];
+   report.gatePiers[style]++;
+   block(skin,p,'stone',stone,u,.11,front+.16,.46,.22,.7);
+   block(skin,p,'stone','#78766e',u,.245,front+.16,.39,.05,.62);
+   block(skin,p,'stone',stone,u,.46,front+.16,.38,.38,.6);
+   block(skin,p,'stone',stone,u,.68,front+.16,.46,.08,.69);
+   const crest=(radius,z,color)=>skin.quad('stone',color,[
+    [u-radius,.46],[u,.46+radius],[u+radius,.46],[u,.46-radius]
+   ].map(([x,y])=>at(p,x,y,front+z)));
+   crest(.155,.464,'#64635b');
+   crest(.106,.469,'#c8beaa');
+   if(style===1){
+    for(const dx of [-.12,0,.12])block(skin,p,'stone',stone,u+dx,.78,front+.16,.1,dx===0?.21:.12,.54);
+   }else if(style===2){
+    block(skin,p,'stone','#817d71',u,.75,front+.16,.29,.06,.46);
+    block(skin,p,'stone',stone,u,.84,front+.16,.21,.13,.32);
+   }
+   // Projecting wooden pegs under the decorated lintel.
+   for(const offset of (seed%2?[.42,.82]:[.62])){
+    timber(p,wood,side*offset,3.04,front+.31,.14,.15,.21);
+    timber(p,'#bb9660',side*offset,3.04,front+.425,.095,.105,.025);
+   }
    timber(p,wood,side*1.13,1.6,front-.34,.13,2.9,.85);
    for(let j=0;j<6;j++)timber(p,'#b49b6c',side*1.21,.7+j*.32,front-.30,.045,.055,.075);
    lantern(p,side*1.73,2.65,front+.60,seed%3===0);
@@ -355,11 +409,27 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   // Recessed dark shop interior, separate door leaves, transoms and stone thresholds.
   if(!p.business){
    timber(p,'#242720',0,1.64,front+.03,w-.85,2.72,.06);
-   // Recessed paired panel doors on ordinary shops. Named interiors stay open.
+   // Street-facing door carpentry varies independently of the sign and trade.
+   const doorStyle=(p.lifeSeed>>>22)&3;
+   report.doorStyles[doorStyle]++;
+   const panelWood=['#513c2b','#753f30','#414e46','#634830'][doorStyle];
    for(const side of [-1,1]){
     const x=side*.45;
     timber(p,wood,x,1.7,front+.098,.798,2.58,.065);
-    timber(p,'#513c2b',x,.88,front+.143,.64,.694,.04);
+    timber(p,panelWood,x,.88,front+.143,.64,.694,.04);
+    if(doorStyle===1){
+     for(const dy of [-.21,.21])for(const dx of [-.19,0,.19])
+      a.part('bud','#bc9860',...at(p,x+dx,.88+dy,front+.177),.054,.054,.035);
+    }else if(doorStyle===2){
+     for(const sign of [-1,1]){
+      timber(p,'#967958',x+sign*.235,.88,front+.177,.025,.52,.028);
+      timber(p,'#967958',x,.88+sign*.25,front+.177,.49,.025,.028);
+     }
+     a.box('#a5895c',...at(p,x,.88,front+.185),.21,.21,.027,p.angle,0,Math.PI/4);
+    }else if(doorStyle===3){
+     for(let k=-2;k<=2;k++)timber(p,'#422e23',x+k*.116,.88,front+.17,.018,.66,.02);
+     for(const dy of [-.22,.22])timber(p,'#252d2b',x+side*.12,.88+dy,front+.19,.39,.052,.035);
+    }
     windowBatch.window('#aa9a76',...at(p,x,2.19,front+.143),.646,1.27,.02,p.angle);
     for(let i=-1;i<=1;i++)timber(p,wood,x+i*.16,2.19,front+.18,.028,1.29,.04);
     for(const y of [1.76,2.57])timber(p,wood,x,y,front+.185,.66,.045,.038);
@@ -377,7 +447,15 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   block(skin,p,'stone','#9d9c8f',0,.22,front+.55,w-.35,.22,1.05);
   block(skin,p,'stone','#c0b7a2',0,.36,front+.22,1.8,.13,.55);
   timber(p,wood,0,3.16,front+.22,w-.4,.2,.34);
-  board(p,p.business?.name??trades[v],0,3.65,front+.35,w*.67,.62,p.business?.board??(v%3===0?'#594536':'#292e2b'),p.business?.ink??'#d4b575');
+  const signStyle=p.business?0:(p.lifeSeed>>>7)&3;
+  const bw=w*[.67,.51,.6,.56][signStyle],bh=[.62,.72,.55,.66][signStyle];
+  board(p,p.business?.name??trades[v],0,3.65,front+.35,bw,bh,
+   p.business?.board??['#292e2b','#6a3127','#314b43','#563b2d'][signStyle],
+   p.business?.ink??['#d4b575','#efcf87','#e5dabb','#dec49a'][signStyle]);
+  if(signStyle===1||signStyle===3)for(const sign of [-1,1]){
+   timber(p,'#bc9658',0,3.65+sign*(bh/2+.034),front+.334,bw+.12,.021,.016);
+   timber(p,'#bc9658',sign*(bw/2+.032),3.65,front+.334,.021,bh+.068,.016);
+  }
   }
   // Painted beam panels and exposed rafter tails below projecting gray tile eaves.
   for(let u=-w/2+.45;u<w/2;u+=.56){

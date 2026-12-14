@@ -451,6 +451,8 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     floorStrip(asphalt,x,z,20.8,Math.max(8,width-3),.155,-bearing);
     zebra(x,z-width/2-2.7,bearing,24);
     zebra(x,z+width/2+2.7,bearing,24);
+    // The animated junction owns both side crossings and its signal heads.
+    if(name==='下西关街 × 顺城北路')continue;
     if(type!=='station') {
       zebra(x-12,z,Math.PI/2+bearing,Math.floor(Math.min(width,30)/.67));
       zebra(x+12,z,Math.PI/2+bearing,Math.floor(Math.min(width,30)/.67));

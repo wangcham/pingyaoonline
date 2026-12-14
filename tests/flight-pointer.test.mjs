@@ -9,13 +9,13 @@ function target(){
     emit(type,values={}){const event={isPrimary:true,button:0,pointerId:1,clientX:20,clientY:30,preventDefault(){},stopImmediatePropagation(){this.stopped=true;},...values};
       for(const fn of listeners.get(type)??[]){fn(event);if(event.stopped)break;}return event;}};
 }
-function setup({touch=false,denied=false}={}){
+function setup({touch=false,denied=false,allowSecondaryTouch}={}){
   const canvas=target(),doc=target(),win=target(),turns=[];let starts=0,pauses=0,requests=0;const errors=[],timers=new Map();let timerId=0;
   doc.pointerLockElement=null;
   doc.exitPointerLock=()=>{doc.pointerLockElement=null;doc.emit('pointerlockchange');};
   canvas.requestPointerLock=()=>{requests++;if(denied)return Promise.reject(new Error('denied'));doc.pointerLockElement=canvas;doc.emit('pointerlockchange');return Promise.resolve();};
   canvas.setPointerCapture=()=>{};
-  const control=createFlightPointer({canvas,doc,win,isTouch:()=>touch,onStart:()=>starts++,onPause:()=>pauses++,onTurn:(x,y)=>turns.push([x,y]),onError:message=>errors.push(message),schedule:fn=>{timers.set(++timerId,fn);return timerId;},cancel:id=>timers.delete(id)});
+  const control=createFlightPointer({canvas,doc,win,isTouch:()=>touch,allowSecondaryTouch,onStart:()=>starts++,onPause:()=>pauses++,onTurn:(x,y)=>turns.push([x,y]),onError:message=>errors.push(message),schedule:fn=>{timers.set(++timerId,fn);return timerId;},cancel:id=>timers.delete(id)});
   return {canvas,doc,win,control,turns,errors,timers,get starts(){return starts;},get pauses(){return pauses;},get requests(){return requests;}};
 }
 test('click captures mouse, hides cursor, moves view without dragging and consumes entry pick',()=>{
@@ -56,4 +56,19 @@ test('touch keeps drag look without requesting pointer lock',()=>{
 test('late capture after exit is released instead of unexpectedly trapping cursor',()=>{
   const s=setup();s.control.start();s.control.release();s.doc.pointerLockElement=s.canvas;s.doc.emit('pointerlockchange');
   assert.equal(s.doc.pointerLockElement,null);assert.equal(s.control.mode,'idle');
+});
+
+test('indoor touch can turn with a second finger without surrendering the first drag',()=>{
+  const event={isPrimary:false,pointerType:'touch',pointerId:2};
+  const outside=setup({touch:true});
+  outside.canvas.emit('pointerdown',event);assert.equal(outside.starts,0);
+  const s=setup({touch:true,allowSecondaryTouch:()=>true});
+  s.canvas.emit('pointerdown',event);
+  s.canvas.emit('pointerdown',{...event,pointerId:3});
+  s.canvas.emit('pointercancel',{pointerId:3});
+  s.canvas.emit('pointermove',{...event,clientX:40,clientY:27});
+  assert.deepEqual(s.turns,[[20,-3]]);
+  s.canvas.emit('lostpointercapture',event);
+  s.canvas.emit('pointermove',{...event,clientX:45});
+  assert.equal(s.turns.length,1);assert.equal(s.requests,0);
 });

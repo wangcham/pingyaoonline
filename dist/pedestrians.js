@@ -1,25 +1,35 @@
 import * as T from 'three';
-import {makeGrid,projectOnSegment,segments} from './geography.js';
-import {createPedestrianRig} from './street-character.js';
+import {mapData} from './map-data.js';
+import {surveyedPavingWidth} from './street-survey.js';
+import {createRingQuery,makeGrid,projectOnSegment,segments} from './geography.js';
+import {streetPopulation,pedestrianImpact,pedestrianFallPose} from './street-life-rules.js';
+import {createPedestrianRig,createPedestrianView} from './street-character.js';
 
 function pedestrianRoutes(roads){
-  const grid=makeGrid(64);
+  const grid=makeGrid(64),town=createRingQuery(mapData.wall);
   const streets=new Set(['primary','secondary','tertiary','residential','living_street','unclassified','service']);
-  for(const [type,width,name,points] of roads){
+  for(const road of roads){
+    const [type,width,name,points]=road;
     const walking=['footway','pedestrian','path'].includes(type);
     if((!walking&&!streets.has(type))||name==='顺城路 × 上西关街')continue;
     const divided=name==='顺城北路'||name==='顺城南路';
-    const sides=walking||divided?[1]:[-1,1];
+    const sidewalkSides=walking||divided?[1]:[-1,1];
     // 下西关街 has a custom cross section with paving from 4.91 to 7.4 m.
-    let offset=walking?width*.22:width/2+.85;
-    if(name==='下西关街')offset=6.1;
-    if(divided)offset=5.8;
+    let sidewalk=walking?width*.22:width/2+.85;
+    if(name==='下西关街')sidewalk=6.1;
+    if(divided)sidewalk=5.8;
     for(const line of segments(points)){
       const {start:[x,z],end:[ex,ez],length}=line;
       if(length<5)continue;
       const dx=(ex-x)/length,dz=(ez-z)/length;
+      // The old town shares its stone lanes with pedestrians. Keep both
+      // walking lines inside the paving, clear of stalls and shop thresholds.
+      const inTown=town.contains(x,z)&&town.contains(ex,ez)&&town.contains((x+ex)/2,(z+ez)/2);
+      const paved=inTown?surveyedPavingWidth(road):width;
+      const offset=inTown?Math.max(0,paved/2-.85):sidewalk;
+      const sides=inTown?(paved>=3?[-1,1]:[1]):sidewalkSides;
       const margin=offset+42;
-      grid.add({line,dx,dz,offset,sides},Math.min(x,ex)-margin,Math.min(z,ez)-margin,
+      grid.add({line,dx,dz,offset,sides,inTown},Math.min(x,ex)-margin,Math.min(z,ez)-margin,
         Math.max(x,ex)+margin,Math.max(z,ez)+margin);
     }
   }
@@ -88,8 +98,53 @@ function createSpeechBubble(camera,world){
   return {sprite,layout,write,resize};
 }
 
-export function createPedestrians({scene,camera,world,roads,asset,ground,pavement,blocked,cars,player,phrases}){
+// Roles belong to the pooled rig so changing streets does not allocate new props.
+function dressResident(w,index){
+  const root=w.root;
+  if(index%5===0){
+    root.userData.role='散步老人';
+    const skin=root.getObjectByProperty('isSkinnedMesh',true);
+    const source=skin.geometry,g=new T.BufferGeometry();
+    g.setIndex(source.index);
+    for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,attr);
+    const p=source.attributes.position,c=source.attributes.color.clone();
+    for(let i=0;i<p.count;i++){
+      if(p.getY(i)>1.56&&(p.getY(i)>1.626||p.getZ(i)<.02)&&c.getX(i)<.07){
+        const grey=index%2?.32:.49;
+        c.setXYZ(i,grey,grey*.98,grey*.94);
+      }
+    }
+    g.setAttribute('color',c);skin.geometry=g;
+  }else if(index%5===1){
+    root.userData.role='购物居民';
+    const hand=root.getObjectByName('ElbowL'),bag=new T.Group();
+    bag.name='居民购物袋';root.add(bag);
+    const cube=new T.BoxGeometry();
+    const paper=new T.MeshStandardMaterial({color:index%2?0xb89058:0x568278});
+    const strap=new T.MeshStandardMaterial({color:0x594b36});
+    function piece(y,z,width,height,depth,material){
+      const m=new T.Mesh(cube,material);
+      m.scale.set(width,height,depth);m.position.set(0,y,z);
+      m.userData.vehiclePart=true;bag.add(m);
+    }
+    piece(-.25,0,.15,.28,.245,paper);
+    piece(-.017,0,.016,.014,.146,strap);
+    for(const side of [-1,1])piece(-.069,side*.069,.014,.115,.014,strap);
+    w.carry=()=>{
+      bag.visible=w.fall===null;
+      if(!bag.visible)return;
+      const grip=bag.position.set(0,-.25,0);
+      for(let joint=hand;joint&&joint!==root;joint=joint.parent){
+        joint.updateMatrix();grip.applyMatrix4(joint.matrix);
+      }
+      bag.rotation.x=.12*Math.sin(grip.z*5);
+    };
+  }else root.userData.role='街坊';
+}
+
+export function createPedestrians({scene,camera,world,view:sharedView,roads,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
   if(!asset)return {update(){}};
+  const view=sharedView??createPedestrianView(camera);
   const routes=pedestrianRoutes(roads);
   const group=new T.Group();
   group.name='街道路人';
@@ -97,15 +152,16 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
   const walkers=[];
   const {sprite,layout,write,resize}=createSpeechBubble(camera,world);
   group.add(sprite);
-  const eye=camera.position,center=new T.Vector3(Infinity,0,Infinity);
+  const eye=camera.position,lastOrigin=new T.Vector3(Infinity,0,Infinity);
   const projected=new T.Vector3();
   let speaker,lastPhrase,bubbleSize,remaining=0,delay=.6,replenish=0;
   let greetingDelay=0;
   const breaks=['watch','look','stretch'];
-  const onFootLimit=6,drivingLimit=3;
+  let previousCar=null;
   let wasDriving=false;
 
   function hide(walker){
+    walker.active=false;
     walker.root.visible=false;
     if(speaker===walker){speaker=null;sprite.visible=false;}
   }
@@ -113,11 +169,11 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
   // Off-screen placement and walking must not recenter the car's detailed
   // pavement cache. Feet return to the precise surface as it comes into range.
   function hasPavement(x,z){
-    return !cars.driving||pavement.covers(x,z);
+    return pavement.covers(x,z);
   }
 
   function occupied(x,z,except,gap){
-    return walkers.some(other=>other!==except&&other.root.visible&&
+    return walkers.some(other=>other!==except&&other.active&&
       Math.hypot(other.root.position.x-x,other.root.position.z-z)<gap);
   }
   function clear(x,z,y){
@@ -128,31 +184,34 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
   function populate(origin,slots,initial){
     const candidates=[];
     const driving=cars.driving;
-    const minimum=driving?25:initial?3:21;
-    const maximum=driving?40:31;
+    const minimum=driving?25:initial?3:26;
+    const maximum=driving?40:36;
     const forwardX=-Math.sin(cars.heading),forwardZ=-Math.cos(cars.heading);
     const travel=Math.sign(cars.speed);
-    if(initial&&!driving)camera.updateMatrixWorld();
     for(const route of routes.at(origin.x,origin.z)){
-      const {line,dx,dz,offset,sides}=route;
+      const {line,dx,dz,offset,sides,inTown}=route;
       const {t,distance}=projectOnSegment([origin.x,origin.z],line);
       if(distance>maximum+offset)continue;
       const nearest=t*line.length;
       for(const side of sides){
-        const across=side*offset;
-        const startX=line.start[0]-dz*across,startZ=line.start[1]+dx*across;
         for(let step=-4;step<=4;step++){
-          const jitter=step===0?0:Math.random()*3-1.5;
+          // Stagger residents instead of spawning matched pairs across a lane.
+          const jitter=inTown?(Math.random()-.5)*5:step===0?0:Math.random()*3-1.5;
           const along=T.MathUtils.clamp(nearest+step*9+side*4.5+jitter,1.5,line.length-1.5);
-          const x=startX+along*dx,z=startZ+along*dz;
+          const across=side*offset*(inTown?.74+Math.random()*.36:1);
+          const x=line.start[0]+along*dx-dz*across,z=line.start[1]+along*dz+dx*across;
           const range=Math.hypot(x-origin.x,z-origin.z);
           if(range<minimum||range>maximum)continue;
           const ahead=(x-origin.x)*forwardX+(z-origin.z)*forwardZ;
           if(driving&&Math.abs(cars.speed)>2&&ahead*travel<0)continue;
           let priority=range;
-          if(initial&&!driving){
+          if(!driving||initial){
             projected.set(x,origin.y,z).applyMatrix4(camera.matrixWorldInverse);
-            if(projected.z>=-camera.near||Math.abs(projected.x/projected.z)*camera.projectionMatrix.elements[0]>.85)priority+=maximum;
+            const aheadOfCamera=projected.z< -camera.near&&Math.abs(projected.x/projected.z)*camera.projectionMatrix.elements[0]<=.85;
+            if(!aheadOfCamera){
+              if(!initial)continue;
+              priority+=inTown?10:maximum;
+            }
           }
           candidates.push({route,along,x,z,priority});
         }
@@ -160,27 +219,35 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
     }
     candidates.sort((a,b)=>a.priority-b.priority);
     for(const {route,along,x,z} of candidates){
-      if(occupied(x,z,null,driving?7:4))continue;
+      if(occupied(x,z,null,driving?7:route.inTown?3:4))continue;
       const y=ground(x,z);
       if(!clear(x,z,y))continue;
-      let walker=walkers.find(w=>!w.root.visible);
+      let walker=walkers.find(w=>!w.active);
       if(!walker){
-        walker=createPedestrianRig(asset);
+        walker=createPedestrianRig(asset,undefined,view);
+        dressResident(walker,walkers.length);
         walkers.push(walker);
         group.add(walker.root);
       }
       const towardsCamera=(eye.x-x)*route.dx+(eye.z-z)*route.dz;
       const direction=initial?(Math.random()<.5?-1:1):Math.sign(towardsCamera)||1;
-      Object.assign(walker,{route,along,direction,speed:1.05+Math.random()*.55,pause:0,
+      Object.assign(walker,{route,along,direction,speed:.65+Math.random()*1.15,pause:0,
         action:null,nextBreak:2+Math.random()*12,socialDelay:0,elapsed:0});
+      if(walker.root.userData.role==='散步老人'){
+        walker.speed=.65+Math.random()*.25;
+        walker.nextBreak=2+Math.random()*4;
+      }else if(walker.carry)walker.speed=1.03+Math.random()*.33;
       walker.precise=hasPavement(x,z);
       walker.surfaceY=walker.precise?pavement(x,z):y;
       walker.root.position.set(x,walker.surfaceY,z);
       walker.root.rotation.y=Math.atan2(route.dx*direction,route.dz*direction);
-      walker.root.visible=true;
+      walker.root.rotation.z=0;
+      walker.fall=null;walker.immunity=0;
+      walker.root.scale.setScalar(.91+Math.random()*.15);
+      walker.active=true;
+      walker.root.visible=false;
       if(--slots===0)break;
     }
-    center.copy(origin);
   }
   function startAction(w,name,duration,face){
     const p=w.root.position;
@@ -196,7 +263,7 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
   }
   function meet(w){
     const p=w.root.position;
-    const other=walkers.find(v=>v!==w&&v.root.visible&&v.route===w.route&&
+    const other=walkers.find(v=>v!==w&&v.active&&v.route===w.route&&
       !v.action&&v.socialDelay<=0&&v.direction!==w.direction&&
       (v.along-w.along)*w.direction>0&&p.distanceToSquared(v.root.position)<1.65**2);
     if(!other)return;
@@ -258,7 +325,7 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
     w.update(dt,w.speed);
   }
   function visibleSpeaker(w,size){
-    if(!w.root.visible)return false;
+    if(!w.root.visible||w.fall!==null)return false;
     projected.copy(w.root.position);
     projected.y+=w.height+.16;
     if(projected.distanceToSquared(eye)>24*24)return false;
@@ -283,7 +350,6 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
   }
   function speak(dt){
     const lines=phrases();
-    if(speaker||delay<=dt)camera.updateMatrixWorld();
     if(speaker){
       remaining-=dt;
       if(remaining<=0||!visibleSpeaker(speaker,bubbleSize)||!lines.length){
@@ -341,46 +407,78 @@ export function createPedestrians({scene,camera,world,roads,asset,ground,pavemen
       sprite.visible=false;
       delay=.6;
       greetingDelay=0;
+      previousCar=null;
       return;
     }
     const driving=cars.driving;
     const origin=driving?cars.position:eye;
-    const limit=driving?drivingLimit:onFootLimit;
+    if(!sharedView)view.refresh(driving);
+    const limit=streetPopulation(minutes()).walkers;
     if(!driving)pavement.prepare(origin.x,origin.z,36);
     let count=0;
     for(const w of walkers){
-      if(!w.root.visible)continue;
+      if(!w.active)continue;
       const p=w.root.position;
-      if(Math.hypot(p.x-origin.x,p.z-origin.z)>(driving?51:34)||cars.contains(p.x,p.y+.9,p.z)){
+      // Free distant off-screen slots for the street ahead, keeping nearby
+      // walkers around the player even when the camera faces the other way.
+      const rangeSq=(p.x-origin.x)**2+(p.z-origin.z)**2;
+      if(rangeSq>(driving?70:48)**2||
+         (rangeSq>(driving?40:26)**2&&w.fall===null&&!view.contains(w.root))){
         hide(w);
       }else{
         count++;
       }
     }
     // Keep the closest people already on the street when getting in the car.
-    if(driving&&!wasDriving&&count>limit){
-      const closest=walkers.filter(w=>w.root.visible).sort((a,b)=>
+    if(count>limit){
+      const closest=walkers.filter(w=>w.active).sort((a,b)=>
         a.root.position.distanceToSquared(origin)-b.root.position.distanceToSquared(origin));
-      closest.slice(limit).forEach(hide);
+      closest.slice(limit).filter(w=>w.fall===null).forEach(hide);
       count=limit;
     }
-    if(driving!==wasDriving)replenish=0;
+    // A search or a map jump can land on another street during the refill timer.
+    const initial=lastOrigin.distanceToSquared(origin)>36**2;
+    lastOrigin.copy(origin);
+    if(driving!==wasDriving||initial)replenish=0;
     wasDriving=driving;
     replenish-=dt;
     greetingDelay-=dt;
     if(count<limit&&replenish<=0){
-      const initial=center.distanceToSquared(origin)>55**2||!walkers.length;
-      populate(origin,driving?1:initial?limit-count:Math.min(2,limit-count),initial);
+      populate(origin,initial?limit-count:driving?1:Math.min(2,limit-count),initial);
       replenish=driving?.8:1.8;
     }
     for(const w of walkers){
-      if(!w.root.visible)continue;
+      if(!w.active)continue;
+      w.immunity=Math.max(0,w.immunity-dt);
+      if(w.fall===null&&w.immunity===0&&cars.driving&&cars.spec?.id!=='helicopter'&&Math.abs(cars.speed)>1.8&&
+         pedestrianImpact(w.root.position,previousCar,cars.position,cars.heading,cars.spec?.width,cars.spec?.length)){
+        w.fall=0;w.action=null;
+        if(speaker===w){speaker=null;sprite.visible=false;}
+      }
+      if(w.fall!==null){
+        w.fall+=dt;
+        w.root.rotation.z=pedestrianFallPose(w.fall);
+        w.update(dt,0);
+        if(w.root.visible)w.carry?.();
+        if(w.fall>=3.8){w.fall=null;w.root.rotation.z=0;w.immunity=3;w.pause=.8;}
+        continue;
+      }
       w.elapsed+=dt;
       const distant=w.root.position.distanceToSquared(eye)>18**2;
-      if(driving&&distant&&w.elapsed<1/15)continue;
+      // Turning back must reveal the same walkers immediately. Keep their
+      // logical positions moving even when we skip skeletal animation.
+      if(w.elapsed<.2){
+        if(!view.contains(w.root)){
+          w.root.visible=false;
+          continue;
+        }
+        if(w.root.visible&&distant&&w.elapsed<1/15)continue;
+      }
       walk(w,w.elapsed);
+      if(w.root.visible)w.carry?.();
       w.elapsed=0;
     }
+    previousCar=cars.position?{x:cars.position.x,y:cars.position.y,z:cars.position.z}:null;
     speak(dt);
   }
   return {update};

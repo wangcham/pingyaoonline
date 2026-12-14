@@ -210,6 +210,7 @@ export function addWestRoadSurface(scene) {
   for(let i=2;i<frames.length-2;i+=7) {
     const a=frames[i], b=frames[i+2];
     if(junctionInfluence(a.x)>.3||moatBridgeSurface(a.x,a.z)||moatBridgeSurface(b.x,b.z)) continue;
+    if(Math.min(a.x,b.x)<-1459&&Math.max(a.x,b.x)>-1588)continue;
     flatDetail([roadPoint(a,-.065,.006),roadPoint(a,.065,.006),roadPoint(b,.065,.006),roadPoint(b,-.065,.006)],'#c8af79');
   }
   for(let i=16;i<frames.length-15;i+=39) {

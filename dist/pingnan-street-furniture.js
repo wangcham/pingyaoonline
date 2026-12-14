@@ -1,3 +1,4 @@
+import {parkedBike} from './bike-parking.js';
 import * as T from 'three';
 import {createTreeBatch} from './vegetation.js';
 import {addParkedScooters,showParkedScooters} from './street-scooters.js';
@@ -171,10 +172,11 @@ export function addPingnanFurniture(parent,fixtures) {
     const trees=createTreeBatch(group,{leafDensity:18});
     const bounds=new T.Box3();
     root.add(group);
+    let parking=null;
     function record(kind,color) {
       transform.updateMatrix();
       if(!batches.has(kind))batches.set(kind,[]);
-      batches.get(kind).push([new T.Matrix4().multiplyMatrices(world,transform.matrix),color]);
+      batches.get(kind).push([new T.Matrix4().multiplyMatrices(world,transform.matrix),color,parking]);
     }
     function shape(kind,color,x,y,z,w,h,d,rx=0,ry=0,rz=0) {
       transform.position.set(x,y,z);
@@ -227,7 +229,10 @@ export function addPingnanFurniture(parent,fixtures) {
       const offsets=v%3===0?[-1.18,1.02]:[-1.45,.02,1.47];
       for(const [i,x] of offsets.entries()){
         if((v+i)%3===0) {
-          bicycle(x,['#6c9398','#a06855','#799175'][v%3]);
+          const tint=['#6c9398','#a06855','#799175'][v%3];
+          parking=parkedBike('bicycle',p.x+x*c,p.y,p.z-x*s,p.angle+Math.PI,tint);
+          bicycle(x,tint);
+          parking=null;
         }else if(showParkedScooters){
           const z=(i%2-.5)*.09, u=p.x+x*c+z*s, w=p.z-x*s+z*c;
           parked.push({u,v:w,angle:p.angle+.075*((i+v)%3-1)});
@@ -437,7 +442,8 @@ export function addPingnanFurniture(parent,fixtures) {
       const [geometry,material]=types[kind];
       const mesh=new T.InstancedMesh(geometry,material,items.length);
       mesh.name='平南路街具 · '+kind;
-      for(const [index,[matrix,shade]] of items.entries()){
+      for(const [index,[matrix,shade,bike]] of items.entries()){
+        bike?.bind(mesh,index);
         mesh.setMatrixAt(index,matrix);mesh.setColorAt(index,color.set(shade));
       }
       mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();

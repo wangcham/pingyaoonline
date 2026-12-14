@@ -7,15 +7,17 @@ export function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,sha
   const roof=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});roof.translate(0,0,-.5);roof.rotateY(Math.PI/2);
   const geometries={...shapes,box:new T.BoxGeometry(1,1,1),roof,globe:new T.IcosahedronGeometry(.5,1),stem:new T.CylinderGeometry(.42,.5,1,7)};
   const batches=new Map();
+  let parking=null;
   function part(kind,color,x,y,z,w,h,d,angle=0,pitch=0,roll=0){
     const base=kind==='window'?'window'+windowLightLevel(x,y,z):kind,key=chunkSize?`${base}:${Math.floor(x/chunkSize)}:${Math.floor(z/chunkSize)}`:base;
     if(!batches.has(key))batches.set(key,[]);
     const item={color,x,y,z,w,h,d,angle};
+    if(parking)item.parking=parking;
     if(pitch||roll){item.pitch=pitch;item.roll=roll;}
     batches.get(key).push(item);
   }
   const box=(...args)=>part('box',...args);
-  return {part,box,window:(...args)=>part('window',...args),finish(){
+  return {part,box,trackBike(slot){parking=slot;},window:(...args)=>part('window',...args),finish(){
     const root=new T.Group(),transform=new T.Object3D(),color=new T.Color();root.name='街区实例化建筑';
     const materialCache=new Map();
     for(const [key,items] of batches){
@@ -25,6 +27,7 @@ export function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,sha
       const mesh=new T.InstancedMesh(geometries[kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind.startsWith('window')?'box':kind],mat,items.length);
       if(kind==='foliage')mesh.userData.seasonFoliage=true;
       items.forEach((p,i)=>{
+        p.parking?.bind(mesh,i);
         transform.position.set(p.x,p.y+ground(p.x,p.z),p.z);transform.scale.set(p.w,p.h,p.d);transform.rotation.set(p.pitch??0,p.angle,p.roll??0,'YXZ');transform.updateMatrix();
         mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(p.color));
       });

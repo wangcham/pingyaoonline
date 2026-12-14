@@ -1,3 +1,4 @@
+import {parkedBike} from './bike-parking.js';
 import * as T from 'three';
 
 // All street furniture shares the existing spatial batches and their near-view LOD.
@@ -13,7 +14,7 @@ export function addOldTownApron(yard,p,x,z,width,depth,angle=p.angle){
 export function createOldTownLife({a,at,skin,yard,report,labelRows}){
  const wood='#603e2a',bamboo='#ad7540',gold='#dfb36b',iron='#323937',stone='#898983',brick='#646968';
  const cloth=['#753a35','#ab7241','#385668','#a6a487','#613f57','#9b5045','#557771'];
- report.streetLife={};
+ report.streetLife={};report.apronStones=0;report.timberColumns=0;
  return p=>{
   const front=p.d/2,seed=p.lifeSeed??0,fit=p.fitting;
   const part=(shape,color,x,y,z,w,h,d,pitch=0,roll=0)=>a.part(shape,color,...at(p,x,y,z),w,h,d,p.angle,pitch,roll);
@@ -64,6 +65,42 @@ export function createOldTownLife({a,at,skin,yard,report,labelRows}){
    bar(bamboo,x,y-.89,z,.065,.06,.93);
    for(let j=-2;j<=2;j++)bar('#bb7239',x,y-1.02,z+j*.17,.04,.25,.035);
   }
+  // Three stone profiles: drum, square hitching block and low round cap.
+  for(const {u,v,style} of p.apronStones??[]){
+   const face=['#88877f','#797d7b','#aaa393','#77756d'][seed%4];
+   const cap=['#b6af9e','#99998f','#a5a399'][style],h=.36+(seed%6)*.035;
+   bar('#666863',u,.225,v,.51,.12,.51);
+   if(style===1){
+    bar(face,u,.28+h/2,v,.34,h,.34);
+    bar(cap,u,.31+h,v,.43,.09,.43);
+    part('wheel',iron,u,.21+h,v+.19,.13,.15,.39);
+    bar(iron,u,.28+h,v+.17,.055,.055,.09);
+   }else{
+    part('stem',face,u,.28+h/2,v,.44,h,.44);
+    part('stem',cap,u,.285+h,v,.47,.085,.47);
+    if(style===0){
+     part('stem',stone,u,.36+h,v,.33,.085,.33);
+     part('bud',cap,u,.47+h,v,.32,.23,.32);
+    }else part('globe',face,u,.32+h,v,.43,.19,.43);
+   }
+   report.apronStones++;
+  }
+  if(p.apronStones&&p.entranceType!=='courtyard'){
+   const red=['#663a2a','#813d31','#55372a','#854838'][seed%4];
+   for(const side of [-1,1]){
+    const x=side*(p.w/2-.33),z=front+.49;
+    bar('#787a74',x,.405,z,.43,.16,.43);
+    part('stem','#a49d8b',x,.55,z,.39,.16,.39);
+    part('stem','#615d54',x,.655,z,.315,.065,.315);
+    part('stem',red,x,1.85,z,.236,2.36,.236);
+    for(const y of [.75,2.91])part('stem',seed%3?iron:gold,x,y,z,.25,.045,.25);
+    bar(wood,x,3.06,z,.34,.13,.42);
+    bar(red,x-side*.16,3.18,z,.67,.12,.44);
+    bar('#ad8449',x-side*.16,3.19,z+.228,.49,.036,.018);
+    bar(wood,x-side*.21,2.94,z,.58,.09,.12,0,-side*.62);
+    report.timberColumns++;
+   }
+  }
   if(!fit)return;
   const {kind,u,v}=fit;
   report.streetLife[kind]=(report.streetLife[kind]??0)+1;
@@ -93,6 +130,9 @@ export function createOldTownLife({a,at,skin,yard,report,labelRows}){
   }
   if(kind==='cycle'){
    const frame=seed%3?'#274c46':'#76382f';
+   const slot=parkedBike('bicycle',...at(p,u,.17,v),p.angle-Math.PI/2,frame);
+   slot.label=p.street;
+   a.trackBike(slot);
    for(const x of [-.58,.58])wheel(x,.52,0,.69);
    for(const [x1,y1,x2,y2] of [[-.58,.52,-.19,1.01],[-.58,.52,.02,.47],[-.21,1.08,.02,.47],[.02,.47,.43,.97],[-.15,.94,.41,.99],[.58,.52,.36,1.2]])beam(frame,x1,y1,x2,y2,0,.049);
    box(iron,-.22,1.09,0,.31,.079,.15);
@@ -103,6 +143,7 @@ export function createOldTownLife({a,at,skin,yard,report,labelRows}){
    shape('stem',wood,.65,1.177,0,.355,.014,.36);
    shape('wheel',iron,0,.47,.09,.22,.22,.45);
    box(iron,0,.346,.15,.036,.34,.04,-.47);
+   a.trackBike(null);
   }else if(kind==='cart'){
    const shade=seed%2?'#9e4531':'#446462';
    for(const s of [-1,1]){

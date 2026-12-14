@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as JT from 'three';
 const noop=()=>{};
+globalThis.Path2D=class {};
 const context=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:100})},{get:(target,key)=>target[key]??noop});
 class Element extends EventTarget{
   constructor(){super();this.style={};this.hidden=false;this.disabled=true;this.children=[];this.clientWidth=1280;this.clientHeight=720;this.width=160;this.height=160;this.value='';this.open=false;this.flags=new Set();this.classList={toggle:(name,on)=>on?this.flags.add(name):this.flags.delete(name)};}
@@ -14,7 +15,8 @@ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const ids=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
 for(const [,id,label] of html.matchAll(/<button id="(visit-[^"]+)"[^>]*>([^<]+)<\/button>/g))ids.get(id).textContent=label;
 ids.get('landmark-label-toggle').checked=true;
-const doc=new Element();doc.body=new Element();doc.pointerLockElement=null;doc.getElementById=id=>ids.get(id)??null;doc.createElement=()=>new Element();doc.querySelectorAll=()=>[];doc.querySelector=selector=>ids.get(selector.replace(/^#/,''))??null;
+const doc=new Element();doc.body=new Element();doc.pointerLockElement=null;doc.getElementById=id=>ids.get(id)??null;doc.createElement=()=>new Element();doc.querySelectorAll=selector=>selector==='#touch button'?[walkTouch]:[];doc.querySelector=selector=>ids.get(selector.replace(/^#/,''))??null;
+const walkTouch=new Element();walkTouch.dataset={key:'KeyW'};walkTouch.setPointerCapture=noop;
 doc.documentElement=new Element();
 doc.documentElement.requestFullscreen=async()=>{doc.fullscreenElement=doc.documentElement;doc.dispatchEvent(new Event('fullscreenchange'));};
 doc.exitFullscreen=async()=>{doc.fullscreenElement=null;doc.dispatchEvent(new Event('fullscreenchange'));};
@@ -31,7 +33,7 @@ globalThis.fetch=(url,...options)=>{
 };
 if(process.argv.includes('--standalone')){
  const standalone=readFileSync(new URL('../平遥online.html',import.meta.url),'utf8');
- const app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
+ let app=[...standalone.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(code=>code.includes("import('three')"));
  assert.ok(app,'standalone must contain its scene entry point');
  const embeddedSource=app.match(/const embeddedStreetModels=(\{[^\n]*\});/);
  assert.ok(embeddedSource,'standalone contains an avatar inventory');
@@ -40,6 +42,14 @@ if(process.argv.includes('--standalone')){
  for(const file of avatarFiles){
   const bytes=readFileSync(new URL('../dist/avatar/'+file,import.meta.url));
   assert.ok(bytes.equals(Buffer.from(embedded[file],'base64')),file+' matches the model in the modular game');
+ }
+ if(process.argv.includes('--tour-check')){
+   const saves=new Map();
+   globalThis.localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)};
+   // Expose only to this in-memory test module. Use the production collision
+   // probes and refresh the local street geometry along the complete route.
+   app=app.replace('return {setCargo(shop){model?', 'return {probe:contact,setCargo(shop){model?');
+   app=app.replace('renderer.setAnimationLoop(render);','globalThis.tourFixture={cars,characterPavement,oldTownStreets,westTourRoad};renderer.setAnimationLoop(render);');
  }
  const previousError=console.error;let bootError;console.error=error=>{bootError=error;};
  try{await import('data:text/javascript,'+encodeURIComponent(app.replace("import('three')","await import('three')")));}finally{console.error=previousError;}
@@ -105,7 +115,9 @@ const sedanWheels=initialCar.getObjectsByProperty('name','轿车 · 轮组');
 assert.equal(sedanWheels.length,4);
 assert.deepEqual(sedanWheels.map(tire=>Number(tire.parent.position.z.toFixed(4))).sort((a,b)=>a-b),[-1.5025,-1.5025,1.3875,1.3875]);
 assert.ok(sedanWheels.every(tire=>tire.parent.position.y===.365));
-assert.ok(!testRenderer.scene.getObjectByName('沿街电动车-wheel'),'no street scooter wheels');
+const parkingRows=testRenderer.scene.getObjectsByProperty('name','沿街电动车-wheel');
+assert.ok(parkingRows.length>0&&parkingRows.every(row=>row.count>0&&row.count%2===0));
+console.log('Parked scooter pairs at boot:',parkingRows.reduce((n,row)=>n+row.count/2,0));
 assert.equal(doc.fullscreenElement,doc.documentElement);
 assert.equal(doc.pointerLockElement,null,'fullscreen entry leaves the cursor free');
 assert.equal(ids.get('intro').hidden,true);
@@ -117,15 +129,20 @@ let keyboardCheckTime=performance.now();
 testRenderer.frame(keyboardCheckTime+=50);
 const crowd=testRenderer.scene.getObjectByName('街道路人');
 const passers=crowd.children.filter(o=>o.visible&&!o.isSprite);
-assert.ok(passers.length>=2&&passers.length<=6,'the school street has two to six pedestrians');
+assert.ok(passers.length>=2&&passers.length<=18,'the school street has a bounded evening crowd');
 const skins=passers.map(o=>o.getObjectByProperty('isSkinnedMesh',true));
 assert.ok(skins.every(s=>s?.name==='StreetAvatar'),'only the ordinary traveller walks the streets');
 assert.notEqual(skins[0].skeleton.bones[0],skins[1].skeleton.bones[0]);
+assert.equal(passers[0].userData.role,'散步老人');
+const shopper=passers[1],bag=shopper.getObjectByName('居民购物袋');
+assert.ok(bag);
 const positions=passers.map(o=>o.position.clone());
 const drawnLines=[];
 context.fillText=line=>drawnLines.push(line);
 for(let i=0;i<16;i++)testRenderer.frame(keyboardCheckTime+=50);
 delete context.fillText;
+const grip=shopper.getObjectByName('ElbowL').localToWorld(new JT.Vector3(0,-.25,0));
+assert.ok(bag.getWorldPosition(new JT.Vector3()).distanceTo(grip)<.005);
 assert.ok(drawnLines.includes('这句台词是我写的。'),'the bubble uses the saved custom text');
 assert.ok(passers.some((o,i)=>o.position.distanceTo(positions[i])>.4),'pedestrians walk independently');
 const bubble=crowd.getObjectByName('路人对话');
@@ -135,7 +152,7 @@ const greeter=passers.find(o=>o.position.x===bubble.position.x&&o.position.z===b
 const greetingSpot=greeter.position.clone();
 for(let i=0;i<20;i++)testRenderer.frame(keyboardCheckTime+=50);
 const raisedHand=greeter.getObjectByName('ElbowR').localToWorld(new JT.Vector3(0,-.25,0));
-assert.ok(greeter.position.equals(greetingSpot)&&raisedHand.y>greetingSpot.y+1.4,
+assert.ok(greeter.position.equals(greetingSpot)&&raisedHand.y>greetingSpot.y+1.4*greeter.scale.y,
   'the first speaker stops and waves to the viewer');
 function pressForFrame(...codes){
  for(const code of codes)window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
@@ -253,6 +270,175 @@ assert.equal(ids.get('intro').hidden,true,'school search must enter the experien
 const {isPingyaoSchoolParcel}=await import('../dist/pingyao-school-data.js');
 assert.ok(isPingyaoSchoolParcel(testRenderer.camera.position.x,testRenderer.camera.position.z),'school search must reach the eastern campus');
 assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
+{
+ const worldScene=testRenderer.scene,worldEye=testRenderer.camera;
+ const key=(code,type='keydown')=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code}));
+ let t=performance.now()+900;
+ const tick=()=>testRenderer.frame(t+=100);
+ assert.equal(ids.get('campus-links').children.length,3);
+ for(const [school,room] of [['平遥中学','藏书馆'],['平遥二中','普通教室'],['平遥现代工程技术学校','推光漆艺工坊']]){
+   openStreetDirectory();streetQuery.value=school+'内部';streetQuery.dispatchEvent(new Event('input'));
+   const link=ids.get('street-results').children.find(row=>row.children[0].textContent===school+' · 校内参观');
+   assert.ok(link,school+' interior is searchable');
+   link.click();tick();
+   assert.equal(ids.get('school-visit').hidden,false);
+   assert.match(ids.get('school-action').textContent,/进入教学楼/);
+   const outside=worldEye.position.clone();
+   key('KeyB');tick();
+   assert.equal(testRenderer.scene.name,school+' · 室内');
+   assert.ok(doc.body.flags.has('in-school'));
+   assert.equal(ids.get('school-map').hidden,true);
+   key('KeyH');tick();assert.equal(ids.get('school-map').hidden,false);
+   key('Escape');tick();assert.equal(ids.get('school-map').hidden,true);
+   assert.ok(doc.body.flags.has('in-school'));
+   ids.get('school-map-toggle').click();tick();assert.equal(ids.get('school-map').hidden,false);
+   key('KeyW');for(let i=0;i<26;i++)tick();key('KeyW','keyup');
+   assert.equal(ids.get('school-room').textContent,school+' · '+room);
+   assert.match(ids.get('school-route').textContent,/赠书|波形|描金/);
+   assert.equal(testRenderer.scene.getObjectByName('雨天撑伞'),undefined);
+   const walk=(code,n)=>{key(code);for(let i=0;i<n;i++)tick();key(code,'keyup');};
+   const action=ids.get('school-interact');
+   const central=room==='普通教室';
+   if(!central){
+     if(room==='推光漆艺工坊'){
+       assert.match(action.textContent,/赏漆盘/);
+       const walking=testRenderer.camera;
+       key('KeyE');tick();assert.equal(testRenderer.camera.name,'漆盘特写');
+       assert.match(action.textContent,/团花/);
+       assert.ok(!ids.get('school-back').hidden&&ids.get('school-map-toggle').hidden);
+       key('Escape');tick();assert.ok(testRenderer.camera===walking);
+       assert.ok(ids.get('school-back').hidden&&!ids.get('school-map-toggle').hidden);
+       key('KeyE');tick();ids.get('school-back').click();tick();
+       assert.ok(testRenderer.camera===walking&&doc.body.flags.has('in-school'));
+       key('KeyE');tick();
+       action.click();tick();assert.match(action.textContent,/双鱼/);
+       action.click();tick();assert.match(action.textContent,/山月/);
+       action.click();tick();assert.ok(testRenderer.camera===walking);
+     }else{
+       assert.match(action.textContent,/捐赠/);
+       key('KeyE');tick();assert.equal(testRenderer.camera.name,'藏书特写');
+       action.click();tick();assert.match(action.textContent,/中国著名中学/);
+       action.click();tick();assert.match(action.textContent,/镇尺/);
+     }
+     walk('KeyS',26);walk('KeyA',48);walk('KeyW',22);
+   }
+   assert.equal(action.hidden,false);assert.match(action.textContent,/1\/3/);
+   key('KeyE');tick();assert.match(action.textContent,/2\/3/);
+   action.click();tick();assert.match(action.textContent,/3\/3/);
+   walk('KeyS',central?26:22);assert.ok(action.hidden);
+   if(!central)walk('KeyD',48);
+   key('KeyD');for(let i=0;i<112;i++)tick();key('KeyD','keyup');
+   assert.match(ids.get('school-room').textContent,/二层平台/);
+   assert.match(ids.get('school-route').textContent,/连廊尽头/);
+   key('KeyW');for(let i=0;i<32;i++)tick();key('KeyW','keyup');
+   assert.match(ids.get('school-room').textContent,/二层 · /);
+   assert.ok(Math.abs(testRenderer.camera.position.y-5.41)<.01);
+   if(room==='藏书馆'){
+     const walking=testRenderer.camera;
+     assert.match(action.textContent,/珠算/);
+     key('KeyE');for(let i=0;i<6;i++)tick();
+     assert.equal(testRenderer.camera.name,'珠算特写');assert.ok(ids.get('school-map').hidden);
+     action.click();for(let i=0;i<6;i++)tick();
+     assert.match(action.textContent,/17 · 归零/);
+     action.click();tick();assert.ok(testRenderer.camera===walking);
+   }
+   if(room==='推光漆艺工坊'){
+     assert.match(action.textContent,/八拍练习/);
+     key('KeyE');tick();assert.match(action.textContent,/120/);
+     action.click();tick();assert.match(action.textContent,/停止练习/);
+   }
+   if(room==='普通教室'){
+     const walking=testRenderer.camera;
+     assert.match(action.textContent,/立体书 · 城隍庙戏楼/);
+     action.click();for(let i=0;i<12;i++)tick();
+     assert.equal(testRenderer.camera.name,'古城立体书特写');
+     key('KeyE');tick();assert.ok(testRenderer.camera===walking);
+   }
+   walk('KeyS',32);walk('KeyD',45);
+   assert.match(ids.get('school-room').textContent,/二层连廊/);
+   walk('KeyW',35);
+   assert.match(ids.get('school-room').textContent,/二层 · (古籍室|会议室|客房实训室)/);
+   if(room==='普通教室'){
+     assert.match(action.textContent,/放下幕布/);
+     key('KeyE');for(let k=0;k<8;k++)tick();
+     assert.match(action.textContent,/校园纪事 1\/3/);
+     action.click();tick();assert.match(action.textContent,/校园纪事 2\/3/);
+     action.click();tick();assert.match(action.textContent,/收起幕布/);
+     key('KeyE');for(let k=0;k<8;k++)tick();
+     assert.ok(!testRenderer.scene.getObjectByName('校园纪事投影').visible);
+   }
+   if(room==='藏书馆'){
+     assert.match(action.textContent,/河桥野望/);
+     walk('KeyW',4);walk('KeyA',10);
+     assert.match(action.textContent,/市楼金井/);
+     key('KeyE');tick();assert.match(action.textContent,/翻阅中/);
+     for(let k=0;k<7;k++)tick();
+     assert.match(action.textContent,/河桥野望/);
+     action.click();for(let k=0;k<8;k++)tick();
+     assert.match(action.textContent,/超峰晓月/);
+   }
+   if(room==='推光漆艺工坊'){
+     assert.match(action.textContent,/左床铺单/);
+     key('KeyE');tick();assert.match(action.textContent,/左床套被/);
+     action.click();tick();assert.match(action.textContent,/左床整枕/);
+     key('KeyE');tick();assert.match(action.textContent,/已完成/);
+     walk('KeyS',35);assert.ok(action.hidden);
+     walk('KeyW',35);assert.match(action.textContent,/重练/);
+     action.click();tick();assert.match(action.textContent,/左床铺单/);
+   }
+   ids.get('school-action').click();tick();
+   assert.ok(testRenderer.scene===worldScene&&testRenderer.camera===worldEye);
+   assert.ok(outside.distanceTo(worldEye.position)<.001);
+   assert.ok(!doc.body.flags.has('in-school'));
+   assert.ok(ids.get('school-map').hidden&&ids.get('school-map-toggle').hidden);
+   key('KeyB');tick();key('KeyH');tick();walk('KeyS',8);
+   assert.match(ids.get('school-room').textContent,/门厅/);
+   walk('KeyS',8);tick();
+   assert.ok(testRenderer.scene===worldScene&&!doc.body.flags.has('in-school'));
+   assert.ok(outside.distanceTo(worldEye.position)<.001);
+   assert.ok(ids.get('school-map').hidden&&ids.get('school-map-toggle').hidden);
+   assert.match(ids.get('school-action').textContent,/进入教学楼/);
+   const arrow=worldScene.getObjectByName('三校参观 · 入楼箭头');
+   assert.ok(arrow.visible&&!arrow.material.depthWrite);
+   walk('KeyW',13);tick();
+   assert.ok(doc.body.flags.has('in-school'),'ground-level walk enters '+school);
+   key('KeyB');tick();assert.ok(!doc.body.flags.has('in-school'));
+   ids.get('campus-links').children[['平遥中学','平遥二中','平遥现代工程技术学校'].indexOf(school)].click();tick();
+   const avatar=worldScene.getObjectByName('街景玩家角色');
+   key('KeyP');tick();assert.ok(avatar.visible);
+   const before=avatar.position.clone();
+   key('KeyW');
+   for(let n=0;n<50&&!doc.body.flags.has('in-school');n++)tick();
+   key('KeyW','keyup');
+   assert.ok(doc.body.flags.has('in-school'),school+' walk-in '+JSON.stringify([before,avatar.position,arrow.position]));
+   assert.equal(testRenderer.scene.name,school+' · 室内');
+   const atDoor=avatar.position.clone();
+   walk('KeyS',16);tick();
+   assert.ok(testRenderer.scene===worldScene&&avatar.visible);
+   assert.ok(avatar.position.distanceTo(atDoor)<.45,'walking exit keeps the player at the entrance');
+   key('KeyP');tick();assert.ok(!avatar.visible);
+ }
+ openStreetDirectory();schoolResult.click();tick();
+ assert.match(ids.get('school-action').textContent,/前往校内/);
+ key('KeyB');tick();assert.match(ids.get('school-action').textContent,/进入教学楼/);
+ key('KeyB');tick();key('Escape');tick();assert.ok(testRenderer.scene===worldScene);
+ coarsePointer.matches=true;
+ ids.get('school-action').click();tick();
+ assert.ok(doc.body.flags.has('in-school'));
+ assert.equal(ids.get('school-action').textContent,'返回校园');
+ const inside=testRenderer.camera,initial=inside.position.clone();
+ const finger=(element,type,id,x=30)=>element.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),
+   {isPrimary:id===1,button:0,pointerType:'touch',pointerId:id,clientX:x,clientY:40}));
+ bootCanvas.setPointerCapture=noop;
+ finger(walkTouch,'pointerdown',1);finger(bootCanvas,'pointerdown',2);
+ finger(bootCanvas,'pointermove',2,130);tick();tick();
+ assert.ok(inside.rotation.y<-.2&&inside.position.z<initial.z-.2,'hold forward and turn together');
+ finger(walkTouch,'pointercancel',1);finger(bootCanvas,'pointerup',2);
+ const stopped=inside.position.clone();tick();assert.ok(inside.position.equals(stopped));
+ ids.get('school-action').click();tick();coarsePointer.matches=false;
+ assert.equal(testRenderer.camera,worldEye);assert.equal(doc.pointerLockElement,null);
+ console.log('Campus search, gate transfer, three marker crossings with and without avatar, indoor walks, two-finger touch and return passed.');
+}
 function checkSecondSchoolGate(scene,camera){
  const campus=scene.getObjectByName('平遥二中');
  const plaque=campus?.getObjectByName('平遥二中 · 北门校名石');
@@ -312,7 +498,13 @@ function checkVocationalGate(scene,camera){
  const survey=bootGateSites.find(s=>s.id==='vocational');
  const at=(x,z)=>{const [u,v]=bootGateWorld(survey,...bootGatePoint(survey,x,z));return new JT.Vector3(u,bootGround(u,v)+1.5,v);};
  for(const x of [-4,0,4]){
-  const hit=trace(at(x,25.4),at(x,-6));
+  // Check permanent obstructions even when a moving pupil crosses the ray.
+  const start=at(x,25.4),direction=at(x,-6).sub(start);
+  const hit=new JT.Raycaster(start,direction.clone().normalize(),0,direction.length())
+    .intersectObjects(meshes,false).find(({object})=>{
+      for(let node=object;node;node=node.parent)if(node.name==='校门上下学'||node===crowd)return false;
+      return true;
+    });
   assert.ok(!hit,`north-gate approach at ${x} m is blocked by ${hit?.object.name||hit?.object.parent?.name}`);
  }
 }
@@ -372,6 +564,13 @@ assert.equal(testRenderer.scene.getObjectByName('田森街区人物'),undefined,
 for(const [query,name]of [['品牌内街','尚特奥特莱斯 · 品牌内街'],['明清街','明清街 · 南大街'],['东大街','东大街 · 木构商铺与院门'],['北大街','北大街 · 院门与生活街景'],['西大街','西大街 · 票号街景'],['城隍庙街','城隍庙街 · 庙前街景'],['文庙街','文庙街 · 花窗与书香院落'],['照壁南街','照壁南街 · 生活院落'],['账房','日昇昌 · 账房与窄院'],['小院近景','照壁南街 · 小院近景']]){
  openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
  const choice=ids.get('street-results').children.find(row=>row.children[0].textContent===name);assert.ok(choice,query+' search');choice.click();testRenderer.frame(performance.now()+1700);
+ if(['明清街','东大街','北大街','西大街','城隍庙街','文庙街','照壁南街'].includes(query)){
+  const visible=crowd.children.filter(o=>!o.isSprite&&o.visible);
+  assert.ok(visible.length>=2,query+' has pedestrians immediately after a street jump');
+  const start=visible.map(o=>o.position.clone());
+  for(let i=1;i<=5;i++)testRenderer.frame(performance.now()+1700+i*100);
+  assert.ok(visible.some((o,i)=>o.visible&&o.position.distanceTo(start[i])>.2),query+' has moving pedestrians on the real pavement');
+ }
 }
 for(const name of ['洪武记饭店','天元奎饭店','永隆号','一得客栈','春旺客栈','武庙酒楼','协同庆商馆','翔升客栈','汾酒','杏花村老酒坊','北部街坊 · 院落补齐','县衙西侧街坊 · 院落补齐','东部街坊 · 院落补齐']){
  openStreetDirectory();streetQuery.value=name;streetQuery.dispatchEvent(new Event('input'));
@@ -830,7 +1029,7 @@ ids.get('vehicle-open').click();
 assert.ok(vehicleDialog.open);
 assert.equal(doc.pointerLockElement,null,'the command field releases mouse capture');
 assert.deepEqual(ids.get('vehicle-choices').children.map(button=>button.textContent),
- ['轿车','电瓶车','直升机']);
+ ['轿车','电瓶车','自行车','直升机','观光小巴']);
 submitCar('不存在的车');
 assert.ok(vehicleDialog.open&&ids.get('vehicle-error').textContent,'invalid names can be corrected in place');
 vehicleKey('KeyF');
@@ -887,8 +1086,8 @@ pressCharacterKey('KeyW');
 for(let i=0;i<80;i++){
  testRenderer.frame(effectsTime+=50);
  const visible=crowd.children.filter(o=>!o.isSprite&&o.visible);
- assert.ok(visible.length<=3&&visible.every(o=>pooledPassers.has(o)),
-   'driving reuses the walking crowd and limits active pedestrians');
+ assert.ok(visible.length<=18&&crowd.children.filter(o=>!o.isSprite).length<=18,
+   'driving keeps both the visible crowd and reusable rig pool bounded');
 }
 window.dispatchEvent(Object.assign(new Event('keyup'),{code:'KeyW'}));
 assert.ok(roadStart.distanceTo(roadCar.position)>40,'the starting road supports sustained driving');
@@ -988,3 +1187,227 @@ ids.get('shuncheng-prev').click();
 testRenderer.frame(effectsTime+=150);
 assert.equal(ids.get('street-name').textContent,corridorChoices[0].children[0].textContent);
 console.log('Shuncheng buildings and north-to-south tour passed.');
+const expectedDayScenes=[
+ [370,'清扫街面'],[440,'早市蒸笼'],[570,'西口'],[705,'饭点街坊'],
+ [720,'平遥中学'],[720,'平遥二中'],[720,'现代工程技术学校'],[720,'和诚中学'],
+ [900,'动态交通'],[1065,'动态交通'],[1160,'景林江米油糕'],[1260,'中段']
+];
+for(const [index,[minutes,location]] of expectedDayScenes.entries()){
+ openStreetDirectory();
+ const links=ids.get('day-scene-links').children;
+ assert.equal(links.length,12);assert.ok(!links[index].disabled);
+ links[index].click();testRenderer.frame(effectsTime+=180);
+ assert.equal(Number(ids.get('scene-time').value),minutes);
+ assert.ok(ids.get('street-name').textContent.includes(location),ids.get('street-name').textContent);
+}
+for(const [shop,price] of [['景林江米油糕',200],['晓亮书店',360]]){
+ openStreetDirectory();streetQuery.value=shop;streetQuery.dispatchEvent(new Event('input'));
+ const entry=ids.get('street-results').children.find(item=>item.children[0].textContent===shop);
+ assert.ok(entry,shop);
+ entry.click();testRenderer.frame(effectsTime+=150);
+ assert.ok(ids.get('job-goal').textContent.includes(shop));
+ assert.ok(ids.get('job-hint').textContent.includes('¥'+price));
+}
+openStreetDirectory();
+streetQuery.value='经营 · 西大街 · 西口候车点';streetQuery.dispatchEvent(new Event('input'));
+ids.get('street-results').children[0].click();
+testRenderer.frame(effectsTime+=150);
+const waitingGroup=testRenderer.scene.getObjectByName('西大街候车游客');
+assert.ok(waitingGroup.visible&&waitingGroup.children.length===6);
+for(const mode of ['rain','storm','clear']){
+ const option=ids.get('weather-'+mode);option.checked=true;option.dispatchEvent(new Event('change'));
+ testRenderer.frame(effectsTime+=100);
+ assert.ok(waitingGroup.children.every(person=>!person.getObjectByName('雨天撑伞')),mode+' queue without umbrellas');
+}
+assert.ok(testRenderer.scene.getObjectByName('观光小巴站 · 西大街 · 西口候车点').visible);
+const navPicker=ids.get('job-picker'), navButtons=ids.get('job-destinations').children;
+navPicker.open=true;testRenderer.frame(effectsTime+=150);
+assert.equal(navButtons.length,6);
+assert.match(navButtons[3].textContent,/景林江米油糕.*200/);
+navButtons[3].click();testRenderer.frame(effectsTime+=150);
+assert.match(ids.get('job-goal').textContent,/景林江米油糕/);
+assert.ok(waitingGroup.visible&&!navPicker.open);
+navButtons[0].click();
+vehicleKey('Tab');submitCar('观光小巴');enterCar('观光小巴');
+vehicleKey('KeyE');
+const bus=testRenderer.scene.getObjectByName('玩家车辆 · 观光小巴');
+assert.equal(waitingGroup.visible,false);
+testRenderer.frame(effectsTime+=150);
+assert.ok(navPicker.hidden&&ids.get("job-list").hidden);
+assert.ok(bus.getObjectByName('随车游客').visible,ids.get('job-hint').textContent);
+vehicleKey('KeyJ');testRenderer.frame(effectsTime+=150);
+const compactNav=ids.get('job-guidance');
+assert.ok(!compactNav.hidden&&ids.get('job-panel').hidden);
+assert.match(compactNav.textContent,/中段候车点.*米/);
+const initialNav=compactNav.textContent;
+openStreetDirectory();
+streetQuery.value='景林江米油糕';streetQuery.dispatchEvent(new Event('input'));
+ids.get('street-results').children[0].click();
+assert.equal(ids.get('trip-jump').hidden,false);
+assert.match(ids.get('trip-jump-message').textContent,/车费/);
+assert.ok(bus.getObjectByName('随车游客').visible);
+ids.get('trip-resume').click();
+assert.ok(!ids.get('street-dialog').open&&ids.get('trip-jump').hidden);
+ids.get('overview').click();
+assert.match(ids.get('trip-jump-message').textContent,/全城俯瞰/);
+assert.ok(bus.getObjectByName('随车游客').visible);
+ids.get('trip-resume').click();
+const busStart=bus.position.clone();
+vehicleKey('KeyW',70);
+assert.ok(bus.position.distanceTo(busStart)>10,'tour cart moves along West Street');
+assert.notEqual(compactNav.textContent,initialNav);
+vehicleKey('KeyG');
+assert.equal(bus.getObjectByName('随车游客').visible,false);
+assert.equal(waitingGroup.visible,true);
+testRenderer.frame(effectsTime+=150);
+assert.ok(compactNav.hidden);
+console.log('West Street pickup, compact guidance, cart driving and cancellation passed.');
+
+if(process.argv.includes('--tour-check')){
+ const {cars,characterPavement,oldTownStreets,westTourRoad}=globalThis.tourFixture;
+ const view=testRenderer.camera;
+ const blocked=[],countByLane=[0,0,0];
+ let checked=0;
+ for(let i=1;i<westTourRoad.length;i++){
+  const [x,z]=westTourRoad[i-1],[ex,ez]=westTourRoad[i];
+  const len=Math.hypot(ex-x,ez-z),dx=(ex-x)/len,dz=(ez-z)/len;
+  const yaw=Math.atan2(-dx,-dz);
+  for(let j=0;j<=Math.ceil(len*5);j++){
+   const d=Math.min(len,j/5),px=x+d*dx,pz=z+d*dz;
+   if(j%160===0){
+    view.position.set(px,2,pz);oldTownStreets.update(view,effectsTime+=1000);
+    characterPavement.invalidate();characterPavement.prepare(px,pz,40);
+   }
+   const hits=[0,-1.1,1.1].map((side,k)=>{
+     const hit=cars.probe(px-side*dz,pz+side*dx,yaw);
+     if(hit)countByLane[k]++;
+     return !!hit;
+   });
+   if(hits.every(Boolean))blocked.push([px,pz]);
+   checked++;
+  }
+ }
+ console.log({checked,countByLane,blocked:blocked.length,examples:blocked.slice(0,3)});
+ assert.equal(blocked.length,0,'all three tested offsets blocked at same cross-section');
+}
+
+if(process.argv.includes('--tour-check')){
+ const {cars,westTourRoad}=globalThis.tourFixture;
+ openStreetDirectory();streetQuery.value='经营 · 西大街 · 西口候车点';streetQuery.dispatchEvent(new Event('input'));
+ ids.get('street-results').children[0].click();testRenderer.frame(effectsTime+=150);
+ vehicleKey('Tab');submitCar('观光小巴');enterCar('观光小巴');vehicleKey('KeyE');
+ function driveRoute(road,endpoint){
+ const sign=Math.sign(road.at(-1)[0]-road[0][0]);
+ const destination=road.findIndex(([x])=>x===endpoint);
+ assert.ok(destination>0);
+ const [tx,tz]=road[destination];
+ const distance=()=>Math.hypot(tx-cars.position.x,tz-cars.position.z);
+ // Test driver only sends keyboard events. No pose or speed overrides.
+ pressCharacterKey('KeyW');
+ let turn=null;
+ for(let i=0;i<1100&&distance()>(tx===-445.8?1.8:8);i++){
+   const {x,z}=cars.position;
+   let j=1;
+   while(j<destination&&(road[j][0]-x)*sign<10)j++;
+   const [a,b]=road[j-1],[c,d]=road[j];
+   const aimX=sign*Math.min(sign*tx,sign*x+10),aimZ=b+(d-b)*(aimX-a)/(c-a);
+   const angle=Math.atan2(x-aimX,z-aimZ)-cars.heading;
+   const correction=Math.atan2(Math.sin(angle),Math.cos(angle));
+   const command=Math.abs(correction)<.045?null:correction>0?'KeyA':'KeyD';
+   if(turn!==command){
+     if(turn)window.dispatchEvent(Object.assign(new Event('keyup'),{code:turn}));
+     if(command)pressCharacterKey(command);
+     turn=command;
+   }
+   testRenderer.frame(effectsTime+=100);
+ }
+ for(const code of ['KeyW',turn].filter(Boolean))window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+ vehicleKey('Space',10);
+ assert.ok(distance()<=13,'stop remaining '+distance()+' at '+cars.position.toArray());
+ vehicleKey('KeyE');testRenderer.frame(effectsTime+=180);
+ }
+ driveRoute(westTourRoad,-823.7);
+ assert.match(ids.get('job-hint').textContent,/车费.*80/);
+ assert.match(ids.get('job-menu').textContent,/¥200/);
+ openStreetDirectory();streetQuery.value='景林江米油糕';streetQuery.dispatchEvent(new Event('input'));
+ ids.get('street-results').children.find(item=>item.children[0].textContent==='景林江米油糕').click();
+ testRenderer.frame(effectsTime+=180);vehicleKey('KeyE');testRenderer.frame(effectsTime+=180);
+ assert.match(ids.get('job-hint').textContent,/已购入景林江米油糕/);
+ assert.match(ids.get('job-menu').textContent,/¥0$/);
+ ids.get('job-ledger').open=true;testRenderer.frame(effectsTime+=180);
+ assert.match(ids.get('job-receipts').textContent,/购入景林江米油糕.*200.*余 ¥0\n送客至中段候车点.*80.*余 ¥200/);
+ const saved=localStorage.getItem('pingyao.business.v1');
+ assert.equal(saved,localStorage.getItem('pingyao.business.v1.backup'));
+ const {createTownBusiness}=await import('../dist/local-business.js');
+ const resumed=createTownBusiness(localStorage);
+ assert.deepEqual(resumed.state.owned,[3]);assert.equal(resumed.state.trips,1);
+ assert.equal(resumed.state.cash,0);assert.equal(resumed.state.ledger.length,2);
+ console.log('Keyboard-only West Street first fare, Jinglin purchase, ledger and reload passed');
+
+ function startTrip(name){
+   openStreetDirectory();streetQuery.value='经营 · '+name;streetQuery.dispatchEvent(new Event('input'));
+   ids.get('street-results').children[0].click();testRenderer.frame(effectsTime+=150);
+   vehicleKey('Tab');submitCar('观光小巴');enterCar('观光小巴');vehicleKey('KeyE');
+ }
+ startTrip('西大街 · 西口候车点');
+ driveRoute(westTourRoad,-823.7);
+ vehicleKey('KeyE');driveRoute(westTourRoad,-445.8);
+ vehicleKey('KeyE');
+ assert.match(ids.get('job-hint').textContent,/返程往西口/);
+ const startHeading=cars.heading;
+ for(const [direction,steering,fraction] of [['KeyW','KeyA',1],['KeyS','KeyD',2],['KeyW','KeyA',3]]){
+   pressCharacterKey(steering);
+   vehicleKey('Space',10);
+   pressCharacterKey(direction);
+   const goal=startHeading+fraction*Math.PI/3;
+   for(let i=0;i<100&&cars.heading<goal-.035;i++)testRenderer.frame(effectsTime+=50);
+   for(const code of [direction,steering])window.dispatchEvent(Object.assign(new Event('keyup'),{code}));
+   vehicleKey('Space',10);
+   assert.ok(Math.abs(cars.heading-goal)<.16,'turn at North Street');
+ }
+ driveRoute(westTourRoad.slice().reverse(),-1075.4);
+ assert.match(ids.get('job-hint').textContent,/供货车故障/);
+ assert.match(ids.get('job-menu').textContent,/¥312/);
+ startTrip('下西关街 · 物资中转点');
+ assert.match(ids.get('job-hint').textContent,/糯米与红枣已装车/);
+ const cargo=testRenderer.scene.getObjectByName('随车补货箱');
+ assert.ok(cargo.visible);
+ openStreetDirectory();streetQuery.value='晓亮书店';streetQuery.dispatchEvent(new Event('input'));
+ ids.get('street-results').children[0].click();
+ assert.match(ids.get('trip-jump-message').textContent,/货物将退回/);
+ ids.get('trip-resume').click();
+ assert.ok(cargo.visible);
+ const {supplyCorridor}=await import('../dist/local-business.js');
+ const {mapData:townData}=await import('../dist/map-data.js');
+ driveRoute(supplyCorridor(townData.lowerWestRoad),-1888);
+ assert.match(ids.get('job-hint').textContent,/恢复营业/);
+ assert.equal(cargo.visible,false);
+ const restored=createTownBusiness(localStorage);
+ assert.equal(restored.state.cash,347);assert.equal(restored.state.fault,null);
+ assert.equal(restored.state.trips,4);
+ startTrip('西大街 · 西口候车点');
+ ids.get('overview').click();ids.get('trip-leave').click();
+ assert.ok(!cars.driving&&testRenderer.camera.position.y>2000);
+ assert.equal(createTownBusiness(localStorage).state.cash,347);
+ assert.equal(createTownBusiness(localStorage).state.trips,4);
+ console.log('Continuous three-stop loop, three-point turn, purchase income, shortage, real cargo drive and restored trading passed');
+}
+for(const [query,label,name] of [['骑自行车','骑自行车','自行车'],['骑电动车','骑电动车','电瓶车']]){
+ openStreetDirectory();streetQuery.value=query;streetQuery.dispatchEvent(new Event('input'));
+ const target=ids.get('street-results').children.find(o=>o.children[0].textContent.endsWith(label));
+ assert.ok(target,query);target.click();
+ for(let i=0;i<3;i++)testRenderer.frame(effectsTime+=120);
+ assert.equal(ids.get('vehicle-action-label').textContent,label);
+ assert.equal(ids.get('vehicle-action').hidden,false);
+ enterCar(name);
+ const ride=testRenderer.scene.getObjectByName('玩家车辆 · '+name);
+ const start=ride.position.clone();
+ assert.ok(ride.getObjectByName('ebike-helmet').parent.visible);
+ if(name==='电瓶车')assert.ok(ride.getObjectByName('电动车后牌').userData.number);
+ vehicleKey('KeyW',20);
+ assert.ok(ride.position.distanceTo(start)>.5,query+' leaves the parking row');
+ if(name==='自行车')assert.notEqual(ride.getObjectByName('自行车曲柄').rotation.x,0);
+ vehicleKey('Space',10);exitCar();
+ assert.equal(ride.getObjectByName('ebike-rider').visible,false);
+ console.log(query,'street pickup and dismount passed',start.toArray());
+}

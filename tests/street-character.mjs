@@ -171,3 +171,12 @@ for(const model of streetAvatarCatalog){
  assert.ok(Math.abs(strideCamera.position.y-model.eyeHeight)<.001,model.id+' lands on the pavement');
 }
 console.log('Playable avatars: walk, run, jump, landing and first-person height passed.');
+
+const rainWalker=createPedestrianRig(asset);
+rainWalker.root.position.set(-355,1.4,164);rainWalker.root.rotation.y=1.27;rainWalker.root.scale.setScalar(.92);
+const dryHeight=rainWalker.height;
+for(let frame=0;frame<80;frame++){
+ rainWalker.update(.05,1.2,frame<40?'wave':'talk',frame%40/40);
+ assert.equal(rainWalker.root.getObjectByName('雨天撑伞'),undefined);
+ assert.equal(rainWalker.height,dryHeight);
+}

@@ -42,6 +42,14 @@
   </div>
 </dialog>
 <div id="street-location" hidden><strong id="street-name"></strong><small id="street-note"></small><div id="shuncheng-step" hidden><button id="shuncheng-prev" type="button">上一栋</button> <span id="shuncheng-position"></span> <button id="shuncheng-next" type="button">下一栋</button> <a id="shuncheng-satellite" target="_blank" rel="noopener">对照卫星图</a></div></div>
+<section id="school-visit" hidden aria-label="校内参观">
+  <button type="button" id="school-action" aria-keyshortcuts="B"></button>
+  <button type="button" id="school-map-toggle" aria-controls="school-map" aria-expanded="false" aria-keyshortcuts="H" hidden>H · 导览</button>
+  <button type="button" id="school-back" aria-keyshortcuts="Escape" hidden>退出特写</button>
+  <button type="button" id="school-interact" aria-keyshortcuts="E" hidden></button>
+  <canvas id="school-map" role="img" width="800" height="372" hidden></canvas>
+  <div id="school-guide" hidden><strong id="school-room"></strong><small id="school-route"></small></div>
+</section>
 <div id="vehicle-bar" hidden>
   <select id="character-picker" aria-label="切换步行角色" title="切换步行角色"><option value="" disabled selected>选角色</option></select>
   <button id="vehicle-open" type="button" aria-keyshortcuts="Tab" aria-haspopup="dialog" aria-controls="vehicle-dialog" title="按 Tab 或点击此处选择载具"><kbd>Tab</kbd> 换车</button>
@@ -64,21 +72,41 @@
   <div id="vehicle-choices"></div>
   <form id="vehicle-form">
     <label for="vehicle-input">也可输入载具类型，按回车确认</label>
-    <div class="search-row"><input id="vehicle-input" autocomplete="off" enterkeyhint="done" maxlength="48" placeholder="轿车、电瓶车或直升机"><button class="primary" type="submit">换车</button></div>
+    <div class="search-row"><input id="vehicle-input" autocomplete="off" enterkeyhint="done" maxlength="48" placeholder="轿车、电瓶车、自行车、直升机或观光小巴"><button class="primary" type="submit">换车</button></div>
     <p id="vehicle-error" role="alert"></p>
   </form>
   <small id="vehicle-dialog-note"></small>
 </dialog>
-<aside id="instruments" hidden><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><button id="minimap-streets" type="button" aria-label="通过小地图选择街景地点" title="打开街景地点"><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></button></aside>
+<aside id="instruments" hidden><button id="job-menu" type="button">经营地图 · J</button>
+<button id="street-audio" aria-pressed="false" type="button">M 环境音 · 关</button>
+<div id="job-guidance" hidden></div>
+<div id="job-panel" hidden><strong id="job-balance"></strong><div id="job-shops"></div><div id="job-goal"></div><div id="job-load"></div>
+<button id="job-next" type="button">G 换目标</button><button id="job-act" type="button">E 互动</button>
+<details id="job-ledger"><summary>最近收支</summary><div id="job-receipts"></div></details>
+<details id="job-picker"><summary>选择导航目的地</summary><div id="job-destinations"></div></details>
+<button id="job-list" type="button">搜索并跳转至经营地点</button>
+<div id="job-hint" aria-live="polite"></div></div><span id="compass">北</span><b id="altitude">—</b><small>离地高度 · 米</small><button id="minimap-streets" type="button" aria-label="通过小地图选择街景地点" title="打开街景地点"><canvas id="minimap" width="160" height="160" aria-label="当前位置示意图"></canvas></button></aside>
 <div id="touch" hidden aria-label="移动方向"><button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyA" aria-label="左移">←</button><button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="右移">→</button><button id="touch-space" data-key="Space" aria-label="上升">＋</button><button data-key="KeyQ" aria-label="下降">－</button></div>
 <footer><div id="help"><kbd>W A S D</kbd> 移动 <kbd>空格 / Q</kbd> 升降 <kbd>Shift</kbd> 加速 <kbd>O</kbd> 奶娃 <kbd>Esc</kbd> 暂停</div><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://doi.org/10.14459/2025mp1782307" target="_blank" rel="noopener">建筑轮廓 © Zhu 等</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></span></footer>
 <dialog id="street-dialog" aria-labelledby="street-dialog-title">
 <form method="dialog"><button aria-label="关闭街景搜索">×</button></form>
 <h2 id="street-dialog-title">街景与校园</h2>
+<section id="trip-jump" hidden aria-label="行程中的地点切换">
+  <p id="trip-jump-message" role="status"></p>
+  <button id="trip-resume" type="button">继续本趟</button>
+  <button id="trip-leave" type="button">取消本趟并前往</button>
+</section>
 <form id="street-search" role="search">
   <div class="search-row"><input id="street-query" type="search" aria-label="搜索景点、学校、路名或店铺" placeholder="搜景点、学校、路名或店铺" autocomplete="off" enterkeyhint="search"><button type="submit">搜索</button></div>
 </form>
 <div id="street-directory">
+<details id="campus-tours"><summary>三校参观 · 可进入室内</summary><div id="campus-links"></div></details>
+<details id="day-scenes">
+  <summary>平遥一日 · 小巴、早市、放学与晚高峰</summary>
+  <p>选择地点会切换到标注时刻，保留天气、季节和节日设置。</p>
+  <div id="day-scene-links"></div>
+  <p id="day-scene-note">在西口按 Tab 选观光小巴，F 上车，停稳按 E 接客。J 查看经营地图。</p>
+</details>
 <section class="heritage-quick" aria-labelledby="heritage-quick-title">
   <h3 id="heritage-quick-title">
     <svg viewBox="0 0 32 24" width="30" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">

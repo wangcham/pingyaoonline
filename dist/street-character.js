@@ -176,7 +176,7 @@ async function readStreetAvatar(url,embedded) {
   return new GLTFLoader().parseAsync(await response.arrayBuffer(),'');
 }
 
-function cloneStreetAvatar(source) {
+export function cloneStreetAvatar(source) {
   const clone=source.clone();
   const nodes=new Map();
   function pair(original,copy) {
@@ -227,10 +227,10 @@ function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
 
 const pedestrianShirts=['#617e99','#a85649','#668673','#d29a54','#545567','#e4d6c4'];
 const pedestrianWardrobe=new WeakMap();
-function pedestrianGeometry(source){
+export function pedestrianGeometry(source,outfit){
   if(!pedestrianWardrobe.has(source))pedestrianWardrobe.set(source,new Map());
   const variants=pedestrianWardrobe.get(source);
-  const shirt=pedestrianShirts[Math.floor(Math.random()*pedestrianShirts.length)];
+  const shirt=pedestrianShirts[outfit]??pedestrianShirts[Math.floor(Math.random()*pedestrianShirts.length)];
   if(variants.has(shirt))return variants.get(shirt);
   // figure.glb has one vertex-colored mesh. Share all buffers except the
   // colors, and leave the light shoes below the waist in their original color.
@@ -271,6 +271,8 @@ function createContactShadow(width,depth){
 const pedestrianWatch=new T.Mesh(new T.CylinderGeometry(.035,.035,.036,12),
   new T.MeshStandardMaterial({color:'#263344',roughness:.48}));
 pedestrianWatch.name='路人腕表';
+// Moving accessories must not enter the cached static collision grid.
+pedestrianWatch.userData.vehiclePart=true;
 pedestrianWatch.position.y=-.18;
 
 // Arm targets are directions in the torso's frame (+Z forward). Aim the
@@ -301,6 +303,11 @@ function pedestrianGestures(root){
     weight=T.MathUtils.smoothstep(Math.min(t,1-t),0,.21);
     const phase=t*Math.PI*2;
     switch(name){
+      case 'sweep':
+        weight=1;
+        arm(right,elbowR,.06*Math.sin(phase),-.215,.105,.145*Math.sin(phase),-.115,.204);
+        tilt(head,.22,-.11*Math.sin(phase));
+        break;
       case 'wave':
         arm(right,elbowR,.20,.035,.125,.11*Math.sin(phase*3),.26,.06);
         tilt(head,.035*Math.sin(phase*2),-.07,.09);
@@ -346,7 +353,25 @@ function pedestrianGestures(root){
   return {apply,restore};
 }
 
-export function createPedestrianRig(asset){
+// One camera frustum per frame for all pedestrian groups, including those
+// with a translated/rotated parent. Test the whole body, not just the feet.
+export function createPedestrianView(camera){
+  const frustum=new T.Frustum(),matrix=new T.Matrix4(),body=new T.Sphere();
+  let range;
+  function refresh(driving){
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    range=driving?60:42;
+  }
+  function contains(root,radius=1.18){
+    root.localToWorld(body.center.set(0,.9,0));
+    body.radius=radius*root.scale.y;
+    return body.center.distanceToSquared(camera.position)<=range*range&&frustum.intersectsSphere(body);
+  }
+  return {refresh,contains};
+}
+
+export function createPedestrianRig(asset,outfit,view){
   if(!asset)return null;
   const root=cloneStreetAvatar(asset.scene);
   root.name='街景路人';
@@ -358,7 +383,7 @@ export function createPedestrianRig(asset){
   const idle=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'idle'));
   const walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'));
   const height=skin.geometry.boundingBox.max.y;
-  skin.geometry=pedestrianGeometry(skin.geometry);
+  skin.geometry=pedestrianGeometry(skin.geometry,outfit);
   const shadow=createContactShadow(.94,1.04);
   shadow.name='路人接触阴影';
   shadow.position.y=.012;
@@ -370,6 +395,10 @@ export function createPedestrianRig(asset){
   walk.setEffectiveWeight(0).play();
   let gait=0;
   function update(dt,speed,gesture,progress){
+    if(view){
+      root.visible=view.contains(root);
+      if(!root.visible)return;
+    }
     gestures.restore();
     gait=T.MathUtils.damp(gait,speed>0?1:0,18,dt);
     idle.setEffectiveWeight(1-gait);
@@ -377,7 +406,7 @@ export function createPedestrianRig(asset){
     mixer.update(dt);
     gestures.apply(gesture,progress);
   }
-  update(0,0);
+  mixer.update(0);
   return {root,update,height};
 }
 

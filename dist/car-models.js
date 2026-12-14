@@ -1,3 +1,4 @@
+import {createTourCart} from './tour-cart.js';
 import * as T from 'three';
 import {buildUtilityBody,utilitySedanSpec} from './utility-sedan.js';
 import {buildUtilityCockpit} from './sedan-trim.js';
@@ -8,9 +9,10 @@ import {createElectricBicycle} from './electric-bicycle.js';
 
 // Locally modelled silhouettes in metres. The origin is the centre of the
 // footprint, with the road at y=0 and the front bumper facing negative Z.
-export function createCarModel(id){
+export function createCarModel(id,traveller,parking){
+  if(id==='cart')return createTourCart(traveller);
   if(id==='helicopter')return createHelicopter();
-  if(id==='ebike')return createElectricBicycle();
+  if(id==='ebike'||id==='bicycle')return createElectricBicycle({pedal:id==='bicycle',paint:parking?.color,number:parking?.number});
   if(id!=='sedan')throw new RangeError('Unknown vehicle '+id);
   const spec=utilitySedanSpec;
   const {length,width,height,radius:r,paint}=spec;

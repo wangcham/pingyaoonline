@@ -1,5 +1,5 @@
 // Keep scene entry separate from the optional browser Pointer Lock permission.
-export function createFlightPointer({canvas,doc=document,win=window,isTouch,canStart=()=>true,escapeReleases=true,onStart,onPause,onTurn,onMode=()=>{},onError=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
+export function createFlightPointer({canvas,doc=document,win=window,isTouch,allowSecondaryTouch=()=>false,canStart=()=>true,escapeReleases=true,onStart,onPause,onTurn,onMode=()=>{},onError=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
   let active=false,mode='idle',drag=null,request=0,timer=null;
   const listeners=[];
   function listen(target,type,handler){target.addEventListener(type,handler);listeners.push(()=>target.removeEventListener(type,handler));}
@@ -32,7 +32,9 @@ export function createFlightPointer({canvas,doc=document,win=window,isTouch,canS
   }
   function pause(){if(!active)return;release();onPause();}
   listen(canvas,'pointerdown',event=>{
-    if(!event.isPrimary||event.button!==0)return;
+    // Another finger may already be holding a movement button.
+    if(event.button!==0||drag)return;
+    if(!event.isPrimary&&!(event.pointerType==='touch'&&isTouch()&&allowSecondaryTouch()))return;
     if(!active){
       if(!canStart())return;
       event.preventDefault();event.stopImmediatePropagation();start();
@@ -54,7 +56,7 @@ export function createFlightPointer({canvas,doc=document,win=window,isTouch,canS
       onTurn(event.clientX-drag.x,event.clientY-drag.y);drag.x=event.clientX;drag.y=event.clientY;
     }
   });
-  const endDrag=()=>{drag=null;};
+  const endDrag=event=>{if(drag?.id===event.pointerId)drag=null;};
   listen(canvas,'pointerup',endDrag);listen(canvas,'pointercancel',endDrag);listen(canvas,'lostpointercapture',endDrag);
   if(escapeReleases)listen(win,'keydown',event=>{if(event.code==='Escape')pause();});
   // Browser/OS capture loss is authoritative; blur alone never voluntarily unlocks.

@@ -209,7 +209,7 @@ function testDriving({id, accel}, eye) {
   if (bicycle) assert.equal(rider.visible, false, 'Park hides the mounted rider');
 }
 
-assert.deepEqual(vehicleCatalog.map(vehicle => vehicle.id).sort(), ['ebike', 'helicopter', 'sedan']);
+assert.deepEqual(vehicleCatalog.map(vehicle => vehicle.id).sort(), ['bicycle', 'cart', 'ebike', 'helicopter', 'sedan']);
 for (const retired of ['小米 SU7', '小米 YU7', 'Model Y', 'model-y', '特斯拉ModelY', '理想 i6', '理想 L9', '特斯拉 Model 3', '宝马三系']) {
   assert.equal(findVehicle(retired), undefined, 'Removed catalog option: ' + retired);
 }

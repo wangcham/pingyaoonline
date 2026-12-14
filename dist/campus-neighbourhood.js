@@ -1,3 +1,4 @@
+import {parkedBike} from './bike-parking.js';
 import {setWindowNight} from './building-lighting.js';
 import * as T from 'three';
 import {campusNeighbourhoodData} from './campus-neighbourhood-data.js';
@@ -25,6 +26,7 @@ export const campusNeighbourhoodStops=campusNeighbourhoodData.zones.map(z=>{
 }),schoolStreetViews,yuebiGateStop,shuguangGardenStreet,shuguangGardenShopStops);
 
 export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersects){
+ const includeSchoolStreets=data===campusNeighbourhoodData;
  if(roofIntersects){
   const clear=items=>items.filter(p=>!roofIntersects(p.ring));
   data={...data,sidewalks:clear(data.sidewalks),details:clear(data.details)};
@@ -95,10 +97,12 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
   }
   if(low){box('#8b7c68',-1.04,1.4,.30,.11,2.6,.03);box('#8b7c68',1.04,1.4,.30,.11,2.6,.03);}
  }
- function bike(t,u,v,color){const {box,part}=t;
+ function bike(t,u,v,color,angle){const {box,part}=t;
+  batch.trackBike(parkedBike('bicycle',...t.at(u,.19,v),angle+Math.PI,color));
   // Two wheels and forks, a sloped-frame suggestion, saddle and handlebars.
   for(const dv of [-.52,.52]){part('globe','#364740',u,.36,v+dv,.12,.62,.62);part('globe','#c4c7b7',u,.36,v+dv,.135,.42,.42);}
   box(color,u,.61,v,.10,.10,1.0);box(color,u,.69,v+.43,.07,.63,.07);box('#4e6055',u,.93,v-.2,.30,.08,.29);box('#738577',u,1.03,v+.43,.63,.045,.06);
+  batch.trackBike(null);
  }
  for(const [i,p] of data.details.entries()){
   if(hasGarden&&gardenReplacesFixture(p))continue;
@@ -129,7 +133,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
     box('#809a91',0,2.59,0,4.7,.09,2.6);tex('glass','#9fb7a6',0,2.65,0,4.58,.025,2.5);
     for(const u of [-1.6,-.8,0,.8,1.6])box('#60786d',u,2.53,0,.045,.055,2.55);
    }
-   for(let k=0;k<4;k++){const u=(k-1.5)*.77;box('#81998b',u,.30,-.65,.045,.30,.40);box('#81998b',u,.47,-.65,.42,.04,.04);if(k<3)bike(t,u,0,['#9a7964','#617c83','#8c9a68'][k]);}
+   for(let k=0;k<4;k++){const u=(k-1.5)*.77;box('#81998b',u,.30,-.65,.045,.30,.40);box('#81998b',u,.47,-.65,.42,.04,.04);if(k<3)bike(t,u,0,['#9a7964','#617c83','#8c9a68'][k],p.angle??0);}
   }else if(p.kind==='bench'){
    for(const u of [-.75,.75])box('#657a6c',u,.37,0,.12,.51,.68);
    for(let k=0;k<4;k++)box('#a78f67',0,.64,-.24+k*.15,2,.065,.11);
@@ -140,7 +144,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  root.userData={details,facades:data.facades,sidewalks,links,lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
  const garden=hasGarden?addShuguangGardenFront(root):null;
- const streetLife=data===campusNeighbourhoodData?addSchoolStreetLife(root):null;
+ const streetLife=includeSchoolStreets?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
  return {root,
    setNight(value){

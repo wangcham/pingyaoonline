@@ -147,6 +147,24 @@ for(const p of oldTownFrontages){
   break;
  }
 }
+// Reserve the outer apron only after the larger merchant displays are placed.
+for(const p of oldTownFrontages){
+ const seed=p.lifeSeed;
+ if(p.winery||p.business?.id==='B0FFH5S24N'||p.w<5.5)continue;
+ if(!p.primary&&!['西大街','南大街','北大街','东大街','衙门街','城隍庙街'].includes(p.street)&&seed%7!==0)continue;
+ const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ p.apronStones=[];
+ for(const side of [-1,1]){
+  if(side===p.fitting?.side||(side===1&&seed%3===0))continue;
+  const u=side*(p.w/2-.66),v=p.d/2+1.5+(seed%5)*.055;
+  const x=p.x+u*c+v*s,z=p.z-u*s+v*c,ring=clearanceRect(x,z,.65,.65,p.angle);
+  if(!oldTownWalkways.clear(ring)||!ring.every(q=>pointInRing(...q,mapData.wall))||
+     frontageGrid.at(x,z).some(r=>r!==p.ring&&clearancePolygonsOverlap(r,ring))||
+     oldTownFittings.at(x,z).some(r=>clearancePolygonsOverlap(r,ring)))continue;
+  oldTownFittings.add(ring,x-1,z-1,x+1,z+1);
+  p.apronStones.push({u,v,ring,style:(seed>>>5)%3});
+ }
+}
 for(const ring of oldTownDetailSites){const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);detailGrid.add(ring,Math.min(...xs)-40,Math.min(...zs)-40,Math.max(...xs)+40,Math.max(...zs)+40);}
 export function oldTownDetailIntersects(ring){
  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]),candidates=new Set();

@@ -32,7 +32,7 @@ export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofInte
   if(i%3!==2){const c=Math.cos(p.angle),sn=Math.sin(p.angle);s.line('#e0d9be',[p.u-.55*c-1.05*sn,p.v+.55*sn-1.05*c],[p.u-.55*c+1.05*sn,p.v+.55*sn+1.05*c],.055,.016,.29);}
  }
  const groundController=streetGround.finish();
- const scooters=addParkedScooters(s.root,placements,s.ground);
+ const scooters=addParkedScooters(s.root,placements,(u,v)=>s.ground(u,v)+.24);
  // Façade reference: red open lattice on the south corner rather than dots.
  const south=masses[2],u=south.u+south.w/2-9,v=south.v+south.d/2+1.6;
  for(let x=-8.3;x<8.4;x+=.9)for(let y=8.6;y<14.9;y+=.9){

@@ -20,6 +20,13 @@ for(const stop of [heritageStops.find(stop=>stop.name==='日昇昌票号 · 地�
 assert.ok(detail.report.frontages>3000);for(const street of ['南大街','衙门街','书院街','东大街','西大街','北大街','城隍庙街','海子街','北海街'])assert.ok(detail.report.streets[street]>15);
 assert.ok(detail.report.latticePanels>300&&detail.report.drains>50);
 assert.equal(detail.report.people,0);
+assert.equal(detail.report.latticeStyles.reduce((a,b)=>a+b,0),detail.report.latticePanels);
+assert.ok(detail.report.latticeStyles.every(n=>n>100)&&detail.report.doorStyles.every(n=>n>50));
+for(const street of ['西大街','南大街','北大街']){
+ const shops=oldTownFrontages.filter(p=>p.street===street&&!p.business&&p.entranceType!=='courtyard');
+ assert.equal(new Set(shops.map(p=>(p.lifeSeed>>>11)&3)).size,4,street+' window mix');
+ assert.equal(new Set(shops.map(p=>(p.lifeSeed>>>22)&3)).size,4,street+' door mix');
+}
 const walkways=createRoadClearance(mapData.roads.map(([,w,name,path])=>['residential',w,name,path]));
 const furniture=oldTownFrontages.filter(p=>p.fitting);
 assert.ok(furniture.length>1500);
@@ -43,6 +50,8 @@ for(const street of ['东大街','北大街','西大街','城隍庙街','文庙�
  assert.ok(new Set(rows.map(p=>p.height)).size>=(rows.length<20?3:5),'refined street retains visible height differences');
  assert.ok(rows.some(p=>p.entranceType==='courtyard'));
 }
+assert.ok(detail.report.gatePiers.every(n=>n>0));
+assert.equal(detail.report.gatePiers.reduce((a,b)=>a+b),2*detail.report.courtyardEntrances.length);
 for(const p of detail.report.courtyardEntrances){
  const direction=new T.Vector3(-Math.sin(p.angle),0,-Math.cos(p.angle));
  const start=new T.Vector3(p.x+Math.sin(p.angle)*(p.d/2+1),1.6,p.z+Math.cos(p.angle)*(p.d/2+1));

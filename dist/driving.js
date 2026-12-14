@@ -8,11 +8,17 @@ export const vehicleCatalog=[
   {id:'sedan',name:'轿车',aliases:['汽车'],
     accel:6,limit:47,reverseLimit:10,turnBase:2.9,groundSpan:3,chase:8,eyePitch:.105,
     probeWidth:.94,probeZ:[-2.45,-1.2,0,1.2,2.45],halfWidth:1.08,halfLength:2.49},
-  {id:'ebike',name:'电瓶车',aliases:['踏板电瓶车','电动自行车','电动车','电单车','自行车','单车','bike','ebicycle'],
+  {id:'ebike',name:'电瓶车',width:.88,length:1.86,aliases:['踏板电瓶车','电动自行车','电动车','电单车','ebicycle'],
     accel:2.2,limit:25/3.6,reverseLimit:1.5,turnBase:1.15,groundSpan:1.15,chase:4,eyePitch:.35,
     probeWidth:.44,probeZ:[-.93,-.575,0,.575,.93],halfWidth:.44,halfLength:.93},
+  {id:'bicycle',name:'自行车',aliases:['单车','脚踏车','bike'],width:.72,length:1.86,
+    accel:1.45,limit:5.4,reverseLimit:1.2,turnBase:1.15,groundSpan:1.15,chase:4,eyePitch:.35,
+    probeWidth:.36,probeZ:[-.94,-.575,0,.575,.94],halfWidth:.36,halfLength:.94},
   {id:'helicopter',name:'直升机',aliases:['民用直升机','飞机','heli'],limit:32,reverseLimit:9,
     chase:13,eyePitch:.08,halfWidth:1.05,halfLength:2.05},
+  {id:'cart',name:'观光小巴',aliases:['小巴','古城电车','观光车','巴士','小巴士'],width:1.72,length:4.16,
+    accel:2.4,limit:7,reverseLimit:2,turnBase:2.2,groundSpan:2.8,chase:7,eyePitch:.13,
+    probeWidth:.83,probeZ:[-2.08,-1.4,0,1.4,2.08],halfWidth:.87,halfLength:2.1},
 ];
 export function findVehicle(value){
   const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s._-]/g,'');
@@ -21,9 +27,9 @@ export function findVehicle(value){
 }
 
 // The car's local forward axis is -Z. Positive heading and steering turn left.
-export function createDriving({scene,camera,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
+export function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
   const lanes=roads.filter(([type,width])=>width>=3.5&&!['footway','steps','cycleway','pedestrian','path'].includes(type))
-    .flatMap(road=>segments(road[3]).map(line=>({line,width:road[1],spawnOnCenter:road.spawnOnCenter})));
+    .flatMap(road=>segments(road[3]).map(line=>({line,name:road[2],width:road[1],spawnOnCenter:road.spawnOnCenter})));
   const {clamp,damp}=T.MathUtils;
   let model,spec,heading=0,speed=0,steer=0,driving=false,cockpit=false;
   let orbit=0,tilt=0,lookTime=0,followDistance=8,lastNight;
@@ -95,19 +101,19 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     }
     return null;
   }
-  function findSpace(p,yaw,choice){
+  function findSpace(p,yaw,choice,preferredRoad){
     const clear=(x,z,a)=>choice.id==='helicopter'
       ?aircraft.canLand(x,z,a)
       :!contact(x,z,a,choice,p.y);
     if(driving&&clear(p.x,p.z,heading))return [p.x,p.z,heading];
     const close=[];
-    for(const {line,width,spawnOnCenter} of lanes){
+    for(const {line,name,width,spawnOnCenter} of lanes){
       const hit=projectOnSegment([p.x,p.z],line);
       if(hit.distance>65)continue;
       const [x,z]=sample(line,hit.t);
       let angle=Math.atan2(line.start[0]-line.end[0],line.start[1]-line.end[1]);
       if(Math.cos(angle-yaw)<0)angle+=Math.PI;
-      close.push({x,z,angle,width,spawnOnCenter,d:hit.distance});
+      close.push({x,z,angle,width,spawnOnCenter,d:hit.distance-(preferredRoad&&preferredRoad===name&&hit.distance<4?5:0)});
     }
     close.sort((a,b)=>a.d-b.d);
     for(const {x,z,angle,width,spawnOnCenter} of close.slice(0,8)){
@@ -132,10 +138,57 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     p.y=(front+rear)*.5+.01;
     model.root.rotation.set(Math.atan2(front-rear,spec.groundSpan),heading,0,'YXZ');
   }
-  function spawn(choice,origin,yaw,night){
+  let borrowed;
+  // Roll a parked bike clear of its rack before handing over the throttle.
+  // Use a nearby street tangent so W does not point into the shop behind it.
+  function bikeStart(bike,choice,yaw){
+    const {x,z,y}=bike.position;
+    let best=10,road;
+    for(const {line,width} of lanes){
+      const {distance,t}=projectOnSegment([x,z],line);
+      if(distance>=best)continue;
+      best=distance;
+      const [cx,cz]=sample(line,t);
+      let angle=Math.atan2(line.start[0]-line.end[0],line.start[1]-line.end[1]);
+      if(Math.cos(angle-yaw)<0)angle+=Math.PI;
+      road={cx,cz,angle,width};
+    }
+    function clear(px,pz,angle){
+      const dx=Math.sin(angle),dz=Math.cos(angle);
+      return !contact(px,pz,angle,choice,y)&&!contact(px-dx*1.3,pz-dz*1.3,angle,choice,y);
+    }
+    if(road){
+      const {cx,cz,angle,width}=road;
+      const side=Math.sign((x-cx)*Math.cos(angle)-(z-cz)*Math.sin(angle));
+      for(const d of [width*.32,width*.23,best-1.8,best-.9,best,0]){
+        if(d<0||Math.abs(d-best)>5)continue;
+        const px=cx+side*d*Math.cos(angle),pz=cz-side*d*Math.sin(angle);
+        if(Math.hypot(px-x,pz-z)<5&&clear(px,pz,angle))return [px,pz,angle];
+      }
+    }
+    for(const angle of [bike.yaw,bike.yaw+Math.PI,yaw,yaw+Math.PI]){
+      for(const d of [0,1.25,2.25]){
+        const px=x-d*Math.sin(angle),pz=z-d*Math.cos(angle);
+        if(clear(px,pz,angle))return [px,pz,angle];
+      }
+    }
+  }
+  function takeBike(bike,yaw,night){
+    if(driving||bike.slot.taken)return false;
+    const choice=findVehicle(bike.slot.id);
+    bike.slot.setTaken(true);
+    pavement.invalidate();
+    const spot=bikeStart(bike,choice,yaw);
+    if(!spot){
+      bike.slot.setTaken(false);pavement.invalidate();
+      return false;
+    }
+    return spawn(choice,bike.position,yaw,night,undefined,spot,bike.slot);
+  }
+  function spawn(choice,origin,yaw,night,preferredRoad,start,slot){
     if(inAir())return false;
     const from=driving?position():origin,fromY=from.y;
-    const spot=findSpace(from,yaw,choice);
+    const spot=start??findSpace(from,yaw,choice,preferredRoad);
     if(!spot)return false;
     if(model){
       effects?.dispose();
@@ -150,8 +203,10 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
       });
       for(const resource of resources)resource.dispose();
     }
+    if(borrowed){borrowed.setTaken(false);pavement.invalidate();}
+    borrowed=slot;
     spec=choice;
-    model=createCarModel(spec.id);
+    model=createCarModel(spec.id,traveller,slot);
     model.root.name='玩家车辆 · '+spec.name;
     model.root.traverse(o=>{if(o.isMesh)o.userData.vehiclePart=true;});
     scene.add(model.root);
@@ -288,7 +343,7 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
     camera.position.y=Math.max(camera.position.y,ground(camera.position.x,camera.position.z,p.y)+.65);
     camera.lookAt(aim);
   }
-  function update(dt,keys,night){
+  function update(dt,keys,night,weather){
     if(!model)return;
     impact=null;
     if(driving){
@@ -301,19 +356,19 @@ export function createDriving({scene,camera,roads,pavement,ground,blocked,min,ma
           speed=aircraft.speed;heading=aircraft.heading;
         }else braking=move(dt,keys);
       }
-      if(health)model.update(speed,steer,braking,dt,night);
+      if(health)model.update(speed,steer,braking,dt,night,weather);
       follow(dt);
       if(shake>0){
         camera.position.y+=Math.sin(shake*86)*shake*(cockpit?.25:.7);
         camera.rotation.z+=Math.sin(shake*59)*shake*.09;
         shake=Math.max(0,shake-dt*.68);
       }
-    }else if(health&&lastNight!==night)model.update(0,0,false,0,night);
+    }else if(health&&(lastNight!==night||spec.id==='cart'))model.update(0,0,false,dt,night);
     effects?.update(dt);
     lastNight=night;
     return impact;
   }
-  return {spawn,nearby,contains,beside,park,turn,update,
+  return {setCargo(shop){model?.setCargo?.(shop);},setGuests(on){model?.setGuests?.(on);},spawn,takeBike,nearby,contains,beside,park,turn,update,
     enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true);setView(false);return true;},
     toggleView(){if(driving&&health)setView(!cockpit);},
     get health(){return health;},get destroyed(){return health===0;},
