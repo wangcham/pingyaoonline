@@ -334,6 +334,7 @@ export function addYonganNorth(scene,shopBays){
  const lightPosition=glow.getWorldPosition(new T.Vector3());
  return {...controller,update(camera){
   glow.visible=!disposed&&camera.position.distanceToSquared(lightPosition)<38*38;
+  if(!disposed)rows.update(camera);
   return controller.update(camera);
  },setNight(value){
   controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
