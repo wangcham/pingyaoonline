@@ -72,14 +72,17 @@ export function* createSurveyDistrictSteps(scene,config){
     const r=resolveSurveyBuildingRecord(p,config.useRaster);
     const height=r.height,h=height-(kind==='shed'?1.1:.55),storey=h/r.floors;
     heightRecords.push(r);
-    const cornerHost=p.id==='link-south-46';
+    const cornerHost=p.id==='link-south-46',eastHost=p.id==='link-south-50';
     // The photo above 晨晨酥饼 shows an ochre end wall with a circled 2.
     const bakeryHost=p.id==='link-south-14';
-    const paint=bakeryHost?'#daa856':cornerHost?'#d4b16e':p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
+    const paint=bakeryHost?'#daa856':cornerHost||eastHost?'#d4b16e':p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
     function local(fn,color,u,y,v,ww,hh,dd,a=0){fn(color,x+u*c+v*s,base+y,z-u*s+v*c,ww,hh,dd,angle+a);}
-    if(cornerHost){
+    if(cornerHost||eastHost){
       addYonganHostRecess(p,r,h,(...args)=>local(box,...args),paint);
-      for(const y of [.37*h,.59*h,.82*h]){
+      if(eastHost){
+        local(box,'#a25d4a',-w/2-.028,1.685,d/2-2.526,.073,3.354,4.931);
+        local(box,'#9c604d',-w/2-.064,3.449,d/2-2.526,.087,.143,4.942);
+      }else for(const y of [.37*h,.59*h,.82*h]){
         local(box,'#a68e64',-w/2-.044,y,-.34,.090,.70,.92);
         local(box,'#535d58',-w/2-.10,y,-.34,.035,.57,.76);
         local(box,'#ab9f84',-w/2-.13,y,-.34,.033,.58,.050);
@@ -120,7 +123,7 @@ export function* createSurveyDistrictSteps(scene,config){
           if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
         }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
         // Projecting window cages above the photographed Shuguang shops.
-        if(cornerHost&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
+        if((cornerHost||eastHost)&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
           const trim=(i+floor)%2?'#ebe5d9':'#d5d2c8',y0=y-hh*.5;
           for(const k of [-1,1]){
             local(box,trim,u+k*ww*.511,y,v+.258,.044,hh+.12,.489);

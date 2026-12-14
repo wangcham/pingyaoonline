@@ -34,7 +34,9 @@ if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场�
 // Both the generic retail layer and progressive courtyard details use these
 // reservations. Retain the existing Jinglin / Gutao hand-authored storefronts.
 const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop).map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
-export function campusCommerceFaceReserved(p){return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
+export function campusCommerceFaceReserved(p){
+ if(p.buildingId==='link-south-50'&&Math.cos(p.angle-.15)>.97)return true;
+ return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
 
 const wuyuBookshopPoi='B01620NBO5';
 const changhelinPoi='B0MAUDS2ZX';
@@ -139,7 +141,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
  named=named.map(dessertProjection).map(agencyProjection).map(southProjection);
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
  const root=new T.Group();root.name='校园周边实名商铺';scene.add(root);
- const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
+ const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
  // Shared atlases retain readable Chinese names without 100 canvas textures.
  for(let start=0;start<shops.length;start+=32){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
@@ -433,7 +435,8 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   box('#888d7e',w*.46,2.0,.31,.25,.38,.17);box('#58615b',w*.46,2.0,.41,.17,.24,.025);
   details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:f.signStyle??'generic',front:f.front??'glass'});
  }
- for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';root.add(mesh);}
+ // Printed labels share a mesh across doors. Only the frames and walls should block walking.
+ for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  if(yiyuanRow)heightRecords.push(...yiyuanRow.records);
  root.userData={shops:yiyuanRow?named.map(surveyedYiyuanShop):named,infill,details:details.filter(p=>!p.id.startsWith('context-')||p.verifiedPhotoName),heightRecords,people:0,estimated:true,photoReviewed:details.filter(p=>p.facadePhotoReviewed).length};

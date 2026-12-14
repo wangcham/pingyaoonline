@@ -1,5 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
-import {shuguangDessertStops,shuguangPastryStops,shuguangAgencyStops,shuguangTeaStops,shuguangNoodleStops,shuguangSoupStops,shuguangSouthStops,shuguangBarberStops} from './shuguang-dessert-court.js';
+import {shuguangDessertStops,shuguangPastryStops,shuguangAgencyStops,shuguangTeaStops,shuguangNoodleStops,shuguangSoupStops,shuguangSouthStops,shuguangBarberStops,shuguangPengStops} from './shuguang-dessert-court.js';
 import {shuguangWestStops} from './shuguang-west-court.js';
 import {marketYardStops} from './market-yard.js';
 import {liugenMarketStops} from './liugen-market.js';
@@ -76,6 +76,7 @@ export const streetStops = [
   ...shuguangSoupStops,
   ...shuguangSouthStops,
   ...shuguangBarberStops,
+  ...shuguangPengStops,
   ...shuguangWestStops,
   ...marketYardStops,
   ...liugenMarketStops,

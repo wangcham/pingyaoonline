@@ -14,7 +14,8 @@ export const yonganCornerStop={id:'yongan-corner-shops',name:'曙光西街 · �
 export function addYonganHostRecess(p,r,h,box,paint){
  const side=p.w/2,front=p.d/2,lo=-side+1.02,hi=lo+6.34,recess=3.25,head=4.20;
  const wall=(a,b,c,d,bottom,top,color)=>box(color,(a+b)/2,(bottom+top)/2,(c+d)/2,b-a,top-bottom,d-c);
- const openings=[{lo,hi,depth:recess,aisle:hi-lo,walk:recess},...southRecesses(p)];
+ const openings=southRecesses(p);
+ if(p.id==='link-south-46')openings.unshift({lo,hi,depth:recess,aisle:hi-lo,walk:recess});
  const deep=Math.max(...openings.map(b=>b.depth));
  const sn=Math.sin(p.angle),cs=Math.cos(p.angle);
  const solid=(a,b,depth)=>{
@@ -39,10 +40,11 @@ export function addYonganHostRecess(p,r,h,box,paint){
  solid(last,side,deep);
 }
 export function yonganHostWindowHidden(p,face,floor,i,bays){
+ if(p.id==='link-south-50')return face===0&&floor===0;
  if(p.id!=='link-south-46')return false;
  if(face===3)return true;
  const offset=(i+.5)*p.w/bays;
- return face===0&&floor===0&&(offset<8.05||offset>7.51&&offset<59.34);
+ return face===0&&floor===0&&offset<59.34;
 }
 
 function yonganSignArt(ctx,id){
