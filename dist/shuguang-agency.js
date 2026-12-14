@@ -1,11 +1,12 @@
+import {leiSoupId,chengShopId,huiliId,isSoupRow,paintSoupRow,addSoupRowRoom} from './shuguang-soup.js';
 import {noodleShops,isNoodleShop,noodleArt,addNoodleRoom,addShuguangClinicShutter} from './shuguang-noodles.js';
 import {teaShops,isTeaShop,teaArt,teaRoom} from './shuguang-tea.js';
 import {campusCommerceShops} from './campus-commerce-data.js';
 import {clearanceRect} from './road-clearance.js';
 
 const chicken='B0H0GHEQER',copyShop='B0FFKMWY03',agency='B0JGXLAQMH';
-const order=[teaShops[0],teaShops[1],chicken,copyShop,agency,teaShops[2],'clinic-shutter',teaShops[3],...noodleShops];
-export const isAgencyRow=id=>id!=='clinic-shutter'&&order.includes(id);
+const order=[teaShops[0],teaShops[1],chicken,copyShop,agency,teaShops[2],'clinic-shutter',teaShops[3],...noodleShops,null,leiSoupId,null,chengShopId,huiliId];
+export const isAgencyRow=id=>id!=null&&id!=='clinic-shutter'&&order.includes(id);
 
 // The adjacent signs in the restaurant, photocopier and travel agency
 // photographs establish their order. The original POIs remain untouched.
@@ -24,6 +25,7 @@ export function agencyProjection(p){
 }
 
 export function agencyArt(ctx,x,y,id){
+ if(isSoupRow(id))return paintSoupRow(ctx,x,y,id);
  if(isNoodleShop(id))return noodleArt(ctx,x,y,id);
  if(isTeaShop(id))return teaArt(ctx,x,y,id);
  const meal=id===chicken,copy=id===copyShop;
@@ -132,7 +134,7 @@ export function addAgencyFront(p,parts){
  // Shutters, adjustable canvas, scalloped hem and tracks.
  const bottom=meal?2.61:2.946;
  for(let i=0;i<(meal?10:5);i++)box(i%2?'#99948a':'#b3aca1',0,bottom+i*.064,.264,4.785,.061,.306);
- if(!meal&&p.id!==teaShops[0]&&p.id!==teaShops[1]&&p.id!==noodleShops[3]&&p.id!==noodleShops[0]){
+ if(!meal&&p.id!==teaShops[0]&&p.id!==teaShops[1]&&p.id!==noodleShops[3]&&p.id!==noodleShops[0]&&p.id!==chengShopId){
   const canvas=p.id===noodleShops[1]?'#8daace':p.id===noodleShops[2]?'#be7881':null;
   box(canvas??'#dbd4c1',0,2.859,.759,4.873,.091,1.143);
   for(let i=-15;i<=15;i++)ball(canvas??'#dcd6bf',i*.156,2.778,1.298,.225,.197,.049);
@@ -183,10 +185,10 @@ export function addAgencyFront(p,parts){
   for(let j=0;j<12;j++)ball(j%2?'#65834c':'#465c33',-1.677+.199*Math.cos(j),.859+.201*Math.sin(j*2),-.558+.15*Math.sin(j),.284,.336,.249);
  }
  const extra=p.id===teaShops[3]?addShuguangClinicShutter(p,parts):null;
- const goods=isNoodleShop(p.id)?addNoodleRoom(p,parts,fan):isTeaShop(p.id)?teaRoom(p,parts):meal?addChickenRoom(parts):addOffice(parts,copy);
+ const goods=isSoupRow(p.id)?addSoupRowRoom(p,parts,fan):isNoodleShop(p.id)?addNoodleRoom(p,parts,fan):isTeaShop(p.id)?teaRoom(p,parts):meal?addChickenRoom(parts):addOffice(parts,copy);
  return {record,extra,detail:{id:p.id,role:p.role,goods,doorCenter:at(0,0,0),doorWidth:opening-.069,
-  apron:p.apron,front:'open-shop',signStyle:'shuguang-single-storey',facadePhotoReviewed:p.id!==teaShops[3],
-  interiorPhoto:meal||p.id===noodleShops[3],entryPhoto:p.id===agency||p.id===noodleShops[2],estimatedInterior:true,walkIn:true}};
+  apron:p.apron,front:'open-shop',signStyle:'shuguang-single-storey',facadePhotoReviewed:p.id!==teaShops[3]&&p.id!==leiSoupId,
+  interiorPhoto:meal||p.id===leiSoupId||p.id===noodleShops[3],entryPhoto:p.id===huiliId||p.id===agency||p.id===noodleShops[2],estimatedInterior:true,walkIn:true}};
 }
 
 function addChickenRoom({box,tex,round,ball,sign}){

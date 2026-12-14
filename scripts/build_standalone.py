@@ -26,7 +26,7 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
-    if name in {'shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
+    if name in {'shuguang-soup.js','shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
                 'yingxun-inner-lane.js', 'landmarks/YingxunCourtEaves.js'}:
         names = ','.join(exports)
         return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
@@ -91,6 +91,7 @@ modules[modules.index('city.js'):modules.index('city.js')]=['weather-quality.js'
 modules.insert(0,'campus-commerce-data.js')
 modules.insert(modules.index('ring-commerce.js'),'campus-commerce.js')
 modules.insert(modules.index('campus-commerce.js'),'xiguan-shop-pair.js')
+modules.insert(modules.index('campus-commerce.js'),'shuguang-soup.js')
 modules.insert(modules.index('campus-commerce.js'),'shuguang-noodles.js')
 modules.insert(modules.index('campus-commerce.js'),'shuguang-tea.js')
 modules.insert(modules.index('campus-commerce.js'),'shuguang-agency.js')

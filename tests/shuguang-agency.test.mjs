@@ -5,14 +5,14 @@ import {campusCommerceShops} from '../dist/campus-commerce-data.js';
 import {addCampusCommerce,campusCommerceStops} from '../dist/campus-commerce.js';
 import {isAgencyRow,agencyProjection} from '../dist/shuguang-agency.js';
 import {westLinkRoofs,linkRoofRing,createWestLinkLayout} from '../dist/west-link-survey.js';
-import {shuguangAgencyStops,shuguangTeaStops,shuguangNoodleStops} from '../dist/shuguang-dessert-court.js';
+import {shuguangAgencyStops,shuguangTeaStops,shuguangNoodleStops,shuguangSoupStops} from '../dist/shuguang-dessert-court.js';
 import {addYonganNorth} from '../dist/yongan-north.js';
 import {xiguanNamedShops,xiguanHostBuildings,xiguanRoadClearance} from '../dist/xiguan-corridor-layout.js';
 import {clearancePolygonsOverlap as overlap,buildingRoadClearance} from '../dist/road-clearance.js';
 import {createAvatarClearance,createPavementSampler} from '../dist/street-character.js';
 import {landscapeWalkingHeight} from '../dist/moat-terrain.js';
 
-test('曙光小区西门十一家可进商铺与一间卷帘门面、店内步行通道、车棚及巷口',()=>{
+test('曙光小区西门十四家可进商铺与一间卷帘门面、店内步行通道、车棚及巷口',()=>{
  const original=globalThis.document,noop=()=>{},gradient=()=>({addColorStop:noop});
  const ctx=new Proxy({measureText:()=>({width:100}),createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>o[k]??noop});
  globalThis.document={createElement:()=>({getContext:()=>ctx})};
@@ -21,11 +21,13 @@ test('曙光小区西门十一家可进商铺与一间卷帘门面、店内步�
   const scene=new T.Scene(),site=addYonganNorth(scene,xiguanNamedShops),commerce=addCampusCommerce(scene,raw);
   scene.updateMatrixWorld(true);
   const {shops,details,heightRecords}=commerce.root.userData;
-  assert.deepEqual([...shops].sort((a,b)=>a.z-b.z).map(s=>s.id),['B0FFI8CU8O','B0KB1UBJDC','B0H0GHEQER','B0FFKMWY03','B0JGXLAQMH','B0MG4OYV0Q','B0G0SO3PH1','B0FFICI54B','B0I25UGZSK','B0LG4L8VJA','B0J6DHENFX']);
+  assert.deepEqual([...shops].sort((a,b)=>a.z-b.z).map(s=>s.id),['B0FFI8CU8O','B0KB1UBJDC','B0H0GHEQER','B0FFKMWY03','B0JGXLAQMH','B0MG4OYV0Q','B0G0SO3PH1','B0FFICI54B','B0I25UGZSK','B0LG4L8VJA','B0J6DHENFX','B0J095WLHO','B0G0P9HEW1','B0HKVS81CG']);
   assert.equal(shuguangAgencyStops.length,16);
   assert.equal(shuguangTeaStops.length,16);
   assert.equal(shuguangNoodleStops.length,16);
-  for(const [id,trim] of [['link-south-43',6.711],['link-south-44',5.944]]){
+  assert.equal(shuguangSoupStops.length,16);
+  assert.equal(site.root.userData.dessert.fixtures.filter(f=>f.kind==='tricycle').length,1);
+  for(const [id,trim] of [['link-south-43',6.711],['link-south-44',5.944],['link-south-45',3.883]]){
    const host=createWestLinkLayout().roofs.find(b=>b.id===id);
    const base=westLinkRoofs.find(b=>b.id===host.id);
    for(const i of [1,2])assert.ok(Math.hypot(...linkRoofRing(base)[i].map((v,j)=>v-host.ring[i][j]))<1e-6);
@@ -39,7 +41,7 @@ test('曙光小区西门十一家可进商铺与一间卷帘门面、店内步�
   for(const p of shops)assert.ok(!overlap(clinic.ring,p.ring)&&!overlap(clinic.ring,p.apron));
   for(let i=1;i<front.length;i++){
    const a=front[i-1],b=front[i];
-   assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)-6.78)<.001);
+   assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)-(['B0J095WLHO','B0G0P9HEW1'].includes(b.id)?13.56:6.78))<.001);
    assert.equal(a.angle,b.angle);
   }
   const courier=campusCommerceShops.find(p=>p.id==='B0MA11GIS6');
@@ -70,9 +72,13 @@ test('曙光小区西门十一家可进商铺与一间卷帘门面、店内步�
    }
    const detail=details.find(d=>d.id===p.id);
    assert.ok(detail.walkIn&&detail.doorWidth>1.4);
-   assert.equal(detail.facadePhotoReviewed,p.id!=='B0G0SO3PH1');
-   assert.equal(detail.interiorPhoto,['B0H0GHEQER','B0J6DHENFX'].includes(p.id));
+   assert.equal(detail.facadePhotoReviewed,!['B0G0SO3PH1','B0J095WLHO'].includes(p.id));
+   assert.equal(detail.interiorPhoto,['B0H0GHEQER','B0J6DHENFX','B0J095WLHO'].includes(p.id));
    const at=(u,y,v)=>new T.Vector3(p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),p.base+y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle));
+   if(p.id==='B0J095WLHO'){
+    const bin=first(at(-1.218,1.395,-3.017),at(-1.218,.21,-3.017));
+    assert.ok(bin.point.y>.685&&bin.point.y<.821);
+   }
    if(p.id==='B0J6DHENFX'){
     // Exercise the shelf, bin and serving on the left table at full scale.
     const tabletop=first(at(-2.039,2,-1.997),at(-2.039,.6,-1.997));
@@ -109,7 +115,9 @@ test('曙光小区西门十一家可进商铺与一间卷帘门面、店内步�
    [140.2,754.615,195.639,755.54],[143.9,762.884,195.604,763.711],
    [139.131,791.13,196.137,792.062],[119.036,764.493,118.407,798.431],
    [123.048,763.376,122.378,797.757],[118.407,798.421,117.737,833.037],
-   [122.378,797.734,121.716,833.063],[138.227,824.42,195.354,825.365]]){
+   [122.378,797.734,121.716,833.063],[138.227,824.42,195.354,825.365],
+   [117.737,833.037,117.21,860.68],[121.716,833.063,121.193,860.85],
+   [136.532,859.539,194.14,859.874]]){
    for(const y of [.51,1.412,2.025])for(const shift of [-1,0,1]){
     const a=Math.abs(x-u)<2?shift:0,b=a?0:shift;
     const hit=first(point(x+a,y,z+b),point(u+a,y,v+b));
