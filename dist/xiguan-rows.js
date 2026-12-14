@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fillYonganSouth} from './yongan-south.js';
 import {addMercuryWindow} from './mercury-window.js';
 import {fillSouthCourts} from './yongan-courts.js';
 import {xinhuaResidence} from './xinhua-residence.js';
@@ -266,6 +267,9 @@ export function addXiguanRows(site,surface,cars,shopBays){
  const start=bikes.length;
  const windowInfo=addMercuryWindow(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
  site.root.userData.mercury={...windowInfo,pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),bikes:bikes.slice(start)};
+ const from=bikes.length;
+ const lanesSouth=fillYonganSouth(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
+ site.root.userData.south={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:lanesSouth,bikes:bikes.slice(from),estimated:true};
  const labels=binLabels(site.root,bins);labels.name='上西关街 · 院巷分类桶';
  const scooters=addParkedScooters(site.root,bikes,()=>.214);
  site.root.userData.rows={pads,fixtures,lanes,bikes:bikes.slice(0,firstBike),estimated:true};

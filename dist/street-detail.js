@@ -1,4 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
+import {yonganSouthStops} from './yongan-south.js';
 import {mercuryStops} from './mercury-window.js';
 import {southCourtStops} from './yongan-courts.js';
 import {xiguanRowStops} from './xiguan-rows.js';
@@ -63,6 +64,7 @@ export const streetStops = [
   ...yonganNorthStops,
   ...xiguanRowStops,
   ...southCourtStops,
+  ...yonganSouthStops,
   ...mercuryStops,
   ...westDistrictStops,
   ...shunchengStops,

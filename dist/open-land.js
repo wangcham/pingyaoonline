@@ -70,6 +70,8 @@ export function landPatch(i,j){
  // Low-rise courtyards south of 上西关街: keep generic plots off
  // the ball court, pergola, parking and frontage in the mapped gap.
  if((i===-83&&j===43)||(i===-77&&j>=43&&j<=47)||(i===-76&&(j===46||j===47)))return;
+ // Bespoke street gardens, sports grounds and bicycle shelters at 柳根西街.
+ if((i===-82&&(j===49||j===53))||(i===-79&&j===53)||(i===-77&&j===48)||(i===-76&&j>=48&&j<=51))return;
  // Dedicated estate landscaping takes precedence over the procedural layer.
  if(x> -2860&&x< -2410&&z>580&&z<1050)return;
  // Liu Xi's east apron and planting beds are modelled with the shop row.
