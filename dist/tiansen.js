@@ -1,3 +1,4 @@
+import {addTiansenCorner} from './tiansen-corner.js';
 import {tiansenRetailFronts} from './tiansen-life-data.js';
 import {addTiansenStreetDetails} from './tiansen-street-details.js';
 import {addTiansenStreetLife,addTiansenBookstore} from './tiansen-street-life.js';
@@ -42,6 +43,8 @@ export function addTiansen(scene,roofIntersects){
       }else at(glass,'#3f5358',0,2.35,length-1,4.35,.18);
       at(box,'#e0d8bf',0,4.85,length+.1,.85,.45,.3);
       for(let x=-length/2+2;x<length/2;x+=4.5){
+        // The southeast display cases and doorway have their own mullions.
+        if(p===masses[2]&&!face&&x>length/2-14)continue;
         if(recess&&!recess.solids.some(([a,b])=>v-x>=a+3.5&&v-x<=b-.25))continue;
         at(box,'#bfb79d',x,2.35,.34,4.5,.5,.3);
         at(box,'#bdc6c2',x+1.5,2.35,.06,4.1,.1,.29);
@@ -55,9 +58,7 @@ export function addTiansen(scene,roofIntersects){
     }
   }
   const front=masses[0],south=masses[2];
-  // Burgundy perforated corner volume, buff lower façade and olive/plum entrance tower.
-  box('#8a474b',south.u+south.w/2-9,south.base+11.9,south.v+south.d/2-5,18,7,13);
-  // The red corner lattice is drawn in addTiansenStreetDetails.
+  addTiansenCorner(s,south);
   const eu=front.u+front.w/2+.4,ev=front.v-25,eb=front.base;
   box('#8a8570',eu-2,eb+9.5,ev,5,19,14);
   for(let k=0;k<7;k++)box(k%3===0?'#856777':'#b1ad6d',eu+.58,eb+9.5,ev-6+k*2,.24,18.8,1.8);

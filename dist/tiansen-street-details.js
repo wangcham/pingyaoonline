@@ -37,13 +37,6 @@ export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofInte
  }
  const groundController=streetGround.finish();
  const scooters=addParkedScooters(s.root,placements,(u,v)=>s.ground(u,v)+.24);
- // Façade reference: red open lattice on the south corner rather than dots.
- const south=masses[2],u=south.u+south.w/2-9,v=south.v+south.d/2+1.6;
- for(let x=-8.3;x<8.4;x+=.9)for(let y=8.6;y<14.9;y+=.9){
-  s.box('#a34d51',u+x,south.base+y,v,.72,.055,.09);s.box('#a34d51',u+x-.34,south.base+y+.32,v,.055,.65,.09);
-  s.box('#bd6c69',u+x+.15,south.base+y+.32,v+.015,.40,.045,.08);s.box('#bd6c69',u+x+.33,south.base+y+.53,v+.015,.045,.42,.08);
- }
- for(let z=south.v+south.d/2-11.1;z<south.v+south.d/2+1.2;z+=.9)for(let y=8.6;y<14.9;y+=.9){s.box('#a34d51',south.u+south.w/2+.12,south.base+y,z,.09,.055,.72);s.box('#a34d51',south.u+south.w/2+.12,south.base+y+.32,z-.34,.09,.65,.055);}
  // Bronze frame and white edge trims visible around the large entrance screen.
  for(const dv of [-5.55,5.55])s.box('#adb2a4',eu+.93,masses[0].base+13.7,ev+dv,.17,7.9,.18);
  for(const y of [9.83,17.57])s.box('#adb2a4',eu+.93,masses[0].base+y,ev,.17,.18,11.25);

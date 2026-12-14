@@ -63,6 +63,34 @@ for(const [i,shop] of life.fronts.entries()){
   }
  }
 }
+// Verify the southeast corner from both streets, including the signs mounted
+// on the return wall. Raycast against all building layers, not just the atlas.
+const mallRoot=sites[0].root,corner=mallRoot.userData.corner;
+const cornerSigns=mallRoot.getObjectByName('田森 · 转角招牌与灯箱');
+const lattice=mallRoot.getObjectByName('田森 · 转角双面红格栅');
+assert.equal(lattice.geometry.index.count,12);
+assert.ok(lattice.material.alphaTest>0);
+let latticeReleases=0;
+lattice.material.map.addEventListener('dispose',()=>latticeReleases++);
+const cornerRay=(point,normal,range)=>{
+ const eye=mallRoot.localToWorld(point.clone().addScaledVector(normal,range));
+ const dir=normal.clone().negate().transformDirection(mallRoot.matrixWorld);
+ return new T.Raycaster(eye,dir,0,range+.018).intersectObject(mallRoot,true);
+};
+const {position,normal}=cornerSigns.geometry.attributes;
+assert.equal(position.count,32);
+for(let i=0;i<position.count;i+=4){
+ const center=new T.Vector3();
+ for(let j=0;j<4;j++)center.add(new T.Vector3().fromBufferAttribute(position,i+j));
+ const hits=cornerRay(center.multiplyScalar(.25),new T.Vector3().fromBufferAttribute(normal,i),4);
+ assert.ok(hits[0]?.object===cornerSigns,'corner sign occluded '+i/4);
+}
+for(const du of [-.52,.52]){
+ const point=new T.Vector3(corner.door[0]+du,corner.y+1.64,corner.door[1]+.3);
+ assert.equal(cornerRay(point,new T.Vector3(0,0,1),4.3).length,0,'south door approach');
+}
+sites[0].setNight(true);assert.ok(cornerSigns.material.emissiveIntensity>0);
+sites[0].setNight(false);assert.equal(cornerSigns.material.emissiveIntensity,0);
 const flowers=life.fronts.find(shop=>shop.id==='flowers');
 assert.ok(sites[0].root.getObjectByName('花时间 · 切花与包装纸')?.geometry.attributes.position.count>0);
 for(const offset of [.36,.85,1.32]){
@@ -107,5 +135,6 @@ for(const {site,eye,target} of views){
 // The east normal remains east-facing after the site rotation.
 const main=tiansenBuildings[0],a=siteToWorld(tiansenSurvey,main.u,main.v),b=siteToWorld(tiansenSurvey,main.u+10,main.v);assert.ok(b[0]>a[0]+9.8);
 for(const s of sites){manager.unload(s.record.id);assert.equal(s.root.parent,null);s.dispose();}
+assert.equal(latticeReleases,1,'release the repeating lattice map with the mall');
 assert.equal(scene.children.length,0,'mall surroundings must unload with the mall');
 console.log(`Tiansen and No. 3 school: coordinates, open entrance, click identity, night lights, lifecycle and budget passed (${draws} draws, ${triangles} triangles).`);
