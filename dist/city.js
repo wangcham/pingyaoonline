@@ -1402,7 +1402,7 @@ function render(now) {
   if(entered&&now-lastStreetHUD>=70)updateStreetHUD(now,altitude??camera.position.y-landscapeWalkingHeight(camera.position.x,camera.position.z));
   daySky.position.copy(camera.position);
   landmarkUI.update(now);
-  streetLighting.update(camera,now);
+  if(streetLighting.update(camera,now))renderer.shadowMap.needsUpdate=true;
   school.update(camera,now);
   westSites.forEach(site=>site.update(camera,now));
   southLandmarks.forEach(site=>site.update(camera));

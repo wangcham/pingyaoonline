@@ -1,4 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
+import {mercuryStops} from './mercury-window.js';
 import {southCourtStops} from './yongan-courts.js';
 import {xiguanRowStops} from './xiguan-rows.js';
 import {addYonganNorth,yonganNorthStops} from './yongan-north.js';
@@ -62,6 +63,7 @@ export const streetStops = [
   ...yonganNorthStops,
   ...xiguanRowStops,
   ...southCourtStops,
+  ...mercuryStops,
   ...westDistrictStops,
   ...shunchengStops,
   ...shunchengIslandStops,
@@ -199,5 +201,5 @@ export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){northCorner.setNight(value);gallery?.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){northCorner.update(camera);bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){northCorner.dispose();gallery?.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  return {root:experience.root,setNight(value){northCorner.setNight(value);gallery?.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){const changed=northCorner.update(camera);bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);return changed;},dispose(){northCorner.dispose();gallery?.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

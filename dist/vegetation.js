@@ -4,7 +4,7 @@ import {stableDetailVisibility} from './render-stability.js';
 
 // Small opaque foliage volumes fill the crown behind individual leaf silhouettes.
 // Every tree shares these meshes; seeded variation remains stable between views.
-export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize=0}={}) {
+export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,chunkSize=0,wholeTrees=false}={}) {
   let state=47831;
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
   function leafCluster(seed) {
@@ -62,20 +62,23 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
   const geometries=[stemGeometry,leafCluster(63391),leafCluster(9127)],items=[[],[],[]];
   const up=new T.Vector3(0,1,0),transform=new T.Object3D();
   const treePositions=[];
-  let shrubCount=0;
+  let shrubCount=0,owner=null;
   function branch(from,to,radius) {
     const a=new T.Vector3(...from),b=new T.Vector3(...to),direction=b.clone().sub(a);
     transform.position.copy(a).add(b).multiplyScalar(.5);
     transform.quaternion.setFromUnitVectors(up,direction.clone().normalize());
     transform.scale.set(radius,direction.length(),radius);transform.updateMatrix();
-    items[0].push({matrix:transform.matrix.clone(),color:'#ffffff'});
+    items[0].push({matrix:transform.matrix.clone(),color:'#ffffff',owner});
   }
   function leaves(x,y,z,size,variant,stretch=1) {
     transform.position.set(x,y,z);transform.rotation.set(random()*.8,random()*Math.PI*2,random()*.7);
     transform.scale.set(size*(.85+random()*.25),size*stretch,size*(.8+random()*.3));transform.updateMatrix();
-    items[1+variant%2].push({matrix:transform.matrix.clone(),color:['#e3e8ce','#c8d6be','#f0edcf'][variant%3]});
+    items[1+variant%2].push({owner,matrix:transform.matrix.clone(),color:['#e3e8ce','#c8d6be','#f0edcf'][variant%3]});
   }
   function tree({x,z,height=7,crown=4,base=.42,form='broadleaf'},index=treePositions.length) {
+    // Near branches and the distant crown must change as one, including
+    // trees planted right on a cell boundary.
+    if(wholeTrees&&chunkSize)owner=Math.floor(x/chunkSize)+':'+Math.floor(z/chunkSize);
     state=(Math.round(x*97+z*791)+index*2357)>>>0;
     const y=ground(x,z)+base,phase=random()*Math.PI*2;
     const willow=form==='willow',leanX=(random()-.5)*height*.10,leanZ=(random()-.5)*height*.10;
@@ -103,7 +106,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       const theta=phase+j*2.4,r=crown*.12;
       leaves(x+Math.cos(theta)*r,y+height*(.81+random()*.1),z+Math.sin(theta)*r,crown*.30,index+j);
     }
-    treePositions.push({x,y,z,height,crown});
+    treePositions.push({x,y,z,height,crown});owner=null;
   }
   function shrub(x,z,width=1,height=.65,base=.48) {
     const y=ground(x,z)+base;
@@ -120,7 +123,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
     items.forEach((entries,kind)=>{
       if(!entries.length){geometries[kind].dispose();return;}
       const material=new T.MeshStandardMaterial({vertexColors:true,roughness:kind? .88:1,side:kind?T.DoubleSide:T.FrontSide});
-      const chunks=new Map();for(const p of entries){const m=p.matrix.elements,key=chunkSize?`${Math.floor(m[12]/chunkSize)}:${Math.floor(m[14]/chunkSize)}`:'all';if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push(p);}
+      const chunks=new Map();for(const p of entries){const m=p.matrix.elements,key=p.owner??(chunkSize?`${Math.floor(m[12]/chunkSize)}:${Math.floor(m[14]/chunkSize)}`:'all');if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push(p);}
       for(const [chunkId,chunk] of chunks){
       const mesh=new T.InstancedMesh(geometries[kind],material,chunk.length),color=new T.Color();
       chunk.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,color.set(p.color));});
@@ -134,16 +137,28 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
   }};
 }
 
-export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize,seedAt=(_p,i)=>i){
-  const distant=createUrbanBatch(scene,{ground,chunkSize});
+export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize,seedAt=(_p,i)=>i,{enter=185,leave=240,anchored=false}={}){
+  const distant=createUrbanBatch(scene,{ground,chunkSize:anchored?0:chunkSize});
   for(const [i,p] of planting.entries()){
     const seed=seedAt(p,i);
+    if(anchored){
+      // treePositions already includes the height of a raised planter.
+      // Align all parts to the same cell, including the winter branches.
+      const h=p.height,b=p.y-ground(p.x,p.z);
+      distant.part('stem','#675b49',p.x,b+h*.366,p.z,.351,h*.732,.351);
+      for(const k of [-1,1])distant.part('stem','#73634e',p.x,b+h*.59,p.z,.114,h*.377,.114,seed,0,k*.85);
+      distant.part('foliage','#526b3d',p.x,b+h*.735,p.z,p.crown*.925,h*.36,p.crown*.871,seed);
+      distant.part('foliage','#6a814c',p.x,b+h*.847,p.z,p.crown*.662,h*.362,p.crown*.637,seed+1);
+      continue;
+    }
     distant.part('stem','#665a45',p.x,p.height*.34,p.z,.26,p.height*.68,.26);
     distant.part('foliage','#587445',p.x,p.height*.76,p.z,p.crown*.85,p.height*.31,p.crown*.72,seed);
     distant.part('foliage','#748755',p.x+.28,p.height*.83,p.z-.29,p.crown*.62,p.height*.30,p.crown*.66,seed+1);
   }
-  const chunks=new Map();
-  for(const [group,level] of [[nearTrees,'near'],[distant.finish(),'far']])for(const mesh of group.children){
+  const chunks=new Map(),far=distant.finish();
+  const groups=[[nearTrees,'near']];
+  if(!anchored)groups.push([far,'far']);
+  for(const [group,level] of groups)for(const mesh of group.children){
     const id=mesh.userData.chunkId;
     if(!chunks.has(id)){
       const [x,z]=id.split(':').map(Number);
@@ -152,16 +167,44 @@ export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize,
     const chunk=chunks.get(id);chunk[level].push(mesh);
     if(level==='far'){mesh.visible=false;mesh.castShadow=false;}
   }
+  // Only two distant draws for the whole site. Repack their fixed-size
+  // buffers on cell changes. Full bounds remain conservative for all subsets.
+  const pack=[];
+  if(anchored){
+    far.name='街区远景树木';
+    const cells=planting.map(p=>chunks.get(Math.floor(p.x/chunkSize)+':'+Math.floor(p.z/chunkSize)));
+    for(const mesh of far.children){
+      mesh.castShadow=mesh.visible=false;
+      const stride=mesh.count/planting.length;
+      const attributes=[mesh.instanceMatrix,mesh.instanceColor].map(attr=>({
+        attr,source:attr.array.slice(),size:attr.itemSize*stride
+      }));
+      mesh.count=0;
+      pack.push(()=>{
+        for(const {attr,source,size} of attributes){
+          let count=0;
+          for(let i=0;i<cells.length;i++)if(!cells[i].detailed){
+            attr.array.set(source.subarray(i*size,(i+1)*size),count*size);
+            count++;
+          }
+          mesh.count=count*stride;
+          attr.needsUpdate=true;
+        }
+        mesh.visible=mesh.count>0;
+      });
+    }
+  }
   return ({x,y,z})=>{
     let changed=false;
     for(const chunk of chunks.values()){
       const dx=Math.max(chunk.x-x,0,x-chunk.x-chunkSize),dz=Math.max(chunk.z-z,0,z-chunk.z-chunkSize);
-      const near=stableDetailVisibility(chunk.detailed,Math.hypot(dx,y,dz),185,240);
+      const near=stableDetailVisibility(chunk.detailed,Math.hypot(dx,y,dz),enter,leave);
       if(near===chunk.detailed)continue;
       chunk.detailed=near;changed=true;
       chunk.near.forEach(mesh=>mesh.visible=near);
       chunk.far.forEach(mesh=>mesh.visible=!near);
     }
+    if(changed)for(const update of pack)update();
     return changed;
   };
 }

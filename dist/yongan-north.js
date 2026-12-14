@@ -220,7 +220,7 @@ function displayWindow(site,p,glass){
 }
 
 export function addYonganNorth(scene,shopBays){
- const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{leafDensity:14});
+ const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{leafDensity:14,treeDetail:{size:76,enter:89,leave:117}});
  const {box,part,root,trees}=site,pads=[],fixtures=[],bins=[],bikes=[];
  const glass=new T.MeshStandardMaterial({color:'#a1c7d4',roughness:.24,transparent:true,opacity:.116,depthWrite:false,side:T.DoubleSide});
  const surface=createSurveySurfaces(root,{ground:site.ground}),cars=createShunchengParking(root,site.ground);
@@ -334,6 +334,7 @@ export function addYonganNorth(scene,shopBays){
  const lightPosition=glow.getWorldPosition(new T.Vector3());
  return {...controller,update(camera){
   glow.visible=!disposed&&camera.position.distanceToSquared(lightPosition)<38*38;
+  return controller.update(camera);
  },setNight(value){
   controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
  },dispose(){

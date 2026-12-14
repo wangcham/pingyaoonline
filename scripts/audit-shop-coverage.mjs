@@ -1,5 +1,6 @@
 // Compare the playable storefront catalogue to archived Amap results by POI ID.
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {mercuryPOI} from '../dist/mercury-window.js';
 import {campusCommerceShops} from '../dist/campus-commerce-data.js';
 import {gutaoShops} from '../dist/gutao-shops-data.js';
 import {tiansenRetailFronts,xinhuaBookstoreSurvey} from '../dist/tiansen-life-data.js';
@@ -14,6 +15,7 @@ for(const file of readdirSync(sourceDir).sort()){
 }
 const models=new Map(campusCommerceShops.map(p=>[p.id,p]));
 const additional=new Map([
+ [mercuryPOI.id,{name:'水星(柳根西街店)',coordinate:mercuryPOI.gcj,facadePhotoReviewed:true}],
  ...gutaoShops.map(s=>[s.id,s]),...tiansenRetailFronts.map(s=>[s.poi,s]),
  [xinhuaBookstoreSurvey.source.split('/').at(-1),xinhuaBookstoreSurvey]
 ]);
