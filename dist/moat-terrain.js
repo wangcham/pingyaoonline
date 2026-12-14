@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fieldMaterial} from './open-land.js';
 import {moatGroundOffset,isMoatCorridor,moatBridgeSurface,moatBridgeLandingLift} from './moat-data.js';
 import {westGroundHeight} from './west-terrain.js';
 import {gateApproaches,isGateApproach} from './gate-approaches.js';
@@ -70,9 +71,9 @@ export function addGateApproachPaving(scene){
 }
 export function addMoatTerrain(scene){
  const root=new T.Group();root.name='护城河下切地形与县城地面';scene.add(root);
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.97});
+ const material=fieldMaterial();
  const oldTownMaterial=createPavingMaterial('yard');oldTownMaterial.vertexColors=true;
- const bankColor=new T.Color('#a29374'),landColor=new T.Color('#aaa388');
+ const bankColor=new T.Color('#a29374'),landColor=new T.Color('#ffffff'),yardColor=new T.Color('#aaa99e');
  const siltColor=new T.Color('#baaa91'),siltBlend=new T.Color();
  const tiles=new Map(),tileSize=256;
  function patch(x,z,w,d,tile,inside=false){
@@ -81,7 +82,7 @@ export function addMoatTerrain(scene){
   const q=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]];
   for(const piece of liugenGroundPieces(q))for(let j=1;j<piece.length-1;j++)for(const i of [0,j+1,j]){
    const [px,pz]=piece[i],river=huijiBedOffset(px,pz),offset=moatGroundOffset(px,pz)+river,y=westGroundHeight(px,pz)+offset-.13;
-   let color=offset<-.5?bankColor:landColor;
+   let color=offset<-.5?bankColor:inside?yardColor:landColor;
    if(river<0){
     const silt=Math.min(1,-river/4),shade=.036*Math.sin(px*.23+pz*.09)+.019*Math.sin(pz*.38-px*.13);
     color=siltBlend.lerpColors(landColor,siltColor,silt).multiplyScalar(1+shade*silt);
@@ -101,7 +102,9 @@ export function addMoatTerrain(scene){
  patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1],'outer-west');patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1],'outer-east');
  for(const {positions,colors,inside} of tiles.values()){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
-  if(inside)g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
+  const uv=new Float32Array(positions.length/3*2);
+  for(let i=0;i<positions.length;i+=3){uv[i/3*2]=positions[i]/320;uv[i/3*2+1]=positions[i+2]/320;}
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   const mesh=new T.Mesh(g,inside?oldTownMaterial:material);mesh.receiveShadow=true;root.add(mesh);
  }
  return root;

@@ -262,7 +262,15 @@ body.driving #instruments{display:block}
 
 #job-receipts{white-space:pre-line;font-size:12px;line-height:1.6;color:#d4eadd;font-variant-numeric:tabular-nums}
 
-#day-scenes{margin:0 0 14px;border:1px solid #edcf913d;background:#172c29;border-radius:10px;padding:10px 12px}
+#trail-hud:not([hidden]){position:fixed;z-index:12;left:50%;top:13%;transform:translateX(-50%);display:flex;align-items:center;gap:.55rem;background:#132c29ef;color:#ffeac0;padding:.6rem .9rem;border:1px solid #ecd19655;border-radius:12px;max-width:94vw;width:max-content;font-size:13px}
+#trail-message{white-space:pre-line;line-height:1.65}
+#trail-hud button{flex-shrink:0;padding:.5rem}
+#trail-album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
+#trail-album button{font-size:12px;border-radius:6px;padding:8px;white-space:normal}
+#trail-album img{width:100%;height:80px;object-fit:cover}
+#town-trails summary{color:#ffdb9d;font-weight:600;cursor:pointer}
+#town-trails p{color:#dde5da;line-height:1.5;font-size:13px}
+#town-trails,#day-scenes{margin:0 0 14px;border:1px solid #edcf913d;background:#172c29;border-radius:10px;padding:10px 12px}
 #day-scenes summary{cursor:pointer;color:#ffdb9d;font-weight:600}
 #day-scenes p{font-size:13px;line-height:1.5;color:#d3dfd7;margin:.65em 0}
 #day-scene-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:5px}

@@ -137,7 +137,7 @@ export function addWestRoadSurface(scene) {
   ground.translate(-1670,0,180);
   const terrain=ground.attributes.position, terrainUV=ground.attributes.uv;
   const groundColors=new Float32Array(terrain.count*3),color=new T.Color();
-  const originalColor=new T.Color('#c3b692'),cityColor=new T.Color('#aaa388');
+  const originalColor=new T.Color('#8e9782'),cityColor=new T.Color('#828f76');
   const tints=schoolGroundTints.map(tint=>({...tint,color:new T.Color(tint.color)}));
   for(let i=0;i<terrain.count;i++) {
     const x=terrain.getX(i),z=terrain.getZ(i);
@@ -154,7 +154,7 @@ export function addWestRoadSurface(scene) {
   const kept=[];
   for(let i=0;i<ground.index.count;i+=3){const ids=[0,1,2].map(j=>ground.index.getX(i+j)),x=ids.reduce((n,j)=>n+terrain.getX(j)/3,0),z=ids.reduce((n,j)=>n+terrain.getZ(j)/3,0);if(!isMoatCorridor(x,z,4))kept.push(...ids);}
   ground.setIndex(kept);ground.computeVertexNormals();
-  const terrainMesh=new T.Mesh(ground,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+  const terrainMesh=new T.Mesh(ground,new T.MeshStandardMaterial({map:surfaceTexture('pavers'),vertexColors:true,roughness:1}));
   terrainMesh.receiveShadow=true;
   scene.add(terrainMesh);
 

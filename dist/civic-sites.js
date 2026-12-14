@@ -154,10 +154,27 @@ export function addCivicSite(scene,survey){
   const geo=new T.ExtrudeGeometry(outline,{depth:6,bevelEnabled:false});geo.translate(0,0,-3);
   const canopy=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#c8bda4',roughness:.7}));canopy.position.set(u,base,v);canopy.rotation.y=face;canopy.castShadow=true;s.root.add(canopy);
   for(const side of [-1,1])frameBox(box,'#9f9681',u,7.8,v+side*w/2,1.3,15.6,1.1);
-  sign('尚特奥特莱斯',u+3.05,base+15.5,v,19,1.05,face,'#baae94','#f1ecdc');
+  // B0K0TUX1YO, east portal. Suspended bilingual sign, folded metal underside.
+  for(let n=-9;n<=9;n++){
+   const y=14.29+Math.abs(n)*1.2/10.5;
+   frameBox(box,'#786e61',u,y,v+n,6,.038,.025);
+   if(n%2===0)frameBox(box,'#6e665c',u+2.69,y-.83,v+n,.048,1.66,.048);
+  }
+  for(const side of [-1,1]){
+   for(let k=0;k<15;k++)frameBox(box,'#694d40',u+2.65,12+k*.185,v+side*9.64,.26,.085,1.53);
+   for(let k=0;k<4;k++)frameBox(box,'#9b5a3d',u+2.58,8.5,v+side*(9.05+k*.39),.24,6.8,.064);
+  }
+  sign('尚 特 奥 特 莱 斯',u+2.83,base+13.33,v,16,1.75,face,'#807668','#ffffff');
+  sign('ENCHANTE OUTLETS',u+2.84,base+12.12,v,10,.69,face,'#746b5f','#f5f0e7');
   // Dark stone fountain court: jets are static geometry to avoid animation cost.
   const [fu,fv]=image([654,314]);if(safe(fu,fv,10,15,{lanes:false})){pad(fu,fv,10,15,'#5d6766',.27,'pavers');for(let x=-3;x<=3;x+=2)for(let z=-5;z<=5;z+=2.5){part('stem','#a0c1c3',fu+x,base+1.1,fv+z,.065,1.5+(x+z+8)%3*.3,.065);part('globe','#c6ded9',fu+x,base+2,fv+z,.13,.3,.13);}}
-  const [tu,tv]=image([712,367]);if(safe(tu,tv,2.5,2.5,{lanes:false})){frameBox(box,'#56605c',tu,5.5,tv,1.2,11,1.2);sign('尚特奥莱',tu+.64,base+8,tv,1,4,Math.PI/2,'#56605c','#e5deca');}
+  const [tu,tv]=image([712,367]);if(safe(tu,tv,2.5,2.5,{lanes:false})){
+   frameBox(box,'#34383d',tu,5.5,tv,1.5,11,1.5);
+   frameBox(box,'#65696c',tu,8.25,tv,1.57,5.5,1.57);
+   [...'尚特奥特莱斯'].forEach((ch,i)=>sign(ch,tu+.8,s.ground(tu,tv)+10.46-i*.83,tv,.95,.85,face,'#65696c','#f5f5ee'));
+   for(let i=0;i<5;i++)frameBox(box,'#cbc9c0',tu,10.4-i*.96,tv+.797,1.21,.67,.045);
+   frameBox(box,'#d2d8d6',tu+.765,1.94,tv,.028,3.36,.057);
+  }
  }
  // Discrete boundary fencing keeps every gateway open (no barrier across the entry).
  if(survey.kind!=='outlets')for(const e of segments([...boundary,boundary[0]])){

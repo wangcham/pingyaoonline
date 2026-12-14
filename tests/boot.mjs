@@ -1188,14 +1188,14 @@ testRenderer.frame(effectsTime+=150);
 assert.equal(ids.get('street-name').textContent,corridorChoices[0].children[0].textContent);
 console.log('Shuncheng buildings and north-to-south tour passed.');
 const expectedDayScenes=[
- [370,'清扫街面'],[440,'早市蒸笼'],[570,'西口'],[705,'饭点街坊'],
+ [360,'四块钱的烙饼'],[370,'清扫街面'],[440,'早市蒸笼'],[570,'西口'],[705,'饭点街坊'],
  [720,'平遥中学'],[720,'平遥二中'],[720,'现代工程技术学校'],[720,'和诚中学'],
- [900,'动态交通'],[1065,'动态交通'],[1160,'景林江米油糕'],[1260,'中段']
+ [900,'动态交通'],[1065,'动态交通'],[1160,'景林江米油糕'],[1200,'灯光秀'],[1260,'中段']
 ];
 for(const [index,[minutes,location]] of expectedDayScenes.entries()){
  openStreetDirectory();
  const links=ids.get('day-scene-links').children;
- assert.equal(links.length,12);assert.ok(!links[index].disabled);
+ assert.equal(links.length,expectedDayScenes.length);assert.ok(!links[index].disabled);
  links[index].click();testRenderer.frame(effectsTime+=180);
  assert.equal(Number(ids.get('scene-time').value),minutes);
  assert.ok(ids.get('street-name').textContent.includes(location),ids.get('street-name').textContent);

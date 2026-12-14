@@ -2,7 +2,7 @@ import {createModernSite} from './modern-site.js';
 import {createSurveySurfaces} from './survey-surfaces.js';
 import {xiguanBuildings,xiguanNamedShops,xiguanRoadClearance,isXiguanBuilding,xiguanOmitted} from './xiguan-corridor-layout.js';
 import {xiguanCores,xiguanImage,xiguanSchoolGround,xiguanAccuracy,xiguanSource} from './xiguan-corridor-data.js';
-import {clearanceRect} from './road-clearance.js';
+import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {segments,sample,pointInRing} from './geography.js';
 
 export function addXiguanCorridor(scene){
@@ -35,6 +35,50 @@ export function addXiguanCorridor(scene){
   ground.strip(a,b,4,'#92958b',.21,'asphalt');paving.push(clearanceRect(x,z,3,4,angle));
   if(i%12===4){const nx=Math.sin(angle)*5,nz=Math.cos(angle)*5;if(safe(x+nx,z+nz,4,4)){s.trees.tree({x:x+nx,z:z+nz,height:5.8,crown:3.8,base:.2},i);trees.push([x+nx,z+nz]);}}
  }}}
+ // Landscape the gaps between traced roofs, keeping public and internal paths open.
+ const court=xiguanImage('green',162,398),estate=xiguanCores[0].ring;
+ const gardenClear=(ring)=>ring.every(p=>pointInRing(...p,estate))&&
+   xiguanRoadClearance.clear(ring)&&!xiguanBuildings.some(b=>clearancePolygonsOverlap(b.ring,ring));
+ const beds=[],axis=.17;
+ for(let row=-18;row<=16;row++)for(let col=-9;col<=18;col++){
+  const u=col*18,v=row*14;
+  const x=court[0]+Math.cos(axis)*u+Math.sin(axis)*v,z=court[1]-Math.sin(axis)*u+Math.cos(axis)*v;
+  if(!row&&!col)continue;
+  const ring=clearanceRect(x,z,14,9,axis);
+  if(!gardenClear(ring)||paving.some(p=>clearancePolygonsOverlap(p,ring)))continue;
+  const at=(du,dv)=>[x+du*Math.cos(axis)+dv*Math.sin(axis),z-du*Math.sin(axis)+dv*Math.cos(axis)];
+  const stone=(color,du,y,dv,w,h,d)=>{const [px,pz]=at(du,dv);box(color,px,y,pz,w,h,d,axis);};
+  ground.polygon(ring,'#b2b3a9',.065,'paving');
+  ground.polygon(clearanceRect(...at(0,-.9),13,6.15,axis),'#6d8652',.085);
+  for(const side of [-1,1]){
+   stone('#949989',0,.136,-.9+side*3.08,13.1,.14,.15);
+   stone('#949989',side*6.5,.136,-.9,.16,.14,6.16);
+   const [tx,tz]=at(side*4.5,-.93);
+   s.trees.tree({x:tx,z:tz,height:4.5+Math.abs(row+col)%4,crown:3.7,base:.08},trees.length);
+   trees.push([tx,tz]);
+   for(let k=-3;k<=3;k++){
+    const [xx,zz]=at(k*1.15+side*.27,side*1.9-1);
+    s.part('foliage',k%2?'#557345':'#698249',xx,.48,zz,1.53,.9,1.04,axis);
+   }
+  }
+  if((row+col)%3===0){
+   for(const n of [-1,0,1])stone('#926444',0,.52,2.84+n*.14,2.35,.09,.125);
+   for(const side of [-1,1])stone('#485850',side*.86,.29,2.85,.11,.43,.46);
+   stone('#495957',2.7,.55,2.8,.62,.95,.52);stone('#929d8d',2.7,1.07,2.8,.69,.11,.58);
+  }else{
+   stone('#464e49',-5.7,1.72,2.68,.11,3.36,.11);
+   const [lx,lz]=at(-5.7,2.68);
+   glass('#ebe5cf',lx,3.44,lz,.44,.44,.44,axis);
+  }
+  beds.push(ring);
+ }
+ for(let row=-18;row<=16;row++)for(let col=-9;col<=18;col++){
+  const u=col*18,v=row*14+7;
+  const x=court[0]+Math.cos(axis)*u+Math.sin(axis)*v,z=court[1]-Math.sin(axis)*u+Math.cos(axis)*v;
+  const ring=clearanceRect(x,z,18,3.2,axis);
+  if(gardenClear(ring))ground.polygon(ring,'#969f9c',.074,'paving');
+ }
+ s.root.userData.gardenBeds=beds;
  // School yard and a separate running field, not commercial infill.
  ground.polygon(xiguanSchoolGround.court,'#b8b09d',.2,'paving');
  const track=xiguanSchoolGround.track,c=Math.cos(track.angle),sn=Math.sin(track.angle),at=(u,v)=>[track.center[0]+u*c+v*sn,track.center[1]-u*sn+v*c];

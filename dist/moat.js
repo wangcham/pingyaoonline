@@ -83,7 +83,7 @@ export function addMoatLandscape(scene){
       if(uv)uv.push(p[0]/2,(p[1]+p[2])/2);
     }
   }
-  let bankSections=0;
+  let bankSections=0,railSpans=0;
   for(let i=0;i<points.length;i++){
     const j=(i+1)%points.length,a=points[i],b=points[j],length=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(length/4),half=widths[i]/2;
     const blendAt=t=>yingxunMoatBankWeight(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);
@@ -109,7 +109,17 @@ export function addMoatLandscape(scene){
           const u=coping(t0),v=coping(t1),yaw=-Math.atan2(v[1]-u[1],v[0]-u[0]),len=Math.hypot(v[0]-u[0],v[1]-u[1]);
           bank.box('#727b68',(u[0]+v[0])/2,.22-.13*weight,(u[1]+v[1])/2,len+.025,.34-.13*weight,.58-.15*weight,yaw);
           bank.box('#b1b2a0',(u[0]+v[0])/2,.43-.22*weight,(u[1]+v[1])/2,len+.04,.12,.72-.21*weight,yaw);bankSections++;
-          // Low parapet at the upper path, above the recessed sloping bank.
+          // Keep the low stone cap. Railings stop before the mapped bridge approaches.
+          if(len>.18&&[u,v].every(q=>!isGateApproach(...q,1.35)&&moatRoadClear(...q,1.4))){
+            const top=1.25-.22*weight,panels=Math.ceil(len/2.25);
+            for(const y of [top-.43,top])furniture.box('#46534d',(u[0]+v[0])/2,y,(u[1]+v[1])/2,len+.015,.075,.085,yaw);
+            for(let n=0;n<=panels;n++){
+              const x=u[0]+(v[0]-u[0])*n/panels,z=u[1]+(v[1]-u[1])*n/panels;
+              furniture.box('#515b54',x,top-.35,z,.105,.84,.105,yaw);
+              furniture.box('#b3ab92',x,top+.085,z,.15,.07,.15,yaw);
+            }
+            railSpans+=panels;
+          }
           bank.box('#59695c',(u[0]+v[0])/2,.09,(u[1]+v[1])/2,len,.06,.61,yaw);
           for(const t of [.2,.55,.9]){const q=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];furniture.box('#7b8272',q[0],.497-.22*weight,q[1],.022,.012,.7-.21*weight,yaw);}
         }
@@ -189,7 +199,7 @@ export function addMoatLandscape(scene){
   const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,ground,chunkSize,p=>p.seed);
   const lightMaterial=new T.MeshStandardMaterial({color:'#e8d9b0',emissive:'#ffce83',emissiveIntensity:0}),lightMesh=new T.InstancedMesh(new T.BoxGeometry(.22,.17,.22),lightMaterial,lenses.length),matrix=new T.Matrix4();
   lenses.forEach((p,i)=>{matrix.makeTranslation(...p);lightMesh.setMatrixAt(i,matrix);});lightMesh.name='沿河低位灯';detail.add(lightMesh);
-  root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections,section:moatSection};
+  root.userData={...moatEvidence,trees:plan.trees.length,shrubs:plan.shrubs.length,benches:plan.furniture.length,bridges:plan.bridges,bankSections,railSpans,section:moatSection};
   let released=false;
   return {root,setNight(v){lightMaterial.emissiveIntensity=v?1.6:0;waterNight.value=Number(v);},update(camera,now=0){
     waterTime.value=now*.001;
