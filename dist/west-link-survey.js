@@ -216,6 +216,15 @@ export function createWestLinkLayout(){
     };
     accepted.splice(index,1,piece(-p.w/2,-20.42,'-west'),piece(-20.4,9.8,''),piece(9.82,p.w/2,'-east'));
   }
+  // The one-storey run from the barbecue shop to the salon occupies the
+  // west end of this roof trace. Preserve the east gable and the raw survey.
+  const row=accepted.find(p=>p.id==='link-south-43');
+  if(row){
+    const trim=6.711;
+    row.x+=Math.cos(row.angle)*trim/2;row.z-=Math.sin(row.angle)*trim/2;
+    row.w-=trim;row.coordinate=localToGeographic([row.x,row.z]);row.ring=linkRoofRing(row);
+    row.wallColor='#dfb679';row.shuguangRetailTrim=trim;
+  }
   westLinkLayoutCache={roofs:accepted,omitted};return westLinkLayoutCache;
 }
 export const westLinkStops=[

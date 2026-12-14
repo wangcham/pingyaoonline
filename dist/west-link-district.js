@@ -86,7 +86,7 @@ export function* createSurveyDistrictSteps(scene,config){
       }
       local(box,'#865140',-w/2-.13,h+.21,0,.32,.36,d+.62);
     }else{local(box,'#88867a',0,-.08,0,w+.2,.4,d+.2);local(box,paint,0,h/2,0,w,h,d);}
-    if(bakeryHost){
+    if(bakeryHost||p.shuguangRetailTrim){
       for(const k of [-1,1]){
         local(box,'#944d38',0,h+.36,k*d/2,w+.38,.46,.294);
         local(box,'#914b35',k*w/2,h+.36,0,.32,.46,d+.33);
@@ -109,7 +109,7 @@ export function* createSurveyDistrictSteps(scene,config){
       if(campusResidentialFaceReserved(x+Math.sin(angle+a)*(depth/2+.14),z+Math.cos(angle+a)*(depth/2+.14),angle+a,span))continue;
       const bays=Math.max(1,Math.round(span/(kind==='shed'?7:3.8))),bay=span/bays;
       for(let floor=0;floor<r.floors;floor++)for(let i=0;i<bays;i++){
-        if(bakeryHost&&face===3&&(floor<2||(i>0&&i<bays-1)))continue;
+        if((bakeryHost||p.shuguangRetailTrim)&&face===3&&(floor<2||(i>0&&i<bays-1)))continue;
         if(xuefuApartmentBay(p.id,face,floor,i)||yonganHostWindowHidden(p,face,floor,i,bays))continue;
         const off=(i+.5)*bay-span/2,u=off*ca+(depth/2+.035)*sa,v=-off*sa+(depth/2+.035)*ca;
         const ww=Math.min(2.5,bay*.73),hh=Math.min(1.75,storey*.53),y=floor*storey+storey*.57;
@@ -124,7 +124,7 @@ export function* createSurveyDistrictSteps(scene,config){
           local(box,'#bdbcae',u,floor*storey+.95,v+.22*ca,ww+.25,.55,.08,a);
         }
       }
-      if(bakeryHost&&face===3)continue;
+      if((bakeryHost||p.shuguangRetailTrim)&&face===3)continue;
       if(r.floors>1)for(let f=1;f<r.floors;f++)local(box,'#aaa99d',(depth/2+.02)*sa,f*storey,-0+(depth/2+.02)*ca,span,.12,.14,a);
     }
     if(!campusResidentialFaceReserved(x+Math.sin(angle)*(d/2+.14),z+Math.cos(angle)*(d/2+.14),angle,w)&&config.courtyardWalls&&kind==='lowrise'&&r.floors<=2&&!config.retailFrontages?.some(s=>s.buildingId===p.id&&Math.cos(s.angle-angle)>.9)){

@@ -4,6 +4,7 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {addCourierSides} from './shuguang-tea.js';
 import {isAgencyRow,agencyArt,addAgencyFront,agencyProjection} from './shuguang-agency.js';
 import {isPastryRow,pastryArt,addPastryFront} from './shuguang-pastry.js';
 import {dessertProjection,isDessertRow,dessertArt,addDessertFront} from './shuguang-dessert-fronts.js';
@@ -233,6 +234,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
     if(level===1&&!changhelin&&!chunleiFlank&&f.upperAC!==false){box('#c6c6b8',-w*.34,y-1.02,.39,.82,.49,.5);round('#717b79',-w*.34,y-1.02,.665,.32,.04,.32);for(let j=0;j<4;j++)box('#8c9286',-w*.34+.28,y-1.19+j*.1,.66,.17,.025,.035);}
    }
    const center=at(0,0,-d/2);heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:levels,levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.25});
+   if(p.id==='B0MA11GIS6')addCourierSides({box,tex,round});
    if(!changhelin){box('#747b72',w*.46,h/2,.15,.07,h,.08);box('#7d8476',w*.46,.2,.24,.14,.18,.25);}
   }
   // A complete facade sits in front of the existing shell. Reserved apron is
