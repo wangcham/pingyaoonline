@@ -5,6 +5,7 @@ import {addParkedScooters} from './street-scooters.js';
 import {tiansenStreetAprons,tiansenSurvey,siteToWorld,worldToSite} from './west-sites-data.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {schoolClearance} from './school-sites-data.js';
+import {tiansenRetailFronts} from './tiansen-life-data.js';
 import {pointInRing} from './geography.js';
 
 export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofIntersects=()=>false){
@@ -12,7 +13,9 @@ export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofInte
  const [eu,ev]=entrance,footprints=masses.map(b=>clearanceRect(b.u,b.v,b.w,b.d,0,.45));
  const aprons=tiansenStreetAprons.map(r=>r.map(p=>worldToSite(tiansenSurvey,...p))),placements=[],paving=[];
  const entrancePass=clearanceRect(eu+5,ev,14,24),treeRings=treePositions.map(p=>clearanceRect(...p,2.7,2.7));
- function safe(r){const world=r.map(p=>siteToWorld(tiansenSurvey,...p));return !roofIntersects(world)&&![...footprints,entrancePass,...treeRings].some(p=>clearancePolygonsOverlap(p,r))&&schoolClearance.clear(world);}
+ // Carry each door aisle through the scooter row, not only the B1 canopy.
+ const shopPasses=tiansenRetailFronts.map(shop=>clearanceRect(eu+6,shop.v,12,2.6));
+ function safe(r){const world=r.map(p=>siteToWorld(tiansenSurvey,...p));return !roofIntersects(world)&&![...footprints,entrancePass,...shopPasses,...treeRings].some(p=>clearancePolygonsOverlap(p,r))&&schoolClearance.clear(world);}
  // Existing facade is retained; this narrow band supplies real parking rather
  // than inferred houses. Exact scooter counts/colors are illustrative.
  for(let v=-67;v<76;v+=1.2){
@@ -49,7 +52,7 @@ export function addTiansenStreetDetails(s,masses,entrance,treePositions,roofInte
  for(const dv of [-6.6,-4.4,-2.2,0,2.2,4.4,6.6]){
   const a=new T.Vector3(eu+.8,masses[0].base+5.7,ev+dv),b=new T.Vector3(eu+5.5,masses[0].base+4.55,ev+dv),m=new T.Mesh(frameGeo,frameMat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());m.scale.y=a.distanceTo(b);m.castShadow=true;s.root.add(m);ribs.push(m);
  }
- s.root.userData.streetParking={source:'user-confirmed two-wheeler use; Amap satellite/POI photos checked 2026-11-27',estimated:true,placements,paving,entrancePass};
+ s.root.userData.streetParking={source:'user-confirmed two-wheeler use; Amap satellite/POI photos checked 2026-11-27',estimated:true,placements,paving,entrancePass,shopPasses};
  let released=false;
  return {dispose(){if(released)return;released=true;groundController.dispose();scooters.dispose();ribs.forEach(m=>m.removeFromParent());frameGeo.dispose();frameMat.dispose();canopy.removeFromParent();canopyGeo.dispose();canopyMat.dispose();}};
 }

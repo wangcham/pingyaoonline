@@ -47,6 +47,13 @@ export function addCommerceMallSkin(root,buildings){
   for(let face=0;face<4;face++){
    const a=(b.rotation??0)+face*Math.PI/2,c=Math.cos(a),s=Math.sin(a),span=face%2?d:w,dep=face%2?w:d;
    const point=(x,y,off=.012)=>[u+x*c+(dep/2+off)*s,base+y,v-x*s+(dep/2+off)*c];
+   if(face===1&&b.eastRecess){
+    const {height,solids}=b.eastRecess;
+    const panel=(l,r,lo,hi)=>m.quad('stone',b.color??'#c9bc9e',[point(l,lo),point(r,lo),point(r,hi),point(l,hi)]);
+    panel(-span/2,span/2,height,h);
+    for(const [start,end] of solids)panel(v-end,v-start,0,height);
+    continue;
+   }
    m.quad('stone',b.color??'#c9bc9e',[point(-span/2,0),point(span/2,0),point(span/2,h),point(-span/2,h)]);
    m.quad('stone','#777269',[point(-span/2,.05,.025),point(span/2,.05,.025),point(span/2,.45,.025),point(-span/2,.45,.025)]);
   }

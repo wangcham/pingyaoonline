@@ -92,7 +92,12 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
       return {...record,u,v,h,base};
     }
     box('#8e8a80',u,base-.12,v,w+.35,.6,d+.35);
-    if(p.shopRecess){
+    if(p.eastRecess){
+      const {height,depth,solids}=p.eastRecess;
+      box(color,u,base+(height+h)/2,v,w,h-height,d);
+      box(color,u-depth/2,base+height/2,v,w-depth,height,d);
+      for(const [a,b] of solids)box(color,u+(w-depth)/2,base+height/2,(a+b)/2,depth,height,b-a);
+    }else if(p.shopRecess){
       const {depth,height,openings}=p.shopRecess;
       // Preserve footprint, floor slab, upper storeys and solid rear block.
       box(color,u,base+(height+h)/2,v,w,h-height,d);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {addTiansen} from '../dist/tiansen.js';
 import {addPingyaoThirdSchool} from '../dist/pingyao-third-school.js';
@@ -18,7 +19,7 @@ assert.ok(parking.placements.some(p=>p.side==='mall')&&parking.placements.some(p
 const mallFootprints=sites[0].root.userData.heightRecords.map(b=>clearanceRect(b.u,b.v,b.w,b.d));
 for(const [i,p]of parking.placements.entries()){
  assert.ok(schoolClearance.clear(p.ring.map(q=>siteToWorld(tiansenSurvey,...q))),'scooter occupies carriageway');
- assert.ok(![parking.entrancePass,...mallFootprints,...parking.placements.slice(i+1).map(q=>q.ring)].some(r=>clearancePolygonsOverlap(r,p.ring)),'scooter crosses entrance, building or another scooter');
+ assert.ok(![parking.entrancePass,...parking.shopPasses,...mallFootprints,...parking.placements.slice(i+1).map(q=>q.ring)].some(r=>clearancePolygonsOverlap(r,p.ring)),'scooter crosses entrance, building or another scooter');
 }
 // The user-confirmed B1 supermarket shares Tiansen's entrance; its carts stay
 // outside the approach and the canopy fascia does not hide its lettering.
@@ -35,6 +36,28 @@ const book=scene.getObjectByName(xinhuaBookstoreSurvey.name),bookLife=book.userD
 assert.ok(book.position.z>tiansenSurvey.origin[1]+100&&book.position.x<-1460,'bookstore belongs south of the mall, west of the roundabout');
 assert.ok(schoolClearance.clear(xinhuaBookstoreSurvey.boundary),'bookstore roof footprint must not invade the mapped road');
 assert.equal(life.people.length+bookLife.people.length,0,'street scenes contain no people');
+const archived=JSON.parse(readFileSync(new URL('../data/tiansen-life-pois.json',import.meta.url))).results.street;
+assert.equal(life.fronts.length,6);
+assert.equal(parking.shopPasses.length,life.fronts.length);
+const mallRay=(u,v,y,depth)=>{
+ const eye=sites[0].root.localToWorld(new T.Vector3(u,y,v));
+ const end=sites[0].root.localToWorld(new T.Vector3(u-depth,y,v));
+ return new T.Raycaster(eye,end.clone().sub(eye).normalize(),0,depth).intersectObject(sites[0].root,true);
+};
+for(const [i,shop] of life.fronts.entries()){
+ const poi=archived.find(p=>p.id===shop.poi);
+ assert.deepEqual(shop.coordinate,poi.location.split(',').map(Number));
+ assert.ok(shop.facadePhotoReviewed&&poi.photos.length);
+ for(const other of life.fronts.slice(i+1))assert.ok(Math.abs(shop.v-other.v)>(shop.width+other.width)/2);
+ const label=sites[0].root.getObjectByName('田森店招-'+shop.id);
+ assert.ok(mallRay(label.position.x+3,label.position.z,label.position.y,3.15)[0]?.object===label,shop.id+' sign visibility');
+ assert.equal(mallRay(entryU+4,shop.v,1.61,3.22).length,0,shop.id+' door approach');
+}
+const coffee=life.fronts.find(shop=>shop.id==='coffee');
+for(const side of [-1,1]){
+ const hits=mallRay(entryU+1.52,coffee.v+side*.46,1.77,11);
+ assert.ok(hits.length&&hits[0].distance>coffee.interiorDepth,'cafe aisle must open through glazing and close at the back');
+}
 assert.equal(scene.getObjectByName('田森街区人物'),undefined,'remove the person meshes, not just their visibility');
 const e=bookLife.entry,bookAngle=bookLife.entryAngle;
 for(const dx of [-.6,.6]){

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createModernSite} from './modern-site.js';
+import {addTiansenEastShop} from './tiansen-east.js';
 import {resolveBuildingHeight} from './building-heights.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {schoolClearance} from './school-sites-data.js';
@@ -24,6 +25,7 @@ export function addTiansenStreetLife(s,masses,entrance,treePositions){
  function reserve(u,v,w,d,kind){const ring=clearanceRect(u,v,w,d);if(!safe(ring))return false;furniture.push({u,v,w,d,kind,ring});return true;}
  // Photo-based shop fascias sit just outside the existing masonry/glass shell.
  for(const p of tiansenRetailFronts){
+  if(addTiansenEastShop(s,p,eu,base))continue;
   const face=eu+.20,at=(fn,color,dv,y,w,h,depth,out=0)=>fn(color,face+out,base+y,p.v-dv,depth,h,w);
   at(s.box,p.color,0,4.65,p.width,1.22,.34,.15);
   s.sign(p.name,face+.34,base+4.77,p.v,p.width*.80,.68,Math.PI/2,p.color,'#f1eadb').name='田森店招-'+p.id;
@@ -54,7 +56,7 @@ export function addTiansenStreetLife(s,masses,entrance,treePositions){
   s.part('stem','#eee0bd',u+.15,y+.93,v,.10,.18,.10);
  }
  for(const [v,w,d]of [[20.5,.65,.8],[21.5,.6,.65],[28.5,.75,.8],[29.5,.6,.65]])if(reserve(eu+1.15,v,w,d,'flowers'))tiansenPlanter(s,eu+1.15,v,w,d,true);
- for(const v of [-9,42,64]){
+ for(const v of [18,42,64]){
   const u=eu+2.1;if(!reserve(u,v,1.4,2.7,'bench'))continue;const y=s.ground(u,v)+.28;
   for(let j=0;j<4;j++)s.box('#997959',u-.28+j*.18,y+.48,v,.14,.1,2.35);
   for(const z of [-.9,.9])s.box('#4d5950',u,y+.24,v+z,.6,.48,.10);

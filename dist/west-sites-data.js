@@ -86,6 +86,16 @@ export const thirdSchoolBuildings=[
 const thirdSchoolGateWorld=geographicToLocal(thirdSchoolSurvey.gateCoordinate,'GCJ-02');
 export const thirdSchoolGate=worldToSite(thirdSchoolSurvey,...thirdSchoolGateWorld);
 function siteStop(name,keywords,address,eye,target){return {name,keywords,address,eye,target};}
+export const tiansenEastStops=[
+ ['莱绅通灵和中国黄金',[57.8,2.16,-56.46],[40.9,3.13,-56.4]],
+ ['星巴克咖啡',[54.88,2.16,-21.9],[40.9,3,-22]],
+ ['咖啡店长桌',[40.65,2.119,-21.455],[36.39,1.79,-20.805]],
+ ['咖啡店靠墙座位',[39.332,1.86,-22.254],[36.08,1.865,-25.28]],
+ ['爱亲母婴专卖店',[51,1.879,-9.24],[40.9,2.5,-9.21]]
+].map(([name,eye,target])=>{
+ const view=([u,h,v])=>{const [x,z]=siteToWorld(tiansenSurvey,u,v);return [x,h,z];};
+ return siteStop('田森 · '+name,'漫乐城 玺悦汇 商铺 顺城北路 '+name,'高德照片参考 · 铺位与内景尺度含估计',view(eye),view(target));
+});
 export const westSiteStops=[
   siteStop('田森汇 · 顺城路立面','田森 玺悦汇 漫乐城 商场 城市生活公园 快乐购 快乐购超市 B1 负一层','顺城路西侧、上西关街转盘西北侧',[-1433,7,792],[-1493,9,779]),
   siteStop('田森汇 · 街区全景','田森 周边 鹿泉花园 永安小区 南门 停车场','商场及西侧相邻住宅，按卫星图近似描绘',[-1388,195,1010],[-1585,0,778]),
@@ -93,7 +103,7 @@ export const westSiteStops=[
     [thirdSchoolGateWorld[0]+4,2.7,thirdSchoolGateWorld[1]+23],[thirdSchoolGateWorld[0],4.2,thirdSchoolGateWorld[1]]),
   siteStop('平遥三中 · 校园全景','三中 校园 操场 运动场 教学楼','北部运动场、南部楼群，内部布局与高度近似',
     [thirdSchoolPoi[0]+125,190,thirdSchoolPoi[1]+225],[thirdSchoolPoi[0],0,thirdSchoolPoi[1]-15]),
-  ...tiansenLifeStops,
+  ...tiansenLifeStops,...tiansenEastStops,
 ];
 export const westSiteRecords=[tiansenSurvey,thirdSchoolSurvey].map((s,i)=>{
   const position=i?thirdSchoolGateWorld:s.origin,eye=westSiteStops[i*2].eye;

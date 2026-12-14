@@ -3,9 +3,12 @@ import {geographicToLocal} from './landmarks/coordinates.js';
 // Amap POI coordinates and public place photographs checked 2026-11-28.
 // POIs locate the businesses; storefront widths and activity are visual estimates.
 export const tiansenRetailFronts=[
- {id:'coffee',name:'星巴克咖啡',english:'STARBUCKS COFFEE',poi:'B0KAROB1S0',coordinate:[112.171192,37.197879],v:-22,width:18,color:'#314d43'},
- {id:'food',name:'麦当劳',english:"McDonald's",poi:'B0FFHF0QY6',coordinate:[112.171286,37.197570],v:6,width:20,color:'#292f2c'},
- {id:'flowers',name:'花·时间',english:'FLOWERS & LIFE',poi:'B0FFJOYLXL',coordinate:[112.171192,37.197460],v:25,width:10,color:'#456444'},
+ {id:'gold',name:'中国黄金',english:'China Gold',poi:'B0HRVR07LP',coordinate:[112.171165,37.198083],v:-60.8,width:8.65,color:'#a9854c',facadePhotoReviewed:true},
+ {id:'leysen',name:'莱绅通灵',english:'Leysen',poi:'B0FFH27558',coordinate:[112.171175,37.198071],v:-51.92,width:8.68,color:'#ad905f',facadePhotoReviewed:true},
+ {id:'coffee',name:'星巴克咖啡',english:'STARBUCKS COFFEE',poi:'B0KAROB1S0',coordinate:[112.171192,37.197879],v:-22,width:16,color:'#495553',facadePhotoReviewed:true,interiorDepth:7.2},
+ {id:'baby',name:'爱亲母婴专卖店',english:'',poi:'B0FFHM6L1M',coordinate:[112.171121,37.197785],v:-9.21,width:8.86,color:'#39758a',facadePhotoReviewed:true},
+ {id:'food',name:'麦当劳',english:"McDonald's",poi:'B0FFHF0QY6',coordinate:[112.171286,37.197570],v:6,width:20,color:'#292f2c',facadePhotoReviewed:true},
+ {id:'flowers',name:'花·时间',english:'FLOWERS & LIFE',poi:'B0FFJOYLXL',coordinate:[112.171192,37.197460],v:25,width:10,color:'#456444',facadePhotoReviewed:true},
 ];
 export const xinhuaBookstoreSurvey={
  id:'xinhua-pingyao',name:'新华书店（平遥店）',origin:[-1502,900],angle:0,
