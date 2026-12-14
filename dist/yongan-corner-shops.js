@@ -42,7 +42,7 @@ export function yonganHostWindowHidden(p,face,floor,i,bays){
  if(p.id!=='link-south-46')return false;
  if(face===3)return true;
  const offset=(i+.5)*p.w/bays;
- return face===0&&floor===0&&(offset<8.05||offset>25&&offset<58.72);
+ return face===0&&floor===0&&(offset<8.05||offset>7.51&&offset<59.34);
 }
 
 function yonganSignArt(ctx,id){

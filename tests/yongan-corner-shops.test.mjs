@@ -38,7 +38,7 @@ test('曙光小区转角的两面店牌、三处可入门线与楼上住宅实�
   }
   assert.equal(panelCount,9);
   const records=collectBuildingRecords(scene),building=records.find(r=>r.id===host.id);
-  assert.equal(building.holes.length,5);assert.equal(building.holeHeights[0],4.20);
+  assert.equal(building.holes.length,9);assert.equal(building.holeHeights[0],4.20);
   const solid=createAvatarClearance(records.map(r=>[r.ring??r.footprint,r.height,r.holes,r.holeHeights]),landscapeWalkingHeight),pave=createPavementSampler(scene,landscapeWalkingHeight);
   const bay=(face,t,y,out)=>face==='W'?point(35.08-out,y,t):point(t,y,-43.28+out);
   for(const [face,t,landing] of [['W',-48.43,.257],['S',43.61,.356],['W',-65.725,.249]])for(const bias of [-.23,0,.23]){

@@ -1,20 +1,47 @@
+import {addSouthWindows,addSouthLaneRoom,paintSouthLane,southLaneIds} from './shuguang-lane.js';
+import {clearanceRect} from './road-clearance.js';
 import {campusCommerceShops} from './campus-commerce-data.js';
 
 const chicken='B0FFGWROYK',rice='B0G304GSRS',deli='B0I25UD8C8',foot='B0G21XDBJ0';
-export const southShopIds=[chicken,rice,deli,foot];
+export const southShopIds=[chicken,rice,deli,foot,...southLaneIds];
 export const isSouthShop=id=>southShopIds.includes(id);
+
+// 底图记录各自的高德点。门柱、蓝排风管、窗栏和冰柜在相邻照片中
+// 连续出现，渲染时把分散的独立铺房投到同一栋住宅的南面。
+const pitch=5.03,scale=pitch/6.45;
+export function southProjection(p){
+ if(!isSouthShop(p.id)||p.southRow)return p;
+ const anchor=campusCommerceShops.find(q=>q.id===chicken);
+ const shift=-9.731+southShopIds.indexOf(p.id)*pitch;
+ const angle=anchor.angle,s=Math.sin(angle),c=Math.cos(angle);
+ const x=anchor.x+shift*c,z=anchor.z-shift*s,w=6.4*scale;
+ return {...p,x,z,w,angle,southRow:true,base:anchor.base,levels:0,hostId:anchor.hostId,
+  ring:undefined,depth:undefined,newBuilding:false,apron:clearanceRect(x+.7*s,z+.7*c,w,1.4,angle),
+  placementEstimated:true,locationStatus:'photo sequence, bay width estimated',
+  offsetMetres:Math.hypot(x-p.poiPosition[0],z-p.poiPosition[1])};
+}
+
+// The original fixture plans use a 6.45 m module. Fit only their lateral
+// coordinates and widths, retaining shelf heights, thresholds and depth.
+function fitBay(parts){
+ const adapt=fn=>(col,x,y,z,w,h,d)=>fn(col,x*scale,y,z,w*scale,h,d);
+ return {...parts,at:(x,y,z)=>parts.at(x*scale,y,z),box:adapt(parts.box),round:adapt(parts.round),ball:adapt(parts.ball),
+  tex:(kind,col,x,y,z,w,h,d)=>parts.tex(kind,col,x*scale,y,z,w*scale,h,d),
+  sign:(x,y,z,w,h,l,r)=>parts.sign(x*scale,y,z,w*scale,h,l,r)};
+}
 
 // Read centres from the same facade points as the shop renderer. Older
 // street photos disagree about which neighbour was left of the deli.
 export function southRecesses(host){
  const c=Math.cos(host.angle),s=Math.sin(host.angle);
- return campusCommerceShops.filter(p=>p.hostId===host.id&&isSouthShop(p.id)).map(p=>{
+ return campusCommerceShops.filter(p=>isSouthShop(p.id)).map(southProjection).filter(p=>p.hostId===host.id).map(p=>{
   const u=(p.x-host.x)*c-(p.z-host.z)*s;
-  return {lo:u-3.009,hi:u+3.009,depth:6.819,aisle:1.798,walk:5.217};
+  return {lo:u-3.009*scale,hi:u+3.009*scale,depth:6.819,aisle:1.798*scale,walk:5.217};
  }).sort((a,b)=>a.lo-b.lo);
 }
 
 export function southSign(ctx,x,y,id){
+ if(southLaneIds.includes(id))return paintSouthLane(ctx,x,y,id);
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  const fill=(col,u,v,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x+u,y+v,w,h);};
  const text=(s,u,v,w,size,col,font='"Microsoft YaHei",sans-serif')=>{
@@ -148,7 +175,7 @@ function deliRoom(p,{box,ball,sign,tex,solid,at,round}){
    box('#85512b',-2.479,y+.061,z,.009,.029,.116);
   }
  }
- box('#b4ab99',2.121,.785,-3.167,1.412,.863,4.705);
+ for(let i=-2;i<=2;i++)box('#b4ab99',2.121,.785,-3.167+i*.941,1.412,.863,.941);
  box('#864025',2.121,1.243,-3.167,1.413,.085,4.674);
  for(let j=0;j<6;j++){
   const v=-1.268-j*.737;
@@ -206,7 +233,18 @@ function footRoom({box,round,tex,sign}){
  return 8;
 }
 
-export function addSouthShop(p,parts){
+export function addSouthShop(p,unscaled){
+ const parts=fitBay(unscaled);
+ if(p.id===southLaneIds[2]){
+  // This atlas strip belongs to the breakfast shop, but the windows
+  // align to the westernmost restaurant.
+  const delta=-6*pitch;
+  const move=fn=>(col,x,...rest)=>fn(col,x+delta,...rest);
+  addSouthWindows({box:move(unscaled.box),round:move(unscaled.round),
+   fan:(x,y,z)=>unscaled.solid.part('stem','#6c7373',...unscaled.at(x+delta,y,z),.54,.035,.524,p.angle,Math.PI/2),
+   tex:(kind,col,x,...rest)=>unscaled.tex(kind,col,x+delta,...rest),
+   sign:(x,...rest)=>unscaled.sign(x+delta,...rest)});
+ }
  const {box,tex,sign,at,ball}=parts;
  const rui=p.id===chicken,meat=p.id===deli;
  const edge=rui?'#e3a429':p.id===rice?'#9d3c37':'#646364';
@@ -230,23 +268,12 @@ export function addSouthShop(p,parts){
  box('#666461',0,3.611,.488,6.439,1.104,1.053);
  sign(0,3.614,1.024,6.368,1.036,2,729);
  if(meat){
-  // Two infill panels beside the deli span the gaps between the mapped
-  // shop centres. They do not claim additional businesses in these bays.
-  for(const k of [-1,1]){
-   const w=k<0?2.435:1.976,u=k*(3.219+w/2);
-   box('#797b78',u,3.609,.484,w,1.102,1.056);
-   box('#8e8579',u,1.618,.081,w,2.89,.192);
-   for(let i=0;i<22;i++)box(i%2?'#b1ac9f':'#a09c93',u,.365+i*.122,.2,w,.114,.061);
-   box('#7a7b72',u,.295,.216,w,.112,.105);
-   for(const j of [-1,1])box('#686866',u+j*(w*.5-.062),1.64,.218,.083,2.868,.092);
-   box('#cccac0',u,1.453,.263,.198,.055,.067);
-   box('#575957',u,1.472,.301,.059,.041,.022);
-  }
   condenser(parts,p,-2.535,2.378,.423);
   box('#bca590',0,2.843,.643,4.091,.085,.989);
   for(let i=-12;i<=12;i++)ball('#bca590',i*.159,2.773,1.117,.221,.197,.047);
  }
- const goods=meat?deliRoom(p,parts):p.id===foot?footRoom(parts):kitchen(p,parts);
- return {id:p.id,role:p.role,doorCenter:at(0,0,0),doorWidth:1.756,apron:p.apron,goods,walkIn:true,
+ const goods=southLaneIds.includes(p.id)?addSouthLaneRoom(p,parts,(...xyz)=>condenser(parts,p,...xyz)):
+  meat?deliRoom(p,parts):p.id===foot?footRoom(parts):kitchen(p,parts);
+ return {id:p.id,role:p.role,doorCenter:at(0,0,0),doorWidth:1.756*scale,apron:p.apron,goods,walkIn:true,
   front:'recessed-shop',signStyle:'shuguang-south',facadePhotoReviewed:true,interiorPhoto:meat,estimatedInterior:true};
 }

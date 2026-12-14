@@ -534,7 +534,9 @@ for(const name of ['三味文化生活馆(东城新村小区店)','惠达通讯(
 const {collectBuildingRecords:bootCommerceInventory}=await import('../dist/building-heights.js');
 const {clearanceRect:bootCommerceRect,clearancePolygonsOverlap:bootCommerceOverlap}=await import('../dist/road-clearance.js');
 const oldCommerceRecords=bootCommerceInventory(testRenderer.scene).filter(p=>!p.id?.startsWith('campus-retail-'));
-for(const p of [...bootCampusShops,...bootCampusInfill].filter(p=>p.newBuilding))for(const b of oldCommerceRecords){
+// Compare the actual projected storefronts, not the superseded POI boxes.
+assert.deepEqual(campusShopRoot.userData.shops.map(p=>p.id).sort(),bootCampusShops.map(p=>p.id).sort());
+for(const p of [...campusShopRoot.userData.shops,...bootCampusInfill].filter(p=>p.newBuilding))for(const b of oldCommerceRecords){
  if(Math.hypot(b.x-p.x,b.z-p.z)>Math.max(b.w,b.d)+30)continue;
  assert.ok(!bootCommerceOverlap(p.ring,b.ring??b.footprint??bootCommerceRect(b.x,b.z,b.w,b.d,b.angle??0)),p.name+' must not overlap existing '+b.name);
 }

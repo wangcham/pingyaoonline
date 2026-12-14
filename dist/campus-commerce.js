@@ -5,7 +5,7 @@ import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
 import {addCourierSides} from './shuguang-tea.js';
-import {isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
+import {southProjection,isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
 import {isAgencyRow,agencyArt,addAgencyFront,agencyProjection} from './shuguang-agency.js';
 import {isPastryRow,pastryArt,addPastryFront} from './shuguang-pastry.js';
 import {dessertProjection,isDessertRow,dessertArt,addDessertFront} from './shuguang-dessert-fronts.js';
@@ -18,7 +18,7 @@ import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunle
 import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
 import {yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
-export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
+export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
  const close=p.agencyRow||isSouthShop(p.id),distance=close?8.4:14;
  return {id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*distance,close?2.16:3,p.z+Math.cos(p.angle)*distance],target:[p.x,2.2,p.z]};
 });
@@ -32,7 +32,7 @@ const yiyuanUnlocated=campusCommerceStops.find(p=>p.id==='campus-shop-B0MGT18PFB
 if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场，照片可读店名，所在门洞待核。';
 // Both the generic retail layer and progressive courtyard details use these
 // reservations. Retain the existing Jinglin / Gutao hand-authored storefronts.
-const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop).map(dessertProjection).map(agencyProjection),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
+const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop).map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
 export function campusCommerceFaceReserved(p){return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
 
 const wuyuBookshopPoi='B01620NBO5';
@@ -135,7 +135,7 @@ function addWuyuBookshopFront(w,box,tex,sign){
 }
 
 export function addCampusCommerce(scene,named=campusCommerceShops){
- named=named.map(dessertProjection).map(agencyProjection);
+ named=named.map(dessertProjection).map(agencyProjection).map(southProjection);
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
  const root=new T.Group();root.name='校园周边实名商铺';scene.add(root);
  const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
