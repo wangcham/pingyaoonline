@@ -37,7 +37,7 @@ export function addGutaoShopfronts(s,survey,b,p,surfaces){
   // Texture-backed paver apron, drainage grate and inset door mat.
   const apron=clearanceRect(x,front+2,w,3);
   if(schoolClearance.clear(apron.map(a=>schoolWorld(survey,...a)))&&!survey.buildings.some(o=>o.id!==p.id&&clearancePolygonsOverlap(apron,clearanceRect(o.u,o.v,o.w,o.d)))){
-   surfaces.polygon(apron,'#c0b29c',.265,'paving');report.aprons.push(apron);
+   surfaces.polygon(apron,section==='east'?'#aeaea7':'#a6a7a2',.265,'paving');report.aprons.push(apron);
    if(section!=='central'&&bays.indexOf(q)%3===0){
     const px=x-w/2+.45,pz=front+2.75,y=s.ground(px,pz);
     box('#626f63',px,y+2.55,pz,.075,4.6,.075);box('#b8b6a1',px,y+.36,pz,.4,.4,.4);box('#546052',px+.26,y+4.9,pz,.65,.10,.15);glass('#ded5b2',px+.53,y+4.85,pz,.35,.08,.22);

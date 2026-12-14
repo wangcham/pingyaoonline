@@ -437,8 +437,8 @@ export const gutaoShops=[
   "id": "B0L25HBZ01",
   "name": "Hi·Boss 影院足道",
   "section": "east",
-  "u": 254,
-  "w": 12,
+  "u": 244.3,
+  "w": 6,
   "role": "service",
   "tone": "#546167",
   "upper": true,
@@ -455,10 +455,10 @@ export const gutaoShops=[
   "id": "B0MAJC35C7",
   "name": "吉凰珠宝",
   "section": "east",
-  "u": 245,
-  "w": 5,
+  "u": 257.3,
+  "w": 5.3,
   "role": "jewelry",
-  "tone": "#9c8055",
+  "tone": "#c6ad73",
   "upper": false,
   "coordinate": [
    112.164809,
@@ -466,15 +466,15 @@ export const gutaoShops=[
   ],
   "address": "柳西商务2号商铺210室",
   "source": "https://www.amap.com/place/B0MAJC35C7",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0K6PCWERW",
   "name": "郭大叔的进口网红超市",
   "section": "east",
-  "u": 255,
-  "w": 12,
+  "u": 244.25,
+  "w": 5.9,
   "role": "grocer",
   "tone": "#bf8044",
   "upper": false,
@@ -491,10 +491,10 @@ export const gutaoShops=[
   "id": "B0LKZADXGY",
   "name": "猫晓严选",
   "section": "east",
-  "u": 268,
-  "w": 10,
+  "u": 250.95,
+  "w": 7.2,
   "role": "grocer",
-  "tone": "#687f77",
+  "tone": "#9eae35",
   "upper": false,
   "coordinate": [
    112.164832,
@@ -502,7 +502,22 @@ export const gutaoShops=[
   ],
   "address": "柳根西街与永安北路交叉口西160米",
   "source": "https://www.amap.com/place/B0LKZADXGY",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
+  "placementEstimated": true
+ },
+ {
+  "id": "B0K3MZSSAW",
+  "name": "鲸鱼财税",
+  "section": "east",
+  "u": 262.6,
+  "w": 5,
+  "role": "service",
+  "tone": "#274b94",
+  "upper": false,
+  "coordinate": [112.165165,37.193026],
+  "address": "城西街道柳根西街柳西商铺209号",
+  "source": "https://www.amap.com/place/B0K3MZSSAW",
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
@@ -526,4 +541,4 @@ export const gutaoShops=[
 ];
 export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3,
  // Recessed interiors are only as deep as the photographed display zones.
- shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4])}}];
+ shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4])}}];

@@ -20,9 +20,19 @@ for(const [id,offset,subject] of [['B0FFL2D7O8',-.72,'甜品店吊灯与吧台']
  liuxiStops.push({name:'柳西商铺 · '+subject,keywords:shop.name+' 店内 室内 近景',address:'入口可见范围 · 橱窗陈设含估计',eye:[x,1.84,z],target:[tx,1.68,tz]});
 }
 
+const adjacentIds=['B0LKZADXGY','B0MAJC35C7','B0K3MZSSAW'];
+for(const [i,id] of adjacentIds.entries()){
+ const q=gutaoShops.find(s=>s.id===id),v=liuxiFront.v+liuxiFront.d/2;
+ const view=(u,h,d)=>{const [x,z]=schoolWorld(liuxiSite,u,v+d);return [x,h,z];};
+ liuxiStops.push({id:'liuxi-'+id,name:'柳西商铺 · '+q.name,keywords:['榴莲专卖','贵金属交易中心','柳西商铺209号'][i],
+  address:'高德实拍参考 · 铺宽与陈设为估计',eye:view(q.u+(i===1?1:0),2.04,i===0?11:9),target:view(q.u,i===0?4:3,0)});
+ if(i===2)liuxiStops.push({name:'柳西商铺 · 鲸鱼财税前厅',keywords:'办公室 店内',address:q.address,eye:view(q.u-.27,1.83,.07),target:view(q.u+.12,1.51,-3.4)});
+}
+
 // The shared storefront photo shows a single continuous paved forecourt.
 export function addLiuxiPaving(site,b,surfaces,report){
  const front=b.v+b.d/2,bikes=[];
+ const parking=[[-3.3,3.5],[-3,2.8],[-6.6,-5.5,-4.1,-1.3,7.4],[3.1],[-1.52,2.21],[2.2]];
  for(let u=184;u<276;u+=2){
   for(let d=0;d<14;d+=2){
    const ring=clearanceRect(u,front+d+1,2,2);
@@ -30,10 +40,9 @@ export function addLiuxiPaving(site,b,surfaces,report){
    surfaces.polygon(ring,d<6?'#aeaea7':'#999c97',.239,'paving');
   }
  }
- for(const id of liuxiIds){
+ for(const [i,id] of [...liuxiIds,...adjacentIds].entries()){
   const q=gutaoShops.find(s=>s.id===id);
-  const spaces=id===liuxiIds[0]?[-3.3,3.5]:id===liuxiIds[1]?[-3,2.8]:[-6.6,-5.5,-4.1,-1.3,7.4];
-  for(const offset of spaces){
+  for(const offset of parking[i]){
    const u=q.u+offset,v=front+3.47;
    if(!schoolClearance.clear(clearanceRect(u,v,1.08,2.2).map(a=>schoolWorld(liuxiSite,...a))))continue;
    bikes.push({u,v,side:'柳根西路 · 柳西商铺',angle:Math.PI+.21*Math.sin(u*4)});
@@ -46,8 +55,147 @@ export function addLiuxiPaving(site,b,surfaces,report){
  report.scooters=bikes;
 }
 
+// These three frontages share a sightline in the jewellery shop's photos.
+// The tax office's own photos also show its stairs and long two-sided desk.
+function addAdjacentShop(site,host,q,report){
+ const fruit=q.id===adjacentIds[0],gold=q.id===adjacentIds[1];
+ const x=q.u,w=q.w-.06,v=host.v+host.d/2,y=host.base,door=fruit?1.58:0;
+ const box=(col,u,h,d,a,b,c,angle=0)=>site.box(col,x+u,y+h,v+d,a,b,c,angle);
+ const globe=(col,u,h,d,a,b,c)=>site.part('globe',col,x+u,y+h,v+d,a,b,c);
+ const sign=(text,u,h,d,a,b,bg,ink)=>site.sign(text,x+u,y+h,v+d,a,b,0,bg,ink);
+ const edge=fruit?'#7a961b':gold?'#947140':q.tone,stone=fruit?q.tone:gold?'#d1bb89':'#bfb4a5';
+ const bg=fruit||gold?q.tone:'#f0f0ec',ink=fruit||gold?'#fffdf0':q.tone;
+ report.named.push({...q,building:'gutao-retail-east',front:v,door:x+door,display:x-w*.24,photoChecked:'2026-12-14',recess:gold?0:4.6});
+ for(let i=0;i<3;i++){
+  box('#666661',0,.085+.08*i,1.48-.36*i,w,.14,.38);
+  box('#959491',0,.15+.08*i,1.66-.36*i,w,.016,.045);
+ }
+ box(edge,0,3.66,.59,w,1.49,.77);
+ const label=sign(q.name,0,3.66,.99,w-.16,1.33,bg,ink);
+ const ctx=label.material.map.image.getContext('2d');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1024,192);
+ ctx.fillStyle=ink;
+ const lettering=(str,center,h,step,size)=>{
+  ctx.font='bold '+size+'px "Microsoft YaHei",sans-serif';
+  Array.from(str).forEach((char,j)=>ctx.fillText(char,center+(j-(str.length-1)/2)*step,h));
+ };
+ lettering(q.name,gold?512:585,fruit||gold?99:68,fruit?164:179,fruit?113:116);
+ if(fruit){
+  ctx.beginPath();ctx.moveTo(59,39);ctx.lineTo(103,61);ctx.lineTo(151,61);ctx.lineTo(190,39);
+  ctx.lineTo(186,109);ctx.bezierCurveTo(180,163,72,163,63,109);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#5e7029';ctx.fillRect(92,88,10,14);ctx.fillRect(145,88,10,14);
+  ctx.beginPath();ctx.moveTo(114,111);ctx.lineTo(134,111);ctx.lineTo(124,122);ctx.fill();
+ }else if(!gold){
+  lettering('一站式企业财税服务平台',583,157,67,46);
+  ctx.lineWidth=9;ctx.strokeStyle=ink;
+  for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.moveTo(42,78+i*24);ctx.bezierCurveTo(91,30+i*24,129,119+i*24,193,65+i*24);ctx.stroke();
+  }
+ }
+ label.name='古陶商铺门头-'+q.id;label.userData.poi=q.id;
+ box(stone,0,2.78,.37,w,.39,.59);
+ for(const s of [-1,1]){
+  box(stone,s*(w/2-.235),1.48,.27,.47,2.96,.59);
+  box('#33383a',door+s*.91,1.47,.38,.072,2.39,.11);
+  box('#c3c6bd',door+s*.095,1.51,.51,.037,.84,.056);
+  box('#c3c6bd',door+s*.087,1.45,.43,.022,2.3,.04);
+  box('#a2a398',s*(w/2-.26),2.89,.77,.13,.16,.16);
+  box('#f8f4df',s*(w/2-.26),2.79,.77,.13,.04,.15);
+ }
+ box('#33383a',door,2.61,.38,1.85,.1,.12);
+ for(const h of [5.27,8.55]){
+  box(fruit?'#83933c':'#694f41',0,h,.27,w,1.91,.23);
+  for(const s of [-1,1]){
+   site.glass('#566264',x+s*w*.214,y+h,v+.42,w*.40,1.54,.08);
+   box('#898a83',s*w*.214,h,.48,.035,1.54,.055);
+   box('#898a83',s*w*.214,h+.51,.48,w*.4,.044,.055);
+   for(let n=0;n<9;n++)box('#6e706b',s*w*.362,h-.63+.119*n,.5,.38,.067,.08);
+  }
+ }
+ if(gold){
+  sign('贵金属 交易中心',0,6.95,.57,w,1.25,'#e4d5ad','#33332b');
+  for(const h of [4.71,8.24]){
+   box('#cfcebe',-1.81,h,.63,.95,.61,.52);
+   globe('#333b3b',-1.9,h,.914,.54,.54,.05);
+   for(let n=0;n<7;n++)box('#8e958f',-1.9,h+.067*(n-3),.949,.42,.021,.03);
+  }
+  box('#222b29',0,1.45,.2,w-.75,2.39,.17);
+  for(let i=0;i<5;i++)box('#dfd3b9',0,2.66+i*.051,.69,w-.85,.039,.07);
+  for(const s of [-1,1])for(let n=0;n<3;n++){
+   const u=s*(1.12+n*.51),d=1.04+.14*(n%2);
+   for(const k of [-1,1]){
+    site.part('box','#352f26',x+u+k*.133,y+.79,v+d,.035,1.23,.04,0,0,k*.23);
+    globe('#a22130',u+k*.146,1.12,d+.21,.24,.29,.16);
+    box('#8f2531',u+k*.102,.87,d+.19,.095,.51,.021);
+   }
+   globe('#871e2b',u,1.35,d,.53,.58,.52);
+   for(let j=0;j<9;j++)globe(j%2?'#b9581b':'#db8323',u+.207*Math.sin(j*2.4),1.61+.09*Math.cos(j),d+.19*Math.cos(j*2.4),.129,.21,.125);
+  }
+  for(let n=0;n<44;n++)box(n%3?'#a84639':'#d6924e',3.14*Math.sin(n*7.9),.071,4.6+2.14*Math.cos(n*1.03),.065,.012,.037,n);
+  return true;
+ }
+ box('#d4d2c9',0,1.66,-4.5,w-.65,2.8,.13);
+ box('#eeeeea',0,2.96,-2,w-.49,.085,5);
+ box(fruit?'#b7b3a6':'#898987',0,.26,-1.93,w-.5,.09,5.05);
+ for(const s of [-1,1])box('#dbd8cd',s*(w/2-.42),1.64,-2.22,.12,2.78,4.58);
+ if(fruit){
+  sign('榴 莲 专 卖',0,6.95,.58,w,1.44,q.tone,ink);
+  for(const s of [-1,1])box(edge,s*(w/2-.218),7.01,.45,.43,5.24,.3);
+  box(edge,0,9.61,.41,w,.42,.43);
+  box(q.tone,0,1.54,.42,.56,2.74,.28);
+  box(edge,0,2.79,.72,w-.59,.19,.2);
+  box('#876340',-1.69,.98,-1.67,1.43,.12,1.05);
+  for(const s of [-1,1]){
+   const u=-1.69+s*.99;
+   box('#846347',u,.75,-1.64,.49,.095,.57);
+   box('#947351',u+.22*s,1.11,-1.64,.069,.77,.55);
+   for(const k of [-1,1]){
+    box('#75563b',u+k*.2,.52,-1.64,.06,.41,.49);
+    box('#735638',-1.69+s*.62,.61,-1.67+k*.45,.085,.68,.08);
+   }
+  }
+  for(let n=0;n<4;n++)globe('#938540',-2.1+n*.27,1.18,-1.63+.165*Math.sin(n*3.3),.29,.32,.23);
+ }else{
+  sign('公司注册   记账代理   财务咨询',0,7.24,.58,w,.66,q.tone,'#f6f5eb');
+  sign('工商变更   税务筹划   社保办理',0,6.62,.58,w,.60,q.tone,'#f6f5eb');
+  sign('鲸鱼财税',.54,2.07,-4.4,2.21,.72,'#dbdad2','#324674');
+  for(let i=0;i<8;i++)box('#313535',-1.34,.37+i*.144,-2.21-i*.28,1.22,.16,.29);
+  box('#454344',-1.34,2.06,-4.4,1.22,1.42,.055);
+  box('#e1d6bf',.25,1.06,-2.19,1.36,.09,2.95);
+  for(const s of [-1,1]){
+   for(const d of [-1.16,-2.11,-3.1]){
+    const u=.25+s*.99;
+    box('#313535',u,.69,d,.54,.098,.59);
+    box('#292e2c',u+s*.25,1.01,d,.083,.68,.54);
+    box('#454749',.25+s*.22,1.46,d,.085,.43,.61);
+    box('#676762',.25+s*.22,1.18,d,.071,.24,.098);
+    for(const k of [-1,1])box('#aaa99e',u+k*.2,.48,d,.034,.4,.5);
+   }
+   box('#deddd5',.25+s*.58,.7,-2.19,.077,.7,2.84);
+   box('#645747',s*1.51,.51,-.29,.41,.44,.41);
+   for(let n=0;n<5;n++)globe('#48613a',s*1.51+.1*Math.cos(n),.77+n*.239,-.29,.52,.48,.51);
+  }
+  for(let n=0;n<17;n++)box('#707472',0,.308,-.25-.25*n,w-.94,.005,.015);
+  for(const d of [-.94,-2.56]){
+   box('#66614d',.25,1.19,d,.17,.18,.15);
+   for(let k=0;k<6;k++)globe(k%2?'#5f7533':'#3e582f',.25+.07*Math.cos(k),1.32+k*.025,d+.083*Math.sin(k),.12,.18,.13);
+  }
+  for(const s of [-1,1]){
+   box('#e4dcca',s*1.47,2.83,-2.12,.95,.17,4.28);
+   box('#686967',s*.93,2.93,-2.12,.042,.04,4.28);
+   for(const d of [-1.14,-2.82]){
+    box('#363f40',.25+s*.445,1.128,d,.184,.035,.49);
+    box('#e6e2d8',.25+s*.46,1.134,d-.42,.3,.043,.27,.1*s);
+   }
+  }
+  box('#fffae6',.25,2.89,-2.19,.47,.04,2.1);
+ }
+ return true;
+}
+
 // Exposed reception and display areas only. Shop depths are not floor plans.
 export function addLiuxiFront(site,host,q,report){
+ if(adjacentIds.includes(q.id))return addAdjacentShop(site,host,q,report);
  const i=liuxiIds.indexOf(q.id);if(i<0)return false;
  const x=q.u,w=q.w-.2,y=host.base,v=host.v+host.d/2;
  const box=(color,u,h,d,a,b,c,angle=0)=>site.box(color,x+u,y+h,v+d,a,b,c,angle);

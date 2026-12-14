@@ -7,10 +7,11 @@ import {addSchoolSite} from '../dist/school-sites.js';
 import {clearanceRect,clearancePolygonsOverlap} from '../dist/road-clearance.js';
 const noop=()=>{},ctx=new Proxy({},{get:()=>noop});globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const pois=JSON.parse(readFileSync(new URL('../data/gutao-shop-pois.json',import.meta.url))).pois;
+const adjacent=JSON.parse(readFileSync(new URL('../data/jinglin-context-pois.json',import.meta.url))).flatMap(group=>group.pois??[]);
 const scene=new T.Scene(),survey=schoolSites.find(s=>s.id==='gutao'),site=addSchoolSite(scene,survey),d=site.root.userData.gutaoShops;
 assert.equal(d.named.length,gutaoShops.length);assert.equal(new Set(d.named.map(p=>p.id)).size,gutaoShops.length);
 for(const shop of d.named){
- const source=pois.find(p=>p.id===shop.id);assert.ok(source,'every named sign has a returned POI');
+ const source=pois.find(p=>p.id===shop.id)??adjacent.find(p=>p.id===shop.id);assert.ok(source,'every named sign has a returned POI');
  assert.deepEqual(shop.coordinate,source.location.split(',').map(Number));assert.equal(shop.address,source.address);
  const building=survey.buildings.find(p=>p.id===shop.building);assert.ok(shop.u-shop.w/2>=building.u-building.w/2&&shop.u+shop.w/2<=building.u+building.w/2,'sign stays on its host facade');
 }
@@ -27,13 +28,15 @@ for(const shop of d.named){
   const doorRay=new T.Raycaster(eye,target.clone().sub(eye).normalize(),0,eye.distanceTo(target));assert.equal(doorRay.intersectObject(site.root,true).length,0,`${shop.name}: street display blocks its door`);
  }
 }
-assert.equal(d.scooters.length,9);
+assert.equal(d.scooters.length,13);
+const row=['B0LKZADXGY','B0MAJC35C7','B0K3MZSSAW'].map(id=>d.named.find(s=>s.id===id));
+for(let i=1;i<row.length;i++)assert.ok(Math.abs(row[i].u-row[i-1].u-(row[i].w+row[i-1].w)/2)<.35,'adjacent shops must match the shared street photograph');
 for(const bike of d.scooters)for(const shop of ground.filter(p=>p.building==='gutao-retail-east'))
  assert.ok(Math.abs(bike.u-shop.door)>1,'parked scooters must leave a clear door approach');
 const glasses=d.named.find(p=>p.id==='B0H1JHPQU3'),tiles=d.named.find(p=>p.id==='B0H3AUCZZG');
 assert.ok(tiles.u-tiles.w/2-glasses.u-glasses.w/2<.5,'Fukang directly adjoins the ceramic showroom in the shared photo');
 assert.equal(tiles.u,d.named.find(p=>p.id==='B0H09UKBT3').u,'upper GOLDME and ground floor Ourlife share a bay');
-for(const id of ['B0FFL2D7O8','B0H3AUCZZG']){
+for(const id of ['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW']){
  const q=d.named.find(shop=>shop.id===id);
  assert.equal(q.recess,4.6);
  const eye=site.root.localToWorld(new T.Vector3(q.door,1.9,q.front+1.9));
