@@ -8,7 +8,7 @@ import {collectBuildingRecords} from '../dist/building-heights.js';
 import {createLandmarkManager} from '../dist/landmarks/LandmarkManager.js';
 import {clearanceRect,clearancePolygonsOverlap} from '../dist/road-clearance.js';
 import {schoolClearance} from '../dist/school-sites-data.js';
-import {xinhuaBookstoreSurvey} from '../dist/tiansen-life-data.js';
+import {tiansenShopDoor,tiansenFlowerSteps,xinhuaBookstoreSurvey} from '../dist/tiansen-life-data.js';
 const noop=()=>{},ctx=new Proxy({measureText:()=>({width:100})},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const scene=new T.Scene(),sites=[addTiansen(scene),addPingyaoThirdSchool(scene)],manager=createLandmarkManager(scene);
@@ -19,7 +19,7 @@ assert.ok(parking.placements.some(p=>p.side==='mall')&&parking.placements.some(p
 const mallFootprints=sites[0].root.userData.heightRecords.map(b=>clearanceRect(b.u,b.v,b.w,b.d));
 for(const [i,p]of parking.placements.entries()){
  assert.ok(schoolClearance.clear(p.ring.map(q=>siteToWorld(tiansenSurvey,...q))),'scooter occupies carriageway');
- assert.ok(![parking.entrancePass,...parking.shopPasses,...mallFootprints,...parking.placements.slice(i+1).map(q=>q.ring)].some(r=>clearancePolygonsOverlap(r,p.ring)),'scooter crosses entrance, building or another scooter');
+ assert.ok(![parking.entrancePass,parking.stairsPass,...parking.shopPasses,...mallFootprints,...parking.placements.slice(i+1).map(q=>q.ring)].some(r=>clearancePolygonsOverlap(r,p.ring)),'scooter crosses entrance, building or another scooter');
 }
 // The user-confirmed B1 supermarket shares Tiansen's entrance; its carts stay
 // outside the approach and the canopy fascia does not hide its lettering.
@@ -51,12 +51,30 @@ for(const [i,shop] of life.fronts.entries()){
  for(const other of life.fronts.slice(i+1))assert.ok(Math.abs(shop.v-other.v)>(shop.width+other.width)/2);
  const label=sites[0].root.getObjectByName('田森店招-'+shop.id);
  assert.ok(mallRay(label.position.x+3,label.position.z,label.position.y,3.15)[0]?.object===label,shop.id+' sign visibility');
- assert.equal(mallRay(entryU+4,shop.v,1.61,3.22).length,0,shop.id+' door approach');
+ const threshold=entryU+(shop.projection??0)+.78;
+ for(const offset of [-.35,.35]){
+  const doorV=tiansenShopDoor(shop)+offset;
+  assert.equal(mallRay(entryU+10.7,doorV,1.61,entryU+10.7-threshold).length,0,shop.id+' door approach');
+ }
+ if(shop.interiorDepth){
+  for(const offset of [-.43,.43]){
+   const hits=mallRay(entryU+1.52,tiansenShopDoor(shop)+offset,1.77,11);
+   assert.ok(hits.length&&hits[0].distance>shop.interiorDepth,shop.id+' aisle is open through glass and ends at a fitted back wall');
+  }
+ }
 }
-const coffee=life.fronts.find(shop=>shop.id==='coffee');
-for(const side of [-1,1]){
- const hits=mallRay(entryU+1.52,coffee.v+side*.46,1.77,11);
- assert.ok(hits.length&&hits[0].distance>coffee.interiorDepth,'cafe aisle must open through glazing and close at the back');
+const flowers=life.fronts.find(shop=>shop.id==='flowers');
+assert.ok(sites[0].root.getObjectByName('花时间 · 切花与包装纸')?.geometry.attributes.position.count>0);
+for(const offset of [.36,.85,1.32]){
+ assert.equal(mallRay(entryU+10.7,flowers.v+flowers.width/2+offset,1.61,10).length,0,'florist side aisle must remain clear');
+}
+assert.ok(life.furniture.some(f=>f.kind==='flower-table'));
+assert.equal(life.furniture.filter(f=>f.kind==='flowers').length,2);
+assert.ok(tiansenFlowerSteps.v-tiansenFlowerSteps.width/2>flowers.v+flowers.width/2);
+for(const item of life.furniture){
+ assert.ok(!life.doors.some(door=>clearancePolygonsOverlap(item.ring,door)));
+ assert.ok(!clearancePolygonsOverlap(item.ring,parking.stairsPass));
+ assert.ok(schoolClearance.clear(item.ring.map(q=>siteToWorld(tiansenSurvey,...q))));
 }
 assert.equal(scene.getObjectByName('田森街区人物'),undefined,'remove the person meshes, not just their visibility');
 const e=bookLife.entry,bookAngle=bookLife.entryAngle;

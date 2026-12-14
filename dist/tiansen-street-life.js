@@ -5,7 +5,7 @@ import {resolveBuildingHeight} from './building-heights.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {schoolClearance} from './school-sites-data.js';
 import {siteToWorld,tiansenSurvey} from './west-sites-data.js';
-import {tiansenRetailFronts,xinhuaBookstoreSurvey} from './tiansen-life-data.js';
+import {tiansenRetailFronts,tiansenShopDoor,xinhuaBookstoreSurvey} from './tiansen-life-data.js';
 
 function tiansenPlanter(s,u,v,w=.7,d=.7,flowers=false){
  const y=s.ground(u,v)+.28;s.box('#867c66',u,y+.24,v,w,.48,d);s.box('#4f633d',u,y+.5,v,w*.89,.08,d*.89);
@@ -19,35 +19,13 @@ function tiansenPlanter(s,u,v,w=.7,d=.7,flowers=false){
 export function addTiansenStreetLife(s,masses,entrance,treePositions){
  const eu=entrance[0],base=masses[0].base,parking=s.root.userData.streetParking;
  const footprints=masses.map(b=>clearanceRect(b.u,b.v,b.w,b.d,0,.45)),trees=treePositions.map(p=>clearanceRect(...p,2.7,2.7));
- const doors=tiansenRetailFronts.map(p=>clearanceRect(eu+2.9,p.v,5.2,2.8)),furniture=[];
- const forbidden=[...footprints,parking.entrancePass,...parking.placements.map(p=>p.ring),...trees,...doors];
+ const doors=tiansenRetailFronts.map(p=>clearanceRect(eu+4.05,tiansenShopDoor(p),7.5,2.8)),furniture=[];
+ const forbidden=[...footprints,parking.entrancePass,parking.stairsPass,...parking.placements.map(p=>p.ring),...trees,...doors];
  const safe=ring=>schoolClearance.clear(ring.map(p=>siteToWorld(tiansenSurvey,...p)))&&![...forbidden,...furniture.map(p=>p.ring)].some(r=>clearancePolygonsOverlap(r,ring));
  function reserve(u,v,w,d,kind){const ring=clearanceRect(u,v,w,d);if(!safe(ring))return false;furniture.push({u,v,w,d,kind,ring});return true;}
- // Photo-based shop fascias sit just outside the existing masonry/glass shell.
- for(const p of tiansenRetailFronts){
-  if(addTiansenEastShop(s,p,eu,base))continue;
-  const face=eu+.20,at=(fn,color,dv,y,w,h,depth,out=0)=>fn(color,face+out,base+y,p.v-dv,depth,h,w);
-  at(s.box,p.color,0,4.65,p.width,1.22,.34,.15);
-  s.sign(p.name,face+.34,base+4.77,p.v,p.width*.80,.68,Math.PI/2,p.color,'#f1eadb').name='田森店招-'+p.id;
-  s.sign(p.english,face+.35,base+4.28,p.v,p.width*.79,.22,Math.PI/2,p.color,'#ddd5bf');
-  at(s.glass,'#344b46',0,2.05,p.width-.4,3.7,.11,.13);
-  // Warm counter/display strips behind the visual glass layer.
-  for(let dv=-p.width/2+1.6;dv<p.width/2;dv+=3.1){
-   if(Math.abs(dv)<1.45)continue;
-   at(s.box,'#bd9c71',dv,.78,2.3,.15,.10,.23);at(s.box,'#8d8771',dv,2.03,.055,3.6,.12,.28);
-   for(let k=0;k<4;k++)at(s.box,['#d3c4a0','#9f7050','#b09868'][k%3],dv-.8+k*.48,1.01,.23,.27,.08,.25);
-  }
-  for(const dv of [-1.13,0,1.13])at(s.box,'#bab8a0',dv,1.95,.055,3.7,.12,.31);
-  for(const dv of [-.13,.13])at(s.box,'#d9c9a6',dv,1.35,.035,.48,.08,.38);
-  at(s.box,'#65523e',0,3.87,p.width,.15,1.7,.75);
-  for(let dv=-p.width/2+.12;dv<p.width/2;dv+=.28)at(s.box,'#b19060',dv,3.78,.075,.11,1.62,.75);
-  if(p.id==='food'){
-   at(s.box,'#a32e2e',p.width/2-.6,2.85,1.1,5.5,.37,.4);
-   s.sign('M',face+.61,base+4.4,p.v-p.width/2+.6,.9,1.1,Math.PI/2,'#a32e2e','#f4c34d');
-   for(const dv of [-6,-3,3,6]){s.part('globe','#b84636',face+1,base+3.45,p.v+dv,.34,.43,.34);s.box('#c79e53',face+1,base+3.16,p.v+dv,.035,.18,.035);}
-  }
- }
- // Café tables, flower buckets and short benches occupy discrete recesses.
+ // The florist projects into the apron. Reserve its tables and planters
+ // independently so no prop blocks the doors or the steps.
+ for(const p of tiansenRetailFronts)addTiansenEastShop(s,p,eu,base,reserve);
  for(const v of [-27,-17]){
   const u=eu+2.25;if(!reserve(u,v,2.2,2.1,'cafe'))continue;const y=s.ground(u,v)+.28;
   s.part('stem','#575c4c',u,y+.40,v,.10,.80,.10);s.part('stem','#ae9671',u,y+.82,v,1,.07,1);
@@ -55,15 +33,14 @@ export function addTiansenStreetLife(s,masses,entrance,treePositions){
   }
   s.part('stem','#eee0bd',u+.15,y+.93,v,.10,.18,.10);
  }
- for(const [v,w,d]of [[20.5,.65,.8],[21.5,.6,.65],[28.5,.75,.8],[29.5,.6,.65]])if(reserve(eu+1.15,v,w,d,'flowers'))tiansenPlanter(s,eu+1.15,v,w,d,true);
- for(const v of [18,42,64]){
+ for(const v of [42,64]){
   const u=eu+2.1;if(!reserve(u,v,1.4,2.7,'bench'))continue;const y=s.ground(u,v)+.28;
   for(let j=0;j<4;j++)s.box('#997959',u-.28+j*.18,y+.48,v,.14,.1,2.35);
   for(const z of [-.9,.9])s.box('#4d5950',u,y+.24,v+z,.6,.48,.10);
   s.box('#997959',u-.37,y+.78,v,.1,.6,2.35);
  }
  // A-boards stay near the shop wall, leaving the through-walk strip clear.
- for(const [v,text,color]of [[-29.8,'COFFEE','#345347'],[16,'点餐 · 取餐','#594c38'],[31.5,'今日鲜花','#486449']]){
+ for(const [v,text,color]of [[-29.8,'COFFEE','#345347'],[14.94,'点餐 · 取餐','#594c38']]){
   if(!reserve(eu+1.3,v,.8,.65,'board'))continue;const y=s.ground(eu+1.3,v);
   s.box('#866b4d',eu+1.3,y+.83,v,.14,1.1,.68);s.sign(text,eu+1.39,y+.95,v,.6,.62,Math.PI/2,color,'#e9dfc4');
  }

@@ -15,9 +15,15 @@ export function addTiansen(scene,roofIntersects){
   s.surface(tiansenSurvey.boundary.map(s.local),'#aba99c',.19);
   const masses=tiansenBuildings.map(p=>{
     if(p.id!=='main')return s.building(p,{windows:false,photoLevels:true});
-    // One cut shared by structure, stone skin and the external glazing.
-    const cafe=tiansenRetailFronts.find(shop=>shop.id==='coffee'),r=cafe.width/2-.34;
-    const eastRecess={height:3.84,depth:cafe.interiorDepth,solids:[[p.v-p.d/2,cafe.v-r],[cafe.v+r,p.v+p.d/2]]};
+    // Cut the structure, stone skin and glazing with the same intervals.
+    const openings=tiansenRetailFronts.filter(shop=>shop.interiorDepth).sort((a,b)=>a.v-b.v);
+    const solids=[];let edge=p.v-p.d/2;
+    for(const shop of openings){
+      const radius=shop.width/2-.34;
+      solids.push([edge,shop.v-radius]);edge=shop.v+radius;
+    }
+    solids.push([edge,p.v+p.d/2]);
+    const eastRecess={height:3.84,depth:Math.max(...openings.map(shop=>shop.interiorDepth)),solids};
     return s.building({...p,eastRecess},{windows:false,photoLevels:true});
   });
   const skin=addCommerceMallSkin(s.root,masses);

@@ -7,9 +7,12 @@ export const tiansenRetailFronts=[
  {id:'leysen',name:'莱绅通灵',english:'Leysen',poi:'B0FFH27558',coordinate:[112.171175,37.198071],v:-51.92,width:8.68,color:'#ad905f',facadePhotoReviewed:true},
  {id:'coffee',name:'星巴克咖啡',english:'STARBUCKS COFFEE',poi:'B0KAROB1S0',coordinate:[112.171192,37.197879],v:-22,width:16,color:'#495553',facadePhotoReviewed:true,interiorDepth:7.2},
  {id:'baby',name:'爱亲母婴专卖店',english:'',poi:'B0FFHM6L1M',coordinate:[112.171121,37.197785],v:-9.21,width:8.86,color:'#39758a',facadePhotoReviewed:true},
- {id:'food',name:'麦当劳',english:"McDonald's",poi:'B0FFHF0QY6',coordinate:[112.171286,37.197570],v:6,width:20,color:'#292f2c',facadePhotoReviewed:true},
- {id:'flowers',name:'花·时间',english:'FLOWERS & LIFE',poi:'B0FFJOYLXL',coordinate:[112.171192,37.197460],v:25,width:10,color:'#456444',facadePhotoReviewed:true},
+ {id:'food',name:'麦当劳',english:"McDonald's",poi:'B0FFHF0QY6',coordinate:[112.171286,37.197570],v:6,width:19.2,color:'#292f2c',facadePhotoReviewed:true,interiorDepth:4.2,doorOffset:-3.51},
+ {id:'flowers',name:'花·时间',english:'FLOWERS & LIFE',poi:'B0FFJOYLXL',coordinate:[112.171192,37.197460],v:23.65,width:6.2,color:'#456444',facadePhotoReviewed:true,projection:4.15},
 ];
+// Facing west, positive storefront offsets point north (negative site v).
+export function tiansenShopDoor(p){return p.v-(p.doorOffset??0);}
+export const tiansenFlowerSteps={v:30.48,width:3.6,depth:6.28,rise:4.01,count:23};
 export const xinhuaBookstoreSurvey={
  id:'xinhua-pingyao',name:'新华书店（平遥店）',origin:[-1502,900],angle:0,
  coordinate:[112.171400,37.196576],crs:'GCJ-02',address:'上西关街60号',
