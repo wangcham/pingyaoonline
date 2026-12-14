@@ -1,3 +1,4 @@
+import {addShunchengGallery,shunchengGalleryStops} from './shuncheng-gallery.js';
 import {addEastShuncheng,eastShunchengStops} from './tiansen-opposite.js';
 import {addTiansenApron,tiansenApronStops} from './tiansen-apron.js';
 import {addShunchengIsland,shunchengIslandStops} from './shuncheng-island.js';
@@ -58,6 +59,7 @@ export const streetStops = [
   ...shunchengIslandStops,
   ...tiansenApronStops,
   ...eastShunchengStops,
+  ...shunchengGalleryStops,
   ...westStops,
   ...theaterStops,
 ];
@@ -146,7 +148,8 @@ export function addStreetDetails(scene,shunchengLayout) {
   addWestGreenery(scene);
   addWestBlocks(scene,undefined,namedBoard,shunchengLayout);
   addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
-  if(shunchengLayout)addShunchengBuildings(scene,shunchengLayout.buildings,{namedBoard,addressesByBuilding:shunchengLayout.addressesByBuilding});
+  const gallery=shunchengLayout&&addShunchengGallery(scene,shunchengLayout.buildings);
+  if(shunchengLayout)addShunchengBuildings(scene,shunchengLayout.buildings,{namedBoard,addressesByBuilding:shunchengLayout.addressesByBuilding,replaceFront:gallery?.replace});
 
   function frontage({x,z,w,name,body,sign,canopy,food}) {
     const store=new T.Group();
@@ -215,5 +218,5 @@ export function addStreetDetails(scene,shunchengLayout) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  return {root:experience.root,setNight(value){gallery?.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);},dispose(){gallery?.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

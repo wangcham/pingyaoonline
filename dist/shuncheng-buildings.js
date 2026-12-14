@@ -65,7 +65,7 @@ function shunchengRoofPlanes(ring, ridge, rise, peak) {
   }};
 }
 
-function shunchengShell(buffer, rings, top, wallColor, roofColor, planes, deck) {
+function shunchengShell(buffer, rings, top, wallColor, roofColor, planes, deck, skipWall) {
   const tint = new T.Color();
   const vertex = (x, y, z) => {
     buffer.positions.push(x, y, z);
@@ -84,6 +84,7 @@ function shunchengShell(buffer, rings, top, wallColor, roofColor, planes, deck) 
   for (const ring of planes?.rings ?? rings) {
     for (let i = 0; i < ring.length; i++) {
       const p = ring[i], q = ring[(i+1)%ring.length];
+      if (skipWall?.(p,q)) continue;
       const [x,z] = p, [xx,zz] = q;
       const start = buffer.positions.length / 3;
       vertex(x, deck ?? westGroundHeight(x,z)-.08, z);
@@ -144,7 +145,7 @@ function shunchengBoards(root, edge, shops, base, height, namedBoard) {
   });
 }
 
-export function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map()} = {}) {
+export function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map(), replaceFront} = {}) {
   const root = new T.Group();
   root.name = '顺城路沿街建筑';
   root.userData.heightRecords = [];
@@ -176,7 +177,8 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
     const relief = Math.min(record.height * .35, detail?.rise ?? Math.max(0, ...rooms.map(p => p.height)));
     const planes = detail?.ridge && rings.length === 1 ? shunchengRoofPlanes(rings[0], detail.ridge, relief, peak) : null;
     const deck = peak - (planes || rooms.length ? relief : 0);
-    shunchengShell(buffer, rings, deck, wall, building.roofColor ?? '#85837b', planes);
+    const skipWall = replaceFront && ((p,q)=>replaceFront(id,p,q));
+    shunchengShell(buffer, rings, deck, wall, building.roofColor ?? '#85837b', planes, undefined, skipWall);
     for (const room of rooms) {
       shunchengShell(buffer, [shunchengOrientedRing(room.ring,true)], deck + Math.min(room.height, relief),
         wall, room.roofColor, null, deck);
@@ -194,6 +196,7 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
       edgeShops.get(edge).push(shop);
     }
     for (const edge of edges) {
+      if (skipWall?.(edge.start,edge.end)) continue;
       const tenants = edgeShops.get(edge) ?? [];
       shunchengFacade(batch, edge, edge === front || tenants.length > 0, base, facade, tenants);
       shunchengBoards(root, edge, tenants, base, facade.height, namedBoard);
