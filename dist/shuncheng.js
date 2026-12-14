@@ -244,23 +244,7 @@ function roadAt(lines,z) {
   return sample(line,t)[0];
 }
 
-function addRailStationForecourt(scene){
-  const group=new T.Group();group.name='平遥站 · 站前停车硬地';scene.add(group);
-  const lift=.091;
-  function pavement(name,ring,tint){
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,westGroundHeight(x,z)+lift,z]),3));
-    g.setAttribute('uv',new T.Float32BufferAttribute(ring.flat(),2));
-    g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
-    const material=createStreetSurfaceMaterial('road-concrete');
-    material.color.set(tint);material.name='站前硬地 · 表面质感估算';
-    const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=true;group.add(mesh);
-  }
-  pavement('停车场 · OSM 1444979901',railStationParkingRing,'#e5dfd1');
-  pavement('站房台阶外铺地',railStationApron,'#ebe6da');
-
-  // Static generic passenger cars represent the row visible in the photograph.
-  // Their placement is sampled along the mapped near edge, not surveyed bays.
+export function createShunchengParking(group,ground=westGroundHeight){
   function profile(pairs){
     const shape=new T.Shape(pairs.map(([forward,height])=>new T.Vector2(forward,height)));
     const geometry=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});
@@ -269,15 +253,9 @@ function addRailStationForecourt(scene){
   const baseShape=profile([[-.48,.25],[-.5,.50],[-.44,.91],[-.28,1],[.29,1],[.45,.81],[.5,.57],[.48,.25]]);
   const glassShape=profile([[-.49,0],[-.32,.87],[-.22,1],[.20,.98],[.47,.03]]);
   const tyre=new T.CylinderGeometry(.5,.5,1,14);tyre.rotateZ(Math.PI/2);
-  const row=createUrbanBatch(group,{ground:westGroundHeight,shapes:{body:baseShape,glass:glassShape,tyre}});
-  const [east,,,west]=railStationParkingRing;
-  const length=Math.hypot(east[0]-west[0],east[1]-west[1]);
-  const tx=(east[0]-west[0])/length,tz=(east[1]-west[1])/length,angle=Math.atan2(-tz,tx);
-  const colors=['#d6d5ca','#e6e4d9','#d8d9d3','#314352','#a5acac'];
-  for(const [i,paint] of colors.entries()){
-    const along=length*.52+(i-2)*2.85;
-    const x=west[0]+tx*along-tz*4.5,z=west[1]+tz*along+tx*4.5;
-    const carLength=i===0||i===3?4.72:4.48,roofHeight=i===0||i===3?1.65:1.47;
+  const row=createUrbanBatch(group,{ground,shapes:{body:baseShape,glass:glassShape,tyre}});
+  function car(x,z,lift,angle,paint,carLength,roofHeight){
+    const tx=Math.cos(angle),tz=-Math.sin(angle);
     const piece=(kind,color,u,y,v,w,h,d)=>row.part(kind,color,x+tx*u-tz*v,lift+y,z+tz*u+tx*v,w,h,d,angle);
     piece('body',paint,0,0,0,1.82,.96,carLength);
     piece('glass','#414c53',0,.92,-.17,1.57,roofHeight-.92,carLength*.65);
@@ -296,6 +274,40 @@ function addRailStationForecourt(scene){
     }
     piece('box','#42484a',0,.43,carLength*.493,.79,.16,.055);
     piece('box','#476b8b',0,.43,carLength*.502,.39,.10,.027);
+    piece('box','#426a87',0,.515,-carLength*.499,.417,.125,.031);
+    piece('box','#aeb5b1',0,.758,-carLength*.466,1.109,.029,.042);
+    piece('box','#2b3234',0,.338,-carLength*.492,1.294,.065,.064);
+  }
+  return {car,finish:row.finish};
+}
+
+function addRailStationForecourt(scene){
+  const group=new T.Group();group.name='平遥站 · 站前停车硬地';scene.add(group);
+  const lift=.091;
+  function pavement(name,ring,tint){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,westGroundHeight(x,z)+lift,z]),3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(ring.flat(),2));
+    g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
+    const material=createStreetSurfaceMaterial('road-concrete');
+    material.color.set(tint);material.name='站前硬地 · 表面质感估算';
+    const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=true;group.add(mesh);
+  }
+  pavement('停车场 · OSM 1444979901',railStationParkingRing,'#e5dfd1');
+  pavement('站房台阶外铺地',railStationApron,'#ebe6da');
+
+  // Static generic passenger cars represent the row visible in the photograph.
+  // Their placement is sampled along the mapped near edge, not surveyed bays.
+  const row=createShunchengParking(group);
+  const [east,,,west]=railStationParkingRing;
+  const length=Math.hypot(east[0]-west[0],east[1]-west[1]);
+  const tx=(east[0]-west[0])/length,tz=(east[1]-west[1])/length,angle=Math.atan2(-tz,tx);
+  const colors=['#d6d5ca','#e6e4d9','#d8d9d3','#314352','#a5acac'];
+  for(const [i,paint] of colors.entries()){
+    const along=length*.52+(i-2)*2.85;
+    const x=west[0]+tx*along-tz*4.5,z=west[1]+tz*along+tx*4.5;
+    const carLength=i===0||i===3?4.72:4.48,roofHeight=i===0||i===3?1.65:1.47;
+    row.car(x,z,lift,angle,paint,carLength,roofHeight);
   }
   row.finish().name='实拍参考 · 站前静态车辆';
 }
