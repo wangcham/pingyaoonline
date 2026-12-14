@@ -150,14 +150,14 @@ export function addXiguanRows(site,surface,cars,shopBays){
   box('#455251',u,h,v,.63,.087,.611);
   part('lantern','#f8e5b2',u,h+.209,v,.377,.412,.389);box('#48514f',u,h+.437,v,.689,.103,.646);
  }
- function cycleRack(u,v,n,a=0){
+ function cycleRack(u,v,n,a=0,covers=[]){
   const ca=Math.cos(a),sa=Math.sin(a);
   mark('scooters',u,v,1.077*n,2.16,a);
   for(let j=0;j<=n;j++){
    const t=(j-n/2)*1.053;
    box('#d6d3bd',u+t*ca,.231,v-t*sa,.057,.029,2.106,a);
    if(j===n||j===2)continue;
-   bikes.push({u:u+(t+.522)*ca,v:v-(t+.522)*sa,angle:a+.071*Math.cos(t),side:'上西关街 · 非机动车位'});
+   bikes.push({u:u+(t+.522)*ca,v:v-(t+.522)*sa,angle:a+.071*Math.cos(t),cover:covers[j],side:covers.length?'曙光小区 · 非机动车位':'上西关街 · 非机动车位'});
   }
  }
 

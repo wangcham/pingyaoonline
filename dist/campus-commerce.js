@@ -4,6 +4,7 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {isPastryRow,pastryArt,addPastryFront} from './shuguang-pastry.js';
 import {dessertProjection,isDessertRow,dessertArt,addDessertFront} from './shuguang-dessert-fronts.js';
 import {isShuguangWestShop,paintShuguangWest,addShuguangWestFront} from './shuguang-west-fronts.js';
 import {isShuguangShop,paintShuguangSign,addShuguangShopFront} from './shuguang-shopfronts.js';
@@ -140,6 +141,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
    if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(isPastryRow(p.id)){pastryArt(ctx,x,y,p.id);return;}
    if(isDessertRow(p.id)){dessertArt(ctx,x,y,p.id);return;}
    if(isShuguangWestShop(p.id)){paintShuguangWest(ctx,x,y,p.id);return;}
    if(isShuguangShop(p.id)){paintShuguangSign(ctx,x,y,p.id);return;}
@@ -259,6 +261,9 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
    details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
    continue;
+  }
+  if(isPastryRow(p.id)){
+   details.push(addPastryFront(p,{box,tex,round,ball,at,solid,sign:signQuad}));continue;
   }
   if(isDessertRow(p.id)){
    const {record,detail}=addDessertFront(p,{box,tex,round,ball,at,solid,sign:signQuad});

@@ -105,6 +105,10 @@ assert.ok(door&&Math.hypot(opticsFront.doorCenter[0]-door.point.x,opticsFront.do
 for(const d of controller.root.userData.details){
  if(d.id==='B0MGT18PFB'){assert.equal(d.front,'unlocated-photo');assert.equal(d.doorWidth,null);assert.equal(d.goods,null);continue;}
  if(['B0FFFTRRKO','B0JD4LLW9U','B0JDPZTMGO'].includes(d.id)){assert.equal(d.goods,0);assert.ok(d.doorWidth>=1.1);continue;}
+ if(d.id==='B0FFJ037SH'){
+  assert.equal(d.front,'lantern-glazing');assert.equal(d.goods,0,'no outside merchandise beside the lanterns');
+  assert.ok(d.doorWidth>1.1&&d.facadePhotoReviewed);continue;
+ }
  if(d.id==='B0JAFUCU2Q'){
   assert.equal(d.goods,0);assert.ok(d.interiorPhoto&&d.doorWidth>1.5);continue;
  }
