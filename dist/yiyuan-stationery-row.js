@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addYiyuanMarkets,isMarketBay,marketDepth,marketOpening} from './yiyuan-markets.js';
 import {addYiyuanDrinks,drinkOpening,drinkDepth} from './yiyuan-drinks.js';
 import {addXipinShop,xipinOpening,xipinDepth} from './yiyuan-xipin.js';
 import {addYiyuanCourts} from './yiyuan-courts.js';
@@ -43,7 +44,7 @@ export function surveyedYiyuanShop(shop){
   apron:clearanceRect(ax,az,w,2.10,yaw),locationStatus:'photo-located shared building'};
 }
 export const yiyuanStationeryStops=portions.filter(p=>p.id).map(p=>{
- const u=doorAt(p),[x,z]=yiyuanStationeryWorld(u,p.kind==='xipin'?3.21:p.kind==='drinks'?4.03:10.4),[tx,tz]=yiyuanStationeryWorld(u,groundFront(u));
+ const u=doorAt(p),[x,z]=yiyuanStationeryWorld(u,p.kind==='xipin'?3.21:p.kind==='drinks'?4.03:isMarketBay(p)?4.74:10.4),[tx,tz]=yiyuanStationeryWorld(u,groundFront(u));
  return {id:'campus-shop-'+p.id,name:p.label+' · 艺苑东街',address:yiyuanStationeryView.address,keywords:yiyuanStationeryView.keywords+' '+p.label,eye:[x,2.03,z],target:[tx,2.48,tz]};
 });
 
@@ -196,6 +197,30 @@ export const yiyuanDrinkStops=[
 ].map(([title,eye,target],i)=>({name:'艺苑东街西段 · '+title,id:'yiyuan-drink-'+i,eye:alleyView(eye),target:alleyView(target),
  keywords:'职中 艺苑东街 蜜雪冰城 超市东邻 饮品 '+title,address:'职中对面 · 门头顺序参照店外照片，室内布局为推测'}));
 
+export const yiyuanMarketStops=[
+ ["三开间",[10.271,2.249,9.044],[14.002,2.324,-1.166]],
+ ["易得近景",[10.131,1.886,2.947],[10.305,2.054,-1.042]],
+ ["门前台阶",[11.826,1.523,1.185],[9.852,1.107,-1.101]],
+ ["充电柜",[10.065,1.65,0.641],[8.945,1.302,-0.813]],
+ ["易得门内",[10.306,1.938,-0.895],[10.346,1.522,-5.595]],
+ ["饮料箱",[10.576,1.748,-2.132],[9.373,1.17,-3.547]],
+ ["整箱陈列",[10.339,1.908,-3.264],[11.661,1.464,-5.756]],
+ ["易得向街",[10.647,1.996,-6.425],[10.277,1.755,-0.23]],
+ ["超市双门夜景",[15.78,1.915,3.59],[15.82,2.229,-1.095]],
+ ["左门望入",[14.04,1.833,0.33],[13.885,1.681,-5.751]],
+ ["超市西货架",[14.44,1.74,-2.585],[12.824,1.473,-4.574]],
+ ["文具与彩笔",[13.487,1.735,-4.501],[15.593,1.391,-5.832]],
+ ["两门之间",[15.017,1.912,-3.421],[17.068,1.389,-0.711]],
+ ["美术用品入口",[17.548,1.909,0.816],[17.624,1.654,-5.8]],
+ ["中岛陈列",[17.529,1.773,-3.039],[17.644,1.42,-5.593]],
+ ["东通道",[18.288,1.798,-4.33],[18.062,1.532,-8.251]],
+ ["后墙挂画",[16.825,2.066,-7.136],[15.841,1.932,-10.062]],
+ ["超市后排横通道",[13.237,1.932,-8.57],[18.569,1.664,-8.138]],
+ ["夜间店内",[16.748,1.943,-7.817],[16.62,1.633,-1.27]],
+ ["二楼通窗",[13.432,5.108,6.414],[15.613,5.18,-0.847]]
+].map(([title,eye,target],i)=>({name:'艺苑东街超市 · '+title,id:'yiyuan-market-'+i,eye:alleyView(eye),target:alleyView(target),
+ keywords:'职中 易得商店 一三五超市 美术用品 艺苑街 '+title,address:'职中对面 · 三处入口依临街实拍估绘，后排陈设和店铺进深为推测'}));
+
 function addAlleyDetails(shell,trees,floor){
  const {box,part}=shell;
  // A continuous passable strip between the brick forecourt and side street.
@@ -298,6 +323,17 @@ function lettering(root,panels){
    if(!night&&(p.kind==='shop'||p.kind==='art')){
     c.fillStyle='#737975';c.fillRect(0,0,tw,th);c.fillStyle=p.color;c.fillRect(71,11,tw-142,th-22);
    }
+   if(isMarketBay(p)){
+    const market=p.kind==='market';
+    c.font=market?'bold 95px KaiTi,serif':'bold 99px "Microsoft YaHei",sans-serif';
+    for(let j=0;j<p.label.length;j++){
+     const x=tw*(.5+(j-(p.label.length-1)/2)*(market?.165:.159));
+     if(!night){c.fillStyle='#323233';c.fillText(p.label[j],x+5,th*.56,161);}
+     c.fillStyle=night?(market?'#fa2038':'#ffcc72'):p.ink;
+     c.fillText(p.label[j],x,th*.504,161);
+    }
+    c.restore();continue;
+   }
    if(p.kind==='drinks'){
     // A simple, original cup pictogram in place of the chain mascot.
     c.fillStyle='#fce4ac';c.fillRect(165,55,76,74);c.fillRect(193,22,11,42);
@@ -383,6 +419,9 @@ export function addYiyuanStationeryRow(parent){
  brickPaving(root,walkMid,9.00,walkW-.04,5.63);
  // The brick apron continues under the pointed tent and parked cycles.
  brickPaving(root,-13.479,4.419,20.406,3.489,.318);
+ brickPaving(root,18.43,4.419,19.95,3.489,.318);
+ for(let j=0;j<25;j++)floor('#918d81',8.551+j*.828,1.092,.014,3.158,.317,.303);
+ for(let j=0;j<4;j++)floor('#918d81',18.433,.166+j*.819,19.956,.013,.316,.305);
  for(let j=0;j<22;j++)floor('#918d81',-23.648+j*.96,1.512,.019,2.198,.317,.305);
  for(let j=0;j<3;j++)floor('#918d81',-13.478,.787+j*.781,20.414,.019,.316,.306);
  floor('#aaa89c',walkMid,15.94,walkW,8.28,.186,-.026);
@@ -403,12 +442,17 @@ export function addYiyuanStationeryRow(parent){
   const selected=portions.filter(p=>p.l>=lo-.02&&p.r<=hi+.02);
   if(role==='西侧楼'){
    for(const p of selected)solidBack(p.l,p.r,p.kind==='xipin'?xipinDepth:p.kind==='drinks'?drinkDepth:2.15);
+  }else if(role==='东侧通窗楼'){
+   const end=selected.find(p=>p.kind==='art').r;
+   solidBack(lo,end,marketDepth);
+   solidBack(end,hi,2.15);
   }else solidBack(lo,hi,2.15);
   for(const x of [lo+.10,hi-.10])box('#aaa596',x,1.78,(back+face)/2,.20,3.20,d);
   box(role==='东侧通窗楼'?'#c4c1b4':stone,u,(3.49+top)/2,(back+face)/2,w,top-3.49,d);
   box(role==='三窗石面楼'?'#a37670':'#9e9d91',u,top+.07,(back+face)/2,w+.08,.14,d+.13);
   const holes=selected.map(p=>p.kind==='xipin'?xipinOpening(doorAt(p),face,yiyuanStationeryWorld):
    p.kind==='drinks'?drinkOpening(doorAt(p),face,yiyuanStationeryWorld):
+   isMarketBay(p)?marketOpening(p,face,yiyuanStationeryWorld):
    p.kind==='stationery'?rect(doorAt(p),face+.01,1.47,.51):rect(doorAt(p),face-.67,Math.min(1.47,p.r-p.l-.40),1.91));
   records.push(record(role,lo,hi,back,face,top+.14,holes));
   floor('#aca99c',u,face-.65,w,1.65,.367,.048);
@@ -442,14 +486,14 @@ export function addYiyuanStationeryRow(parent){
    }
   }
  }
+ const marketCounts=addYiyuanMarkets({root,floor,face:groundFront(east),portions});
+ root.userData.marketCounts=marketCounts;
  function goods(p,u,face,opening){
-  const stationery=['books','stationery','school','art'].includes(p.kind),grocery=['market','shop'].includes(p.kind);
-  if(!stationery&&!grocery)return 0;
+  if(!['books','stationery','school'].includes(p.kind))return 0;
   const x=u-(opening+.58)/2;
-  box(grocery?'#797f70':'#8e775d',x,.93,face-.39,.61,1.22,.39);
+  box('#8e775d',x,.93,face-.39,.61,1.22,.39);
   for(let y=.55;y<1.57;y+=.30){box('#a09279',x,y,face-.39,.68,.063,.46);
    for(let i=0;i<5;i++)box(['#acaa82','#9f8874','#85a496','#c5b597','#967e75'][i],x-.238+i*.118,y+.14,face-.245,.102,.205,.09);}
-  if(grocery){for(let i=0;i<4;i++)box(i%2?'#a1ad92':'#bdb296',x+.37,.33+i*.22,face+.08,.42,.2,.34);}
   return 20;
  }
  function bay(p){
@@ -457,7 +501,7 @@ export function addYiyuanStationeryRow(parent){
   const near=face+.045;
   for(const x of [p.l+.09,p.r-.09])box(p.kind==='shop'?'#646b64':'#ada797',x,1.87,face-.11,.18,3.30,.38);
   box('#a29c8c',u,2.85,face-.17,w-.16,.205,.56);
-  const open=p.kind==='xipin'||p.kind==='drinks';
+  const open=p.kind==='xipin'||p.kind==='drinks'||isMarketBay(p);
   if(!open){
    for(const [l,r] of [[p.l+.17,door-dw/2-.045],[door+dw/2+.045,p.r-.17]]){
     if(r-l<.10)continue;
@@ -476,7 +520,7 @@ export function addYiyuanStationeryRow(parent){
     for(const dx of [-.105,.11])box('#b8ab82',door+dx,1.32,face-.16,.038,.40,.046);
     box('#dcd5be',door+.39,1.82,face-.14,.27,.35,.021);
     for(let row=0;row<3;row++)box('#a19b89',door+.39,1.91-row*.063,face-.126,.19,.013,.009);
-   }else if(['shop','market','art','noodles','spicy'].includes(p.kind)){
+   }else if(['noodles','spicy'].includes(p.kind)){
     for(const dir of [-1,1]){
      const x=door+dir*(dw/2+.048);
      shell.window('#95aaa8',x,1.53,face-.51,.055,2.29,.68);
@@ -485,10 +529,7 @@ export function addYiyuanStationeryRow(parent){
     }
    }
   }
-  if(p.kind==='shop'){
-   for(const x of [p.l+.25,p.r-.31])for(let j=0;j<5;j++)
-    box(j%2?'#7ea08e':'#c6c1a6',x,.43+.18*j,face+.22,.42,.17,.33);
-  }else if(p.kind==='spicy'){
+  if(p.kind==='spicy'){
    box('#ae584e',u,2.59,face-.108,w-.39,.25,.062);
    for(let i=0;i<7;i++)box('#9d896e',p.l+.50+i*.44,1.65,face-1.70,.09,2.42,.17);
    box('#c0a789',p.l+.62,1.42,face-.235,.62,.93,.043);
@@ -506,9 +547,10 @@ export function addYiyuanStationeryRow(parent){
    const {cups,eastWindow}=addYiyuanDrinks({root,shell,floor,record,u,face,w});
    count=cups;records.push(eastWindow);
   }else if(p.kind==='xipin')count=addXipinShop({root,shell,floor,u,face,w});
+  else if(isMarketBay(p))count=marketCounts[p.kind]+(p.kind==='market'?marketCounts.art:0);
   else count=goods(p,door,face,dw);
   if(p.id){const [x,z]=yiyuanStationeryWorld(door,face-.17);details.set(p.id,{id:p.id,role:p.kind??'retail',goods:count,doorWidth:dw,doorCenter:[x,.37,z],
-   ...(open?{interiorPhoto:true,walkIn:true,estimatedDepth:p.kind==='drinks'?drinkDepth:xipinDepth}:{}),
+   ...(open?{interiorPhoto:true,walkIn:true,estimatedDepth:p.kind==='drinks'?drinkDepth:isMarketBay(p)?marketDepth:xipinDepth}:{}),
    facadePhotoReviewed:true,front:'photo-located-shop-row',apron:rect(door,face+1,dw+.40,2)});}
  }
  portions.forEach(bay);
