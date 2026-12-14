@@ -23,10 +23,21 @@ for(const shop of d.named){
  const label=site.root.getObjectByName(`古陶商铺门头-${shop.id}`),start=label.position.clone().add(new T.Vector3(0,0,3)),end=label.position.clone();site.root.localToWorld(start);site.root.localToWorld(end);
  const ray=new T.Raycaster(start,end.clone().sub(start).normalize(),0,3.1);
  assert.equal(ray.intersectObject(site.root,true)[0]?.object,label,`${shop.name}: fascia or geometry hides the name`);
- if(!shop.upper){
-  const eye=site.root.localToWorld(new T.Vector3(shop.door,label.position.y-1.75,shop.front+3.7)),target=site.root.localToWorld(new T.Vector3(shop.door,label.position.y-1.75,shop.front+.85));
+ if(!shop.upper||shop.streetEntrance){
+  const eye=site.root.localToWorld(new T.Vector3(shop.door,1.72,shop.front+3.7)),target=site.root.localToWorld(new T.Vector3(shop.door,1.72,shop.front+.85));
   const doorRay=new T.Raycaster(eye,target.clone().sub(eye).normalize(),0,eye.distanceTo(target));assert.equal(doorRay.intersectObject(site.root,true).length,0,`${shop.name}: street display blocks its door`);
  }
+}
+const lane=d.alley;
+const hall=d.named.find(s=>s.id==='B0MBKZPP9N'),art=d.named.find(s=>s.id==='B0IGCS9ULP');
+assert.ok(hall.upper&&hall.signHeight>6&&hall.u-hall.w/2>=lane.right);
+assert.ok(art.u+art.w/2<lane.left&&art.building!==hall.building);
+assert.equal(lane.trees.length,3);
+for(const offset of [-1.6,0,1.6]){
+ const eye=site.root.localToWorld(new T.Vector3(lane.center+offset,1.71,81));
+ const end=site.root.localToWorld(new T.Vector3(lane.center+offset,1.71,54));
+ const ray=new T.Raycaster(eye,end.clone().sub(eye).normalize(),0,eye.distanceTo(end));
+ assert.equal(ray.intersectObject(site.root,true).length,0,'lane beside the chess room must be open to the street');
 }
 assert.equal(d.scooters.length,16);
 assert.deepEqual([d.eastGarden.trees.length,d.eastGarden.bins.length,d.eastGarden.benches.length],[12,2,4]);
@@ -54,7 +65,7 @@ for(const bike of d.scooters)for(const shop of ground.filter(p=>p.building==='gu
 const glasses=d.named.find(p=>p.id==='B0H1JHPQU3'),tiles=d.named.find(p=>p.id==='B0H3AUCZZG');
 assert.ok(tiles.u-tiles.w/2-glasses.u-glasses.w/2<.5,'Fukang directly adjoins the ceramic showroom in the shared photo');
 assert.equal(tiles.u,d.named.find(p=>p.id==='B0H09UKBT3').u,'upper GOLDME and ground floor Ourlife share a bay');
-for(const id of ['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H']){
+for(const id of ['B0FFIZ8I8B','B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H']){
  const q=d.named.find(shop=>shop.id===id);
  assert.equal(q.recess,4.6);
  for(const door of q.doors??[q.door]){

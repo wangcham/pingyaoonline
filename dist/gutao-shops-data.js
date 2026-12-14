@@ -310,11 +310,11 @@ export const gutaoShops=[
  {
   "id": "B0FFIZ8I8B",
   "name": "九福饭庄",
-  "section": "east",
+  "section": "liuxi111",
   "u": 134,
-  "w": 12,
+  "w": 10.5,
   "role": "food",
-  "tone": "#8e4132",
+  "tone": "#b83b45",
   "upper": false,
   "coordinate": [
    112.163541,
@@ -322,17 +322,17 @@ export const gutaoShops=[
   ],
   "address": "柳根西街路北",
   "source": "https://www.amap.com/place/B0FFIZ8I8B",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0IGCS9ULP",
   "name": "大卫美术教育",
-  "section": "east",
+  "section": "liuxi111",
   "u": 150,
-  "w": 12,
+  "w": 7.2,
   "role": "education",
-  "tone": "#cab16d",
+  "tone": "#c55055",
   "upper": false,
   "coordinate": [
    112.163735,
@@ -340,25 +340,26 @@ export const gutaoShops=[
   ],
   "address": "古陶镇柳根西街柳西门面111号",
   "source": "https://www.amap.com/place/B0IGCS9ULP",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0MBKZPP9N",
   "name": "爱麻仕自助棋牌室",
   "section": "east",
-  "u": 176,
+  "u": 176.1,
   "w": 10,
   "role": "service",
-  "tone": "#536856",
-  "upper": false,
+  "tone": "#cf4739",
+  "streetEntrance": true,
+  "upper": true,
   "coordinate": [
    112.164054,
    37.192881
   ],
   "address": "柳根西街一幼路口东",
   "source": "https://www.amap.com/place/B0MBKZPP9N",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
@@ -540,6 +541,16 @@ export const gutaoShops=[
   "placementEstimated": true
  }
 ];
-export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3,
- // Recessed interiors are only as deep as the photographed display zones.
- shopRecess:{depth:4.6,height:3.02,openings:gutaoShops.filter(q=>['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H'].includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4]).sort((a,b)=>a[0]-b[0])}}];
+// The photographed corner at 一幼路口 breaks the row into two buildings.
+// Both retain the existing street alignment. Alley width is estimated.
+function liuxiOpenings(ids){
+ const openings=gutaoShops.filter(q=>ids.includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4]).sort((a,b)=>a[0]-b[0]);
+ return {depth:4.6,height:3.02,openings};
+}
+export const gutaoRetailExtensions=[
+ {id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},
+ {id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:224.25,v:64,w:106.5,d:18,levels:3,
+  shopRecess:liuxiOpenings(['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H'])},
+ {id:"gutao-retail-111",section:"liuxi111",name:"柳西门面111号与九福饭庄",u:144.5,v:64,w:36,d:18,levels:3,
+  shopRecess:liuxiOpenings(['B0FFIZ8I8B'])}
+];

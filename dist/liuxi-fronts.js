@@ -1,3 +1,4 @@
+import {addLiuxiCorner,addLiuxiLane} from './liuxi-corner.js';
 import {addClinicBay,addDryingRackBay} from './liuxi-clinic.js';
 import {addParkedScooters} from './street-scooters.js';
 import {clearanceRect} from './road-clearance.js';
@@ -47,6 +48,17 @@ for(const [name,eye,target] of [
  const point=(u,h,v)=>{const [x,z]=schoolWorld(liuxiSite,u,v);return [x,h,z];};
  liuxiStops.push({name:'柳西商铺 · 东侧街角绿地',keywords:'分类垃圾桶 休息椅 花池',address:'空地补景 · 布置为推测',
   eye:point(285.1,2,81.4),target:point(295,1.71,71.9)});
+}
+
+for(const [name,eye,target] of [
+ ['九福饭庄',[132.5,1.93,84.1],[134,3.48,73]],
+ ['九福饭庄 · 靠窗饭桌',[134.08,2.371,71.16],[135.35,1.415,70.73]],
+ ['大卫美术教育',[149.55,1.79,81],[150,3,73]],
+ ['爱麻仕 · 一幼路口',[164.87,2.08,82.66],[172.07,4.39,72.17]],
+ ['柳西街巷',[165.88,1.84,78.65],[166.59,1.63,60]]
+]){
+ const point=([u,h,v])=>{const [x,z]=schoolWorld(liuxiSite,u,v);return [x,h,z];};
+ liuxiStops.push({name:'柳西商铺 · '+name,keywords:'柳根西街 古陶一中 一幼路口 柳西门面111号',address:'街巷宽度、陈设位置含估计',eye:point(eye),target:point(target)});
 }
 
 // Fill the narrow, unoccupied strip east of the retail block. The street edge
@@ -109,12 +121,13 @@ function eastGarden(site,surfaces,report){
 // The shared storefront photo shows a single continuous paved forecourt.
 export function addLiuxiPaving(site,b,surfaces,report){
  eastGarden(site,surfaces,report);
+ addLiuxiLane(site,liuxiSite,surfaces,report);
  const front=b.v+b.d/2,bikes=[];
  const parking=new Map([
   [liuxiIds[0],[-3.3,3.5]],[liuxiIds[1],[-3,2.8]],[liuxiIds[2],[-6.6,-5.5,-4.1,-1.3,7.4]],
   [adjacentIds[0],[3.1]],[adjacentIds[1],[-1.52,2.21]],[taxOffice.id,[2.2,3.32,5.92,7.04]]
  ]);
- for(let u=184;u<278;u+=2){
+ for(let u=128;u<278;u+=2){
   for(let d=0;d<14;d+=2){
    const ring=clearanceRect(u,front+d+1,2,2);
    if(!schoolClearance.clear(ring.map(a=>schoolWorld(liuxiSite,...a))))break;
@@ -276,6 +289,7 @@ function addAdjacentShop(site,host,q,report){
 
 // Exposed reception and display areas only. Shop depths are not floor plans.
 export function addLiuxiFront(site,host,q,report){
+ if(addLiuxiCorner(site,host,q,report))return true;
  if(q.id===clinic.id)return addClinicBay(site,host,q,report);
  // Only the gap visible between these two identified fronts. No invented map ID.
  if(!q.id&&host.id===liuxiSite.id+'-'+liuxiFront.id&&q.u>westEdge&&q.u<eastEdge)
