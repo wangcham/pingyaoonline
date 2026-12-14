@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createModernSite} from './modern-site.js';
+import {addXinhuaFront} from './xinhua-front.js';
 import {addTiansenEastShop} from './tiansen-east.js';
 import {resolveBuildingHeight} from './building-heights.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
@@ -48,7 +49,7 @@ export function addTiansenStreetLife(s,masses,entrance,treePositions){
 }
 
 export function addTiansenBookstore(scene){
- const survey=xinhuaBookstoreSurvey,s=createModernSite(scene,survey),ring=survey.boundary.map(s.local),base=Math.max(...ring.map(p=>s.ground(...p)))+.25,h=11.3;
+ const survey=xinhuaBookstoreSurvey,s=createModernSite(scene,survey,{leafDensity:15}),ring=survey.boundary.map(s.local),base=Math.max(...ring.map(p=>s.ground(...p)))+.25,h=11.3;
  const shape=new T.Shape(ring.map(([u,v])=>new T.Vector2(u,-v))),geometry=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geometry.rotateX(-Math.PI/2);geometry.translate(0,base,0);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#c5c4b9';ctx.fillRect(0,0,128,128);ctx.strokeStyle='#9c9e96';ctx.lineWidth=1;for(let n=0;n<=128;n+=32){ctx.beginPath();ctx.moveTo(n,0);ctx.lineTo(n,128);ctx.moveTo(0,n);ctx.lineTo(128,n);ctx.stroke();}
  const tile=new T.CanvasTexture(canvas);tile.colorSpace=T.SRGBColorSpace;tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(.7,.7);
@@ -71,7 +72,7 @@ export function addTiansenBookstore(scene){
    const x=-f.length/2+(k+.5)*spacing,ww=Math.min(2.35,spacing*.65);
    for(const y of [6.55,9.25]){at(s.box,'#e8e3d4',x,y,ww+.16,1.95,.15);at(s.glass,'#405255',x,y,ww,1.8,.10,.22);at(s.box,'#a7b1ae',x,y,.05,1.8,.07,.28);}
    if(k%3===1){at(s.box,'#bbbdb3',x+1.35,5.86,.72,.52,.39,.38);at(s.box,'#6f7c77',x+1.35,5.86,.42,.36,.05,.60);}
-   at(s.glass,'#354b4e',x,1.65,spacing-.42,2.9,.10,.22);
+   at(s.box,'#354b4e',x,1.65,spacing-.42,2.9,.10,.22);
    for(const edge of [-1,1])at(s.box,'#c3c6b9',x+edge*(spacing-.42)/2,1.64,.06,2.95,.08,.29);
    if(i!==3){
     for(const y of [.65,1.35,2.05]){at(s.box,'#917858',x,y,spacing-.7,.08,.09,.30);for(let b=0;b<9;b++)at(s.box,['#b66152','#c6b98c','#719292','#e0ccb0','#7d6b8b'][b%5],x-(spacing-.9)/2+(b+.5)*(spacing-.9)/9,y+.23,(spacing-.9)/11,.38+(b%3)*.04,.07,.32);}
@@ -79,31 +80,36 @@ export function addTiansenBookstore(scene){
   }
   if(i===3){
    for(const edge of [-1,1]){at(s.box,'#a13d35',edge*1.75,1.65,.27,2.9,.10,.35);at(s.box,'#aeb3ac',edge*1.53,1.5,.25,2.7,.16,.36);for(let k=0;k<4;k++)at(s.box,'#737e76',edge*(1.45+k*.05),1.5,.018,2.65,.04,.46);}
+   at(s.box,'#30464b',0,1.69,2.93,2.708,.101,.292);
    at(s.box,'#cdd0bd',0,1.6,.06,2.85,.10,.38);
+   for(const k of [-1,1]){
+    at(s.box,'#c6c2b2',k*2.855,1.635,2.151,2.993,.133,.321);
+    for(let j=0;j<5;j++)at(s.box,'#a9a699',k*2.855,.723+j*.533,2.145,.015,.019,.394);
+    at(s.box,'#bdad83',k*.128,1.585,.041,.836,.059,.422);
+    for(const y of [1.261,1.911])at(s.box,'#a9966a',k*.128,y,.041,.045,.119,.384);
+   }
   }
-  if([0,2,4].includes(i)){
-   const [u,v]=point(0,.42),title=i===0?'新华书店':i===2?'新华现代连锁':'平遥店';
-   s.sign(title,u,base+4.5,v,Math.min(f.length*.90,i===0?24:10),i===0?1.1:.68,angle,'#892f3e','#fff1dc').name='新华书店店招-'+i;
-   if(i===0)s.sign('XINHUA BOOKSTORE',u+f.nx*.01,base+3.64,v+f.nz*.01,22,.36,angle,'#892f3e','#f1e8d3');
-  }
-  // Small flags follow the photographed parapet, not an invented festival.
-  if(i===0)for(let k=-12;k<=12;k+=8){const [u,v]=point(k,0);s.box('#a8b0a6',u,base+h+1.1,v,.035,1.9,.035);s.box('#b13b32',u+.36,base+h+1.55,v,.72,.45,.025);}
-  // A narrow forecourt follows each frontage and stops short of the road edge.
-  const apron=[point(-f.length/2,.12),point(f.length/2,.12),point(f.length/2,2.35),point(-f.length/2,2.35)];
-  if(schoolClearance.clear(apron.map(p=>siteToWorld(survey,...p))))s.surface(apron,'#aba995',.23);
-
  }
- for(const [u,v]of [[-23,-23],[-10,-25],[27,-12],[31,4]]){
-  const r=clearanceRect(u,v,1.3,1.1);if(!safe(r))continue;furniture.push({u,v,kind:'planter',ring:r});tiansenPlanter(s,u,v,1.3,1.1);s.trees.tree({x:u,z:v,height:6.8,crown:3.4,base:.4});
+ for(const [u,v]of [[-17.2,-23.98],[-7.99,-25.64],[32.821,-18.477],[48.24,4.937],[49.627,13.215],[37.95,14.8],[-13.48,17.561]]){
+  const r=clearanceRect(u,v,1.3,1.1);if(!safe(r))continue;furniture.push({u,v,kind:'planter',ring:r});
+  s.box('#9c9d93',u,.234,v,1.3,.124,1.1);
+  s.box('#635843',u,.304,v,1.14,.031,.957);
+  for(const k of [-1,1])for(let j=-3;j<=3;j++)s.box('#5c625a',u+.39*k,.334,v+j*.126,.344,.034,.071);
+  if(v>4){
+   s.part('stem','#70513f',u,2.1,v,.249,3.672,.249);
+   for(let k=-1;k<=1;k++)s.part('foliage',k?'#527144':'#617c4c',u+.725*k,k?3.93:4.86,v+.353*k,2.162,2.583,2.456);
+  }else s.trees.tree({x:u,z:v,height:6.8,crown:3.4,base:.314});
  }
- // Amber bollards and a short book display at the sides of the corner entrance.
+ const front=addXinhuaFront(s,faces,ring,base,h,furniture,safe);
+ // Flexible bollards leave the central approach open.
  for(const side of [-1,1]){
   const u=entry[0]+entryFace.nx*2.7+side*2.5*entryFace.nz,v=entry[1]+entryFace.nz*2.7-side*2.5*entryFace.nx;
-  if(!safe(clearanceRect(u,v,.35,.35)))continue;const y=s.ground(u,v);s.part('stem','#b45b35',u,y+.62,v,.14,1.1,.14);s.part('stem','#d6bf77',u,y+.94,v,.16,.12,.16);
+  const r=clearanceRect(u,v,.35,.35);if(!safe(r))continue;
+  furniture.push({kind:'post',u,v,ring:r});const y=s.ground(u,v)+.214;s.part('stem','#b45b35',u,y+.62,v,.14,1.1,.14);s.part('stem','#d6bf77',u,y+.94,v,.16,.12,.16);
  }
- s.lamp(-7,-24,5.3);
+ s.lamp(47.26,-6.751,5.3);
  const controller=s.finish();
- s.root.userData.streetLife={people:[],furniture,entryPass,footprint:ring,entry,entryAngle,estimated:true};
+ s.root.userData.streetLife={people:[],furniture,apron:front.apron,stalls:front.stalls,entryPass,footprint:ring,entry,entryAngle,estimated:true};
  let disposed=false;
- return {...controller,dispose(){if(disposed)return;disposed=true;controller.dispose();tile.dispose();}};
+ return {...controller,setNight(night){controller.setNight(night);front.setNight(night);},dispose(){if(disposed)return;disposed=true;controller.dispose();tile.dispose();}};
 }

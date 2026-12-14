@@ -113,7 +113,7 @@ export function binLabels(root,fixtures){
  const labels=new T.InstancedMesh(twin,new T.MeshStandardMaterial({map,roughness:.72,alphaTest:.5}),bins.length);
  labels.name='田森 · 双投口分类标识';
  bins.forEach(({u,v},i)=>labels.setMatrixAt(i,new T.Matrix4().makeRotationY(-Math.PI/2).setPosition(u-.266,.878,v)));
- labels.computeBoundingSphere();root.add(labels);
+ labels.computeBoundingSphere();root.add(labels);return labels;
 }
 
 export function woodSeat(batch,x,z){

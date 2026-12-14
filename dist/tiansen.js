@@ -12,8 +12,18 @@ export function addTiansen(scene,roofIntersects){
   // Adjacent homes are context, not part of the mall's clickable identity.
   const context=createModernSite(scene,{...tiansenSurvey,id:'tiansen-context',name:'田森西侧住宅街坊'});
   const image=(u,v)=>s.local(tiansenImagePoint(u,v));
-  context.surface(tiansenSurvey.contextBoundary.map(s.local),'#9d9b8b',.14);
-  s.surface(tiansenSurvey.boundary.map(s.local),'#aba99c',.19);
+  // The survey apron extends through the road opposite the bookstore.
+  // Intersect the two south edges with the northern kerb of Shangxiguan.
+  function northApron([nw,ne,se,sw]){
+    const trim=(a,b)=>{
+      const distance=([x,z])=>866.1-(x+1476.9)*42.6/349.4-3.537-z;
+      const t=distance(a)/(distance(a)-distance(b));
+      return a.map((v,i)=>v+t*(b[i]-v));
+    };
+    return [nw,ne,trim(ne,se),trim(nw,sw)].map(s.local);
+  }
+  context.surface(northApron(tiansenSurvey.contextBoundary),'#9d9b8b',.14);
+  s.surface(northApron(tiansenSurvey.boundary),'#aba99c',.19);
   const masses=tiansenBuildings.map(p=>{
     if(p.id!=='main')return s.building(p,{windows:false,photoLevels:true});
     // Cut the structure, stone skin and glazing with the same intervals.
