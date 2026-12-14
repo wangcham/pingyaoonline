@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addXiguanRows} from './xiguan-rows.js';
 import {bakeryCounter,bakeryMenu} from './bakery-basket.js';
 import {xinhuaResidence} from './xinhua-residence.js';
 import {createModernSite} from './modern-site.js';
@@ -326,6 +327,7 @@ export function addYonganNorth(scene,shopBays){
   for(let j=0;j<n;j++)if(j%4!==1)cars.car(x,z+(j-(n-1)/2)*2.718,.193,j%2?Math.PI/2:-Math.PI/2,['#d7d4c8','#66737a','#eae9dd','#474644'][j%4],4.439,1.542);
  }
  root.userData.block={fixtures,pads,windows,bikes,estimated:true};
+ const rows=addXiguanRows(site,surface,cars,shopBays);
  cars.finish();
  const scooters=addParkedScooters(root,bikes,()=>.222),ground=surface.finish(),controller=site.finish();
  let disposed=false;
@@ -335,6 +337,6 @@ export function addYonganNorth(scene,shopBays){
  },setNight(value){
   controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
  },dispose(){
-  if(disposed)return;disposed=true;labels.material.map.dispose();scooters.dispose();ground.dispose();controller.dispose();
+  if(disposed)return;disposed=true;rows.dispose();labels.material.map.dispose();scooters.dispose();ground.dispose();controller.dispose();
  }};
 }

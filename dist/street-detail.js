@@ -1,4 +1,5 @@
 import {yingxunFountainStops} from './yingxun-greenery.js';
+import {xiguanRowStops} from './xiguan-rows.js';
 import {addYonganNorth,yonganNorthStops} from './yongan-north.js';
 import {addXinhuaResidence,xinhuaResidenceStops,xinhuaWalkStops} from './xinhua-residence.js';
 import {addShangxiguanCourt,shangxiguanCourtStops} from './shangxiguan-court.js';
@@ -58,6 +59,7 @@ export const streetStops = [
   {name:'顺城路 × 上西关街', keywords:'顺城路交叉路口 转盘 田森汇', address:'顺城路与上西关街交叉口 · 转盘来自地图', eye:[-1465,13,909], target:[-1430,2,861]},
   {name:'上西门外 · 永定门', keywords:'上西门外面街道 上西关街 永定门', address:'上西关街东段至上西门', eye:[-1138,5.4,830], target:[-1049,8,809]},
   ...yonganNorthStops,
+  ...xiguanRowStops,
   ...westDistrictStops,
   ...shunchengStops,
   ...shunchengIslandStops,
