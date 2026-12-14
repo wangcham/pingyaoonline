@@ -2,6 +2,26 @@ import {xinhuaResidence} from './xinhua-residence.js';
 
 const {origin:[ox,oz],angle}=xinhuaResidence,c=Math.cos(angle),s=Math.sin(angle);
 const view=([u,y,v])=>[ox+u*c+v*s,y,oz-u*s+v*c];
+export const shuguangSouthStops=[
+ ["瑞氏大盘鸡",[165.397,2.11,897.816],[165.52,2.262,889.18]],
+ ["大盘鸡店内",[165.5,1.85,888.4],[165.583,1.61,883.15]],
+ ["香满堂",[171.352,2.162,898.441],[172.02,2.311,889.28]],
+ ["风机与小牌",[169.95,1.982,892.234],[169.51,2.229,889.791]],
+ ["过桥米线",[172.081,1.72,888.626],[170.46,1.081,886.142]],
+ ["古楼兰熟肉店",[180.685,2.193,897.1],[180.92,2.21,889.43]],
+ ["熟食柜台",[180.896,1.854,889.61],[180.87,1.615,883.119]],
+ ["卤味托盘",[181.104,1.964,888.09],[182.803,1.098,886.395]],
+ ["冷柜与零食",[180.736,1.61,886.16],[179.498,1.766,883.891]],
+ ["门口清扫用具",[181.7,1.941,893.452],[183.563,1.324,889.897]],
+ ["赵氏夜灯",[189.195,2.174,897.897],[189.32,2.234,889.56]],
+ ["修脚店内",[189.267,1.815,889.793],[189.085,1.584,884.273]],
+ ["沿街东望",[158.198,2.096,893.882],[177.461,2.26,891.255]],
+ ["沿街西望",[195.819,2.331,895.697],[169.453,2.415,891.386]],
+ ["南侧门窗",[179.749,8.019,901.649],[180.339,7.18,889.386]],
+ ["南侧全景",[174.109,54.149,923.793],[174.441,1.583,893.556]]
+].map(([label,eye,target])=>({name:'曙光西街 · '+label,eye:view(eye),target:view(target),
+ keywords:'曙光小区 瑞氏大盘鸡 香满堂过桥米线香辣虾 古楼兰熟肉店 赵氏修脚 '+label,
+ address:'曙光小区南侧 · 四家门头与古楼兰内景按照片估绘，其他室内为推测'}));
 export const shuguangSoupStops=[
  ["雷记门前",[119.862,2.124,841.11],[127.73,2.315,841.124]],
  ["羊汤柜台",[128.791,1.865,841.293],[133.852,1.679,841.151]],
@@ -268,9 +288,40 @@ export function addDessertCourt(site,tools){
  }
  addNoodleCourt(site,tools);
  addSoupCourt(site,tools);
+ addSouthCourt(site,tools);
  return lanes;
 }
 
+
+
+function addSouthCourt(site,tools){
+ const {box}=site,{surface,pad,garden,seat,pole,bin,cycleRack}=tools;
+ // Continue the existing junction paving along the north side of Shuguang.
+ pad([[143.13,888.77],[173.38,889.19],[173.35,890.73],[143.11,890.21]],'#b7b1a6',.221,'paving');
+ pad([[173.21,889.12],[193.71,889.466],[193.13,922.961],[172.667,922.612]],'#b6afa4',.227,'paving');
+ surface.strip([193.576,889.581],[192.955,922.875],.125,'#9b907c',.239,'paving');
+ surface.strip([196.15,889.771],[195.642,922.967],5.936,'#777873',.091,'asphalt');
+ // Near each party wall leave a marked pair of scooter spaces. The arcade
+ // and the path between the racks and the existing tree pits stay open.
+ for(const [i,u] of [146.66,152.918,158.927,162.195,168.675,176.192,185.043,192.449].entries()){
+  const v=892.566+(u-146.66)*.0163;
+  cycleRack(u,v,2,-.0163,[['#64424a','#4f5b65','#79716f'][i%3],'#594f58']);
+  for(const k of [-1,1])box('#f5f0e5',u+k*1.102,.249,v,.054,.022,2.187,-.0163);
+ }
+ for(const u of [150.164,159.929,168.317,178.421,187.714]){
+  const v=894.113+(u-150.164)*.0163;
+  box('#827d74',u,.247,v,.711,.027,.236,-.0163);
+  for(let i=-4;i<=4;i++)box('#454643',u+i*.071,.266,v,.034,.014,.181,-.0163);
+ }
+ for(const [x,z] of [[175.479,902.947],[190.536,903.193]]){
+  garden(x,z,7.677,2.079,2,Math.PI/2);
+  seat(x-1.794,z);bin(x-1.834,z+2.105);pole(x,z-4.529,4.477);
+ }
+ cycleRack(177.641,906.941,4,Math.PI/2);
+ garden(186.937,917.325,9.813,2.519,3,-.0163);
+ seat(180.528,917.079);bin(179.494,917.047);pole(192.559,917.307,4.487);
+ cycleRack(176.713,913.227,5);
+}
 
 function addSoupCourt(site,tools){
  const {box,part}=site,{surface,pad,mark,garden,seat,pole,bin,cycleRack,bays}=tools;

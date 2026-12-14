@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {addCampusCommerce,campusCommerceStops} from '../dist/campus-commerce.js';
+import {campusCommerceShops} from '../dist/campus-commerce-data.js';
+import {isSouthShop} from '../dist/shuguang-south.js';
+import {shuguangSouthStops} from '../dist/shuguang-dessert-court.js';
+import {addYonganCrossing} from '../dist/yongan-crossing.js';
+import {addYonganNorth} from '../dist/yongan-north.js';
+import {xiguanNamedShops} from '../dist/xiguan-corridor-layout.js';
+import {createWestLinkLayout} from '../dist/west-link-survey.js';
+import {addSurveyDistrict} from '../dist/west-link-district.js';
+import {collectBuildingRecords} from '../dist/building-heights.js';
+import {createAvatarClearance,createPavementSampler} from '../dist/street-character.js';
+import {landscapeWalkingHeight} from '../dist/moat-terrain.js';
+import {clearancePolygonsOverlap as overlap} from '../dist/road-clearance.js';
+
+test('曙光西街四家铺面沿住宅首层入内，柜台与停车区避让步行路线',()=>{
+ const prev=globalThis.document,noop=()=>{},ctx=new Proxy({measureText:()=>({width:110})},{get:(o,k)=>o[k]??noop});
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ try{
+  const scene=new T.Scene(),shops=campusCommerceShops.filter(p=>isSouthShop(p.id));
+  const host=createWestLinkLayout().roofs.find(r=>r.id==='link-south-46');
+  addSurveyDistrict(scene,{name:'曙光南楼',layout:()=>({roofs:[host],omitted:[]}),openGround:[],alleys:[],roads:[],contains:()=>false,roadClear:()=>true,reserved:()=>false});
+  const site=addYonganNorth(scene,xiguanNamedShops);
+  addYonganCrossing(scene);
+  const near=campusCommerceShops.filter(p=>p.hostId===host.id||['B0K6KSXANE','B0JD0AZL4E','B0MAZ7E7VR'].includes(p.id));
+  const commerce=addCampusCommerce(scene,near);
+  scene.updateMatrixWorld(true);
+  const records=collectBuildingRecords(scene);
+  const solid=createAvatarClearance(records.map(r=>[r.ring??r.footprint,r.height,r.holes,r.holeHeights]),landscapeWalkingHeight);
+  const pave=createPavementSampler(scene,landscapeWalkingHeight);
+  const point=(u,y,v)=>site.root.localToWorld(new T.Vector3(u,y,v));
+  const first=(a,b)=>{
+   const dir=b.clone().sub(a);
+   return new T.Raycaster(a,dir.clone().normalize(),.001,dir.length()).intersectObject(scene,true)[0];
+  };
+  assert.equal(shops.length,4);
+  assert.equal(shuguangSouthStops.length,16);
+  assert.deepEqual(records.find(p=>p.id===host.id).holeHeights,[4.2,4.2,4.2,4.2,4.2]);
+  for(const f of site.root.userData.dessert.fixtures){
+   const ring=f.ring.map(([u,v])=>{const q=point(u,0,v);return [q.x,q.z];});
+   for(const p of near)assert.ok(!overlap(ring,p.apron)&&(!p.ring||!overlap(ring,p.ring)),p.name+f.kind);
+  }
+  for(const p of shops){
+   const detail=commerce.root.userData.details.find(q=>q.id===p.id);
+   assert.ok(detail.walkIn&&detail.facadePhotoReviewed&&detail.estimatedInterior);
+   assert.equal(detail.interiorPhoto,p.id==='B0I25UD8C8');
+   const at=(u,y,v)=>new T.Vector3(p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),p.base+y,p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle));
+   const stop=campusCommerceStops.find(s=>s.id==='campus-shop-'+p.id);
+   assert.ok(!solid(...stop.eye));
+   assert.equal(first(new T.Vector3(...stop.eye),at(0,3.61,0))?.object.name,'校园周边店铺 · 实名门头',p.name);
+   for(const u of [-.34,0,.34]){
+    let feet=.23;
+    for(let i=0;i<=88;i++){
+     const v=4.4-i*.104,q=at(u,1.68,v),next=pave(q.x,q.z,feet);
+     assert.ok(Math.abs(next-feet)<.127&&next>.18&&next<=.36,[p.name,u,v,feet,next].join());
+     assert.ok(!pave.blocked(q.x,q.z,next),[p.name,u,v].join());
+     for(const [x,z] of [[0,0],[.27,0],[-.27,0],[0,.27],[0,-.27]])assert.ok(!solid(q.x+x,next+1,q.z+z));
+     feet=next;
+    }
+    assert.equal(first(at(u,1.46,4.402),at(u,1.46,-4.752))?.object.name,undefined);
+   }
+   for(const pos of [[0,4.6,-2.4],[0,1.53,-5.5],[1.5,1.53,-.411]]){
+    const q=at(...pos);assert.ok(solid(q.x,q.y,q.z));
+   }
+   if(p.id==='B0I25UD8C8'){
+    const chest=first(at(-2.18,2,-1.915),at(-2.18,.421,-1.915));
+    const basket=first(at(2.829,1.132,.607),at(2.829,.324,.607));
+    assert.ok(chest.point.y>1.27&&chest.point.y<1.43);
+    assert.ok(basket.point.y>.765&&basket.point.y<.818);
+   }
+  }
+  for(const y of [.563,1.24,1.86])for(const shift of [-1,0,1]){
+   assert.equal(first(point(144.302,y,895.72+shift),point(193.021,y,896.52+shift))?.object.name,undefined);
+  }
+  site.dispose();commerce.dispose();
+ }finally{if(prev)globalThis.document=prev;else delete globalThis.document;}
+});

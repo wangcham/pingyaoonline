@@ -5,6 +5,7 @@ import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
 import {addCourierSides} from './shuguang-tea.js';
+import {isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
 import {isAgencyRow,agencyArt,addAgencyFront,agencyProjection} from './shuguang-agency.js';
 import {isPastryRow,pastryArt,addPastryFront} from './shuguang-pastry.js';
 import {dessertProjection,isDessertRow,dessertArt,addDessertFront} from './shuguang-dessert-fronts.js';
@@ -17,7 +18,10 @@ import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunle
 import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
 import {yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
-export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>({id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*(p.agencyRow?8.4:14),p.agencyRow?2.16:3,p.z+Math.cos(p.angle)*(p.agencyRow?8.4:14)],target:[p.x,2.2,p.z]}));
+export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
+ const close=p.agencyRow||isSouthShop(p.id),distance=close?8.4:14;
+ return {id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*distance,close?2.16:3,p.z+Math.cos(p.angle)*distance],target:[p.x,2.2,p.z]};
+});
 campusCommerceStops.push(yonganCornerStop);
 for(const stop of yiyuanStationeryStops){
  const current=campusCommerceStops.find(p=>p.id===stop.id);
@@ -143,6 +147,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
    if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(isSouthShop(p.id)){southSign(ctx,x,y,p.id);return;}
    if(isAgencyRow(p.id)){agencyArt(ctx,x,y,p.id);return;}
    if(isPastryRow(p.id)){pastryArt(ctx,x,y,p.id);return;}
    if(isDessertRow(p.id)){dessertArt(ctx,x,y,p.id);return;}
@@ -265,6 +270,9 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
    details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
    continue;
+  }
+  if(isSouthShop(p.id)){
+   details.push(addSouthShop(p,{box,tex,round,ball,at,solid,sign:signQuad}));continue;
   }
   if(isAgencyRow(p.id)){
    const {record,detail,extra}=addAgencyFront(p,{box,tex,round,ball,at,solid,sign:signQuad});

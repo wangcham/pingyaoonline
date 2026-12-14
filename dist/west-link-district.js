@@ -119,6 +119,16 @@ export function* createSurveyDistrictSteps(scene,config){
           local(box,'#93978f',du,2.46,dv,2.3,.16,1.1,a);
           if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
         }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
+        // Projecting window cages above the photographed Shuguang shops.
+        if(cornerHost&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
+          const trim=(i+floor)%2?'#ebe5d9':'#d5d2c8',y0=y-hh*.5;
+          for(const k of [-1,1]){
+            local(box,trim,u+k*ww*.511,y,v+.258,.044,hh+.12,.489);
+            local(box,trim,u,y+k*(hh*.5+.042),v+.258,ww+.146,.075,.501);
+          }
+          for(let j=-6;j<=6;j++)local(box,trim,u+j*ww/13,y,v+.492,.023,hh,.021);
+          for(const dy of [.28,.63])local(box,trim,u,y0+dy,v+.509,ww+.087,.027,.027);
+        }
         if(face%2===0&&floor>0&&i%3===0&&kind==='residential'){
           local(box,'#c6c4b5',u,floor*storey+.6,v,ww+.35,.13,.6,a);
           local(box,'#bdbcae',u,floor*storey+.95,v+.22*ca,ww+.25,.55,.08,a);
