@@ -19,6 +19,12 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,sh
       houseNumber+=2;
       continue;
     }
+    // The two inferred rows at this parcel are replaced by the hotel
+    // and its through passages. Reserve their IDs for downstream records.
+    if(p.kind==='residential'&&Math.hypot(p.world[0]+1384.27474,p.world[1]-294.92957)<.1){
+      houseNumber+=2;
+      continue;
+    }
     const wall=p.floors?'#aaa89a':['#b7b4a8','#c3b9a7','#a9ada8','#b8ab9b'][p.variant%4];
     const corners=[[-p.w/2,-p.d/2],[p.w/2,-p.d/2],[p.w/2,p.d/2],[-p.w/2,p.d/2]].map(([x,z])=>westBlockWorld(p.x+x,p.z+z));
     const heights=corners.map(([x,z])=>westGroundHeight(x,z)),base=Math.max(...heights)+.06,low=Math.min(...heights)-.15;
