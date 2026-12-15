@@ -28,7 +28,7 @@ export function createYingxunShow(wall){
  wall.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial)materials.add(m);});
  for(const material of materials){
   const compile=material.onBeforeCompile,cache=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>cache+'-yingxun-v1';
+  material.customProgramCacheKey=()=>cache+'-yingxun-v2';
   material.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer);
    // Some brick variants delegate to the aged-wall material first.
@@ -44,7 +44,8 @@ export function createYingxunShow(wall){
     if(showEnabled>.5 && showWall.z>590. && showWall.z<680.){
      vec2 showUV=vec2(.5+dot(showWall.xz-vec2(-64.,650.),vec2(.965,-.262))/150.,showWall.y/25.);
      if(showUV.x>0. && showUV.x<1. && showUV.y>0. && showUV.y<1.)
-      totalEmissiveRadiance+=texture2D(showImage,showUV).rgb*(.55+diffuseColor.rgb);
+      totalEmissiveRadiance+=texture2D(showImage,showUV).rgb*(.55+diffuseColor.rgb)
+       *smoothstep(0.,.085,min(showUV.x,1.-showUV.x));
      if(showWall.y>10. && abs(showWall.x+68.)<17.)
       totalEmissiveRadiance+=vec3(1.,.57,.12)*(.13+diffuseColor.r)*(.65+.35*cos(showWall.y*3.));
     }`);
@@ -85,14 +86,15 @@ export function createYingxunShow(wall){
    g.beginPath();g.arc(x,y,phase%2?6:2,0,Math.PI*2);g.fill();
    if(phase%2)g.fillRect(x-1,y+5,2,9);
   }
-  // Two gold ticket seals and a pair of scrolling characters flank the arch.
+  // Keep the two seals clear of the projecting gatehouse, even from
+  // the rear of the square. The title sits below the bright parapet.
   g.globalAlpha=Math.min(1,Math.sin((t%10)*Math.PI/10)*3);
-  for(const x of [417,1119]){
+  for(const x of [315,1221]){
    g.lineWidth=3;
    for(const r of [33,38]){g.beginPath();g.arc(x,184,r,0,2*Math.PI);g.stroke();}
    g.textAlign='center';g.font='bold 41px KaiTi,serif';g.fillText(title[x<768?0:title.length-1],x,197);
   }
-  g.font='bold 48px KaiTi,serif';g.fillText(title,768,181);
+  g.font='bold 45px KaiTi,serif';g.fillText(title,768,193);
   g.globalAlpha=1;map.needsUpdate=true;
   return phase;
  };

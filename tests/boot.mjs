@@ -594,10 +594,23 @@ const replacedXiguan=new Set([93,94,95,96,97,108,110].map(n=>'xiguan-edge-'+n));
 const unchangedXiguan=frozenXiguan.filter(b=>!replacedXiguan.has(b.id));
 const currentXiguan=new Map(bootXiguan.userData.heightRecords.map(b=>[b.id.replace(/^xiguan-corridor-/,''),b]));
 assert.equal(unchangedXiguan.length,168);
-assert.deepEqual([...currentXiguan.keys()].filter(id=>id!=='xiguan-edge-110-east'),unchangedXiguan.map(b=>b.id));
+// Separate from the frozen inventory, 绿色都城 recovered three gables,
+// two diagonal blocks and seven lane ends after resolving overlaps.
+const restoredXiguan=[18,19,20,25,27,48,49,50,51,52,53,54].map(n=>'xiguan-roof-'+n);
+assert.deepEqual([...currentXiguan.keys()].filter(id=>id!=='xiguan-edge-110-east'),
+ [...unchangedXiguan.map(b=>b.id),...restoredXiguan]);
 for(const b of unchangedXiguan){
  const record=currentXiguan.get(b.id);
- if(b.id==='xiguan-edge-143'){
+ if(b.id==='xiguan-roof-26'){
+  // The middle row was shortened within its original envelope to clear
+  // both restored neighbours. Check all four corners in the archived frame.
+  const corners=[[-23.65,-9.05],[27.13,-9.05],[27.13,9.05],[-23.65,9.05]];
+  assert.equal(record.ring.length,corners.length);
+  corners.forEach(([u,v],i)=>{
+   const [x,z]=record.ring[i],c=Math.cos(b.angle),s=Math.sin(b.angle);
+   assert.ok(Math.hypot(x-b.x-u*c-v*s,z-b.z+u*s-v*c)<1e-8,'绿色都城 middle corner '+i);
+  });
+ }else if(b.id==='xiguan-edge-143'){
   // The archived 西5号 entrance cuts only the eastern 6.574 m of this
   // estimated shop row. Pin the two original corners and both new ends.
   assert.equal(record.entranceTrim,'B0L2B5JWV7');
