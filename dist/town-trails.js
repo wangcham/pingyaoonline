@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {hopStop,createHopCourt} from './liugen-hop.js';
 import {rallyStop,createTableRally} from './yiyuan-rally.js';
 import {freeThrowStop,createFreeThrows} from './yongan-hoops.js';
 import {basketStart,bakeryPick,newBakeryBasket} from './bakery-basket.js';
@@ -60,10 +61,12 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
   if(business.job){get('trail-count').textContent='请先完成或取消经营行程';return;}
   end();
   mode=type;index=i;requested=false;clean=true;hasPrev=false;last='';stop=s;
-  if(mode==='hoops'||mode==='rally'){
+  const startCourt={hoops:createFreeThrows,rally:createTableRally,hop:createHopCourt}[mode];
+  if(startCourt){
    visit(stop,990);hud.hidden=false;hud.classList.add('hoops-hud');
    hud.classList.toggle('rally-hud',mode==='rally');
-   court=(mode==='rally'?createTableRally:createFreeThrows)(scene,get,onScore);return;
+   hud.classList.toggle('hop-hud',mode==='hop');
+   court=startCourt(scene,get,onScore);return;
   }
   if(mode==='basket'){
    basket=newBakeryBasket([15,17,16,18][round++%4]);
@@ -75,7 +78,7 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
  }
  function end(){
   court?.dispose();court=null;hud.hidden=true;dot.hidden=true;
-  hud.classList.remove('basket-hud','hoops-hud','rally-hud');mode='';requested=false;stop=null;basket=null;
+  hud.classList.remove('basket-hud','hoops-hud','rally-hud','hop-hud');mode='';requested=false;stop=null;basket=null;
  }
  function atCourt(){return !cars.driving&&!business.job&&court.inPosition(camera);}
  function finish(text){dot.hidden=true;last=text;mode='done';msg.textContent=text;get('trail-try').textContent='收起 K';}
@@ -102,6 +105,7 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
   }
   return true;
  }
+ get('trail-hop').addEventListener('click',()=>begin('hop',0,hopStop));
  get('trail-rally').addEventListener('click',()=>begin('rally',0,rallyStop));
  get('trail-hoops').addEventListener('click',()=>begin('hoops',0,freeThrowStop));
  get('trail-basket').addEventListener('click',()=>begin('basket',0,basketStart));

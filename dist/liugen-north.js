@@ -3,6 +3,10 @@ import {addKerbsideCars} from './kerbside-cars.js';
 
 const [cx,cz]=liugenWestPoint(0,0),c=Math.cos(.18),s=Math.sin(.18);
 const local=([x,z])=>[(x-cx)*c-(z-cz)*s,(x-cx)*s+(z-cz)*c];
+export const hopSquares=[0,0,0,-1,1,0,-1,1,0].map((dx,i)=>{
+ const row=[0,1,2,3,3,4,5,5,6][i];
+ return {u:43.82+dx*.495,v:-99.35-row*.996,row};
+});
 export const liugenNorthStops=[
  ["北部住宅全景",[38.6,135,-115],[38,0.31,-132]],
  ["北排树影",[4.73,2.23,-164.61],[70,2.18,-164.24]],
@@ -198,8 +202,7 @@ export function addLiugenNorth(site,survey,ground,distant,buildings){
   box(i?blue:red,u,.906,v,3.835,.187,.276);
  }
  // Inlaid, seven-segment digits, with double landing squares at 4/5 and 7/8.
- for(const [i,dx] of [0,0,0,-1,1,0,-1,1,0].entries()){
-  const u=43.82+dx*.495,v=-99.35-[0,1,2,3,3,4,5,5,6][i]*.996;
+ for(const [i,{u,v}] of hopSquares.entries()){
   slab(u,v,.983,.982,'#ece7d6',.356);
   slab(u,v,.905,.904,[red,blue,'#c28a37'][i%3],.361);
   for(const j of ['12','01346','01236','1256','02356','023456','012','0123456','012356'][i]){

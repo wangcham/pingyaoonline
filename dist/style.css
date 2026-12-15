@@ -288,7 +288,15 @@ body.driving #instruments{display:block}
 #shot-cursor{position:absolute;top:-4px;bottom:-4px;width:4px;border-radius:2px;background:white;box-shadow:0 0 0 1px #173127;transform:translateX(-50%)}
 .rally-hud #shot-meter::before{content:'早'}
 .rally-hud #shot-meter::after{content:'晚'}
-.rally-hud #shot-track{background:linear-gradient(90deg,#394e53,#537177 34%,#71dbac 34% 45%,#fff3ab 45% 55%,#71dbac 55% 66%,#537177 66%,#394e53)}
+.hop-hud #shot-meter::before{content:'早'}
+.hop-hud #shot-meter::after{content:'晚'}
+.hop-hud #shot-meter.power::before{content:'左'}
+.hop-hud #shot-meter.power::after{content:'右'}
+.hop-hud #shot-track,.rally-hud #shot-track{background:linear-gradient(90deg,#394e53,#537177 34%,#71dbac 34% 45%,#fff3ab 45% 55%,#71dbac 55% 66%,#537177 66%,#394e53)}
+.hop-hud #shot-marks{color:#ffdb77;font-size:15px}
+.hop-hud #trail-try{background:#efc677}
+.hop-hud:has(.sweet) #trail-try{background:#98e1ca}
+.hop-hud #trail-try:disabled{background:#546a61;color:#f3efdc}
 .rally-hud #shot-marks{color:#98e1ca;font-size:15px;letter-spacing:4px}
 .rally-hud #trail-try{background:#a3e7d0;color:#12372c}
 .rally-hud:has(.sweet) #trail-try{background:#fff3ab}
