@@ -281,7 +281,31 @@ export function createLiugenRowKit(site,ground,distant){
   }
  }
 
- return {toSite,xyz,part,box,glass,slab,rows,fixtures,cars,roads,walks,record,road,bed,seat,lamp,bin,shelter,parked,facade,gable};
+ function connectRows(survey,buildings,lanes,westGables,furnish){
+  for(const [i,{tower:t,u,v}] of buildings.map(tower=>{
+   const [u,v]=local([tower.x,tower.z]);
+   return {tower,u,v};
+  }).sort((a,b)=>a.v-b.v).entries()){
+   const n=Math.round(t.w/11.5),step=t.w/n;
+   const front=v+t.d/2,back=v-t.d/2,left=u-t.w/2,lane=lanes[i];
+   const row={id:t.id.slice(survey.id.length+1),u,v,front,back,doors:[]};
+   rows.push(row);
+   facade(t,u,v,n,i);
+   gable(t,u,v,westGables.includes(i),i);
+   slab(u,front+1.36,t.w+.5,2.7,'#b6b19f',.324);
+   slab(u,back-1.13,t.w+.5,2.27,'#a1a597',.322);
+   for(let j=0;j<n;j++){
+    const x=left+step*(j+.5),key=i*23+j,mid=x+step*.5;
+    const path=[x,front+2.12,x,lane];
+    row.doors.push(path);walks.push(path);
+    const len=lane-front-3.97;
+    slab(x,front+2.02+len/2,2.676,len,'#c0baaa',.33);
+    for(const k of [-1,1])slab(x+1.231*k,front+2.02+len/2,.081,len,'#878779',.335);
+    furnish({i,j,n,x,step,key,mid});
+   }
+  }
+ }
+ return {toSite,xyz,part,box,glass,slab,rows,fixtures,cars,roads,walks,record,connectRows,road,bed,seat,lamp,bin,shelter,parked,facade,gable};
 }
 
 export function addLiugenWest(site,survey,ground,distant,buildings){

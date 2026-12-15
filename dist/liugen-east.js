@@ -41,7 +41,7 @@ export function insideLiugenEast(ring){
 }
 
 export function addLiugenEast(site,survey,ground,distant,buildings){
- const {part,box,slab,rows,fixtures,cars,roads,walks,record,road,bed,seat,lamp,bin,shelter,parked,facade,gable}=createLiugenRowKit(site,ground,distant);
+ const {part,box,slab,rows,fixtures,cars,roads,walks,record,road,bed,seat,lamp,bin,shelter,parked,connectRows}=createLiugenRowKit(site,ground,distant);
  // Bridge the clipped portions of the overview trace. Keep the surveyed
  // north end and pass west of the two gables before turning to the fence.
  const approach=survey.lanes.find(l=>l.width===5&&l.points.length===2&&local(l.points[0])[0]>50);
@@ -69,32 +69,14 @@ export function addLiugenEast(site,survey,ground,distant,buildings){
   box('#4d5b57',x,.359,z,.845,.035,.5);
   for(let k=-3;k<=3;k++)box('#9c9e91',x+k*.102,.38,z,.043,.026,.425);
  }
- for(const [i,{tower:t,u,v}] of buildings.map(tower=>{
-  const [u,v]=local([tower.x,tower.z]);
-  return {tower,u,v};
- }).sort((a,b)=>a.v-b.v).entries()){
-  const n=Math.round(t.w/11.5),step=t.w/n;
-  const front=v+t.d/2,back=v-t.d/2,left=u-t.w/2,lane=[-42.03,-36.6,-4.21][i];
-  const row={id:t.id.slice(survey.id.length+1),u,v,front,back,doors:[]};
-  rows.push(row);
-  facade(t,u,v,n,i);
-  gable(t,u,v,i!==0,i);
-  slab(u,front+1.36,t.w+.5,2.7,'#b6b19f',.324);
-  slab(u,back-1.13,t.w+.5,2.27,'#a1a597',.322);
-  for(let j=0;j<n;j++){
-   const x=left+step*(j+.5),key=i*23+j,mid=x+step*.5;
-   const path=[x,front+2.12,x,lane];
-   row.doors.push(path);walks.push(path);
-   const len=lane-front-3.97;
-   slab(x,front+2.02+len/2,2.676,len,'#c0baaa',.33);
-   for(const k of [-1,1])slab(x+1.231*k,front+2.02+len/2,.081,len,'#878779',.335);
+ connectRows(survey,buildings,[-42.03,-36.6,-4.21],[1,2],({i,j,n,x,step,key,mid})=>{
    if(i){
     const z=i===1?-72.18:-32.16;
     if(j===1||j===n-1)shelter(x,z,key);
     else if(j%2===0)parked(x,z,key);
     else bed(x,z,step-1,3.456,key);
    }
-   if(j===n-1)continue;
+   if(j===n-1)return;
    const width=step-3.646;
    if(i===0){
     bed(mid,-56.7,width,6.48,key);
@@ -111,8 +93,7 @@ export function addLiugenEast(site,survey,ground,distant,buildings){
     lamp(mid+3.36,-6.82);
     if(j===0||j===3)bin(mid-3.788,-6.82);
    }
-  }
- }
+ });
  for(const [i,x] of [-23,-12,-1,12,23,34,45,55].entries()){
   bed(x,-36.8,i===7?5.3:i===6?7.31:8.87,4.53,i+73);
   if(i%2)seat(x,-33.7);else lamp(x,-33.63);
