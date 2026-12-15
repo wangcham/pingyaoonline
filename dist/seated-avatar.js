@@ -3,8 +3,11 @@ import {cloneStreetAvatar} from './street-character.js';
 
 // Use the same GLB, skin, clothing and proportions as the walker. A second
 // skeleton lets the walking mixer resume unchanged when the rider dismounts.
-export function createSeatedAvatar(asset,id){
+export function createSeatedAvatar(asset,id,walkingSkin){
   const root=cloneStreetAvatar(asset.scene),bone=name=>root.getObjectByName(name);
+  const skin=root.getObjectByProperty('isSkinnedMesh',true);
+  skin.geometry=walkingSkin.geometry;
+  skin.material=walkingSkin.material;
   root.name='骑行角色 · '+id;
   root.userData.avatarId=id;
   root.rotation.y=Math.PI;

@@ -368,7 +368,8 @@ const seatedAvatars=new Map();
 function bikeRider(){
   const id=streetCharacter.avatarId;
   if(!streetAssets[id])return null;
-  if(!seatedAvatars.has(id))seatedAvatars.set(id,createSeatedAvatar(streetAssets[id],id));
+  const skin=streetCharacter.ridingSkin();
+  if(!seatedAvatars.has(id))seatedAvatars.set(id,createSeatedAvatar(streetAssets[id],id,skin));
   return seatedAvatars.get(id);
 }
 const cars=createDriving({scene,camera,traveller:streetAssets.traveller,bikeRider,roads:[...yonganNavigation(citySurfaceRoads),yuebiPublicLane,...pingyaoInterchangeNavigation,...tollPlazaDrivingLanes],pavement:characterPavement,ground:landscapeWalkingHeight,

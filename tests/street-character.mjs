@@ -57,6 +57,10 @@ assert.ok(follow.position.distanceTo(new T.Vector3(0,1.02,0))>5.5,'open street l
 wall=true;crowded.update(.05,keys,follow,min,max);
 assert.ok(follow.position.z>-.9,'camera does not cross the wall');
 assert.equal(crowded.root.getObjectByName('StreetAvatar').material.opacity,0,'very close camera fades the avatar instead of showing a giant head');
+const ridingMaterial=crowded.ridingSkin().material;
+assert.equal(ridingMaterial.opacity,1,'mounting clears the walking camera fade');
+assert.ok(!ridingMaterial.transparent&&ridingMaterial.depthWrite);
+assert.notEqual(ridingMaterial,passer.root.getObjectByName('StreetAvatar').material);
 const near=follow.position.clone();wall=false;crowded.update(.016,keys,follow,min,max);
 assert.ok(follow.position.distanceTo(near)<.5,'camera recovers smoothly after leaving a wall');
 for(let i=0;i<100;i++)crowded.update(.05,keys,follow,min,max);

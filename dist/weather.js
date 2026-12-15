@@ -103,6 +103,8 @@ function createStormBolt(){
 }
 
 function weatherShader(shader,uniforms,kind,permeable=false){
+ // Some brick materials delegate to another weather-coated material.
+ if(shader.uniforms.weatherClock)return;
  Object.assign(shader.uniforms,uniforms);
  shader.vertexShader=shader.vertexShader
   .replace('#include <common>','#include <common>\nvarying vec3 weatherWorld;')
@@ -204,7 +206,7 @@ export function createCityWeather(scene,renderer,camera){
   scene.traverse(o=>{
    if(!o.isMesh||o.name==='连续护城河水面'||o.name.includes('水面'))return;
    for(const mat of Array.isArray(o.material)?o.material:[o.material]){
-    if(!mat?.isMeshStandardMaterial||mat.transparent||mat.userData.windowBrightness!==undefined||visited.has(mat))continue;
+    if(!mat?.isMeshStandardMaterial||mat.transparent||mat.userData.playerSkin||mat.userData.windowBrightness!==undefined||visited.has(mat))continue;
     visited.add(mat);
     if(!materials.has(mat)){
      if(!activeCoat)continue;

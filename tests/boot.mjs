@@ -1436,11 +1436,14 @@ for(const [query,label,name] of [['骑自行车','骑自行车','自行车'],['�
  const start=ride.position.clone();
  const seated=ride.getObjectByProperty('isSkinnedMesh',true);
  assert.equal(seated.geometry,selectedSkin.geometry);
+ assert.equal(seated.material,selectedSkin.material,'mounting keeps the active player outfit');
+ assert.equal(seated.material.opacity,1,'the mounted player is never faded by the walking camera');
  assert.notEqual(seated.skeleton,selectedSkin.skeleton);
  assert.equal(ride.getObjectByName('ebike-rider').visible,false);
  assert.ok(seated.parent.parent.visible);
  vehicleKey('KeyV');assert.equal(seated.parent.parent.visible,false);
  vehicleKey('KeyV');assert.equal(seated.parent.parent.visible,true);
+ assert.equal(seated.material,selectedSkin.material);
  if(name==='电瓶车')assert.ok(ride.getObjectByName('电动车后牌').userData.number);
  vehicleKey('KeyW',20);
  assert.ok(ride.position.distanceTo(start)>.5,query+' leaves the parking row');

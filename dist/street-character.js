@@ -192,6 +192,29 @@ export function cloneStreetAvatar(source) {
   return clone;
 }
 
+// The scooter snaps to the road heading and leans the torso forward. Keep
+// the white shirt and yellow suit lit mostly by the same neutral sky fill in
+// both poses. Retain some directional shading and follow the day/night cycle.
+function playerMaterial(source){
+  const material=source.clone();
+  material.userData.playerSkin=true;
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      #if NUM_HEMI_LIGHTS > 0
+        vec3 base=diffuseColor.rgb;
+        bool whiteShirt=base.b>.8 && base.g>.8;
+        bool yellowSuit=base.r>.8 && base.g>.35 && base.b<.1;
+        if(whiteShirt || yellowSuit){
+          vec3 skyFill=hemisphereLights[0].skyColor+hemisphereLights[0].groundColor;
+          float brightness=dot(skyFill,vec3(.2126,.7152,.0722))*.25;
+          outgoingLight=mix(outgoingLight,base*brightness,.8);
+        }
+      #endif
+      #include <opaque_fragment>`);
+  };
+  return material;
+}
+
 function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
   if(!asset)return null;
   const avatar=cloneStreetAvatar(asset.scene);
@@ -199,7 +222,7 @@ function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
   avatar.traverse(mesh=>{
     if(!mesh.isMesh)return;
     mesh.receiveShadow=true;
-    const clone=material=>{const copy=material.clone();avatarMaterials.push(copy);return copy;};
+    const clone=material=>{const copy=playerMaterial(material);avatarMaterials.push(copy);return copy;};
     mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
   });
   const skin=avatar.getObjectByProperty('isSkinnedMesh',true);
@@ -653,6 +676,18 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     firstPerson=enabled;
     elevation=enabled?0:.24;
   }
+  function setPlayerOpacity(opacity){
+    for(const material of rig.avatarMaterials){
+      const transparent=opacity<1;
+      if(material.transparent!==transparent){material.transparent=transparent;material.needsUpdate=true;}
+      material.opacity=opacity;material.depthWrite=!transparent;
+    }
+  }
+  function ridingSkin(){
+    // Camera collision may have faded the walker immediately before mounting.
+    setPlayerOpacity(1);
+    return rig.skin;
+  }
   function update(dt, keys, camera, min, max) {
     const axis=(positive,negative)=>Number(keys.has(positive))-Number(keys.has(negative));
     input.set(axis('KeyD','KeyA'),0,-axis('KeyW','KeyS')).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,orbit);
@@ -701,17 +736,13 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     // screen with an apparently giant head or changing the model's dimensions.
     cameraDistance=Math.min(safeDistance,T.MathUtils.damp(cameraDistance,safeDistance,5,dt));
     const opacity=T.MathUtils.smoothstep(cameraDistance,1.7,3.2);
-    for(const material of rig.avatarMaterials){
-      const transparent=opacity<1;
-      if(material.transparent!==transparent){material.transparent=transparent;material.needsUpdate=true;}
-      material.opacity=opacity;material.depthWrite=!transparent;
-    }
+    setPlayerOpacity(opacity);
     rig.avatar.visible=opacity>.01;
     for(const {mesh,contact} of footShadows)mesh.material.opacity=opacity*contact;
     camera.position.copy(target).addScaledVector(cameraOffset,cameraDistance/radius);
     camera.lookAt(target);
   }
   startRig();
-  return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,get firstPerson(){return firstPerson;},get avatarId(){return rig.id;},
+  return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,ridingSkin,get firstPerson(){return firstPerson;},get avatarId(){return rig.id;},
     setNaiwa(enabled){return setAvatar(enabled?'naiwa':'traveller');},get isNaiwa(){return rig.id==='naiwa';}};
 }

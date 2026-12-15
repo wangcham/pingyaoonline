@@ -7,6 +7,9 @@ camera.position.set(0,4,0);camera.lookAt(0,2,-20);
 const floor=new T.Mesh(new T.PlaneGeometry(50,50),new T.MeshStandardMaterial({color:'#888888'}));floor.rotation.x=-Math.PI/2;scene.add(floor);
 const windowMat=new T.MeshStandardMaterial({emissive:'#ffe1a6'});windowMat.userData.windowBrightness=.9;
 scene.add(new T.Mesh(new T.BoxGeometry(1,1,.1),windowMat));
+const playerMat=new T.MeshStandardMaterial();
+playerMat.userData.playerSkin=true;
+scene.add(new T.Mesh(new T.BoxGeometry(),playerMat));
 let currentTarget=null,passes=0,throwRender=false;
 const renderer={domElement:{height:720},shadowMap:{needsUpdate:true},getRenderTarget:()=>currentTarget,setRenderTarget:t=>currentTarget=t,render(){passes++;if(throwRender)throw Error('test render failure');}};
 const weather=createCityWeather(scene,renderer,camera),particles=weather.root.getObjectByName('雨滴与雪花');
@@ -14,6 +17,9 @@ const seeds=particles.geometry.attributes.position,seedCopy=seeds.array.slice(),
 weather.setMode('rain');weather.update(0,false);
 const wetShader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
 floor.material.onBeforeCompile(wetShader,renderer);
+floor.material.onBeforeCompile(wetShader,renderer);
+assert.equal(wetShader.vertexShader.match(/varying vec3 weatherWorld;/g).length,1,'nested materials apply weather once');
+assert.equal(playerMat.onBeforeCompile,T.Material.prototype.onBeforeCompile,'rain reflections stay off clothing');
 const initialWaterTime=wetShader.uniforms.weatherClock.value;
 assert.ok(particles.visible&&particles.geometry.drawRange.count>1000);
 assert.equal(currentTarget,null);assert.equal(renderer.shadowMap.needsUpdate,true);assert.equal(weather.root.visible,true);
@@ -32,6 +38,7 @@ assert.ok(passes-beforeLow>=1&&passes-beforeLow<=2,'low quality retains reflecti
 const afterLow=passes;
 assert.ok(particles.geometry.drawRange.count<balancedCount&&particles.geometry.drawRange.count>=600,'low quality retains visible rainfall');
 weather.setMode('snow');weather.update(4300,true);
+assert.equal(playerMat.onBeforeCompile,T.Material.prototype.onBeforeCompile,'snow does not recolour clothing');
 assert.equal(particles.material.uniforms.kind.value,2);assert.ok(particles.visible);
 assert.ok(particles.material.uniforms.dark.value===1);
 const snowCount=particles.geometry.drawRange.count;weather.setQuality(1);assert.ok(particles.geometry.drawRange.count>snowCount);
