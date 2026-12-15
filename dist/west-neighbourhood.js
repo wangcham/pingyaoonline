@@ -1,3 +1,4 @@
+import {insideLiugenEdge,isLiugenEdgeRow,addLiugenEdge} from './liugen-edge.js';
 import {insideLiugenRim,isLiugenRimRow,addLiugenRim} from './liugen-rim.js';
 import {insideLiugenNorth,isLiugenNorthRow,addLiugenNorth} from './liugen-north.js';
 import {insideLiugenEast,isLiugenEastRow,addLiugenEast} from './liugen-east.js';
@@ -30,7 +31,8 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   {key:'liugenWest',inside:insideLiugenWest,owns:isLiugenWestRow,build:addLiugenWest,rows:[]},
   {key:'liugenEast',inside:insideLiugenEast,owns:isLiugenEastRow,build:addLiugenEast,rows:[]},
   {key:'liugenNorth',inside:insideLiugenNorth,owns:isLiugenNorthRow,build:addLiugenNorth,rows:[]},
-  {key:'liugenRim',inside:insideLiugenRim,owns:isLiugenRimRow,build:addLiugenRim,rows:[]}
+  {key:'liugenRim',inside:insideLiugenRim,owns:isLiugenRimRow,build:addLiugenRim,rows:[]},
+  {key:'liugenEdge',inside:insideLiugenEdge,owns:isLiugenEdgeRow,build:addLiugenEdge,rows:[]}
  ] : [];
  const reserved=ring=>garden&&(insideGardenWalk(ring)||courts.some(c=>c.inside(ring)));
  const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
@@ -219,7 +221,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  s.root.userData.neighbourhoodDetails=details;
  const surfaceController=ground.finish(),controller=s.finish(),release=controller.dispose,baseUpdate=controller.update;
  const nearMeshes=[];s.root.traverse(o=>{if(o.isInstancedMesh&&o.userData.chunkId)nearMeshes.push(o);});
- const parkedCars=s.root.children.filter(m=>m.userData.liugenCar||m.userData.liugenEastCar||m.userData.liugenNorthCar||m.userData.liugenRimCar);
+ const parkedCars=s.root.children.filter(m=>m.userData.liugenCar||m.userData.liugenEastCar||m.userData.liugenNorthCar||m.userData.liugenRimCar||m.userData.liugenEdgeCar);
  const farRoot=distant.finish(),chunks=new Map();
  for(const [meshes,far] of [[nearMeshes,false],[farRoot.children,true]])for(const mesh of meshes){const id=mesh.userData.chunkId;if(!chunks.has(id))chunks.set(id,{id,near:true,nearMeshes:[],farMeshes:[]});chunks.get(id)[far?'farMeshes':'nearMeshes'].push(mesh);mesh.visible=!far;}
  let lastLod=-Infinity;controller.update=(camera,now=performance.now())=>{if(disposed)return;baseUpdate(camera);if(now-lastLod<150)return;lastLod=now;

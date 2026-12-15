@@ -19,6 +19,7 @@ import {ziyuechenNorthStops} from './ziyuechen-north.js';
 import {ziyuechenMiddleStops} from './ziyuechen-middle.js';
 import {ziyuechenSouthStops} from './ziyuechen-south.js';
 import {ziyuechenStops} from './ziyuechen-east.js';
+import {liugenEdgeStops} from './liugen-edge.js';
 import {liugenRimStops} from './liugen-rim.js';
 import {liugenNorthStops} from './liugen-north.js';
 import {liugenEastStops} from './liugen-east.js';
@@ -62,7 +63,7 @@ import {addShuncheng, isShunchengParcel, shunchengStops} from './shuncheng.js';
 import {makeGrid, createRingQuery,pointInRing, projectOnSegment, segments} from './geography.js';
 
 export const streetStops = [
-  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,...greenRimStops,...greenLaneStops,...gardenWalkStops,...liugenWestStops,...liugenEastStops,...liugenNorthStops,...liugenRimStops,...ziyuechenStops,...ziyuechenSouthStops,...ziyuechenMiddleStops,...ziyuechenNorthStops,
+  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,...greenRimStops,...greenLaneStops,...gardenWalkStops,...liugenWestStops,...liugenEastStops,...liugenNorthStops,...liugenRimStops,...liugenEdgeStops,...ziyuechenStops,...ziyuechenSouthStops,...ziyuechenMiddleStops,...ziyuechenNorthStops,
   ...heritageStops,
   ...stationDetailStops,
   ...ringCommerceStops,
