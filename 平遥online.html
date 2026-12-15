@@ -11284,6 +11284,7 @@ function addCivicSite(scene,survey){
  }else if(ziyuechen){
   releaseGate=addZiyuechenGate(s,masses,facades,greenSurfaces);
   addZiyuechenSouth(s,greenSurfaces,detailRecords);
+  addZiyuechenMiddle(s,greenSurfaces,detailRecords);
  }else{
   // Photo reference: broad folded canopy bridging two modern commercial wings.
   const [u,v]=survey.gate,face=Math.PI/2,base=s.ground(u,v),w=21;
@@ -27533,39 +27534,11 @@ function addZiyuechenGate(site,masses,facades,surface){
 }
 
 return {ziyuechenStops,addZiyuechenFacade,addZiyuechenGate};})();
-const {ziyuechenSouthStops,ziyueLaneZ,addZiyuechenSouth}=(()=>{
+const {createZiyuechenYard}=(()=>{
 
-const survey=civicSiteSurveys.find(b=>b.id==='ziyuechen');
-const ziyuechenSouthStops=[
- ["南排全景",[-0.28,124.29,58.51],[0,0.3,56]],
- ["东向横巷",[96,2.18,55.96],[-36,1.69,56.46]],
- ["健身角外",[79.19,2.14,55.23],[85.23,1.57,47.92]],
- ["十二号楼前",[62.11,2.25,56.14],[65.21,1.78,62.57]],
- ["树池与长椅",[57.77,2.04,55.92],[41.88,1.67,50.13]],
- ["中段望西",[27.16,2.22,56.07],[-69.73,1.94,56.48]],
- ["单元口北望",[4.31,2.05,62.31],[-3.56,1.62,50.29]],
- ["西排停车位",[-73.11,2.19,56.49],[-51.02,1.52,62.93]],
- ["楼下夜色",[-28.44,2.18,56.58],[-74.3,1.73,59.27]],
- ["西口向东",[-90.83,2.19,56.64],[-32.1,1.51,56.51]],
- ["车位背后",[-82.6,2.19,68.68],[-52.3,1.55,65.24]],
- ["门前信报箱",[-61.69,2.08,68.3],[-62.09,1.59,71.94]],
- ["巷外绿地",[122.31,49.73,59.42],[121.39,0.34,57.6]],
- ["门侧向北",[141.36,2.16,77.32],[124.39,1.42,48.41]],
- ["小径与树影",[127.57,2.15,68.1],[115.77,1.66,50.54]],
- ["斜街晚照",[146.1,2.21,61.82],[108.91,1.49,55.37]],
- ["院边看花池",[98.11,2.16,56.07],[119.58,1.59,57.69]],
- ["山墙下小巷",[96.85,2.19,73.98],[98.06,2.13,47.86]],
- ["街角灯光",[138.63,2.24,57.13],[117.79,1.62,56.48]],
- ["南排俯瞰",[129.84,56.5,87.09],[47.18,0.36,53.39]]
-].map(([title,eye,target],i)=>{
- const world=([u,y,v])=>{const [x,z]=civicWorld(survey,u,v);return [x,y,z];};
- return {name:'紫悦宸 · '+title,eye:world(eye),target:world(target),id:'ziyuechen-south-'+i,
-  keywords:'紫悦宸 紫悦辰 紫悦城 南排 单元门 花池 绿地 '+title,address:'南侧楼间巷道和东门外 · 参照卫星判读的道路、停车带和绿地，街具与门外绿化为估绘'};
-});
-const [[x1,z1],[x2,z2]]=survey.lanes.at(-1).points.slice(0,2).map(p=>civicLocal(survey,p));
-const ziyueLaneZ=x=>z1+(x-x1)*(z2-z1)/(x2-x1);
-
-function addZiyuechenSouth(site,ground,details){
+// All coordinates are measured in the same local frame as the traced roofs.
+// Keep isolated records so each part of the compound can be checked on its own.
+function createZiyuechenYard(site,ground){
  const {box,part,glass}=site;
  const pads=[],items=[],paths=[],cars=[],trees=[];
  const stone='#9b9a8e',slate='#515f5b',dark='#354947',cream='#d6d2c1',teak='#8c5d40';
@@ -27634,73 +27607,22 @@ function addZiyuechenSouth(site,ground,details){
   }
   box(slate,x,1.769,z,1.698,.106,.82);
  }
- // Use a single road skin from the western courtyard to the fitness
- // corner, including the gap between the two traced lane endpoints.
- const lo=-95.61,hi=99.53,mid=(lo+hi)/2,angle=-Math.atan2(z2-z1,x2-x1);
- const lane=ziyueLaneZ;
- slab(mid,lane(mid),hi-lo,5.083,'#717773',.306,'asphalt',angle);
- for(const k of [-1,1])slab(mid,lane(mid)+k*2.35,hi-lo,.097,'#d2ceba',.312,'paving',angle);
- for(const x of [-87,-63,-41,-22,2,23,48,62,91]){
-  const z=lane(x)-1.977;
-  box('#535852',x,.323,z,.747,.025,.444);
-  for(let j=-3;j<=3;j++)box('#878d82',x+j*.091,.341,z,.042,.022,.358);
- }
- for(const x of [-33.9,13.47,84.91])for(let j=-3;j<=3;j++)
-  slab(x,lane(x)+j*.572,2.19,.248,'#c9c7b4',.32);
- // Courtyard walkways are slightly raised beside the older lane kerbs.
- slab(-.94,59.443,190.87,2.332,'#aaa699',.286);
- slab(-.94,53.086,190.87,2.085,'#aca99a',.288);
- slab(-62.487,66.05,58.95,11.36,'#a5a499',.271);
- slab(-62.51,68.603,58.895,2.593,'#b6b1a1',.293);
- slab(-34.14,64.26,3.135,10.79,'#b6b1a1',.299);
- slab(-90.48,64.21,2.928,10.846,'#b6b1a1',.298);
- slab(-23.11,64.691,16.288,11.692,'#aaa79a',.283);
- slab(10.792,61.887,51.46,6.219,'#b3ae9c',.281);
- slab(68.166,60.797,53.426,4.809,'#aaa798',.28);
- slab(84.887,52.733,3.049,1.94,'#ab9d85',.299);
- for(const f of site.root.userData.ziyuechen.facades.slice(9)){
-  for(const [j,[x,z]] of f.doors.entries()){
-   const end=f.number===10?68.64:lane(x)+2.351;
-   paths.push([x,z-1.85,x,end]);
-   slab(x,(z+end-.067)/2,2.719,z-end-.067,'#bcb49f',.311);
-   for(const k of [-1,1])slab(x+k*1.257,(z+end-.067)/2,.067,z-end-.067,'#766d61',.32);
-   box(stone,x,.36,z-.937,2.824,.129,1.738);
-   box('#b4b19e',x,.321,z-1.907,3.111,.071,.342);
-   const a=x-2.093;
-   item('letterbox',a,z-.33,1.286,.614);
-   box('#525f57',a,1.596,z-.324,1.16,1.408,.517);
-   for(let i=0;i<4;i++)for(const k of [-1,1]){
-    const u=a+k*.276,y=1.103+i*.33;
-    box(i%2?'#a4afa1':'#949f96',u,y,z-.604,.53,.297,.054);
-    box(dark,u,y+.064,z-.641,.347,.045,.026);
-    box(cream,u-.04,y-.065,z-.645,.146,.058,.031);
-   }
-   if(j+1===f.doors.length)continue;
-   const middle=(x+f.doors[j+1][0])/2;
-   if(f.number===10)bed(middle,70.652,5.22,1.31,0);
-   else if(f.number===11)bed(middle,61.925,8.14,2.419,j===1?0:1);
-   else bed(middle,60.573,8.723,1.962,1);
+ function entrance(x,z,end){
+  paths.push([x,z-1.85,x,end]);
+  slab(x,(z+end-.067)/2,2.719,z-end-.067,'#bcb49f',.311);
+  for(const k of [-1,1])slab(x+k*1.257,(z+end-.067)/2,.067,z-end-.067,'#766d61',.32);
+  box(stone,x,.36,z-.937,2.824,.129,1.738);
+  box('#b4b19e',x,.321,z-1.907,3.111,.071,.342);
+  const a=x-2.093;
+  item('letterbox',a,z-.33,1.286,.614);
+  box('#525f57',a,1.596,z-.324,1.16,1.408,.517);
+  for(let i=0;i<4;i++)for(const k of [-1,1]){
+   const u=a+k*.276,y=1.103+i*.33;
+   box(i%2?'#a4afa1':'#949f96',u,y,z-.604,.53,.297,.054);
+   box(dark,u,y+.064,z-.641,.347,.045,.026);
+   box(cream,u-.04,y-.065,z-.645,.146,.058,.031);
   }
  }
- // Keep each surveyed bay, including clear spaces and wheel stops.
- for(const [i,[x,z]] of details.parking.entries()){
-  if(z<59)continue;
-  item('parking',x,z,2.592,5.336);
-  slab(x,z,2.641,5.437,'#81857e',.282,'asphalt');
-  for(const k of [-1,1])box('#dad7c1',x+k*1.254,.295,z,.091,.022,5.268);
-  box('#dad7c1',x,.295,z+2.593,2.57,.022,.083);
-  if(i%5===2||i%5===4)continue;
-  cars.push({u:x,v:z,angle:Math.PI/2+(i%4===0?Math.PI:0),label:'紫悦宸 · 南排楼下停车位',
-   model:['saloon','estate','hatch','crossover'][i%4],paint:['#cfcfc2','#36464f','#76908f','#864539','#9a9890','#dcdaca','#657173'][i%7]});
- }
- addKerbsideCars(site.root,cars,.293);
- // Preserve the two planted strips and existing trees, benches and exercise pad.
- for(const [x,w,n] of [[-86.3,7.22,1],[-76.52,7.5,1],[-67.5,6.76,1],[-56.931,6.83,1],
-   [-34.848,8.87,1],[-23.088,9.15,1],[-11.153,9.21,1],[.59,8.91,1]])bed(x,51.034,w,2.739,n);
- for(const [x,w] of [[26.565,7.799],[42.446,10.223],[59.71,9.766],[75.717,6.331]])bed(x,49.509,w,3.413,0);
- for(const [x,z] of [[-83.39,52.97],[-32.14,52.963],[-9.815,52.93],[43.727,52.212],[61.542,52.13],[74.786,52.116]])bench(x,z);
- for(const [x,z] of [[-80.975,51.62],[-60.59,52.98],[-41.75,51.26],[-17.339,51.535],[6.746,51.429],[21.673,50.807],[35.83,51.434],[54.262,51.333],[77.935,52.268],[93.89,51.01]])lamp(x,z);
- for(const [x,z] of [[-72.23,52.977],[-29.002,52.944],[-4.312,52.877],[26.815,52.19],[57.873,52.017],[93.26,48.439]])bins(x,z);
  // A small sheltered waiting area with a steel frame and timber slats.
  function arbor(x,z){
   item('arbor',x,z,8.285,5.269);
@@ -27746,6 +27668,117 @@ function addZiyuechenSouth(site,ground,details){
   glass('#f3d6a6',x,2.677,z-.658,4.893,.052,.062);
   site.sign('自助取件',x,2.813,z-.806,1.246,.16,Math.PI,'#2e625c','#ecebd1');
  }
+ function gamesTable(x,z){
+  item('table',x,z,3.936,3.919);
+  part('stem','#6e7874',x,.817,z,.479,.921,.475);
+  box('#978f7a',x,1.269,z,1.442,.172,1.439);
+  box('#cbb68a',x,1.369,z,1.178,.049,1.196);
+  for(let j=-6;j<=6;j++){
+   box('#5e4a3e',x+j*.085,1.397,z,.009,.006,1.031);
+   box('#5e4a3e',x,1.397,z+j*.085,1.031,.006,.009);
+  }
+  for(const [i,[u,v]] of [[3,-3],[-3,3],[-3,-3],[3,3],[0,0],[1,0],[1,1],[1,-1]].entries())
+   part('globe',i%2?'#e1dfcd':'#33302f',x+u*.085,1.415,z+v*.085,.081,.045,.081);
+  for(let j=0;j<4;j++){
+   const u=x+1.335*Math.cos(j*Math.PI/2),v=z+1.335*Math.sin(j*Math.PI/2);
+   part('stem',slate,u,.601,v,.378,.549,.38);
+   part('stem','#b6aa91',u,.879,v,.61,.112,.61);
+  }
+ }
+ return {pads,items,paths,cars,trees,slab,item,tree,bed,bench,lamp,bins,entrance,arbor,lockers,gamesTable};
+}
+
+return {createZiyuechenYard};})();
+const {ziyuechenSouthStops,ziyueLaneZ,addZiyuechenSouth}=(()=>{
+
+const survey=civicSiteSurveys.find(b=>b.id==='ziyuechen');
+const ziyuechenSouthStops=[
+ ["南排全景",[-0.28,124.29,58.51],[0,0.3,56]],
+ ["东向横巷",[96,2.18,55.96],[-36,1.69,56.46]],
+ ["健身角外",[79.19,2.14,55.23],[85.23,1.57,47.92]],
+ ["十二号楼前",[62.11,2.25,56.14],[65.21,1.78,62.57]],
+ ["树池与长椅",[57.77,2.04,55.92],[41.88,1.67,50.13]],
+ ["中段望西",[27.16,2.22,56.07],[-69.73,1.94,56.48]],
+ ["单元口北望",[4.31,2.05,62.31],[-3.56,1.62,50.29]],
+ ["西排停车位",[-73.11,2.19,56.49],[-51.02,1.52,62.93]],
+ ["楼下夜色",[-28.44,2.18,56.58],[-74.3,1.73,59.27]],
+ ["西口向东",[-90.83,2.19,56.64],[-32.1,1.51,56.51]],
+ ["车位背后",[-82.6,2.19,68.68],[-52.3,1.55,65.24]],
+ ["门前信报箱",[-61.69,2.08,68.3],[-62.09,1.59,71.94]],
+ ["巷外绿地",[122.31,49.73,59.42],[121.39,0.34,57.6]],
+ ["门侧向北",[141.36,2.16,77.32],[124.39,1.42,48.41]],
+ ["小径与树影",[127.57,2.15,68.1],[115.77,1.66,50.54]],
+ ["斜街晚照",[146.1,2.21,61.82],[108.91,1.49,55.37]],
+ ["院边看花池",[98.11,2.16,56.07],[119.58,1.59,57.69]],
+ ["山墙下小巷",[96.85,2.19,73.98],[98.06,2.13,47.86]],
+ ["街角灯光",[138.63,2.24,57.13],[117.79,1.62,56.48]],
+ ["南排俯瞰",[129.84,56.5,87.09],[47.18,0.36,53.39]]
+].map(([title,eye,target],i)=>{
+ const world=([u,y,v])=>{const [x,z]=civicWorld(survey,u,v);return [x,y,z];};
+ return {name:'紫悦宸 · '+title,eye:world(eye),target:world(target),id:'ziyuechen-south-'+i,
+  keywords:'紫悦宸 紫悦辰 紫悦城 南排 单元门 花池 绿地 '+title,address:'南侧楼间巷道和东门外 · 参照卫星判读的道路、停车带和绿地，街具与门外绿化为估绘'};
+});
+const [[x1,z1],[x2,z2]]=survey.lanes.at(-1).points.slice(0,2).map(p=>civicLocal(survey,p));
+const ziyueLaneZ=x=>z1+(x-x1)*(z2-z1)/(x2-x1);
+
+function addZiyuechenSouth(site,ground,details){
+ const {box,part}=site;
+ const {pads,items,paths,cars,trees,slab,item,bed,bench,lamp,bins,entrance,arbor,lockers,gamesTable}=createZiyuechenYard(site,ground);
+ const slate='#515f5b';
+ // Use a single road skin from the western courtyard to the fitness
+ // corner, including the gap between the two traced lane endpoints.
+ const lo=-95.61,hi=99.53,mid=(lo+hi)/2,angle=-Math.atan2(z2-z1,x2-x1);
+ const lane=ziyueLaneZ;
+ slab(mid,lane(mid),hi-lo,5.083,'#717773',.306,'asphalt',angle);
+ for(const k of [-1,1])slab(mid,lane(mid)+k*2.35,hi-lo,.097,'#d2ceba',.312,'paving',angle);
+ for(const x of [-87,-63,-41,-22,2,23,48,62,91]){
+  const z=lane(x)-1.977;
+  box('#535852',x,.323,z,.747,.025,.444);
+  for(let j=-3;j<=3;j++)box('#878d82',x+j*.091,.341,z,.042,.022,.358);
+ }
+ for(const x of [-33.9,13.47,84.91])for(let j=-3;j<=3;j++)
+  slab(x,lane(x)+j*.572,2.19,.248,'#c9c7b4',.32);
+ // Courtyard walkways are slightly raised beside the older lane kerbs.
+ slab(-.94,59.443,190.87,2.332,'#aaa699',.286);
+ slab(-.94,53.086,190.87,2.085,'#aca99a',.288);
+ slab(-62.487,66.05,58.95,11.36,'#a5a499',.271);
+ slab(-62.51,68.603,58.895,2.593,'#b6b1a1',.293);
+ slab(-34.14,64.26,3.135,10.79,'#b6b1a1',.299);
+ slab(-90.48,64.21,2.928,10.846,'#b6b1a1',.298);
+ slab(-23.11,64.691,16.288,11.692,'#aaa79a',.283);
+ slab(10.792,61.887,51.46,6.219,'#b3ae9c',.281);
+ slab(68.166,60.797,53.426,4.809,'#aaa798',.28);
+ slab(84.887,52.733,3.049,1.94,'#ab9d85',.299);
+ for(const f of site.root.userData.ziyuechen.facades.slice(9)){
+  for(const [j,[x,z]] of f.doors.entries()){
+   const end=f.number===10?68.64:lane(x)+2.351;
+   entrance(x,z,end);
+   if(j+1===f.doors.length)continue;
+   const middle=(x+f.doors[j+1][0])/2;
+   if(f.number===10)bed(middle,70.652,5.22,1.31,0);
+   else if(f.number===11)bed(middle,61.925,8.14,2.419,j===1?0:1);
+   else bed(middle,60.573,8.723,1.962,1);
+  }
+ }
+ // Keep each surveyed bay, including clear spaces and wheel stops.
+ for(const [i,[x,z]] of details.parking.entries()){
+  if(z<59)continue;
+  item('parking',x,z,2.592,5.336);
+  slab(x,z,2.641,5.437,'#81857e',.282,'asphalt');
+  for(const k of [-1,1])box('#dad7c1',x+k*1.254,.295,z,.091,.022,5.268);
+  box('#dad7c1',x,.295,z+2.593,2.57,.022,.083);
+  if(i%5===2||i%5===4)continue;
+  cars.push({u:x,v:z,angle:Math.PI/2+(i%4===0?Math.PI:0),label:'紫悦宸 · 南排楼下停车位',
+   model:['saloon','estate','hatch','crossover'][i%4],paint:['#cfcfc2','#36464f','#76908f','#864539','#9a9890','#dcdaca','#657173'][i%7]});
+ }
+ addKerbsideCars(site.root,cars,.293);
+ // Preserve the two planted strips and existing trees, benches and exercise pad.
+ for(const [x,w,n] of [[-86.3,7.22,1],[-76.52,7.5,1],[-67.5,6.76,1],[-56.931,6.83,1],
+   [-34.848,8.87,1],[-23.088,9.15,1],[-11.153,9.21,1],[.59,8.91,1]])bed(x,51.034,w,2.739,n);
+ for(const [x,w] of [[26.565,7.799],[42.446,10.223],[59.71,9.766],[75.717,6.331]])bed(x,49.509,w,3.413,0);
+ for(const [x,z] of [[-83.39,52.97],[-32.14,52.963],[-9.815,52.93],[43.727,52.212],[61.542,52.13],[74.786,52.116]])bench(x,z);
+ for(const [x,z] of [[-80.975,51.62],[-60.59,52.98],[-41.75,51.26],[-17.339,51.535],[6.746,51.429],[21.673,50.807],[35.83,51.434],[54.262,51.333],[77.935,52.268],[93.89,51.01]])lamp(x,z);
+ for(const [x,z] of [[-72.23,52.977],[-29.002,52.944],[-4.312,52.877],[26.815,52.19],[57.873,52.017],[93.26,48.439]])bins(x,z);
  arbor(-24.263,64.23);
  lockers(39.14,60.336);
  for(const [x,z] of [[-30.216,64.185],[-18.245,64.185]])bed(x,z,2.312,6.889,1);
@@ -27779,23 +27812,6 @@ function addZiyuechenSouth(site,ground,details){
  bed(126.284,46.903,9.981,2.684,2);
  arbor(126.393,51.631);
  slab(114.136,63.113,6.926,6.91,'#aa9c87',.348);
- function gamesTable(x,z){
-  item('table',x,z,3.936,3.919);
-  part('stem','#6e7874',x,.817,z,.479,.921,.475);
-  box('#978f7a',x,1.269,z,1.442,.172,1.439);
-  box('#cbb68a',x,1.369,z,1.178,.049,1.196);
-  for(let j=-6;j<=6;j++){
-   box('#5e4a3e',x+j*.085,1.397,z,.009,.006,1.031);
-   box('#5e4a3e',x,1.397,z+j*.085,1.031,.006,.009);
-  }
-  for(const [i,[u,v]] of [[3,-3],[-3,3],[-3,-3],[3,3],[0,0],[1,0],[1,1],[1,-1]].entries())
-   part('globe',i%2?'#e1dfcd':'#33302f',x+u*.085,1.415,z+v*.085,.081,.045,.081);
-  for(let j=0;j<4;j++){
-   const u=x+1.335*Math.cos(j*Math.PI/2),v=z+1.335*Math.sin(j*Math.PI/2);
-   part('stem',slate,u,.601,v,.378,.549,.38);
-   part('stem','#b6aa91',u,.879,v,.61,.112,.61);
-  }
- }
  gamesTable(114.119,63.025);
  for(const [x,z,k] of [[106.356,55.562,1],[115.411,55.58,1],[123.319,58.97,-1],[134.172,60.221,-1]])bench(x,z,k);
  for(const [x,z] of [[109.543,48.439],[129.216,61.49],[120.986,54.923],[110.811,66.104],[136.168,59.165]])lamp(x,z);
@@ -27804,6 +27820,238 @@ function addZiyuechenSouth(site,ground,details){
 }
 
 return {ziyuechenSouthStops,ziyueLaneZ,addZiyuechenSouth};})();
+const {ziyuechenMiddleStops,ziyuechenLane,addZiyuechenMiddle}=(()=>{
+
+const survey=civicSiteSurveys.find(b=>b.id==='ziyuechen');
+const ziyuechenMiddleStops=[
+ ["中庭两条巷道",[0.2,114.27,-1.22],[0,0.2,1.21]],
+ ["西巷向东",[-89.49,2.12,-25.46],[-28.91,1.4,-25.17]],
+ ["北侧楼间巷",[68.91,2.26,-24.42],[9.87,1.81,-24.91]],
+ ["中排单元楼前",[-66.18,2.17,-15.18],[-64.51,1.48,-7.17]],
+ ["北巷中段",[-32.77,2.28,-25.21],[-46.56,1.42,-15.36]],
+ ["单元口望树带",[36.8,2.08,-16.03],[44.47,1.86,-30.14]],
+ ["楼间路口",[1.47,2.23,-22.75],[2.29,2.17,12.73]],
+ ["南侧横巷",[-86.74,2.2,16.36],[-31.12,1.32,16.47]],
+ ["花池夜色",[-40.12,2.23,16.63],[-18.74,1.29,23.52]],
+ ["午后树荫",[-21.75,2.19,27.32],[-25.73,1.47,19.79]],
+ ["中段休息处",[-1.71,2.21,16.83],[-9.14,1.62,23.32]],
+ ["楼间直路向北",[14.21,2.22,41.52],[13.94,1.55,16.98]],
+ ["花池与门前信箱",[73.88,2.24,17.11],[67.15,1.91,25.12]],
+ ["南巷东口",[86.46,2.15,17.09],[25.82,1.17,16.62]],
+ ["转角绿化",[55.56,2.09,16.99],[39.58,1.28,9.87]],
+ ["西侧直道",[-96.38,2.21,48.58],[-94.69,2.06,-28.19]],
+ ["北巷俯瞰",[-46.66,36.77,-17.14],[-46.36,0.48,-16.54]],
+ ["南巷树列",[37.14,30.88,16.63],[39.51,0.34,15.32]],
+ ["单元口夜景",[14.51,2.11,-20.45],[15.72,1.99,-13.63]],
+ ["东南看中庭",[91.71,73.27,53.22],[4.25,0.21,-8.96]],
+ ["分类投放点",[44.26,2.08,-22.04],[43.81,1.53,-17.49]],
+ ["晾晒架",[-11.05,2.16,-19.78],[-14.21,1.61,-15.94]],
+ ["拱形车棚",[-67.12,2.15,-21.82],[-71.01,1.76,-16.89]],
+ ["院中棋桌",[-44.26,2.41,-18.61],[-48.29,1.16,-16.14]]
+].map(([title,eye,target],i)=>{
+ const world=([u,y,v])=>{const [x,z]=civicWorld(survey,u,v);return [x,y,z];};
+ return {name:'紫悦宸 · '+title,eye:world(eye),target:world(target),id:'ziyuechen-middle-'+i,
+  keywords:'紫悦宸 紫悦辰 紫悦城 楼间路 绿化带 信箱 晾衣架 '+title,address:'参照图幅中部通路与绿带定位，单元入口、街具、车棚及植物细节含估绘'};
+});
+
+// Read both ends in the housing survey frame, retaining the small difference
+// in angle between the two rows. The view from a door follows its own lane.
+const centres=survey.lanes.slice(3,5).map(l=>l.points.map(p=>civicLocal(survey,p)));
+function ziyuechenLane(i,x){
+ const [[u,v],[a,b]]=centres[i];
+ return v+(x-u)*(b-v)/(a-u);
+}
+function addZiyuechenMiddle(site,ground,details){
+ const {part,box,glass}=site;
+ const {pads,items,paths,trees,slab,item,bed,bench,lamp,bins,entrance,gamesTable}=createZiyuechenYard(site,ground);
+ const routes=[],stone='#9b9a8c',red='#914e3e',green='#346967',dark='#3c5150',cream='#d8d3bd';
+ const lane=ziyuechenLane;
+ function link(x,z,u,v,w,height){
+  const a=-Math.atan2(v-z,u-x),len=Math.hypot(x-u,z-v),x0=(x+u)/2,z0=(z+v)/2;
+  routes.push({x,z,u,v,w,ring:clearanceRect(x0,z0,len,w,a)});
+  slab(x0,z0,len+.065,w,'#747877',height,'asphalt',a);
+  for(const k of [-1,1]){
+   const off=k*(w/2-.148);
+   slab(x0+off*Math.sin(a),z0+off*Math.cos(a),len,.1,'#cdc9b6',height+.005,'paving',a);
+  }
+ }
+ // The western bend and the eastward dogleg stay in the passages between
+ // the actual gables. The overview line ran through the eighth building.
+ for(const [i,[a,b]] of [[-95.364,73.397],[-96.579,87.113]].entries()){
+  link(a,lane(i,a),b,lane(i,b),5.073,.317);
+  const x=(a+b)/2,angle=-Math.atan2(lane(i,b)-lane(i,a),b-a);
+  for(const k of [-1,1])slab(x,lane(i,x)+k*3.285,b-a,1.531,'#b4ad9b',.291,'paving',angle);
+  for(let u=a+11;u<b;u+=18.336){
+   if(i===1&&Math.abs(u-14.24)<3.12)continue;
+   const z=lane(i,u)+1.911;
+   box('#4f5d56',u,.335,z,.79,.023,.471);
+   for(let t=-3;t<=3;t++)box('#969987',u+.094*t,.354,z,.038,.018,.408);
+  }
+ }
+ link(-94.67,-54,-94.67,15.128,4.115,.303);
+ link(-94.67,15.128,-96.579,26.82,3.366,.304);
+ link(-96.579,26.82,-96.579,55.971,3.238,.303);
+ link(-1.692,-53.198,-1.692,-25.011,3.929,.304);
+ link(-1.692,-25.011,2.092,-9.124,4.422,.305);
+ link(2.092,-9.124,5.482,16.651,4.55,.303);
+ link(14.218,16.651,14.218,55.896,4.537,.304);
+ for(const [x,z] of [[-82.42,lane(0,-82.42)],[-7.971,lane(0,-7.971)],[60.735,lane(0,60.735)],
+   [-55.116,lane(1,-55.116)],[2.15,lane(1,2.15)],[49.742,lane(1,49.742)]]){
+  for(let k=-3;k<=3;k++)slab(x,z+k*.566,1.81,.236,'#cbc9ba',.327);
+ }
+ for(const [x,z,w,d] of [
+  [-42.654,-19.202,78.852,24.245],[37.643,-23.977,59.101,20.317],
+  [73.224,-19.214,11.012,10.74],[-45.742,20.81,72.922,17.436],
+  [-1.36,20.794,13.041,17.399],[-84.816,22.73,13.038,13.714],
+  [43.968,15.167,70.325,19.431],[85.044,20.104,9.904,9.536],
+  [14.197,35.481,11.117,29.14],[-88.22,-18.641,11.102,68.442],
+  [-45.76,37.514,8.94,20.87],[-7.65,-31.27,12.93,43.551]]){
+  slab(x,z,w,d,'#a5a395',.267,'courtyard');
+ }
+ // Low, roofed recycling point with four movable bins on castors.
+ function recycling(x,z){
+  item('sorting',x,z,4.589,2.15);
+  slab(x,z,4.517,2.12,'#8d9489',.306);
+  box('#566d61',x,1.601,z+.785,4.231,2.517,.108);
+  for(const k of [-1,1]){
+   box(dark,x+k*2.112,1.603,z,.117,2.639,1.697);
+   box('#8d9686',x+k*2.11,.525,z,.196,.441,1.701);
+  }
+  box('#4c7164',x,2.931,z,4.562,.183,2.096);
+  box('#385e50',x,2.67,z-.923,4.448,.424,.091);
+  site.sign('垃圾分类投放点',x,2.681,z-.98,3.146,.404,Math.PI,'#385e50','#e9e4ce');
+  glass('#f5e3ba',x,2.613,z+.577,2.412,.076,.128);
+  for(let j=0;j<4;j++){
+   const u=x+.994*(j-1.5),t=['#526569','#3f8054','#356290','#9e453c'][j];
+   for(const k of [-1,1])part('globe','#2e3538',u+k*.277,.443,z+.224,.161,.284,.272);
+   box(t,u,1.003,z,.769,1.111,.738);
+   box('#37413c',u,1.589,z,.759,.068,.773);
+   box(t,u,1.665,z,.857,.121,.844);
+   box(cream,u,1.088,z-.387,.309,.209,.036);
+   box('#263934',u,1.34,z-.384,.451,.116,.045);
+   box(t,u,2.141,z+.681,.862,.592,.124);
+   for(let k=-1;k<=1;k++)box(cream,u,2.141+k*.112,z+.608,.477,.031,.054);
+  }
+ }
+ function dryer(x,z,index){
+  item('rail',x,z,5.206,1.996);
+  slab(x,z,5.19,2.05,'#ada899',.295);
+  const metal='#878f85';
+  for(const k of [-1,1]){
+   part('stem',metal,x+k*2.353,1.482,z,.09,2.393,.089);
+   box(stone,x+k*2.353,.457,z,.391,.324,.427);
+   box(metal,x+k*2.353,2.603,z,.094,.096,1.677);
+   box(metal,x,2.649,z+k*.671,4.916,.071,.071);
+  }
+  // Folded quilts hang astride the poles. Leave the ends free.
+  for(let j=0;j<2;j++){
+   const u=x+(j?1.064:-1.062),v=z+(j?.672:-.672);
+   const color=['#7b9fa3','#b6b095','#b57462','#8b8c94'][(j+index)%4];
+   box(color,u,2.05,v,1.641,1.312,.139);
+   for(const side of [-1,1])for(const dy of [-.438,.468])box(cream,u,2.051+dy,v+side*.079,1.643,.043,.019);
+   for(let k=-2;k<=2;k++)box(color,u+k*.294,2.058,v, .138,1.316,.164);
+  }
+ }
+ // Two shaded cycle racks, each using the ribbed arched profile at the east gate.
+ function shelter(x,z){
+  item('bike',x,z,7.61,3.655);
+  slab(x,z,7.657,3.652,'#95998c',.304);
+  for(const side of [-1,1]){
+   for(const t of [-1,0,1])box(dark,x+3.491*t,1.506,z+side*1.563,.106,2.466,.112);
+   box(dark,x,2.673,z+side*1.547,7.376,.122,.081);
+  }
+  const point=i=>[1.889*Math.sin(i*.244),1.773+1.532*Math.cos(i*.244)];
+  for(let i=-4;i<4;i++){
+   const [a,h]=point(i),[b,k]=point(i+1),d=Math.hypot(b-a,h-k),pitch=Math.atan2(h-k,b-a);
+   part('box','#647f7a',x,(h+k)/2,z+(a+b)/2,7.597,.081,d+.016,0,pitch);
+   for(let t=-3;t<=3;t++)part('box','#96a197',x+t*1.244,(h+k)/2+.061,z+(a+b)/2,.07,.069,d+.037,0,pitch);
+  }
+  for(let j=-3;j<=3;j++){
+   const u=x+.943*j;
+   box(cream,u,.317,z,.071,.014,2.708);
+   if(!j||j===2)continue;
+   for(const k of [-1,1]){
+    part('globe','#303437',u,.586,z+k*.637,.135,.572,.566);
+    box('#aca999',u,.587,z+k*.637,.158,.162,.158);
+   }
+   const t=[green,red,'#bead87','#4e5557'][(j+3)%4];
+   box(t,u,.8,z+.376,.442,.435,.888);
+   box('#35312a',u,1.047,z+.339,.441,.128,.81);
+   box(dark,u,.641,z-.256,.314,.113,.691);
+   box(t,u,.947,z-.644,.331,.732,.213);
+   box(dark,u,1.333,z-.609,.657,.076,.093);
+   box('#b9b6ac',u,1.045,z-.889,.438,.285,.347);
+   box('#f3e0ae',u,1.311,z-.777,.25,.147,.071);
+  }
+ }
+ // Twenty-seven mapped facade openings, with push-button boxes and
+ // short paved paths. Keep the surveyed trees beside the second lane.
+ for(const f of site.root.userData.ziyuechen.facades.slice(4,9)){
+  const i=f.number>6?1:0;
+  for(const [j,[x,z]] of f.doors.entries()){
+   entrance(x,z,lane(i,x)+2.278);
+   if(j+1===f.doors.length)continue;
+   const mid=(x+f.doors[j+1][0])/2;
+   if(f.number===5){
+    if(j===0||j===4)shelter(mid,-16.88);
+    else if(j===2)gamesTable(mid,-16.149);
+    else if(j===5)dryer(mid,-15.96,0);
+    else bed(mid,-16.348,7.284,7.336,1);
+    if(j!==1&&j!==3)bed(mid,-11.199,7.429,2.021,1);
+   }else if(f.number===6){
+    if(j===2)recycling(mid,-17.469);
+    else bed(mid,-18.077,7.818,3.437,1);
+   }else if(f.number===7){
+    if(j===0)bed(mid,23.824,7.236,3.764,1);
+    if(j===1)bed(mid-1.232,23.852,3.61,3.547,0);
+    if(j===2)dryer(mid,23.71,2);
+   }else if(f.number===8){
+    if(j===0)bed(mid-.39,23.623,5.38,3.884,1);
+    if(j===1)gamesTable(mid,23.593);
+    if(j===2)bed(mid,23.468,7.978,3.721,1);
+   }else if(f.number===9){
+    bed(mid,21.374,8.106,1.694,j%2===0?1:0);
+   }
+  }
+ }
+ // The narrow strips on both sides of the crossings are clipped between
+ // walls and kerbs. Preserve the previous survey's individual tree pits.
+ for(const [x,w] of [[-75.16,10.24],[-61.716,10.901],[-48.085,11.21],[-34.56,10.68],[-21.278,10.581]])
+  bed(x,-29.561,w,1.356,0);
+ for(const [x,w] of [[7.574,7.646],[22.839,6.317],[37.358,9.743],[53.762,9.972],[63.761,6.522]])
+  bed(x,-30.131,w,2.91,1);
+ for(const [x,w] of [[15.516,10.409],[33.587,10.142],[52.466,8.147],[67.732,9.382],[76.551,4.122]])
+  bed(x,10.375,w,3.472,w<5?0:1);
+ for(const [x,z,side] of [[-70.928,-20.363,-1],[-48.067,-20.661,-1],[-25.617,-20.303,-1],
+   [8.577,-27.959,1],[34.04,-27.978,1],[51.656,-27.708,1],[-83.31,20.457,-1],
+   [-28.898,20.355,-1],[-16.22,20.24,-1],[-3.641,20.325,-1],[19.757,13.18,1],
+   [35.568,13.207,1],[52.453,13.103,1],[69.427,13.171,1]])bench(x,z,side);
+ for(const [x,z] of [[-78.585,-20.234],[-60.68,-20.959],[-44.697,-20.593],[-22.031,-20.671],
+  [-9.025,-28.217],[27.119,-27.776],[59.731,-28.174],[70.649,-20.97],
+  [-86.537,20.812],[-65.615,20.821],[-44.546,20.386],[-21.067,20.735],
+  [-.51,20.741],[22.082,12.889],[39.458,13.068],[61.74,13.281],[81.411,13.891]])lamp(x,z);
+ for(const [x,z] of [[-83.48,-19.115],[-50.306,-20.477],[-13.757,-20.261],[11.573,-27.932],
+  [56.717,-27.762],[-80.851,20.488],[-31.473,20.694],[-6.385,20.562],
+  [16.959,12.976],[55.515,13.101],[76.829,13.515]])bins(x,z);
+ // Restore the soil within the original edging where a footpath grazes
+ // a surveyed pit. Only the top dressing overlaps the edge of the path.
+ for(const [x,z] of details.trees){
+  if(z>19&&z<27)slab(x,z,1.946,1.946,'#667b48',.337,'ground');
+ }
+ // Smaller parallel passage from the south lane towards the main row.
+ for(const x of [10.51,18.145]){
+  for(const z of [31.388,38.222,45.112])bed(x,z,2.134,5.295,1);
+ }
+ for(const z of [-43.652,-34.674,-15.119,-3.255,6.968])bed(-87.262,z,6.877,6.752,2);
+ bed(-87.156,1.578,6.576,1.714,0);
+ for(const z of [32.924,43.551])bed(-45.628,z,4.996,5.618,1);
+ for(const [x,z] of [[-11.955,-42.241],[-11.95,-34.124],[-10.774,-49.603]])bed(x,z,2.914,5.866,1);
+ bed(7.102,3.48,1.377,4.087,0);
+ bed(-.957,5.33,2.161,7.09,1);
+ site.root.userData.ziyuechenMiddle={pads,items,paths,trees,routes};
+}
+
+return {ziyuechenMiddleStops,ziyuechenLane,addZiyuechenMiddle};})();
 
 const shunchengWallColors = ['#bdad98', '#c8bcaa', '#b7afa2', '#baaa93', '#c6b9a6'];
 
@@ -32558,7 +32806,7 @@ function addYonganNorth(scene,shopBays){
 return {yonganNorthStops,addYonganNorth};})();
 
 const streetStops = [
-  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,...greenRimStops,...greenLaneStops,...gardenWalkStops,...liugenWestStops,...ziyuechenStops,...ziyuechenSouthStops,
+  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,...greenRimStops,...greenLaneStops,...gardenWalkStops,...liugenWestStops,...ziyuechenStops,...ziyuechenSouthStops,...ziyuechenMiddleStops,
   ...heritageStops,
   ...stationDetailStops,
   ...ringCommerceStops,

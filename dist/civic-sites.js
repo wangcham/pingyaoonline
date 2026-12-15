@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addZiyuechenMiddle} from './ziyuechen-middle.js';
 import {addZiyuechenSouth} from './ziyuechen-south.js';
 import {addZiyuechenFacade,addZiyuechenGate} from './ziyuechen-east.js';
 import {insideGardenWalk} from './liugen-garden.js';
@@ -139,6 +140,7 @@ export function addCivicSite(scene,survey){
  }else if(ziyuechen){
   releaseGate=addZiyuechenGate(s,masses,facades,greenSurfaces);
   addZiyuechenSouth(s,greenSurfaces,detailRecords);
+  addZiyuechenMiddle(s,greenSurfaces,detailRecords);
  }else{
   // Photo reference: broad folded canopy bridging two modern commercial wings.
   const [u,v]=survey.gate,face=Math.PI/2,base=s.ground(u,v),w=21;
