@@ -4,6 +4,7 @@ import {createSupplyDepot} from './supply-depot.js';
 import {pancakeStop,createPancakeMorning} from './pingyao-mornings.js';
 import {lanternShowStop,createYingxunShow} from './yingxun-show.js';
 import {createYingxunAudience,pingyaoMinutes} from './yingxun-audience.js';
+import {courtyardHotel,courtyardHotelLobby} from './pingyao-hotel.js';
 import {isTheaterAnnex,theaterHallBarriers} from './theater-lobby.js';
 import {createTownTrails} from './town-trails.js';
 import {liuxiStops} from './liuxi-fronts.js';
@@ -347,7 +348,8 @@ for(const record of collectBuildingRecords(scene)){
   const {x,z,w,d,angle=0,height}=record;
   const footprint=record.ring??record.footprint??(
     [x,z,w,d].every(Number.isFinite)?clearanceRect(x,z,w,d,angle):null);
-  characterBuildings.push([footprint,height,record.holes,record.holeHeights]);
+  if(record.id===courtyardHotel.host)characterBuildings.push([footprint,height,[courtyardHotelLobby],[4.27]]);
+  else characterBuildings.push([footprint,height,record.holes,record.holeHeights]);
 }
 const buildingBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
 const characterBlocked=(x,y,z)=>buildingBlocked(x,y,z)||gongjiMasonryBlocks(x,y,z)||yingxunMasonryBlocks(x,y,z)||yingxunPlantBedBlocks(x,y,z)||yingxunCourtPostBlocks(x,y,z)||fengyiMasonryBlocks(x,y,z)||guanfengMasonryBlocks(x,y,z)||marketTowerMasonryBlocks(x,y,z)||southwestPassageBlocks(x,y,z)||wenmiaoScreenBlocks(x,y,z)||liugenMasonryBlocks(x,y,z)||guchengStationForecourtBlocks(x,y,z)||(y<9.1&&stationFacadeLampBlocks(x,z));
