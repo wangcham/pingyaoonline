@@ -7,7 +7,7 @@ import {pedestrianImpact,pedestrianFallPose} from './street-life-rules.js';
 // Temporary sportswear palettes, not verified uniforms.
 const dismissalGates=[
   ['平遥中学',schoolToWorld(212,520),schoolAngle,0x214986],
-  ['平遥二中',[-1858,156],Math.PI+.108,0x305e71],
+  ['平遥二中',[-1858,156],Math.PI+.108,0x305e71,true],
   ...['vocational','hecheng'].map((id,i)=>{
     const s=schoolSites.find(site=>site.id===id);
     return [s.name,schoolWorld(s,...s.gate),s.angle+s.facing,[0x23579a,0x773847][i]];
@@ -23,6 +23,30 @@ const schoolPeriods=[
 ];
 export function schoolFlow(m){
   return schoolPeriods.find(([start,end])=>m>=start&&m<end)?.[2]??0;
+}
+// Local coordinates are lateral distance from the gate and distance out of
+// campus. Walk each bend by arc length, reversing the same path for arrivals.
+export function schoolWalkPoint(index,side,d){
+  const [,[x,z],a,,stone]=dismissalGates[index];
+  let lane=.8,out=d-9,angle=0;
+  if(stone){
+    // The second school's 12.8 m name stone, low motto and shrubs sit
+    // 7–10 m inside the gate. Split on opposite sides before turning in.
+    const r=1.9,arc=r*Math.PI/2,t=d-5.6;
+    const first=T.MathUtils.clamp(t/r,0,Math.PI/2);
+    const second=T.MathUtils.clamp((t-arc-2.8)/r,0,Math.PI/2);
+    lane=8.3-r*(1-Math.cos(first))-T.MathUtils.clamp(t-arc,0,2.8)-r*Math.sin(second);
+    out=-6.7+Math.min(0,t)+r*Math.sin(first)+r*(1-Math.cos(second))+Math.max(0,t-2*arc-2.8);
+    angle=second-first;
+  }
+  const radius=stone?1.9:1.65,turn=out-((stone?5.9:5)-radius);
+  if(turn>0){
+    angle=Math.min(turn/radius,Math.PI/2);
+    out+=radius*Math.sin(angle)-turn;
+    lane+=radius*(1-Math.cos(angle))+Math.max(0,turn-radius*Math.PI/2);
+  }
+  const c=Math.cos(a),s=Math.sin(a);
+  return [x+s*out+c*lane*side,z+c*out-s*lane*side,a+side*angle];
 }
 export function schoolGateNote(minutes){
   const current=schoolPeriods.find(([start,end])=>minutes>=start&&minutes<end);
@@ -98,7 +122,7 @@ export function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
     const gate=active&&dir&&dismissalGates.find(([, [x,z]])=>Math.hypot(eye.x-x,eye.z-z)<80&&eye.y-ground(x,z)<28);
     group.visible=!!gate;
     if(!gate){current=null;previous=null;return;}
-    const [name,[x,z],a,tint]=gate,c=Math.cos(a),s=Math.sin(a);
+    const [name,,,tint]=gate,index=dismissalGates.indexOf(gate);
     if(current!==gate||flow!==dir){
       current=gate;flow=dir;previous=null;
       for(let i=0;i<10;i++){
@@ -127,15 +151,9 @@ export function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
       w.opacity=opacity;
       if(!root.visible)continue;
       const d=dir>0?w.travel:28-w.travel;
-      // A quarter circle keeps the feet moving at the gait speed as the
-      // student leaves the gate and turns onto the pavement.
-      const radius=1.65,start=14-radius,arc=radius*Math.PI/2;
-      const angle=T.MathUtils.clamp((d-start)/radius,0,Math.PI/2);
-      const out=Math.min(d,start)-9+radius*Math.sin(angle);
-      const across=w.side*(.8+radius*(1-Math.cos(angle))+Math.max(0,d-start-arc));
-      const px=x+s*out+c*across,pz=z+c*out-s*across;
+      const [px,pz,heading]=schoolWalkPoint(index,w.side,d);
       root.position.set(px,pavement.covers(px,pz)?pavement(px,pz):ground(px,pz)+.12,pz);
-      root.rotation.y=a+w.side*angle+(dir<0?Math.PI:0);
+      root.rotation.y=heading+(dir<0?Math.PI:0);
       w.rig.update(dt,w.speed);
     }
     previous=cars.driving?cars.position.clone():null;

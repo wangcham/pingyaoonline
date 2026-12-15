@@ -98,7 +98,15 @@ export function addMoatTerrain(scene){
   const inside=pointInRing(x+8,z+8,mapData.wall),tile=`${Math.floor(x/tileSize)}:${Math.floor(z/tileSize)}:${inside}`;
   for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s,tile,inside);
  }
- patch(-15000,-15000,30000,15000+bounds[1],'outer-north');patch(-15000,bounds[3],30000,15000-bounds[3],'outer-south');
+ patch(-15000,-15000,30000,15000+bounds[1],'outer-north');
+ // At walking height one 30 km triangle can occlude the roadside at grazing
+ // angles despite the 13 cm separation. Subdivide only the urban portion,
+ // retaining the single terrain batch, original boundary and elevation.
+ const southEnd=4256;
+ for(let z=bounds[3];z<southEnd;z+=128)
+   for(let x=-3072;x<3072;x+=128)patch(x,z,128,128,'outer-south');
+ for(const x of [-15000,3072])patch(x,bounds[3],11928,southEnd-bounds[3],'outer-south');
+ patch(-15000,southEnd,30000,15000-southEnd,'outer-south');
  patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1],'outer-west');patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1],'outer-east');
  for(const {positions,colors,inside} of tiles.values()){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();

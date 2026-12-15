@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平遥 · 街道建筑核对图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#203c38;background:#f6f5ef;height:100dvh;display:flex;flex-direction:column}
+header,footer,nav,.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{padding:14px 22px;justify-content:space-between}
+h1{font-size:20px;letter-spacing:.04em;margin:0}small,footer{color:#536963;font-size:12px}
+button,select,label{font:inherit;color:inherit;cursor:pointer;background:#fffefa;border:1px solid #ccd6d0;padding:8px 12px;border-radius:7px}
+label{display:flex;align-items:center;gap:6px}input{accent-color:#b1472e}button:hover{background:#eeeae1}
+main{position:relative;flex:auto;min-height:180px;border-block:1px solid #d9ded6;background:#ebe9df;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.key,#ruler,#controls,#north{position:absolute;background:#fffef9ed;padding:10px 14px;border-radius:8px;box-shadow:0 3px 15px #25403112}
+.key{left:16px;top:16px;font-size:13px;gap:12px}.key span:before{content:"";display:inline-block;background:var(--c);width:11px;height:11px;margin-right:6px}
+#controls{right:16px;bottom:16px;display:flex;padding:4px;gap:3px}
+#controls button{font-size:20px;padding:3px 12px}#north{right:16px;top:16px;font-weight:bold;text-align:center}
+#ruler{bottom:16px;left:16px;text-align:center;font-size:12px}#bar{border:2px solid;border-top:0;height:6px}
+a{color:inherit}footer{gap:6px}nav{gap:8px}
+@media(max-width:720px){header,footer{padding:10px 12px;gap:6px}header small{display:none}header{font-size:13px}h1{font-size:17px}label,button,select{padding:6px}.key{gap:8px;left:8px;top:8px;font-size:11px;padding:9px}#north{right:8px;top:8px;padding:4px 8px}footer{font-size:11px}}
+</style>
+<header>
+<div><h1>平遥 · 街道建筑核对图</h1><small>拖动平移，滚轮或右下角按钮缩放。选择街道可查看两侧轮廓。</small></div>
+<nav><select id="street" aria-label="选择街道"><option value="">县城全览</option></select>
+<label><input id="toggle" type="checkbox" checked><span id="count">补绘建筑</span></label><button id="reset">全览</button></nav>
+</header>
+<main>
+<canvas aria-label="平遥县城游戏建筑和道路俯视图"></canvas>
+<div class="key"><span style="--c:#839a94">原有建筑</span><span style="--c:#cb5535">补绘建筑</span><span style="--c:#d5a747">所选道路</span></div>
+<div id="north">↑ 北</div><div id="ruler"><div id="units"></div><div id="bar"></div></div>
+<div id="controls"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button></div>
+</main>
+<footer><span>游戏场景示意图 · 补绘依影像估算。浅绿为公园、农田等开敞地，蓝色为水域，仅标出部分已知范围。</span>
+<span>道路 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a> · 补绘参考 Esri World Imagery</span></footer>
+<script>
+'use strict';
+const data=/*SCENE*/;
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const picker=el('street'),toggle=el('toggle');
+el('count').textContent='补绘 '+data.added.length+' 段';
+for(const name of '顺城北路 顺城南路 上东关街 下东关街 曙光街 双林大道 学府东街 学府西街 城南路 柳根街 康宁路 上西关街 下西关街 永安北路 南关大路'.split(' ')){
+  if(data.roads.some(r=>r[1]===name))picker.add(new Option(name,name));
+}
+let width,height,dpr,x=0,z=600,scale=.1,drag=null,queued=false;
+function bounds(points){
+  const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+  return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];
+}
+function shape(points,closed=false){
+  const path=new Path2D();
+  for(const [i,[a,b]] of points.entries())if(i)path.lineTo(a,b);else path.moveTo(a,b);
+  if(closed)path.closePath();
+  return {path,box:bounds(points)};
+}
+const old=data.old.map(r=>shape(r,true)),added=data.added.map(r=>shape(r,true));
+const roads=data.roads.map(([w,name,points])=>({...shape(points),w,name,points}));
+const wall=shape(data.wall,true);
+const land=data.land.map(([kind,points])=>({...shape(points,true),kind}));
+const moat=data.moat.map(([width,points])=>({...shape(points),width}));
+function refresh(){if(!queued){queued=true;requestAnimationFrame(draw)}}
+function draw(){
+  queued=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  ctx.translate(width/2,height/2);ctx.scale(scale,scale);ctx.translate(-x,-z);
+  const w=width/(2*scale)+20,h=height/(2*scale)+20;
+  const visible=({box:[l,t,r,b]})=>r>=x-w&&l<=x+w&&b>=z-h&&t<=z+h;
+  ctx.lineJoin='round';ctx.lineCap='round';
+  const selected=picker.value;
+  for(const r of land)if(visible(r)){
+    ctx.fillStyle=({water:'#9dc8cf',soil:'#ded3bd',paving:'#dddcd3',field:'#d5dfbc'})[r.kind]??'#c2dabd';
+    ctx.fill(r.path);
+  }
+  ctx.strokeStyle='#86bbc5';
+  for(const r of moat)if(visible(r)){
+    ctx.lineWidth=Math.max(r.width,1.6/scale);ctx.stroke(r.path);
+  }
+  for(const active of [false,true]){
+    ctx.strokeStyle=active?'#d5a747':'#fffefa';
+    for(const r of roads){
+      const highlighted=Boolean(selected)&&r.name===selected;
+      if(highlighted!==active||!visible(r))continue;
+      ctx.lineWidth=Math.max(r.w,active?3/scale:1/scale);ctx.stroke(r.path);
+    }
+  }
+  ctx.strokeStyle='#927b5b';ctx.lineWidth=Math.max(8,1.5/scale);ctx.stroke(wall.path);
+  function footprints(items,color,border){
+    ctx.fillStyle=color;ctx.strokeStyle=border;ctx.lineWidth=.7/scale;
+    for(const r of items)if(visible(r)){
+      ctx.fill(r.path);
+      if(scale>.55)ctx.stroke(r.path);
+    }
+  }
+  footprints(old,'#839a94','#4c6964');
+  if(toggle.checked)footprints(added,'#cb5535','#8a311f');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const taken=[];
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 13px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#fffef9';
+  for(const name of [selected,...Array.from(picker.options,o=>o.value)]){
+    if(!name||taken.some(p=>p.name===name))continue;
+    let best=null;
+    for(const r of roads)if(r.name===name&&visible(r)){
+      for(let i=1;i<r.points.length;i++){
+        const [a,b]=r.points[i-1],[c,d]=r.points[i],dx=c-a,dz=d-b;
+        const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)));
+        const u=width/2+(a+t*dx-x)*scale,v=height/2+(b+t*dz-z)*scale;
+        if(u<45||u>width-45||v<68||v>height-62)continue;
+        const score=Math.hypot(u-width/2,v-height/2);
+        if(!best||score<best.score)best={u,v,score,name};
+      }
+    }
+    if(!best||taken.some(p=>Math.abs(p.u-best.u)<75&&Math.abs(p.v-best.v)<24))continue;
+    taken.push(best);
+    ctx.fillStyle=name===selected?'#803512':'#25463f';
+    ctx.strokeText(name,best.u,best.v);ctx.fillText(name,best.u,best.v);
+  }
+  const metre=[1,2,5,10,20,50,100,200,500,1000,2000].filter(m=>m*scale<=110).at(-1)||1;
+  el('bar').style.width=metre*scale+'px';el('units').textContent=metre+' 米';
+}
+function fit(){
+  const points=roads.filter(r=>r.name===picker.value).flatMap(r=>r.points).filter(([a,b])=>Math.abs(a)<2550&&b<3950&&b> -2500);
+  const [l,t,r,b]=picker.value&&points.length?bounds(points):[-2550,-1200,2550,3950];
+  x=(l+r)/2;z=(t+b)/2;scale=Math.min((width-40)/(r-l+160),(height-80)/(b-t+160));refresh();
+}
+function zoom(f,u=width/2,v=height/2){
+  const next=Math.max(.024,Math.min(scale*f,16));
+  x+=(u-width/2)*(1/scale-1/next);z+=(v-height/2)*(1/scale-1/next);scale=next;refresh();
+}
+function resize(){
+  width=canvas.clientWidth;height=canvas.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
+  canvas.width=width*dpr;canvas.height=height*dpr;refresh();
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z]};
+canvas.onpointermove=e=>{if(drag){x=drag[2]+(drag[0]-e.clientX)/scale;z=drag[3]+(drag[1]-e.clientY)/scale;refresh()}};
+canvas.onlostpointercapture=()=>{drag=null};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-.0016*e.deltaY),e.offsetX,e.offsetY)},{passive:false});
+el('plus').onclick=()=>zoom(1.7);el('minus').onclick=()=>zoom(1/1.7);
+el('reset').onclick=()=>{picker.value='';fit()};
+picker.onchange=fit;toggle.onchange=refresh;
+window.addEventListener('resize',resize);resize();picker.value='上东关街';fit();
+</script>
+</html>

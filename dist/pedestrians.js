@@ -1,24 +1,43 @@
 import * as T from 'three';
+import {roadEvidenceFor} from './road-evidence.js';
 import {mapData} from './map-data.js';
 import {surveyedPavingWidth} from './street-survey.js';
 import {createRingQuery,makeGrid,projectOnSegment,segments} from './geography.js';
 import {streetPopulation,pedestrianImpact,pedestrianFallPose} from './street-life-rules.js';
 import {createPedestrianRig,createPedestrianView} from './street-character.js';
 
-function pedestrianRoutes(roads){
+export function pedestrianRoutes(roads,walkways=[]){
+  // Use the rendered sidewalks on rebuilt boulevards, including the older
+  // school paving. Generic centreline offsets would put walkers on hedges.
+  const byName=new Map(walkways.filter(w=>Number.isFinite(w.west)).map(w=>[w.street,w]));
+  const walks=walkways.flatMap(w=>w.lines.map(points=>['footway',0,'',points]));
   const grid=makeGrid(64),town=createRingQuery(mapData.wall);
   const streets=new Set(['primary','secondary','tertiary','residential','living_street','unclassified','service']);
-  for(const road of roads){
+  for(const road of [...roads,...walks]){
     const [type,width,name,points]=road;
     const walking=['footway','pedestrian','path'].includes(type);
     if((!walking&&!streets.has(type))||name==='顺城路 × 上西关街')continue;
     const divided=name==='顺城北路'||name==='顺城南路';
-    const sidewalkSides=walking||divided?[1]:[-1,1];
+    const paired=['双林大道','曙光街','城南路','康宁路','学府东街','学府西街','柳根街'].includes(name)&&roadEvidenceFor(road).oneway==='yes';
+    const sidewalkSides=walking||divided||paired?[1]:[-1,1];
+    const walk=byName.get(name);
     // 下西关街 has a custom cross section with paving from 4.91 to 7.4 m.
     let sidewalk=walking?width*.22:width/2+.85;
     if(name==='下西关街')sidewalk=6.1;
     if(divided)sidewalk=5.8;
-    for(const line of segments(points)){
+    if(name==='上东关街'||name==='下东关街')sidewalk=width/2+1.55;
+    for(let line of segments(points)){
+      if(walk){
+        const [a,b]=[line.start,line.end],dx=b[0]-a[0];
+        if(a[0]>=walk.west&&a[0]<=walk.east&&b[0]>=walk.west&&b[0]<=walk.east)continue;
+        const clip=p=>{
+          if(p[0]<walk.west||p[0]>walk.east||!dx)return p;
+          const x=Math.min(a[0],b[0])<walk.west?walk.west:walk.east;
+          return [x,a[1]+(x-a[0])*(b[1]-a[1])/dx];
+        };
+        line=segments([clip(a),clip(b)])[0];
+        if(!line)continue;
+      }
       const {start:[x,z],end:[ex,ez],length}=line;
       if(length<5)continue;
       const dx=(ex-x)/length,dz=(ez-z)/length;
@@ -142,10 +161,10 @@ function dressResident(w,index){
   }else root.userData.role='街坊';
 }
 
-export function createPedestrians({scene,camera,world,view:sharedView,roads,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
+export function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
   if(!asset)return {update(){}};
   const view=sharedView??createPedestrianView(camera);
-  const routes=pedestrianRoutes(roads);
+  const routes=pedestrianRoutes(roads,walkways);
   const group=new T.Group();
   group.name='街道路人';
   scene.add(group);

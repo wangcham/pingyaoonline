@@ -1,4 +1,5 @@
-import {yiyuanAlleyLinks} from './yiyuan-stationery-row.js';
+import {inShuguangMedian} from './shuanglin-boulevard.js';
+import {yiyuanAlleyLinks,yiyuanEastLane} from './yiyuan-stationery-row.js';
 import {parkedBike} from './bike-parking.js';
 import {setWindowNight} from './building-lighting.js';
 import * as T from 'three';
@@ -43,11 +44,21 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
  const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
- const lanes=hasGarden?data.lanes.map(gardenWestLane):data.lanes.slice(),links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
+ const lanes=data.lanes.map(p=>yiyuanEastLane(hasGarden?gardenWestLane(p):p));
+ const links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
  for(const [i,part] of data.sidewalks.entries())for(const p of changyuanSidewalkPlan(part).flatMap(yonganSidewalkPlan).flatMap(p=>hasGarden?gardenSidewalkPlan(p):[p])){
   if(p.road==='柳根街'&&liugenReplacesRoadside(p.x,p.z,2.4))continue;
+  if(p.road==='曙光街'&&inShuguangMedian(p.x,p.z))continue;
   sidewalks.push(p);
-  surface(p,'#bdb7a6',.225);const {box}=tools(p);
+  const {box}=tools(p);
+  if(p.road==='顺城北路'){
+    // The continuous corridor already supplies paving and the bevel. Keep
+    // the guidance tiles on the 5.8 m walking line, clear of the parking row.
+    box('#b4a16b',0,.249,-p.side*.35,p.w,.016,.34);
+    for(const v of [-.1,0,.1])box('#d2bd7b',0,.263,-p.side*.35+v,p.w,.012,.025);
+    continue;
+  }
+  surface(p,'#bdb7a6',.225);
   // Segmented kerbs follow local terrain. Yellow guidance stays within paving;
   // the cleared breaks at roads, school gates and shop aprons remain open.
   box('#96998b',0,.22,-p.side*1.27,p.w,.22,.16);
@@ -60,8 +71,16 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  for(const p of lanes){
   surface(p,'#92958b',p.top??.19,'asphalt');
   if(p.yiyuan)continue; // Gully and curb follow the two buildings.
-  const {box}=tools(p);
-  for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);
+  if(p.followEdges){
+   for(const [i,j] of [[0,1],[2,3]]){
+    const [x,z]=p.ring[i],[xx,zz]=p.ring[j],w=Math.hypot(xx-x,zz-z);
+    const cx=(x+xx)/2-(zz-z)*.1/w,cz=(z+zz)/2+(xx-x)*.1/w;
+    batch.box('#b9b6a4',cx,westGroundHeight(cx,cz)+.213,cz,w,.05,.16,-Math.atan2(zz-z,xx-x));
+   }
+  }else{
+   const {box}=tools(p);
+   for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);
+  }
  }
  for(const p of links){const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;surface({...p,x,z},'#c9c0a9',.235);}
  for(const [i,p] of data.facades.entries()){
@@ -114,6 +133,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  for(const [i,p] of data.details.entries()){
   if(hasGarden&&gardenReplacesFixture(p))continue;
   if(yonganReserved(p.x,p.z))continue;
+  if((p.kind==='street-tree'||p.kind==='cycle-rack')&&inShuguangMedian(p.x,p.z))continue;
   if(liugenReplacesRoadside(p.x,p.z))continue;
   if(p.kind==='cycle-rack'&&isChangyuanShopParcel(p.x,p.z))continue;
   details.push(p);

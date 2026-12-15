@@ -80,6 +80,30 @@ function shunchengTrimOwner(ring, owner, minimumArea) {
   return result;
 }
 
+// Esri World Imagery, 900 x 1520 export, north up, approximate 0.5 m/px.
+// https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.1653718794,37.177230327,112.1704471621,37.1840574919&bboxSR=4326&imageSR=3857&size=900,1520&format=jpg&f=image
+// Split the long, low frontage roofs at visible changes and access gaps.
+// Heights, bay divisions and facade uses are illustrative. No new POI names.
+export function shunchengSouthRoofRows(){
+  const rows=[];
+  const traces=[
+    [268,109,296,263,15,3,'west'],[321,320,358,525,16,4,'west'],
+    [366,552,425,878,16,6,'west'],[469,257,518,504,13,5,'east'],
+    [534,561,575,774,14,4,'east'],[578,777,590,851,14,2,'east'],
+    [334,1090,364,1264,13,3,'west'],[500,1349,531,1487,17,3,'west'],
+  ];
+  for(const [i,[ax,az,bx,bz,width,count,side]] of traces.entries()){
+    const angle=-Math.atan2(bz-az,bx-ax),w=Math.hypot(bx-ax,bz-az)*.5/count-.65;
+    for(let j=0;j<count;j++){
+      const t=(j+.5)/count,x=-1430+(ax+t*(bx-ax))*.5,z=2220+(az+t*(bz-az))*.5;
+      rows.push({id:'shuncheng-esri-front-'+i+'-'+j,x,z,side,ring:clearanceRect(x,z,w,width*.5,angle),
+        levels:i===5?1:2,buildingType:'commercial',roofColor:i===5?'#925952':'#878079',
+        footprintEstimated:true,footprintSource:'Esri World Imagery roof interpretation',heightSource:'estimated-frontage-levels'});
+    }
+  }
+  return rows;
+}
+
 let shunchengLayoutCache;
 export function createShunchengLayout() {
   if(shunchengLayoutCache)return shunchengLayoutCache;
@@ -110,7 +134,7 @@ export function createShunchengLayout() {
     ...regionalClearanceRoads.map((r)=>['service',r[2]?.includes('顺城')?Math.max(9.8,r[1]):r[1],r[2],r[3]]),
   ]);
   const buildings=[],omitted=[];
-  for(const original of shunchengBuildings) {
+  for(const original of [...shunchengBuildings,...shunchengSouthRoofRows()]) {
     let b=shunchengRoadAdjusted(original,roads);
     if(!b){omitted.push({id:original.id,reason:'road'});continue;}
     let owner=null;

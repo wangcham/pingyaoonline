@@ -67,8 +67,8 @@ export function createYingxunShow(wall){
   if(now-last<66)return lastPhase;
   last=now;
   const phase=lastPhase=Math.floor(t/10)%4;
-  const [sky,ink,title]=[['#a45a1a','#fff4b0','古城灯火'],['#122453','#8ce6ff','汾水流长'],
-    ['#183e55','#ffda88','汇通天下'],['#822028','#ffe2a5','平遥']][phase];
+  const [sky,ink]=[['#a45a1a','#fff4b0'],['#122453','#8ce6ff'],
+    ['#183e55','#ffda88'],['#822028','#ffe2a5']][phase];
   g.fillStyle=sky;g.fillRect(0,0,1536,256);
   g.strokeStyle=ink;g.fillStyle=ink;
   for(let i=0;i<16;i++){
@@ -86,15 +86,12 @@ export function createYingxunShow(wall){
    g.beginPath();g.arc(x,y,phase%2?6:2,0,Math.PI*2);g.fill();
    if(phase%2)g.fillRect(x-1,y+5,2,9);
   }
-  // Keep the two seals clear of the projecting gatehouse, even from
-  // the rear of the square. The title sits below the bright parapet.
+  // Keep the rings clear of the gatehouse even from the rear of the square.
   g.globalAlpha=Math.min(1,Math.sin((t%10)*Math.PI/10)*3);
   for(const x of [315,1221]){
    g.lineWidth=3;
    for(const r of [33,38]){g.beginPath();g.arc(x,184,r,0,2*Math.PI);g.stroke();}
-   g.textAlign='center';g.font='bold 41px KaiTi,serif';g.fillText(title[x<768?0:title.length-1],x,197);
   }
-  g.font='bold 45px KaiTi,serif';g.fillText(title,768,193);
   g.globalAlpha=1;map.needsUpdate=true;
   return phase;
  };

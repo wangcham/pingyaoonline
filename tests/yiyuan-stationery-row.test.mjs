@@ -6,7 +6,8 @@ import {campusCommerceShops} from '../dist/campus-commerce-data.js';
 import {collectBuildingRecords} from '../dist/building-heights.js';
 import {createAvatarClearance,createPavementSampler,createStreetCharacter} from '../dist/street-character.js';
 import {pointInRing} from '../dist/geography.js';
-import {yiyuanStationeryWorld as at,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryOblique} from '../dist/yiyuan-stationery-row.js';
+import {campusNeighbourhoodData} from '../dist/campus-neighbourhood-data.js';
+import {yiyuanAlleyLinks,yiyuanEastLane,yiyuanStationeryWorld as at,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryOblique} from '../dist/yiyuan-stationery-row.js';
 import {cityRegionAt} from '../dist/city-plan-data.js';
 import {clearancePolygonsOverlap} from '../dist/road-clearance.js';
 import {schoolStreetFixtures} from '../dist/school-street-layout.js';
@@ -68,4 +69,24 @@ test('艺苑东街七间连续门脸与东邻、旧商铺位置、关闭玻璃�
   c.setNight(true);assert.ok(art.material.emissiveIntensity>.5);c.setNight(false);assert.equal(art.material.emissiveIntensity,0);
   c.dispose();
  }finally{if(prior)globalThis.document=prior;else delete globalThis.document;}
+});
+
+test('职校后巷转弯处铺装连续，绕过东侧通窗楼并接通碗托店旁巷口',()=>{
+ const source=campusNeighbourhoodData.lanes;
+ const lanes=source.map(yiyuanEastLane).filter(p=>p.followEdges).sort((a,b)=>a.z-b.z);
+ assert.equal(lanes.length,5);
+ const shop=campusCommerceShops.find(p=>p.id==='B0K3JLEDLH');
+ const block=[[8.46,-17.7],[38.756,-17.7],[38.756,-1.03],[8.46,-1.03]].map(q=>at(...q));
+ let prev=source.find(p=>p.school==='vocational'&&p.x===-606.64);
+ for(const p of lanes){
+  assert.deepEqual(p.ring[0],prev.ring[1]);
+  assert.deepEqual(p.ring[3],prev.ring[2]);
+  for(const ring of [block,shop.ring,shop.apron])assert.ok(!clearancePolygonsOverlap(p.ring,ring));
+  for(const [i,j] of [[0,3],[1,2]]){
+   const [x,z]=p.ring[i],[a,b]=p.ring[j];
+   assert.ok(Math.hypot(x-a,z-b)>3.64);
+  }
+  prev=p;
+ }
+ assert.ok(clearancePolygonsOverlap(prev.ring,yiyuanAlleyLinks()[0].ring));
 });

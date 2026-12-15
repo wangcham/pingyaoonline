@@ -112,7 +112,7 @@ export function createTownTrails(get,camera,cars,visit,minutes,business,scene,on
  get('trail-shuttle').addEventListener('click',()=>begin('ride',0,townStops[0]));
  get('trail-try').addEventListener('click',act);get('trail-close').addEventListener('click',end);
  draw();hud.hidden=true;
- return {act,end,step(seconds){
+ return {act,end,get shuttleActive(){return mode==='ride'&&hasPrev;},step(seconds){
   if(!court)return;
   if(!atCourt()){end();return;}
   court.update(seconds);

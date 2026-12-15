@@ -96,7 +96,7 @@ function shunchengShell(buffer, rings, top, wallColor, roofColor, planes, deck, 
   }
 }
 
-function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
+function shunchengFacade(batch, edge, front, base, heightRecord, shops, infill) {
   const {length, yaw, nx, nz} = edge;
   const {height, floors, buildingType} = heightRecord;
   const floorHeight = height / floors;
@@ -111,6 +111,8 @@ function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
   const retail = front && (shops.length || ['commercial', 'retail', 'shop'].includes(buildingType));
   const bays = Math.max(1, Math.round(length / (industrial ? 7 : retail ? 4.7 : 4.1)));
   const bayWidth = length / bays;
+  const seed=Math.abs(Math.round(edge.start[0]*13+edge.end[1]*9));
+  const trim=['#6a3830','#35575c','#7e5141','#545861','#466150','#9c6847'];
   for (let floor = 0; floor < floors; floor++) {
     if (floor && industrial) break;
     for (let i = 0; i < bays; i++) {
@@ -126,9 +128,28 @@ function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
       item(industrial && door ? 'box' : 'window', industrial && door ? '#686b67' : '#526871',
         t, y, width, glassHeight, .13);
       if (storefront || width > 1.75) item('box', '#a3a395', t, y, .075, glassHeight, .17);
+      if(!infill||!front||industrial)continue;
+      // Anonymous shop fascias and window hoods. Keep every projection
+      // within the reserved 55 cm setback around the interpreted roof.
+      if(storefront){
+        const color=trim[(seed+Math.floor(i/2))%trim.length];
+        const band=Math.min(floorHeight-.21,sill+glassHeight+.33);
+        item('box',color,t,band,bayWidth-.09,.47,.29);
+        item('box','#c9bda5',t,band-.24,bayWidth-.07,.058,.48);
+        if(!door)item('box','#796d5f',t,.16,width+.1,.21,.24);
+        else item('box','#dccbb0',t,.99,.23,.45,.19);
+      }else if(door){
+        item('box',trim[seed%trim.length],t,sill+glassHeight+.15,width+.6,.17,.48);
+        item('box','#6c6052',t,.08,width+.34,.14,.33);
+      }else if(floor&&(seed+i+floor)%3===0){
+        item('box','#c7c0aa',t,sill+floor*floorHeight-.33,.88,.49,.34);
+        item('box','#686d66',t,sill+floor*floorHeight-.33,.63,.3,.36);
+      }else if(floor&&(seed+i)%2===0){
+        item('box','#a99b88',t,sill+floor*floorHeight-.08,width+.19,.12,.31);
+      }
     }
   }
-  if (retail) item('box', '#86796a', .5, Math.min(floorHeight * .89, 3.25), length * .96, .38, .23);
+  if (retail && !infill) item('box', '#86796a', .5, Math.min(floorHeight * .89, 3.25), length * .96, .38, .23);
 }
 
 function shunchengBoards(root, edge, shops, base, height, namedBoard) {
@@ -145,9 +166,9 @@ function shunchengBoards(root, edge, shops, base, height, namedBoard) {
   });
 }
 
-export function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map(), replaceFront} = {}) {
+export function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map(), replaceFront, groupName='顺城路沿街建筑'} = {}) {
   const root = new T.Group();
-  root.name = '顺城路沿街建筑';
+  root.name = groupName;
   root.userData.heightRecords = [];
   scene.add(root);
   const shells = new Map();
@@ -169,7 +190,7 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
     }
     const base = Math.max(westGroundHeight(x, z), ...ring.map(p => westGroundHeight(...p)));
     const palette = Math.abs(Math.round(x * 7 + z * 13)) % shunchengWallColors.length;
-    const key = Math.floor(z / 240);
+    const key = building.roadPoint ? Math.floor(x/240)+','+Math.floor(z/240) : Math.floor(z / 240);
     if (!shells.has(key)) shells.set(key, {positions:[], colors:[], indices:[]});
     const buffer = shells.get(key), wall = building.wallColor ?? shunchengWallColors[palette];
     const detail = building.roofDetail, rooms = detail?.rooms ?? [];
@@ -184,7 +205,7 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
         wall, room.roofColor, null, deck);
     }
     const facade = {...record, height:deck-base};
-    const edges = shunchengEdges(rings[0], shunchengRoadPoint(x, z));
+    const edges = shunchengEdges(rings[0], building.roadPoint ?? shunchengRoadPoint(x, z));
     const front = edges.reduce((best, edge) => edge.rank > best.rank ? edge : best);
     const shops = addressesByBuilding.get(id) ?? [];
     const edgeShops = new Map();
@@ -198,7 +219,7 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
     for (const edge of edges) {
       if (skipWall?.(edge.start,edge.end)) continue;
       const tenants = edgeShops.get(edge) ?? [];
-      shunchengFacade(batch, edge, edge === front || tenants.length > 0, base, facade, tenants);
+      shunchengFacade(batch, edge, edge === front || tenants.length > 0, base, facade, tenants, !!building.roadPoint);
       shunchengBoards(root, edge, tenants, base, facade.height, namedBoard);
     }
     root.userData.heightRecords.push({...building, ...record, w, d, footprint:ring,
@@ -212,7 +233,7 @@ export function addShunchengBuildings(scene, buildings, {namedBoard, addressesBy
     geometry.setIndex(buffer.indices);
     geometry.computeVertexNormals();
     const mesh = new T.Mesh(geometry, material);
-    mesh.name = '顺城路楼体 ' + key;
+    mesh.name = (groupName==='顺城路沿街建筑'?'顺城路楼体':groupName) + ' ' + key;
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
   }

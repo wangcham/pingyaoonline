@@ -6,8 +6,9 @@ import {GLTFLoader} from '../dist/vendor/loaders/GLTFLoader.js';
 import {createYingxunAudience,pingyaoMinutes} from '../dist/yingxun-audience.js';
 import {createYingxunShow,showAtYingxun} from '../dist/yingxun-show.js';
 
-test('北京时间常规场次按秒同步，晚到与离开再返回不会从头投影',()=>{
- const prev=globalThis.document,ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>{})});
+test('北京时间常规场次按秒同步，投影不绘制文字，晚到与离开再返回不会从头投影',()=>{
+ const noText=()=>assert.fail('迎薰门投影不应绘制文字');
+ const prev=globalThis.document,ctx=new Proxy({fillText:noText,strokeText:noText},{get:(o,k)=>o[k]??(()=>{})});
  globalThis.document={createElement:()=>({getContext:()=>ctx})};
  try{
   const scene=new T.Scene(),wall=new T.Group();scene.add(wall);
@@ -29,6 +30,7 @@ test('北京时间常规场次按秒同步，晚到与离开再返回不会从�
   assert.equal(update(8000,1204,eye),0);
   update(9100,1204,away);
   assert.equal(update(19200,1204,eye),1);
+  assert.equal(update(29200,1204,eye),2);
  }finally{if(prev)globalThis.document=prev;else delete globalThis.document;}
 });
 

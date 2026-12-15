@@ -5,6 +5,7 @@ import {createPavingMaterial} from './paving.js';
 // finish only. An OSM surface tag identifies a material, not individual stones.
 const streetFinishProfiles = {
   'road-asphalt': {name:'沥青路面', rgb:[111,114,115], metres:1.28, grain:.014, relief:.0027, roughness:.88},
+  'road-cycle': {name:'磨旧的灰青沥青骑行道', rgb:[78,97,98], metres:1.28, grain:.016, relief:.003, roughness:.92},
   'road-lane': {name:'灰色支路路面', rgb:[132,131,124], metres:1.28, grain:.017, relief:.003, roughness:.93},
   'road-concrete': {name:'混凝土路面', rgb:[155,153,145], metres:1.28, grain:.009, relief:.0018, roughness:.90},
   'road-pavers': {name:'错缝步道砖', rgb:[148,144,132], metres:1.60, unit:[.20,.10], relief:.005, roughness:.92},
@@ -82,7 +83,7 @@ function streetFinishTextures(profile, key) {
         rough = .98 - edge*.12 + g*.035;
       } else {
         const gravel = key === 'road-gravel';
-        const bound = key === 'road-asphalt' || key === 'road-lane';
+        const bound = key === 'road-asphalt' || key === 'road-lane' || key === 'road-cycle';
         const fleck = clamp((g+(gravel?.12:0))*2.2);
         shade = g*(gravel?32:bound?20:10) + fleck*8 + s*5 + wash*6 + speck*(bound?13:9);
         height = 109+g*(gravel?104:62)+fleck*18+s*12;

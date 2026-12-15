@@ -1428,15 +1428,26 @@ for(const [query,label,name] of [['骑自行车','骑自行车','自行车'],['�
  for(let i=0;i<3;i++)testRenderer.frame(effectsTime+=120);
  assert.equal(ids.get('vehicle-action-label').textContent,label);
  assert.equal(ids.get('vehicle-action').hidden,false);
+ if(name==='电瓶车')pressCharacterKey('KeyO');
+ const selectedSkin=player.getObjectByProperty('isSkinnedMesh',true);
+ assert.equal(selectedSkin.name,name==='电瓶车'?'NaiWaAvatar':'StreetAvatar');
  enterCar(name);
  const ride=testRenderer.scene.getObjectByName('玩家车辆 · '+name);
  const start=ride.position.clone();
- assert.ok(ride.getObjectByName('ebike-helmet').parent.visible);
+ const seated=ride.getObjectByProperty('isSkinnedMesh',true);
+ assert.equal(seated.geometry,selectedSkin.geometry);
+ assert.notEqual(seated.skeleton,selectedSkin.skeleton);
+ assert.equal(ride.getObjectByName('ebike-rider').visible,false);
+ assert.ok(seated.parent.parent.visible);
+ vehicleKey('KeyV');assert.equal(seated.parent.parent.visible,false);
+ vehicleKey('KeyV');assert.equal(seated.parent.parent.visible,true);
  if(name==='电瓶车')assert.ok(ride.getObjectByName('电动车后牌').userData.number);
  vehicleKey('KeyW',20);
  assert.ok(ride.position.distanceTo(start)>.5,query+' leaves the parking row');
  if(name==='自行车')assert.notEqual(ride.getObjectByName('自行车曲柄').rotation.x,0);
  vehicleKey('Space',10);exitCar();
  assert.equal(ride.getObjectByName('ebike-rider').visible,false);
+ assert.equal(ride.getObjectByProperty('isSkinnedMesh',true),undefined);
+ assert.equal(player.getObjectByProperty('isSkinnedMesh',true),selectedSkin);
  console.log(query,'street pickup and dismount passed',start.toArray());
 }

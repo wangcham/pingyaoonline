@@ -27,7 +27,7 @@ export function findVehicle(value){
 }
 
 // The car's local forward axis is -Z. Positive heading and steering turn left.
-export function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
+export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
   const lanes=roads.filter(([type,width])=>width>=3.5&&!['footway','steps','cycleway','pedestrian','path'].includes(type))
     .flatMap(road=>segments(road[3]).map(line=>({line,name:road[2],width:road[1],spawnOnCenter:road.spawnOnCenter})));
   const {clamp,damp}=T.MathUtils;
@@ -94,7 +94,7 @@ export function createDriving({scene,camera,traveller,roads,pavement,ground,bloc
       for(const u of [0,-w,w]){
         const px=x+c*u+s*v,pz=z-s*u+c*v;
         const groundY=ground(px,pz,y);
-        if(blocked(px,y+.8,pz,groundY)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
+        if(blocked(px,y+.8,pz,groundY,shape.id)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
           return {u,v,normal:Math.abs(v)===l?1:.35};
         }
       }
@@ -191,6 +191,8 @@ export function createDriving({scene,camera,traveller,roads,pavement,ground,bloc
     const spot=start??findSpace(from,yaw,choice,preferredRoad);
     if(!spot)return false;
     if(model){
+      // Detach the reusable player skin before disposing vehicle resources.
+      model.setRiderMounted?.(false);
       effects?.dispose();
       scene.remove(model.root);
       const resources=new Set();
@@ -218,7 +220,7 @@ export function createDriving({scene,camera,traveller,roads,pavement,ground,bloc
     speed=steer=orbit=tilt=lookTime=0;
     health=100;impact=null;shake=0;lastHit=null;
     effects=choice.id==='sedan'?createCarEffects(model):null;
-    model.setRiderMounted?.(driving);
+    model.setRiderMounted?.(driving,driving?bikeRider():null);
     model.setCockpit(cockpit);
     model.update(0,0,false,0,night);
     lastNight=night;
@@ -369,7 +371,7 @@ export function createDriving({scene,camera,traveller,roads,pavement,ground,bloc
     return impact;
   }
   return {setCargo(shop){model?.setCargo?.(shop);},setGuests(on){model?.setGuests?.(on);},spawn,takeBike,nearby,contains,beside,park,turn,update,
-    enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true);setView(false);return true;},
+    enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true,bikeRider());setView(false);return true;},
     toggleView(){if(driving&&health)setView(!cockpit);},
     get health(){return health;},get destroyed(){return health===0;},
     get position(){return model?.root.position;},get spec(){return spec;},get heading(){return heading;},

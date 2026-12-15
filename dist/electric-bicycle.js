@@ -354,13 +354,14 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     ankle.copy(l.foot.position);ankle.y+=.056;ankle.z+=.03;
     pose(l.hip,ankle,kneeBend,.379,.383,l.leg,l.shin,l.knee);
   }
-  let mounted=false;
+  let mounted=false,avatar=null;
   function update(speed,steer,braking,dt,night){
     front.rotation.x-=speed*dt/radius;rear.rotation.x=front.rotation.x;
     fork.rotation.y=steer;
     if(crank)crank.rotation.x-=speed*dt/1.05;
+    avatar?.update(fork,crank);
     for(const l of limbs){
-      if(!mounted)continue;
+      if(!mounted||avatar)continue;
       if(crank){
         l.foot.position.set(l.s*.13,.355+l.s*.15*Math.cos(crank.rotation.x),l.s*.15*Math.sin(crank.rotation.x));
         ankle.copy(l.foot.position);ankle.y+=.056;ankle.z+=.03;
@@ -372,10 +373,16 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     }
     headlight.emissiveIntensity=night?3.1:.34;taillight.emissiveIntensity=braking?3.6:night?1.4:.25;
   }
-  function setRiderMounted(value){
-    mounted=Boolean(value);rider.visible=mounted;stand.visible=!mounted;
+  function setRiderMounted(value,selected=null){
+    avatar?.root.removeFromParent();
+    avatar=value?selected:null;
+    if(avatar)root.add(avatar.root);
+    mounted=Boolean(value);rider.visible=mounted&&!avatar;stand.visible=!mounted;
     update(0,fork.rotation.y,false,0,headlight.emissiveIntensity>1);
   }
   setRiderMounted(false);
-  return {root,eye,update,setRiderMounted,setCockpit(enabled){head.visible=!enabled;}};
+  return {root,eye,update,setRiderMounted,setCockpit(enabled){
+    head.visible=!enabled;
+    if(avatar)avatar.root.visible=!enabled;
+  }};
 }

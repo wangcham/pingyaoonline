@@ -487,7 +487,7 @@ THE SOFTWARE.
   </form>
   <small id="vehicle-dialog-note"></small>
 </dialog>
-<aside id="instruments" hidden><button id="job-menu" type="button">经营地图 · J</button>
+<aside id="instruments" hidden><button id="job-menu" type="button">经营资产 · J</button>
 <button id="street-audio" aria-pressed="false" type="button">M 环境音 · 关</button>
 <div id="job-guidance" hidden></div>
 <div id="job-panel" hidden><strong id="job-balance"></strong><div id="job-shops"></div><div id="job-goal"></div><div id="job-load"></div>
@@ -530,7 +530,7 @@ THE SOFTWARE.
   <summary>平遥一日 · 烙饼、早市、放学与灯光秀</summary>
   <p>选择地点会切换到标注时刻，保留天气、季节和节日设置。</p>
   <div id="day-scene-links"></div>
-  <p id="day-scene-note">在西口按 Tab 选观光小巴，F 上车，停稳按 E 接客。J 查看经营地图。</p>
+  <p id="day-scene-note">在西口按 Tab 选观光小巴，F 上车，停稳按 E 接客。J 查看经营资产。</p>
 </details>
 <section class="heritage-quick" aria-labelledby="heritage-quick-title">
   <h3 id="heritage-quick-title">
@@ -6449,7 +6449,15 @@ function addMoatTerrain(scene){
   const inside=pointInRing(x+8,z+8,mapData.wall),tile=`${Math.floor(x/tileSize)}:${Math.floor(z/tileSize)}:${inside}`;
   for(let dz=0;dz<step;dz+=s)for(let dx=0;dx<step;dx+=s)patch(x+dx,z+dz,s,s,tile,inside);
  }
- patch(-15000,-15000,30000,15000+bounds[1],'outer-north');patch(-15000,bounds[3],30000,15000-bounds[3],'outer-south');
+ patch(-15000,-15000,30000,15000+bounds[1],'outer-north');
+ // At walking height one 30 km triangle can occlude the roadside at grazing
+ // angles despite the 13 cm separation. Subdivide only the urban portion,
+ // retaining the single terrain batch, original boundary and elevation.
+ const southEnd=4256;
+ for(let z=bounds[3];z<southEnd;z+=128)
+   for(let x=-3072;x<3072;x+=128)patch(x,z,128,128,'outer-south');
+ for(const x of [-15000,3072])patch(x,bounds[3],11928,southEnd-bounds[3],'outer-south');
+ patch(-15000,southEnd,30000,15000-southEnd,'outer-south');
  patch(-15000,bounds[1],15000+bounds[0],bounds[3]-bounds[1],'outer-west');patch(bounds[2],bounds[1],15000-bounds[2],bounds[3]-bounds[1],'outer-east');
  for(const {positions,colors,inside} of tiles.values()){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
@@ -6654,6 +6662,7 @@ function createPavingMaterial(kind='street'){
 // finish only. An OSM surface tag identifies a material, not individual stones.
 const streetFinishProfiles = {
   'road-asphalt': {name:'沥青路面', rgb:[111,114,115], metres:1.28, grain:.014, relief:.0027, roughness:.88},
+  'road-cycle': {name:'磨旧的灰青沥青骑行道', rgb:[78,97,98], metres:1.28, grain:.016, relief:.003, roughness:.92},
   'road-lane': {name:'灰色支路路面', rgb:[132,131,124], metres:1.28, grain:.017, relief:.003, roughness:.93},
   'road-concrete': {name:'混凝土路面', rgb:[155,153,145], metres:1.28, grain:.009, relief:.0018, roughness:.90},
   'road-pavers': {name:'错缝步道砖', rgb:[148,144,132], metres:1.60, unit:[.20,.10], relief:.005, roughness:.92},
@@ -6731,7 +6740,7 @@ function streetFinishTextures(profile, key) {
         rough = .98 - edge*.12 + g*.035;
       } else {
         const gravel = key === 'road-gravel';
-        const bound = key === 'road-asphalt' || key === 'road-lane';
+        const bound = key === 'road-asphalt' || key === 'road-lane' || key === 'road-cycle';
         const fleck = clamp((g+(gravel?.12:0))*2.2);
         shade = g*(gravel?32:bound?20:10) + fleck*8 + s*5 + wash*6 + speck*(bound?13:9);
         height = 109+g*(gravel?104:62)+fleck*18+s*12;
@@ -15442,11 +15451,16 @@ function addRailStationLetters(root,w,h,front){
   supports.finish().name='平遥站 · 屋顶字支脚';
 }
 
+function nearShunchengJunction(z,margin=15){
+  return junctions.some(k=>Math.abs(k.z-z)<margin+(k.type==='boulevard'?13:k.type==='station'?9:0));
+}
+
 function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
   const buffers=new Map();
   const dashed='#e0d6bb';
   const crossPaint='#dfddd0';
   const asphalt='#666b70';
+  const track='road-cycle', gutter='#454846',edgePaint='#c4beaa';
   const turf='#7b8d59';
   const shoulder='#b3aca0';
   const kerb='#c7c0af';
@@ -15456,14 +15470,18 @@ function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     const start=pos.length/3;
     pos.push(...verts.flatMap(([x,y,z])=>[x,y+westGroundHeight(x,z),z]));
     if(metreUVs)uv.push(...metreUVs.flat());
-    index.push(start,start+1,start+2,start,start+2,start+3);
+    // The pavement sampler only accepts upward triangles. The west-side
+    // strips run in reverse across the carriageway, but retain their UVs.
+    const [a,b,c]=verts;
+    if((b[0]-a[0])*(c[2]-a[2])>(b[2]-a[2])*(c[0]-a[0]))
+      index.push(start,start+2,start+1,start,start+3,start+2);
+    else index.push(start,start+1,start+2,start,start+2,start+3);
   }
   function floorStrip(color,x,z,w,d,y,angle=0) {
     const c=Math.cos(angle),s=Math.sin(angle);
     quad(color,[[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>[x+(a*c+b*s)/2,y,z+(-a*s+b*c)/2]));
   }
-  const nearJunction=(z,margin=15)=>junctions.some(k=>Math.abs(k.z-z)<margin+
-    (k.type==='boulevard'?13:k.type==='station'?9:0));
+  const nearJunction=nearShunchengJunction;
 
   for(const [index,path] of scRoads.entries()) {
     const outer=index===0||index===3?-1:1;
@@ -15478,8 +15496,8 @@ function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
         if(color===shoulder||color===kerb){
           // Follow distance along the whole OSM way. UVs stay continuous
           // across terrain subdivisions and continue from cap to bevel to face.
-          const v1=color===shoulder?a:Math.abs(a)-4.18+y-.21;
-          const v2=color===shoulder?b:Math.abs(b)-4.18+farHeight-.21;
+          const v1=color===shoulder?a:Math.abs(a)-4.18+y-.26;
+          const v2=color===shoulder?b:Math.abs(b)-4.18+farHeight-.26;
           metreUVs=[[station+start,v1],[station+end,v1],[station+end,v2],[station+start,v2]];
         }
         quad(color,[offset(A,a,y),offset(B,a,y),offset(B,b,farHeight),offset(A,b,farHeight)],metreUVs);
@@ -15487,20 +15505,28 @@ function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
       const step=line.length/Math.ceil(line.length/1.5);
       for(let d=0;d<line.length-1e-6;d+=step) {
         const to=Math.min(line.length,d+step);
-        strip(asphalt,-4.8,4.8,d,to,.121);
         const [x,z]=sample(line,(d+to)/2/line.length);
         if(!nearJunction(z,11)&&!atYufengAccess(x+dz*outer*5,z-dx*outer*5)) {
-          strip(shoulder,outer*5.03,outer*7.8,d,to,.195);
-          strip(kerb,outer*4.78,outer*4.78,d,to,.121,.194);
-          strip(kerb,outer*4.78,outer*4.796,d,to,.194,.21);
-          strip(kerb,outer*4.796,outer*5.03,d,to,.21);
-          strip(kerb,outer*5.03,outer*5.03,d,to,.21,.195);
-        }
+          // Keep the rider line (3.45–3.52 m) centred between paint and drain.
+          // Adjacent bands meet edge to edge to avoid coplanar overlays.
+          // The two northbound and southbound slabs previously overlapped
+          // near the mall. Keep their inner edge behind the central planting.
+          strip(asphalt,-outer*(z>120&&z<670?4.26:4.8),outer*2.36,d,to,.121);
+          strip(edgePaint,outer*2.36,outer*2.45,d,to,.121);
+          strip(track,outer*2.45,outer*4.56,d,to,.121);
+          strip(gutter,outer*4.56,outer*4.78,d,to,.121,.108);
+          strip(shoulder,outer*5.03,outer*7.8,d,to,.245);
+          strip(kerb,outer*4.78,outer*4.78,d,to,.108,.244);
+          strip(kerb,outer*4.78,outer*4.796,d,to,.244,.26);
+          strip(kerb,outer*4.796,outer*5.03,d,to,.26);
+          strip(kerb,outer*5.03,outer*5.03,d,to,.26,.245);
+        }else strip(asphalt,-4.8,4.8,d,to,.121);
       }
       for(let d=(12-station%12)%12;d<line.length;d+=12) {
         const [x,z]=sample(line,(d+2.1)/line.length);
         if(d+4.2>line.length||nearJunction(z,12))continue;
-        for(const offset of [-1.6,1.6]) strip(dashed,offset-.05,offset+.05,d,d+4.2,.134);
+        const offset=-outer*1.54;
+        if(Math.abs(z-96)>65)strip(dashed,offset-.05,offset+.05,d,d+4.2,.134);
         if(((station+d)%48)<3) {
           const ox=x+dz*outer*6.85,oz=z-dx*outer*6.85;
           const base=westGroundHeight(ox,oz);
@@ -15513,18 +15539,50 @@ function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     }
   }
 
-  for (let z=-182;z<3860;z+=8) {
-    if(nearJunction(z,18))continue;
-    const pair=z<855?scSegments.slice(0,2):scSegments.slice(2);
-    const a=roadAt(pair[0],z),b=roadAt(pair[1],z);
-    const an=roadAt(pair[0],z+8),bn=roadAt(pair[1],z+8);
-    if([a,b,an,bn].some(x=>x===null))continue;
-    const lo=Math.min(a,b)+4.88,hi=Math.max(a,b)-4.88;
-    const lo2=Math.min(an,bn)+4.88,hi2=Math.max(an,bn)-4.88;
-    if(Math.min(hi-lo,hi2-lo2)<.35) continue;
-    quad(turf,[[lo,.16,z],[lo2,.16,z+8],[hi2,.16,z+8],[hi,.16,z]]);
-    if(z%40===18 && hi-lo>1.2) box(scene,'#7a8b59',(lo+hi)/2,.24,z+4,hi-lo,.32,3.3);
+  // Follow both mapped carriageways instead of using a fixed-width median.
+  // Measure perpendicular clearance even where the station approach curves.
+  const median=createUrbanBatch(scene,{ground:westGroundHeight,chunkSize:320});
+  let planted=0;
+  function medianSection(lines,z){
+    const x=roadAt(lines,z);
+    if(x===null)return null;
+    const line=lines.find(l=>z>=l.start[1]&&z<=l.end[1]);
+    const inset=z>120&&z<670?4.26:4.8;
+    return {x,offset:inset*line.length/(line.end[1]-line.start[1])};
   }
+  function section(z){
+    const pair=z<855?scSegments.slice(0,2):scSegments.slice(2);
+    const lanes=pair.map(lines=>medianSection(lines,z));
+    if(lanes.some(l=>!l))return null;
+    const [a,b]=lanes.sort((a,b)=>a.x-b.x);
+    return [a.x+a.offset,b.x-b.offset];
+  }
+  for(let z=-182;z<3860;z+=2){
+    if(nearJunction(z+1,20)||Math.abs(z+1-96)<25)continue;
+    const a=section(z),b=section(z+2);
+    if(!a||!b)continue;
+    const width=Math.min(a[1]-a[0],b[1]-b[0]);
+    if(width<.29)continue;
+    quad(turf,[[a[0],.185,z],[b[0],.185,z+2],[b[1],.185,z+2],[a[1],.185,z]]);
+    const x0=(a[0]+a[1])/2,x1=(b[0]+b[1])/2,angle=Math.atan2(x1-x0,2);
+    const span=Math.hypot(x1-x0,2),w=width*Math.cos(angle);
+    for(const i of [0,1]){
+      const offset=(i?-.055:.055);
+      const u=a[i]+offset,v=b[i]+offset;
+      median.box('#a5a294',(u+v)/2,.161,z+1,.11,.135,Math.hypot(v-u,2)-.012,Math.atan2(v-u,2));
+    }
+    const rows=w>1.62?2:1;
+    for(let j=0;j<2;j++)for(let r=0;r<rows;r++){
+      const t=.25+j*.5,noise=Math.sin(z*4.7+j*23+r*13),height=.42+.09*noise;
+      const x=x0+(x1-x0)*t+(r-(rows-1)/2)*w*.43;
+      median.part('foliage',Math.sin(z*.081+r)>.63?'#8a9452':noise>0?'#607643':'#51693d',
+        x,.18+height*.39,z+2*t,Math.min(1.22,(w-.12)/rows),height,span*.63,angle);
+      if(w>.75&&j===0)median.part('stem','#62513f',x,.322,z+2*t,.059,.31,.059);
+    }
+    planted+=span;
+  }
+  const divider=median.finish();divider.name='顺城路 · 中央分隔带';
+  divider.userData.plantedMetres=Math.round(planted);
 
   function zebra(x,z,bearing,count) {
     for(let i=0;i<count;i++) {
@@ -15651,10 +15709,21 @@ function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     if(uv.length)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setIndex(index);
     geo.computeVertexNormals();
-    const finish=color===asphalt?'road-asphalt':color===shoulder?'road-pavers':color===kerb?'road-kerb':null;
-    const material=finish?createStreetSurfaceMaterial(finish,{roadAligned:color!==asphalt})
+    const finish=color===track?track:color===asphalt?'road-asphalt':color===shoulder?'road-pavers':color===kerb?'road-kerb':null;
+    const material=finish?createStreetSurfaceMaterial(finish,{roadAligned:color===kerb||color===shoulder})
       :new T.MeshStandardMaterial({color,roughness:.93,side:T.DoubleSide});
+    if(color===kerb){
+      // Baked contact darkening on the riser, fading into the sunlit bevel.
+      const tones=[];
+      for(let i=0;i<pos.length/3;i++){
+        const t=i%16<2?.32:i%16<4?.66:1;
+        tones.push(t,t,t);
+      }
+      geo.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+      material.vertexColors=true;
+    }
     const mesh=new T.Mesh(geo,material);
+    if(color===track)mesh.name='顺城路 · 非机动车道';
     mesh.receiveShadow=true;
     scene.add(mesh);
   }
@@ -22358,7 +22427,7 @@ function addXipinShop({root,shell,floor,u,face,w}){
 }
 
 return {xipinDepth,xipinOpening,addXipinShop};})();
-const {yiyuanStationeryWorld,yiyuanStationeryView,yiyuanStationeryOblique,yiyuanRetailIds,surveyedYiyuanShop,yiyuanStationeryStops,yiyuanAlleyLinks,yiyuanAlleyStops,yiyuanCourtStops,yiyuanParkStops,yiyuanBackyardStops,yiyuanXipinStops,yiyuanDrinkStops,yiyuanMarketStops,yiyuanMealStops,yiyuanParkingStops,yiyuanForecourtStops,yiyuanEndStops,addYiyuanStationeryRow}=(()=>{
+const {yiyuanStationeryWorld,yiyuanStationeryView,yiyuanStationeryOblique,yiyuanRetailIds,yiyuanEastLane,surveyedYiyuanShop,yiyuanStationeryStops,yiyuanAlleyLinks,yiyuanAlleyStops,yiyuanCourtStops,yiyuanParkStops,yiyuanBackyardStops,yiyuanXipinStops,yiyuanDrinkStops,yiyuanMarketStops,yiyuanMealStops,yiyuanParkingStops,yiyuanForecourtStops,yiyuanEndStops,addYiyuanStationeryRow}=(()=>{
 
 const origin=[-643.25,2564.8],yaw=.18,C=Math.cos(yaw),S=Math.sin(yaw);
 function yiyuanStationeryWorld(u,v){return [origin[0]+u*C+v*S,origin[1]-u*S+v*C];}
@@ -22370,6 +22439,24 @@ const yiyuanStationeryOblique={eye:[-654.9981,2.2,2588.4029],target:[-648.9546,2
 // shell locations. One close-up cannot be tied to an individual opening.
 const yiyuanRetailIds=new Set(['B0H3X93IPN','B0FFHXN5TV','B0FFH6GBNZ','B0GKPHXSBJ','B0FFFTRRKO','B0MGT18PFB','B0JD4LLW9U','B0JDPZTMGO']);
 const west=-23.48,centre=-3.15,east=8.46,far=38.756;
+// Join the five northern slabs to the narrower gap between the new
+// shopfronts. Adjacent slabs share both edge points around the bend.
+function yiyuanEastLane(p){
+ if(p.school!=='vocational'||p.yiyuan)return p;
+ const dx=p.x-origin[0],dz=p.z-origin[1],u=dx*C-dz*S,v=dx*S+dz*C;
+ if(u<41||u>44||v< -30||v> -5)return p;
+ const i=Math.floor((v+30)/5);
+ function section(k){
+  if(k===0)return [[-604.494,2527.291],[-608.109,2527.792]]; // previous slab
+  const t=-30+4.95*k,mid=43.125+(42.01-43.125)*k/5;
+  return [yiyuanStationeryWorld(mid+p.d/2,t),yiyuanStationeryWorld(mid-p.d/2,t)];
+ }
+ const [a,b]=section(i),[c,d]=section(i+1),ring=[a,c,d,b];
+ const x=(a[0]+b[0]+c[0]+d[0])/4,z=(a[1]+b[1]+c[1]+d[1])/4;
+ const ex=(c[0]+d[0]-a[0]-b[0])/2,ez=(c[1]+d[1]-a[1]-b[1])/2;
+ return {...p,x,z,w:Math.hypot(ex,ez),angle:-Math.atan2(ez,ex),ring,followEdges:true};
+}
+
 const portions=[
  {id:'B0GKPHXSBJ',l:west,r:-19.00,label:'熙品铺子',color:'#45464a',ink:'#fffcf5',kind:'xipin'},
  {l:-19.00,r:-14.95,label:'神话',color:'#334b73',ink:'#edece1',kind:'blue'},
@@ -23050,7 +23137,7 @@ function addYiyuanStationeryRow(parent){
  return {root,records,details,material,eastMaterial};
 }
 
-return {yiyuanStationeryWorld,yiyuanStationeryView,yiyuanStationeryOblique,yiyuanRetailIds,surveyedYiyuanShop,yiyuanStationeryStops,yiyuanAlleyLinks,yiyuanAlleyStops,yiyuanCourtStops,yiyuanParkStops,yiyuanBackyardStops,yiyuanXipinStops,yiyuanDrinkStops,yiyuanMarketStops,yiyuanMealStops,yiyuanParkingStops,yiyuanForecourtStops,yiyuanEndStops,addYiyuanStationeryRow};})();
+return {yiyuanStationeryWorld,yiyuanStationeryView,yiyuanStationeryOblique,yiyuanRetailIds,yiyuanEastLane,surveyedYiyuanShop,yiyuanStationeryStops,yiyuanAlleyLinks,yiyuanAlleyStops,yiyuanCourtStops,yiyuanParkStops,yiyuanBackyardStops,yiyuanXipinStops,yiyuanDrinkStops,yiyuanMarketStops,yiyuanMealStops,yiyuanParkingStops,yiyuanForecourtStops,yiyuanEndStops,addYiyuanStationeryRow};})();
 
 const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
  const close=p.agencyRow||isSouthShop(p.id)||p.id===kaikaiPoi,distance=close?8.4:14;
@@ -29627,7 +29714,7 @@ function shunchengShell(buffer, rings, top, wallColor, roofColor, planes, deck, 
   }
 }
 
-function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
+function shunchengFacade(batch, edge, front, base, heightRecord, shops, infill) {
   const {length, yaw, nx, nz} = edge;
   const {height, floors, buildingType} = heightRecord;
   const floorHeight = height / floors;
@@ -29642,6 +29729,8 @@ function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
   const retail = front && (shops.length || ['commercial', 'retail', 'shop'].includes(buildingType));
   const bays = Math.max(1, Math.round(length / (industrial ? 7 : retail ? 4.7 : 4.1)));
   const bayWidth = length / bays;
+  const seed=Math.abs(Math.round(edge.start[0]*13+edge.end[1]*9));
+  const trim=['#6a3830','#35575c','#7e5141','#545861','#466150','#9c6847'];
   for (let floor = 0; floor < floors; floor++) {
     if (floor && industrial) break;
     for (let i = 0; i < bays; i++) {
@@ -29657,9 +29746,28 @@ function shunchengFacade(batch, edge, front, base, heightRecord, shops) {
       item(industrial && door ? 'box' : 'window', industrial && door ? '#686b67' : '#526871',
         t, y, width, glassHeight, .13);
       if (storefront || width > 1.75) item('box', '#a3a395', t, y, .075, glassHeight, .17);
+      if(!infill||!front||industrial)continue;
+      // Anonymous shop fascias and window hoods. Keep every projection
+      // within the reserved 55 cm setback around the interpreted roof.
+      if(storefront){
+        const color=trim[(seed+Math.floor(i/2))%trim.length];
+        const band=Math.min(floorHeight-.21,sill+glassHeight+.33);
+        item('box',color,t,band,bayWidth-.09,.47,.29);
+        item('box','#c9bda5',t,band-.24,bayWidth-.07,.058,.48);
+        if(!door)item('box','#796d5f',t,.16,width+.1,.21,.24);
+        else item('box','#dccbb0',t,.99,.23,.45,.19);
+      }else if(door){
+        item('box',trim[seed%trim.length],t,sill+glassHeight+.15,width+.6,.17,.48);
+        item('box','#6c6052',t,.08,width+.34,.14,.33);
+      }else if(floor&&(seed+i+floor)%3===0){
+        item('box','#c7c0aa',t,sill+floor*floorHeight-.33,.88,.49,.34);
+        item('box','#686d66',t,sill+floor*floorHeight-.33,.63,.3,.36);
+      }else if(floor&&(seed+i)%2===0){
+        item('box','#a99b88',t,sill+floor*floorHeight-.08,width+.19,.12,.31);
+      }
     }
   }
-  if (retail) item('box', '#86796a', .5, Math.min(floorHeight * .89, 3.25), length * .96, .38, .23);
+  if (retail && !infill) item('box', '#86796a', .5, Math.min(floorHeight * .89, 3.25), length * .96, .38, .23);
 }
 
 function shunchengBoards(root, edge, shops, base, height, namedBoard) {
@@ -29676,9 +29784,9 @@ function shunchengBoards(root, edge, shops, base, height, namedBoard) {
   });
 }
 
-function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map(), replaceFront} = {}) {
+function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuilding = new Map(), replaceFront, groupName='顺城路沿街建筑'} = {}) {
   const root = new T.Group();
-  root.name = '顺城路沿街建筑';
+  root.name = groupName;
   root.userData.heightRecords = [];
   scene.add(root);
   const shells = new Map();
@@ -29700,7 +29808,7 @@ function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuildin
     }
     const base = Math.max(westGroundHeight(x, z), ...ring.map(p => westGroundHeight(...p)));
     const palette = Math.abs(Math.round(x * 7 + z * 13)) % shunchengWallColors.length;
-    const key = Math.floor(z / 240);
+    const key = building.roadPoint ? Math.floor(x/240)+','+Math.floor(z/240) : Math.floor(z / 240);
     if (!shells.has(key)) shells.set(key, {positions:[], colors:[], indices:[]});
     const buffer = shells.get(key), wall = building.wallColor ?? shunchengWallColors[palette];
     const detail = building.roofDetail, rooms = detail?.rooms ?? [];
@@ -29715,7 +29823,7 @@ function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuildin
         wall, room.roofColor, null, deck);
     }
     const facade = {...record, height:deck-base};
-    const edges = shunchengEdges(rings[0], shunchengRoadPoint(x, z));
+    const edges = shunchengEdges(rings[0], building.roadPoint ?? shunchengRoadPoint(x, z));
     const front = edges.reduce((best, edge) => edge.rank > best.rank ? edge : best);
     const shops = addressesByBuilding.get(id) ?? [];
     const edgeShops = new Map();
@@ -29729,7 +29837,7 @@ function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuildin
     for (const edge of edges) {
       if (skipWall?.(edge.start,edge.end)) continue;
       const tenants = edgeShops.get(edge) ?? [];
-      shunchengFacade(batch, edge, edge === front || tenants.length > 0, base, facade, tenants);
+      shunchengFacade(batch, edge, edge === front || tenants.length > 0, base, facade, tenants, !!building.roadPoint);
       shunchengBoards(root, edge, tenants, base, facade.height, namedBoard);
     }
     root.userData.heightRecords.push({...building, ...record, w, d, footprint:ring,
@@ -29743,7 +29851,7 @@ function addShunchengBuildings(scene, buildings, {namedBoard, addressesByBuildin
     geometry.setIndex(buffer.indices);
     geometry.computeVertexNormals();
     const mesh = new T.Mesh(geometry, material);
-    mesh.name = '顺城路楼体 ' + key;
+    mesh.name = (groupName==='顺城路沿街建筑'?'顺城路楼体':groupName) + ' ' + key;
     mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
   }
@@ -41933,6 +42041,1340 @@ function addMoatLandscape(scene){
 }
 
 
+// Illustrative street furniture. The walk runs at 5.80 m from each centre
+// line. Keep the inner 1.45 m of paving open and park parallel to the kerb.
+function planShunchengLife(reserved=[]){
+  const plots=makeGrid(48),sites=[];
+  for(const ring of [...reserved,...stationStreetRings]){
+    if(!ring?.length)continue;
+    const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    if(Math.min(...xs)>-880||Math.max(...xs)<-1800)continue;
+    plots.add(ring,Math.min(...xs)-8,Math.min(...zs)-8,Math.max(...xs)+8,Math.max(...zs)+8);
+  }
+  const crossings=createRoadClearance(citySurfaceRoads.filter(r=>!['顺城北路','顺城南路'].includes(r[2])));
+  for(const [way,points] of mapData.shunchengWays.entries()){
+    const side=way===0||way===3?-1:1;
+    const lines=segments(side<0?points:points.slice().reverse());
+    let station=0;
+    for(const {start:[x,z],end:[ex,ez],length} of lines){
+      const dx=(ex-x)/length,dz=(ez-z)/length,angle=Math.atan2(dx,dz);
+      // Stagger the two frontages. Lamp posts repeat at 48n + 2.1 m.
+      const point=(s,u)=>[x+dx*s+dz*u*side,z+dz*s-dx*u*side];
+      for(let slot=Math.floor(station/16);slot*16<station+length;slot++){
+        const seed=slot*137+way*73;
+        const s=slot*16+9.5+side*1.4+Math.sin(seed)*1.2-station;
+        if(s<5||s>length-5)continue;
+        const [px,pz]=point(s,7.08);
+        if(nearShunchengJunction(pz,23)||atYufengAccess(px,pz)||Math.abs(pz-96)<48)continue;
+        const envelope=clearanceRect(px,pz,1.55,9,angle);
+        if(!crossings.clear(envelope))continue;
+        const wear={way,seed,angle,side,point:(along,u)=>point(s+along,u)};
+        sites.push(wear);
+        if(plots.at(px,pz).some(r=>clearancePolygonsOverlap(envelope,r)))continue;
+        const choice=seed%9;
+        wear.kind=choice===0?'bin':choice===4||choice===7?'pole':
+          choice===1||choice===5||choice===8&&pz<2200?'bikes':'bed';
+        if(wear.kind==='bed'){
+          // Reserve room beyond the planter for the canopy, including wind
+          // sway. Keep low plants on narrow shopfronts and near existing trees.
+          const crown=2.65+seed%11*.092;
+          const [tx,tz]=wear.point(.42*Math.sin(seed),7.11);
+          const canopy=clearanceRect(tx,tz,crown+1.2,crown+1.2,angle);
+          const open=!plots.at(tx,tz).some(r=>clearancePolygonsOverlap(canopy,r));
+          if(open&&seed%7<(pz>1250?5:3))wear.tree={
+            x:tx,z:tz,base:.245,crown,height:4.75+seed%13*.072,
+          };
+        }
+      }
+      station+=length;
+    }
+  }
+  return sites;
+}
+
+// Two uneven rings make the ragged bitumen seam part of the patch itself.
+// All repairs and sediment share this flat mesh and the road's metre-scale grain.
+function shunchengWearGeometry(){
+  const edge=[[-.49,-.23],[-.4,-.4],[-.06,-.43],[.09,-.5],[.39,-.46],
+    [.36,-.25],[.48,-.17],[.4,.03],[.5,.23],[.32,.44],[.07,.41],
+    [-.18,.49],[-.43,.42],[-.38,.19],[-.5,.12],[-.42,-.07]];
+  const pos=[0,0,0],tones=[1,1,1],indices=[],n=edge.length;
+  for(const [i,[x,z]] of edge.entries()){
+    const f=.82+.09*Math.sin(17*i),v=.9+.12*Math.cos(9*i);
+    pos.push(x*f,0,z*f,x,0,z);
+    tones.push(v,v,v,.56,.55,.53);
+    const a=1+2*i,b=1+2*((i+1)%n);
+    indices.push(0,b,a,a,b,b+1,a,b+1,a+1);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  return geo;
+}
+
+// Local +Z points ahead. Stretch the wheels along the road so the frame
+// remains legible at eye level. Leave two small chips in the painted rims.
+function shunchengCycleStencil(){
+  const positions=[],indices=[];
+  function stroke(x,z,toX,toZ,width){
+    const dx=toX-x,dz=toZ-z,r=width/(2*Math.hypot(dx,dz)),u=dz*r,v=-dx*r;
+    const a=positions.length/3;
+    positions.push(x-u,0,z-v,toX-u,0,toZ-v,toX+u,0,toZ+v,x+u,0,z+v);
+    indices.push(a,a+1,a+2,a,a+2,a+3);
+  }
+  for(const x of [-.43,.43]){
+    const rim=i=>[x+.262*Math.cos(i*Math.PI/10),-.79+.43*Math.sin(i*Math.PI/10)];
+    for(let i=0;i<20;i++)if(i!==(x<0?12:3))stroke(...rim(i),...rim(i+1),.073);
+  }
+  // Rear triangle, top tube, fork, saddle and handlebars.
+  for(const [x,z,a,b] of [[.43,-.79,.02,-.81],[.43,-.79,.16,-.2],
+    [.02,-.81,.2,-.03],[.16,-.2,-.27,-.2],[.02,-.81,-.27,-.2],
+    [-.43,-.79,-.19,.105],[.065,-.03,.32,-.03],[-.21,.105,-.4,.105]])
+    stroke(x,z,a,b,.078);
+  stroke(0,.39,0,1.31,.135);
+  for(const dir of [-1,1])stroke(dir*.32,.83,0,1.36,.133);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addShunchengLife(scene,reserved){
+  const root=new T.Group();root.name='顺城路 · 街边生活';scene.add(root);
+  const scar=shunchengWearGeometry();
+  const batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize:320,
+    shapes:{scar,lid:new T.CylinderGeometry(.5,.5,1,18)}});
+  const paint=createUrbanBatch(root,{ground:westGroundHeight,chunkSize:1024,
+    shapes:{bike:shunchengCycleStencil()}});
+  const trees=createTreeBatch(root,{ground:westGroundHeight,park:true,leafDensity:16,chunkSize:512});
+  let lastPole;
+  const bikes=new Map(),counts={tree:0,spans:0,bikes:0,bed:0,bin:0,pole:0,drain:0,lid:0,repair:0,silt:0,mark:0};
+  for(const {point,angle,way,side,kind,seed,tree} of planShunchengLife(reserved)){
+    function part(shape,color,s,u,y,length,width,height,tilt=0){
+      const [x,z]=point(s,u);
+      batch.part(shape,color,x,y,z,width,height,length,angle+tilt);
+    }
+    const box=(...p)=>part('box',...p);
+    // Follow the local road grade, including the 13 mm transverse drop to
+    // the kerb. Thin marks should never become raised steps for a rider.
+    function surfacePart(group,shape,color,s,u,length,width,lift,turn=0){
+      const [x,z]=point(s,u),yaw=angle+turn;
+      const height=(a,b)=>westGroundHeight(...point(a,b));
+      const grade=(height(s+.5,u)-height(s-.5,u));
+      const slope=side*(height(s,u+.5)-height(s,u-.5)-(u>4.56?.013/.22:0));
+      const c=Math.cos(turn),sn=Math.sin(turn);
+      const y=.121+lift-Math.max(0,u-4.56)*.013/.22;
+      group.part(shape,color,x,y,z,width,1,length,yaw,
+        -Math.atan(grade*c+slope*sn),Math.atan(slope*c-grade*sn));
+    }
+    const wear=(...p)=>surfacePart(batch,'scar',...p);
+    if(seed%4===0){
+      // Put paint beyond the repaired area. The east carriageway runs north.
+      surfacePart(paint,'bike',seed%7<3?'#b7bbb2':'#d2d2be',3,3.505,1,1,.005,side>0?Math.PI:0);
+      counts.mark++;
+    }
+    if(seed%2===0){
+      counts.drain++;
+      const rust=seed%7<2,bar=rust?'#806c56':'#77776b';
+      box('#393d3b',0,4.55,.119,.87,.38,.018);
+      for(let j=-4;j<=4;j++)box(bar,j*.086,4.55,.131,.032,.33,.008);
+      for(const u of [4.38,4.72])box('#67675e',0,u,.131,.84,.022,.01);
+      for(const j of [-1,1])box('#585c55',j*.406,4.55,.131,.033,.35,.009);
+      if(seed%10!==0){
+        counts.silt++;
+        const dir=seed%4?1:-1;
+        wear(rust?'#d0aa81':'#bdae93',dir*.84,4.655,.76,.17,.004);
+        wear('#a29680',dir*1.43,4.706,.28+seed%6*.075,.105,.006);
+        wear('#c9b697',dir*.58,4.46,.19,.09,.004,.22);
+      }
+    }
+    if(seed%5===1){
+      counts.lid++;
+      for(const [size,y,tint] of [[.76,.122,'#373b39'],[.655,.127,'#60645e']])
+        part('lid',tint,2,.94,y,size,size,.008);
+      for(let j=-3;j<=3;j++)box('#89877a',2,.94+j*.075,.133,2*Math.sqrt(.081-(j*.075)**2),.015,.006);
+    }
+    if(seed%3===1){
+      counts.repair++;
+      // Vary the position separately from the drain spacing, otherwise every
+      // cycle-lane patch ends up exactly two metres before a grate.
+      const phase=seed%19,track=phase<8;
+      const u=(track?(phase%2?3.22:3.81):(phase%2?-3.2:-.38))+.19*Math.sin(seed);
+      const centre=-2+phase*.19;
+      const length=1.05+seed%7*.23,width=.42+seed%5*.09;
+      const tint=track?(seed%5?'#adbbba':'#b6c7c3'):(seed%5?'#d6d1c8':'#babbb8');
+      wear(tint,centre,u,length,width,.004,(seed%4<2?Math.PI:0)+.09*Math.sin(seed*3));
+      // A chipped end and a broken, offset crack continuing out of the cut.
+      const end=centre+length*.43;
+      wear('#9d9e98',end,u+.08,.33,width*.61,.006,.27);
+      if(seed%4!==1){
+        wear('#737572',end+.33,u+.09,.51,.036,.005,side*.27);
+        wear('#878987',end+.72,u+.12,.35,.022,.005,-side*.38);
+      }
+    }
+    if(!kind)continue;
+    if(kind!=='bikes')counts[kind]++;
+    if(kind==='bikes'){
+      const n=2+seed%3;
+      for(let i=0;i<n;i++){
+        const [u,v]=point((i-(n-1)*.5)*2.09,7.09+.064*Math.sin(seed+i));
+        const key=Math.floor(v/320);
+        if(!bikes.has(key))bikes.set(key,[]);
+        bikes.get(key).push({u,v,angle:angle+(seed%4?0:Math.PI)+.135*Math.cos(seed+i),side:'顺城路'});
+        counts.bikes++;
+      }
+    }else if(kind==='bed'){
+      const span=4.3+(seed%5)*.65,low=seed%13<5;
+      const stone=seed%4?'#978f7d':'#a6a597',top=low?.365:.455;
+      box(stone,0,7.11,(top+.235)/2,span,1.03,top-.235);
+      box('#5e503d',0,7.11,top+.006,span-.17,.86,.024);
+      // Separate coping stones leave fine dark joints, with the shorter
+      // return pieces enclosing the soil at the ends.
+      const blocks=Math.ceil(span/1.15),unit=span/blocks;
+      for(const edge of [-1,1]){
+        for(let i=0;i<blocks;i++)box((i+seed)%4?'#b4aa94':'#aaa694',
+          (i-(blocks-1)/2)*unit,7.11+edge*.469,top+.026,unit-.017,.107,.055);
+        box(stone,edge*(span/2-.045),7.11,top+.024,.09,.83,.051);
+      }
+      const trunk=.42*Math.sin(seed);
+      if(tree){
+        trees.tree(tree,seed);counts.tree++;
+        // Timber props stay inside the planting strip. They remain visible
+        // after the winter canopy drops, as do the forked branches.
+        if(seed%3){
+          for(const dir of [-1,1])
+            box('#8e7657',trunk+dir*.48,7.11+side*.119,.96,.067,1.24,.067);
+          box('#675643',trunk,7.11+side*.154,1.47,1.09,.085,.08);
+          box('#5c5844',trunk,7.11,1.47,.34,.061,.35);
+        }
+      }
+      const count=Math.floor(span/(low?.49:.72));
+      for(let j=0;j<count;j++){
+        const noise=Math.sin(seed+j*13.78),s=(j-(count-1)/2)*span/count+.07*noise;
+        if(tree&&Math.abs(s-trunk)<.59)continue;
+        const height=low?.29+.1*noise:.58+.14*noise;
+        const u=7.11+.116*Math.cos(j*5.6+seed);
+        const tint=(low?['#7f8a48','#9b985e','#71804a']:['#596d44','#6e8246','#455e41'])[(seed+j)%3];
+        part('foliage',tint,s,u,top+height*.43,span/count*1.22,low?.59:.82,height,noise*.21);
+        if(low&&j%2===0)box('#887452',s+.12,u-.14,top+.033,.155,.108,.056,noise);
+      }
+    }else if(kind==='bin'){
+      for(const s of [-.255,.255]){
+        box(s<0?'#40685d':'#566573',s,7.1,.73,.475,.51,.90);
+        box('#252f31',s,7.1,.995,.35,.53,.16);
+        box('#c3bda7',s,7.1,.77,.16,.54,.095);
+      }
+      box('#424b4b',0,7.1,1.22,1.1,.62,.1);
+      box('#414844',0,7.1,.30,1.04,.54,.11);
+    }else if(kind==='pole'){
+      part('stem','#a19c8d',0,7.15,4.6,.29,.29,8.75);
+      box('#535957',0,7.15,8.3,.10,1.53,.11);
+      for(const u of [6.55,7.15,7.75])part('stem','#545f5e',0,u,8.46,.096,.096,.23);
+      // Only bridge neighbouring poles along the same straight verge.
+      // The quadratic sag reaches its maximum halfway between insulators.
+      const [x,z]=point(0,7.15),base=westGroundHeight(x,z);
+      if(lastPole?.way===way&&lastPole.angle===angle){
+        const span=Math.hypot(x-lastPole.x,z-lastPole.z);
+        if(span<78&&!nearShunchengJunction((z+lastPole.z)/2,span/2+2)){
+          counts.spans++;
+          for(const u of [6.55,7.15,7.75]){
+            const y=t=>8.59+lastPole.base+(base-lastPole.base)*t-.055*span*t*(1-t);
+            for(let j=0;j<8;j++){
+              const [cx,cz]=point(span*((j+.5)/8-1),u);
+              const a=y(j/8),b=y((j+1)/8);
+              batch.box('#363b39',cx,(a+b)/2-westGroundHeight(cx,cz),cz,.032,.032,
+                Math.hypot(span/8,b-a)+.01,angle,Math.atan2(a-b,span/8));
+            }
+          }
+        }
+      }
+      lastPole={x,z,base,way,angle};
+      for(let j=0;j<5;j++)part('stem',j%2?'#353838':'#c7a552',0,7.15,.48+j*.18,.309,.309,.18);
+    }
+  }
+  for(const mesh of paint.finish().children){
+    mesh.name='顺城路 · 骑行方向标记';mesh.castShadow=false;
+    mesh.material.polygonOffset=true;mesh.material.polygonOffsetFactor=-1;mesh.material.polygonOffsetUnits=-1;
+  }
+  const planting=trees.finish();
+  planting.name='顺城路 · 绿化带行道树';
+  const pieces=batch.finish();
+  const asphalt=createStreetSurfaceMaterial('road-asphalt');
+  asphalt.vertexColors=true;
+  asphalt.polygonOffset=true;asphalt.polygonOffsetFactor=-1;asphalt.polygonOffsetUnits=-1;
+  let original;
+  for(const mesh of pieces.children)if(mesh.geometry===scar){
+    original=mesh.material;mesh.material=asphalt;
+    mesh.castShadow=false;mesh.name='顺城路 · 沥青补缝与沟边积沙';
+  }
+  original?.dispose();
+  for(const row of bikes.values())addParkedScooters(root,row,(x,z)=>westGroundHeight(x,z)+.245);
+  root.userData.counts=counts;
+  return root;
+}
+
+
+// Illustrative ground cover behind the two southern pavements. Only use
+// pockets without a dedicated ground treatment or mapped access.
+function planShunchengVerges(reserved=[]){
+  const grid=makeGrid(48),runs=[];
+  for(const ring of [...reserved,...mapData.areas.map(a=>a[1]),
+    ...regionalOpenGround.map(p=>p.ring),...southCityOpenGround.map(p=>p.ring)]){
+    if(!ring?.length)continue;
+    const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    if(Math.max(...zs)<2190||Math.min(...xs)>-860||Math.max(...xs)<-1370)continue;
+    grid.add(ring,Math.min(...xs)-12,Math.min(...zs)-12,Math.max(...xs)+12,Math.max(...zs)+12);
+  }
+  const roads=createRoadClearance([
+    ...regionalClearanceRoads.map(([,w,name,path])=>['service',w+1,name,path]),
+    ...southCityAlleys.map(p=>['service',p.width+1,'巷道',p.points]),
+  ]);
+  for(const side of [-1,1]){
+    const route=side===1?mapData.shunchengWays[2].slice().reverse():mapData.shunchengWays[3];
+    let station=0;
+    for(const {start:[x,z],end:[ex,ez],length} of segments(route)){
+      const dx=(ex-x)/length,dz=(ez-z)/length,angle=Math.atan2(dx,dz);
+      const point=(s,u)=>[x+s*dx+u*dz*side,z+s*dz-u*dx*side];
+      let run;
+      for(let s=2;s+6<length-2;s+=6){
+        const [,pz]=point(s+3,8);
+        if(pz<2250||nearShunchengJunction(pz,34)){run=null;continue;}
+        let depth=0;
+        for(const w of [15,10,6]){
+          const [cx,cz]=point(s+3,7.8+w/2);
+          const ring=clearanceRect(cx,cz,w,6,angle,.9);
+          if(roads.clear(ring)&&!grid.at(cx,cz).some(r=>clearancePolygonsOverlap(ring,r))){
+            depth=w;break;
+          }
+        }
+        if(!depth){run=null;continue;}
+        if(!run){run={side,station,point,start:s,depths:[]};runs.push(run);}
+        run.depths.push(depth);
+      }
+      station+=length;
+    }
+  }
+  return runs.filter(r=>r.depths.length>=2);
+}
+
+function addShunchengVerges(scene,reserved){
+  const root=new T.Group();root.name='顺城南路 · 路肩草地与土径';scene.add(root);
+  const runs=planShunchengVerges(reserved),tiles=new Map();
+  const earth=createStreetSurfaceMaterial('road-earth');earth.vertexColors=true;
+  const grass=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
+  const sand=new T.Color('#aaa388'),green=new T.Color('#798247'),dry=new T.Color('#a99b63');
+  const dust=new T.Color('#ae936f'),base=new T.Color('#9a8f77'),tone=new T.Color();
+  let metres=0,tufts=0;
+  const clamp=t=>Math.max(0,Math.min(1,t));
+  for(const {point,station,start,depths,side} of runs){
+    const length=depths.length*6,seed=Math.floor(start+station)*side;
+    metres+=length;
+    const key=Math.floor(point(start+length/2,8)[1]/400);
+    if(!tiles.has(key))tiles.set(key,{pos:[],colors:[],indices:[],blades:[],tints:[]});
+    const {pos,colors,indices,blades,tints}=tiles.get(key);
+    const first=pos.length/3,cols=14;
+    // Let neighbouring sections share vertices, narrowing before a driveway.
+    // The first metre slopes gently down from the back of the pavers.
+    for(let i=0;i<=length;i++){
+      const k=Math.floor(i/6),s=start+i,along=station+s;
+      const widthAt=n=>Math.min(depths[n-1]??15,depths[n]??15);
+      const depth=(widthAt(k)+(widthAt(k+1)-widthAt(k))*(i%6)/6)*(.88+.09*Math.sin(along*.23));
+      const fade=clamp(Math.min(i,length-i)/4);
+      for(let j=0;j<=cols;j++){
+        const across=j===0?0:1+(depth-1)*(j-1)/(cols-1);
+        const [x,z]=point(s,7.8+across);
+        const noise=Math.sin(x*.91+z*.45)*Math.cos(z*.8-x*.32);
+        const mix=clamp(.52+.35*Math.sin(z*.28+x*.41)+noise*.54);
+        // Foot-worn shortcuts start between the regularly spaced lamp posts.
+        const track=Math.abs(((along+7+side*across*.72+.34*Math.sin(across))%48)-24);
+        const cover=fade*clamp((depth-across)/2.7);
+        tone.copy(green).lerp(dry,mix).lerp(dust,Math.max(clamp(1-track*.68),j===0?.95:0))
+          .multiplyScalar(.95+noise*.12).lerp(sand,1-cover);
+        colors.push(tone.r/base.r,tone.g/base.g,tone.b/base.b);
+        pos.push(x,j===0?.244:.016,z);
+        if(i&&j){
+          const n=first+i*(cols+1)+j,a=n-cols-2,b=n-1;
+          if(side>0)indices.push(a,b,n,a,n,a+1);
+          else indices.push(a,n,b,a,a+1,n);
+        }
+        if(j<2||cover<.68||track<1.65||noise<.37||mix>.84)continue;
+        tufts++;
+        // Grounded, low triangular blades. No collision volume or shadow pass.
+        for(let m=0;m<7;m++){
+          const phi=m*2.4+seed+i,dx=Math.cos(phi),dz=Math.sin(phi);
+          const bx=x+dx*.12,bz=z+dz*.12,h=.074+.104*Math.abs(Math.sin(phi*3));
+          blades.push(bx-.036*dz,.012,bz+.036*dx,bx+.036*dz,.012,bz-.036*dx,
+            bx+dx*h*.62,h+.016,bz+dz*h*.62);
+          tints.push(.085,.091,.023,.092,.11,.031,.34+mix*.16,.37,.09);
+        }
+      }
+    }
+  }
+  for(const {pos,colors,indices,blades,tints} of tiles.values()){
+    for(const [positions,rgb,material] of [[pos,colors,earth],[blades,tints,grass]]){
+      if(!positions.length)continue;
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+      g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+      if(material===earth)g.setIndex(indices);
+      g.computeVertexNormals();g.computeBoundingSphere();
+      const mesh=new T.Mesh(g,material);mesh.receiveShadow=true;
+      mesh.name=material===earth?'顺城南路 · 路肩土径':'顺城南路 · 零星草丛';
+      root.add(mesh);
+    }
+  }
+  root.userData={metres,tufts,sections:runs.length,estimated:true};
+  return root;
+}
+
+
+// North-up Esri World Imagery. These are manually interpreted roof axes,
+// not property boundaries. Depth, use, storeys and internal divisions are estimates.
+// Pixel endpoints, depth in pixels, storeys, optional use and number of sections.
+const streetRoofFrames=[
+  {
+    id:'shuguang-west',street:'曙光街',origin:[-2450,1580],scale:1/.9,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.153867905,37.185315128,112.169657674,37.189806683&bboxSR=4326&imageSR=3857&size=1260,450&format=jpg&f=image',
+    rows:[
+      // North. Leave the playing field, landscaped approach and gate aprons open.
+      [5,267,85,255,13,5],[5,247,83,235,11,5],[126,119,200,108,10,3],
+      [183,202,222,196,13,3],[244,232,291,225,11,4],[238,206,286,199,11,4],
+      [304,223,355,216,14,3],[301,197,350,190,12,3],[366,216,448,203,15,4],
+      [365,189,421,181,13,4],[466,189,523,181,13,5],[457,152,515,144,13,5],
+      [448,114,509,105,13,5],[448,73,500,65,12,4],
+      [589,181,648,172,15,5],[588,147,641,139,15,5],[582,116,636,108,14,5],
+      [578,83,628,76,13,5],[659,168,721,159,13,5],[653,137,717,128,14,5],
+      [648,106,712,97,14,5],[645,74,707,65,14,5],[749,162,802,154,12,3],
+      [754,136,805,128,13,3],[762,107,811,100,12,4],[759,81,808,74,12,4],
+      [820,147,872,139,13,5],[817,117,868,109,13,5],[814,90,864,83,13,5],
+      [811,59,860,52,13,5],[885,131,972,118,15,5],[883,95,896,131,11,4],
+      [962,89,966,113,12,4],[1024,115,1070,108,12,3],[1021,84,1065,77,13,3],
+      [1087,119,1147,110,14,4],[1081,87,1140,78,14,4],
+      [1159,93,1238,81,15,5],[1154,58,1234,46,15,5],
+      // South. Separate podiums and blocks at the courtyard openings visible in the image.
+      [1,328,33,323,12,3],[54,321,127,310,12,3],[3,375,35,370,12,4],
+      [58,371,92,366,13,3],[106,355,146,349,13,3],
+      [232,308,285,300,9,2,'commercial',2],[293,299,359,289,9,2,'commercial',3],
+      [378,283,435,275,9,2,'commercial',2],[240,353,294,345,15,8],
+      [311,347,379,337,16,8],[388,329,443,321,15,8],
+      [247,418,308,409,16,8],[316,409,385,399,16,8],[394,391,451,382,15,8],
+      [218,335,231,422,11,4],[455,305,531,294,13,5],[460,334,535,323,13,5],
+      [465,363,540,352,13,5],[470,392,545,381,13,5],[474,424,550,413,13,5],
+      [538,290,549,379,12,4],[612,279,659,271,17,8],[667,269,705,263,15,8],
+      [723,259,770,252,15,8],[622,327,674,319,15,8],[649,382,710,373,15,8],
+      [658,440,719,431,15,8],[729,320,784,312,15,8],[736,378,791,369,15,8],
+      [614,322,632,437,14,5],[783,246,871,233,14,6],[781,276,879,262,14,6],
+      [786,309,884,295,14,6],[791,342,889,328,14,6],[796,374,894,360,14,6],
+      [891,233,946,225,14,5],[896,263,952,255,14,5],[901,298,957,290,14,5],
+      [904,333,962,324,14,5],[910,366,965,358,13,5],[913,397,970,389,13,5],
+      [955,249,1001,242,13,4],[960,279,1006,272,13,4],[965,309,1011,302,13,4],
+      [1043,225,1095,217,14,4],[1110,229,1167,220,14,4],
+      [1174,214,1235,205,14,4],[1108,251,1182,240,10,2,'commercial',3],
+    ],
+  },
+  {
+    id:'upper-east',street:'上东关街',origin:[300,40],scale:1/1.45,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.184883522,37.198520302,112.194582951,37.203640676&bboxSR=4326&imageSR=3857&size=1247,827&format=jpg&f=image',
+    rows:[
+      // North of the road, starting after the gate and the open yard.
+      [277,472,304,467,15,2,'commercial'],[321,399,327,440,15,2],
+      [355,467,421,456,14,2,'commercial',3],[350,441,417,431,13,2,'residential',3],
+      [344,416,411,406,13,2,'residential',3],[338,392,404,382,13,2,'residential',3],
+      [331,367,399,357,13,2,'residential',3],[270,353,327,344,13,2,'residential',2],
+      [432,456,494,446,14,2,'commercial',3],[428,432,490,423,14,2,'residential',3],
+      [423,409,487,399,14,2,'residential',3],[420,384,484,374,14,2,'residential',3],
+      [416,361,480,351,14,2,'residential',3],[412,338,475,328,14,2,'residential',3],
+      [506,444,541,438,13,2,'commercial',2],[502,423,536,418,14,2],
+      [498,400,532,395,14,2],[494,378,528,373,13,2],[490,356,524,351,13,2],
+      [552,440,652,423,13,2,'commercial',4],[548,418,647,402,14,2,'residential',4],
+      [544,396,644,379,14,2,'residential',4],[540,374,640,357,14,2,'residential',4],
+      [536,351,636,335,14,2,'residential',4],[532,329,632,312,14,2,'residential',4],
+      [662,418,763,400,15,2,'commercial',4],[659,396,759,378,14,2,'residential',4],
+      [655,374,755,356,14,2,'residential',4],[651,351,751,334,14,2,'residential',4],
+      [647,329,747,311,14,2,'residential',4],[643,307,743,289,14,2,'residential',4],
+      [640,284,739,267,14,2,'residential',4],[636,262,735,244,14,2,'residential',4],
+      [781,384,820,377,13,2,'commercial'],[778,360,817,353,14,2],
+      [774,336,812,329,14,2],[771,312,809,305,14,2],
+      [815,312,889,299,19,3],[820,344,895,330,16,3],
+      [842,356,848,391,19,2],[865,376,900,370,22,2,'commercial'],
+      [900,244,971,232,20,4],[914,343,976,332,18,3],[920,372,979,361,16,3],
+      [993,288,1001,342,16,3],[1014,334,1044,329,20,3],
+      // South of the street. Respect the bends and passageways between roof bands.
+      [285,516,388,499,16,2,'commercial',4],[290,541,394,524,14,2,'residential',4],
+      [294,567,399,549,14,2,'residential',4],[299,591,404,573,14,2,'residential',4],
+      [405,495,468,485,14,2,'commercial',3],[409,520,473,509,14,2,'residential',3],
+      [413,543,477,533,14,2,'residential',3],[417,566,481,556,14,2,'residential',3],
+      [471,485,545,473,14,2,'commercial',3],[555,473,619,462,13,2,'commercial',3],
+      [634,457,674,450,13,2,'commercial',2],[687,450,765,436,14,2,'commercial',3],
+      [691,479,768,465,14,2,'residential',3],[695,505,773,491,17,2,'residential',3],
+      [699,530,776,516,16,2,'residential',3],[703,555,780,541,16,2,'residential',3],
+      [709,584,786,570,16,2,'residential',3],[714,610,791,596,16,2,'residential',3],
+      [778,433,881,415,14,3,'commercial',4],[782,457,886,438,14,2,'residential',4],
+      [891,412,958,400,14,3,'commercial',3],[895,435,961,423,14,2,'residential',3],
+      [899,457,965,445,14,2,'residential',3],[780,518,853,505,19,5],
+      [786,571,862,557,21,5],[793,626,870,612,21,5],[805,679,885,665,21,5],
+      [871,498,978,478,20,5],[898,552,994,535,20,5],[907,606,1008,588,20,5],
+      [917,661,1017,643,20,5],[1012,409,1104,393,16,3,'commercial',3],
+      [1016,433,1107,417,15,3,'commercial',3],[1017,492,1091,479,20,4],
+      [1030,546,1104,533,20,5],[1039,598,1113,585,20,5],
+    ],
+  },
+  {
+    id:'lower-east',street:'下东关街',origin:[300,-800],scale:1/.9,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.184883522,37.204359324,112.208568174,37.211186489&bboxSR=4326&imageSR=3857&size=1890,684&format=jpg&f=image',
+    rows:[
+      // Small lanes either side of the lower east gate road before the roundabout.
+      [61,491,98,484,10,2,'commercial',2],[103,481,147,473,10,2,'commercial',2],
+      [155,470,192,462,10,2,'commercial',2],[202,453,241,445,10,2,'commercial',2],
+      [73,470,132,458,10,2,'residential',3],[140,455,184,446,10,2,'residential',2],
+      [69,451,128,439,10,2,'residential',3],[136,437,181,428,10,2,'residential',2],
+      [65,434,124,422,10,2,'residential',3],[132,419,177,410,10,2,'residential',2],
+      [61,416,120,404,10,2,'residential',3],[129,402,174,393,10,2,'residential',2],
+      [66,530,107,522,10,2,'commercial',2],[118,519,151,512,10,2,'commercial',2],
+      [164,509,194,502,10,2,'commercial'],[209,497,242,490,10,2,'commercial'],
+      [75,550,111,542,10,2],[121,540,155,532,10,2],[166,528,198,521,10,2],
+      [216,517,251,509,10,2],[80,568,114,561,10,2],[126,558,160,551,10,2],
+      [170,547,202,540,10,2],[221,536,256,529,10,2],
+    ],
+  },
+  {
+    id:'xuefu-west',street:'学府西街',origin:[300,-800],scale:1/.9,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.184883522,37.204359324,112.208568174,37.211186489&bboxSR=4326&imageSR=3857&size=1890,684&format=jpg&f=image',
+    rows:[
+      // Both banks of the broad riverbed remain clear. Compact housing to the south.
+      [327,465,371,458,10,2,'commercial',2],[383,460,428,453,10,2,'commercial',2],
+      [441,454,533,440,11,2,'commercial',4],[444,473,536,459,10,2,'residential',4],
+      [447,491,539,477,10,2,'residential',4],[450,509,542,495,10,2,'residential',4],
+      [453,527,545,513,10,2,'residential',4],[456,545,548,531,10,2,'residential',4],
+      [459,563,551,549,10,2,'residential',4],[389,481,430,475,10,2,'residential',2],
+      [392,498,433,492,10,2,'residential',2],[395,517,436,511,10,2,'residential',2],
+      [398,535,439,529,10,2,'residential',2],[401,553,442,547,10,2,'residential',2],
+      [355,487,375,484,11,2],[359,507,379,504,11,2],[365,541,385,538,11,2],
+      [438,413,510,402,10,2,'commercial',3],[441,379,491,371,11,2],
+      [654,431,712,422,12,2,'commercial',2],[723,418,757,413,10,2,'commercial'],
+      [669,382,699,377,11,2,'commercial'],[704,371,746,365,10,2,'commercial',2],
+      [756,359,796,352,14,4],[746,324,789,319,13,5],[741,293,785,288,13,5],
+      [737,260,781,255,13,5],[733,229,777,224,13,5],[701,339,738,334,12,5],
+      [698,309,735,304,12,5],[693,238,730,233,12,5],[687,203,724,198,12,5],
+      [664,271,673,357,11,2,'commercial',4],
+    ],
+  },
+  {
+    id:'xuefu-east',street:'学府东街',origin:[300,-800],scale:1/.9,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.184883522,37.204359324,112.208568174,37.211186489&bboxSR=4326&imageSR=3857&size=1890,684&format=jpg&f=image',
+    rows:[
+      // East of the outer ring. Preserve the farm between the shops and courtyard.
+      [890,329,964,317,13,3,'commercial',3],[976,315,1044,302,12,2,'commercial',3],
+      [1049,301,1094,292,11,2,'commercial',2],[891,295,945,286,16,3],
+      [887,239,948,229,13,4],[968,277,1041,264,12,2,'residential',3],
+      [1186,273,1247,260,15,5],[1255,260,1323,247,14,5],[1330,245,1385,234,14,5],
+      [1390,231,1432,223,13,5],[1181,241,1243,229,14,5],[1252,226,1307,215,14,5],
+      [1314,214,1369,203,14,5],[1376,200,1427,190,14,5],
+      [1530,179,1597,165,12,5],[1606,164,1691,147,13,5],[1714,143,1741,137,14,5],
+      [1751,138,1832,121,14,5],[1517,117,1616,97,14,6],[1688,89,1803,66,14,6],
+      [973,377,1028,366,13,5],[1035,363,1091,352,13,5],[1099,350,1157,338,13,5],
+      [980,396,1033,385,11,4],[1040,382,1094,371,11,4],[1102,370,1161,358,11,4],
+      [914,475,978,461,14,5],[987,460,1046,448,14,5],[1055,447,1111,436,14,5],
+      [1120,434,1177,422,14,5],[1361,310,1445,293,13,3],[1372,337,1402,331,13,3],
+      [1426,328,1454,322,13,3],[1539,280,1645,258,13,4],[1559,308,1613,297,10,2],
+      [1675,317,1714,309,13,4],[1729,246,1764,239,14,3],[1740,288,1772,281,14,3],
+      [1774,233,1784,288,19,2,'industrial'],[1796,226,1805,277,11,2,'industrial'],
+    ],
+  },
+  {
+    id:'chengnan',street:'城南路',origin:[-260,2080],scale:1,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.178567614,37.175433705,112.188492612,37.185315128&bboxSR=4326&imageSR=3857&size=880,1100&format=jpg&f=image',
+    rows:[
+      // North-west residential court, then the commercial frontage near the two side streets.
+      [54,41,139,26,11,2,'residential',4],[60,61,143,46,11,2,'residential',4],
+      [64,80,146,65,11,2,'residential',4],[68,99,150,84,11,2,'residential',4],
+      [147,23,183,17,10,2],[151,41,185,35,10,2],[155,60,188,54,11,2],
+      [158,78,192,72,11,2],[162,97,196,91,11,2],[166,115,200,109,11,2],
+      [197,16,222,12,10,2],[204,39,228,35,11,2],[211,62,239,57,11,2],
+      [218,85,247,80,11,2],[222,101,255,96,10,2],[250,122,268,161,13,2,'commercial',2],
+      [240,117,247,160,12,3],[124,196,184,186,13,3],[201,200,272,187,15,6],
+      [215,255,288,242,16,6],[100,320,195,304,15,6],[208,302,299,286,15,6],
+      [111,373,212,355,14,6],[223,353,313,335,14,6],
+      // Shops facing west. Leave the mapped east-west streets at y=112 and 461.
+      [295,60,344,51,10,2,'commercial',2],[309,80,347,73,11,2,'commercial',2],
+      [318,102,361,94,11,2,'commercial',2],[345,146,377,140,11,2,'commercial'],
+      [348,168,381,162,13,3,'commercial'],[355,194,385,189,12,3,'commercial'],
+      [348,222,357,285,10,2,'commercial',3],[362,219,389,214,11,3],
+      [366,247,392,242,12,3],[371,271,397,267,13,2,'commercial'],
+      [367,295,399,290,14,3,'commercial'],[374,328,405,323,17,3,'commercial'],
+      [377,355,411,349,12,2,'commercial'],[381,375,414,369,12,2,'commercial'],
+      [384,393,417,387,12,2,'commercial'],[390,415,420,410,13,3,'commercial'],
+      [396,449,426,444,11,3,'commercial'],[419,414,424,442,9,3],
+      // Individual elongated roof bands behind the street. No fill over the crossing lanes.
+      [351,26,412,15,15,5],[421,14,488,4,12,5],[358,67,422,56,15,5],[430,55,496,44,15,5],
+      [363,89,430,78,13,5],[437,78,500,68,13,5],
+      [383,120,443,110,9,2,'residential',3],[386,137,445,127,9,2,'residential',3],
+      [389,154,449,144,10,2,'residential',3],[392,172,451,162,10,2,'residential',3],
+      [396,191,455,181,10,2,'residential',3],[399,210,457,200,10,2,'residential',3],
+      [402,229,461,219,10,2,'residential',3],[405,248,464,238,10,2,'residential',3],
+      [408,266,467,256,10,2,'residential',3],[411,285,470,275,10,2,'residential',3],
+      [414,304,474,294,10,2,'residential',3],[418,323,477,313,10,2,'residential',3],
+      [421,342,480,332,10,2,'residential',3],[424,361,483,351,10,2,'residential',3],
+      [427,381,486,371,10,2,'residential',3],[430,400,489,390,10,2,'residential',3],
+      [433,417,492,407,10,2,'residential',3],[436,436,495,426,10,2,'residential',3],
+      // East side below Yiyuan. West side remains cultivated and the school track remains open.
+      [410,492,467,482,12,5],[416,501,424,542,14,5],[469,493,477,535,13,5],
+      [423,558,476,549,12,5],[417,594,489,582,18,3,'commercial',2],
+      [431,646,475,639,11,3,'commercial'],[486,592,493,634,12,4],
+      [498,516,551,507,13,5],[503,552,557,543,13,5],[509,589,562,580,13,5],
+      [515,626,566,617,13,5],[562,506,618,497,13,5],[570,543,624,534,13,5],
+      [575,580,628,571,13,5],[580,615,633,606,13,5],
+      [443,691,520,677,14,5],[448,704,469,830,11,3,'commercial',6],
+      [477,739,529,730,13,5],[483,777,535,768,13,5],[490,813,541,804,13,5],
+      [536,673,575,666,16,5],[542,752,591,743,17,5],[551,820,605,810,17,5],
+      [492,854,543,846,13,4],[491,868,499,917,13,4],
+      [360,1012,421,1002,14,2,'industrial'],[403,1049,431,1044,13,2,'commercial'],
+      [475,1062,550,1048,17,2,'industrial'],[540,1011,546,1040,14,2,'industrial'],
+    ],
+  },
+  {
+    id:'shuguang',street:'曙光街',origin:[-1100,970],scale:1,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.169093753,37.185315128,112.187139203,37.195286382&bboxSR=4326&imageSR=3857&size=1600,1110&format=jpg&f=image',
+    rows:[
+      // Residential strips north of the landscaped square, west of Kangning.
+      [2,689,74,679,16,5],[13,653,67,645,14,5],[86,684,147,675,16,5],
+      [179,662,211,657,11,3],[231,650,276,644,14,4],[286,641,333,634,14,4],
+      [169,619,218,612,13,4],[223,612,272,605,13,4],[279,604,325,597,13,4],
+      [163,584,213,577,12,4],[221,577,271,570,12,4],[277,569,321,563,12,4],
+      [155,550,202,543,13,4],[210,542,278,532,13,4],[284,531,319,526,13,4],
+      [471,649,564,635,12,5],[464,565,539,554,17,5],[555,567,564,618,12,5],
+      // South side, with separate entrances to the apartment blocks.
+      [219,778,261,772,11,2,'commercial'],[270,748,307,743,13,3],
+      [327,755,379,747,13,3,'commercial',2],[385,733,441,725,13,3,'commercial',2],
+      [447,723,479,719,12,3],[494,710,564,700,13,3,'commercial',3],
+      [512,735,566,727,13,3],[643,705,698,696,12,3,'commercial',2],
+      [714,688,747,683,14,3],[756,676,838,663,15,4],[853,659,941,645,16,5],
+      [762,702,845,689,13,5],[770,736,850,723,13,5],[778,772,858,759,13,5],
+      [784,808,865,795,13,5],[790,841,874,828,13,5],
+      [856,686,932,674,14,5],[862,719,938,707,14,5],[866,752,944,740,14,5],
+      [872,785,950,773,14,5],[878,818,956,806,14,5],
+      // North-side shop and service roofs, followed by genuinely open land.
+      [619,630,673,622,12,3],[694,620,731,615,11,2],[741,619,767,615,12,2],
+      [774,609,806,604,16,2],[817,609,870,601,12,2],[894,589,941,582,13,3],
+      [1023,575,1040,572,10,1],[1052,570,1076,566,10,1],[1122,564,1141,561,9,1],
+      [1245,474,1260,525,11,2],[1261,530,1284,526,9,1],
+      // Paired apartments beyond Chengnan Road, retaining the circular garden.
+      [1009,653,1100,639,14,5],[1128,635,1228,620,14,5],
+      [1015,689,1052,683,12,5],[1064,682,1107,675,12,5],
+      [1142,675,1181,669,12,5],[1199,665,1233,660,12,5],
+      [1022,726,1081,717,12,5],[1183,700,1242,691,12,5],
+      [1027,762,1084,753,12,5],[1150,747,1214,737,12,5],
+      [1265,601,1325,591,14,3,'commercial',2],[1268,633,1327,624,16,3],
+      [1340,580,1390,572,12,3,'commercial',2],[1346,597,1354,649,12,3],
+      [1372,595,1377,632,12,3],
+    ],
+  },
+  {
+    id:'kangning',street:'康宁路',origin:[-1100,970],scale:1,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.169093753,37.185315128,112.187139203,37.195286382&bboxSR=4326&imageSR=3857&size=1600,1110&format=jpg&f=image',
+    rows:[
+      // West of the tree-lined car park. Leave the school and parking bays open.
+      [455,176,514,167,14,3,'commercial',2],[439,197,516,186,11,2,'residential',3],
+      [431,216,519,204,11,2,'residential',3],[436,235,522,222,11,2,'residential',3],
+      [441,253,524,240,11,2,'residential',3],[443,272,527,259,11,2,'residential',3],
+      [447,291,530,278,11,2,'residential',3],[427,330,512,318,16,5],
+      [432,377,533,363,14,4],[618,274,626,323,11,3],[650,265,658,317,11,3],
+      [637,723,656,822,12,3,'commercial',4],[656,831,668,918,11,3,'commercial',3],
+      [661,746,697,741,11,3],[669,785,704,780,11,3],[678,827,710,822,11,3],
+      [682,869,717,864,11,3],[689,913,723,908,11,3],[687,979,726,973,13,4],
+      [703,1017,775,1006,16,5],[558,745,577,742,11,2],[568,811,598,806,12,2],
+      [560,860,601,854,12,2],[574,894,607,889,12,2],[567,927,613,920,13,2],
+      [566,961,618,953,12,2],[579,996,623,989,12,2],[584,1026,630,1019,12,2],
+    ],
+  },
+  {
+    id:'shuanglin-east',street:'双林大道',origin:[-200,1380],scale:1/.85,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.179244319,37.184776141,112.201801131,37.191603306&bboxSR=4326&imageSR=3857&size=1700,646&format=jpg&f=image',
+    rows:[
+      // Apartment blocks and shop roofs before the road reaches the fields.
+      [3,498,81,484,11,2,'commercial',4],[116,481,175,470,13,4,'commercial',2],
+      [193,472,229,465,13,4],[235,458,342,438,12,5,'commercial',3],
+      [232,435,335,414,12,5],[198,431,219,427,12,4],
+      [370,426,420,418,12,3,'commercial',2],[428,415,485,404,12,2,'commercial',3],
+      [365,411,415,402,10,2,'residential',2],[425,399,480,389,10,2,'residential',2],
+      [175,530,226,520,13,4],[246,511,311,499,15,4],[249,538,304,528,11,5],
+      [310,529,347,522,12,5],[382,482,390,529,13,4],[418,479,428,531,11,4],
+      [456,474,466,522,11,4],[479,471,489,518,11,3],
+      // Scattered roadside premises. Leave cultivated parcels and the eastern junction empty.
+      [788,321,812,317,16,2,'industrial'],[783,344,821,337,8,1],[858,318,875,315,9,1],
+      [888,321,898,319,11,2],[1068,277,1132,266,11,2,'commercial',3],
+      [1059,261,1125,249,9,2,'residential',3],[1043,241,1102,230,10,2,'residential',3],
+      [1189,178,1218,173,10,2],[1219,155,1259,148,11,2],
+      [702,426,739,419,10,2],[746,454,804,442,10,2,'commercial',3],
+      [813,422,833,418,12,1],[844,403,867,398,13,2],[1011,371,1043,365,9,2],
+      [1101,345,1126,340,9,1],[1133,357,1153,353,14,2],[1164,348,1207,340,12,2,'industrial'],
+      [1612,150,1622,196,13,2,'industrial'],[1643,189,1684,181,20,2,'industrial'],
+    ],
+  },
+  {
+    id:'liugen-west',street:'柳根街',origin:[-1670,710],scale:1,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.162665062,37.191333812,112.182966193,37.197621991&bboxSR=4326&imageSR=3857&size=1800,700&format=jpg&f=image',
+    rows:[
+      // West of the junction with Shuncheng. Keep the park and empty land east of it.
+      [14,486,44,490,13,4],[53,489,111,482,13,4],[129,474,180,466,13,4],
+      [180,427,219,423,13,5],[109,434,160,429,13,5],[107,397,157,392,12,5],
+      [19,451,37,449,12,3],[54,444,96,440,12,3],
+      [0,596,29,591,18,2,'commercial'],[41,592,96,583,16,2,'commercial',2],
+      [1,622,34,616,14,2,'commercial'],[44,620,97,611,14,2,'commercial',2],
+      [0,644,36,638,12,2,'commercial'],[47,644,102,634,14,2,'commercial',2],
+      [311,601,358,591,16,3],[365,610,419,598,15,5],
+      // Long established rows south of the landscaped promenade. Avoid playing fields,
+      // surface parking and the entire moat/city-wall park on the north side.
+      [589,523,652,511,16,2,'commercial',3],[598,542,656,532,12,2,'residential',3],
+      [601,560,658,550,12,2,'residential',3],[605,579,662,569,11,2,'residential',3],
+      [608,597,667,586,11,2,'residential',3],[613,615,671,604,11,2,'residential',3],
+      [679,506,751,492,18,2,'commercial',3],[683,525,757,512,13,2,'residential',3],
+      [686,543,761,530,11,2,'residential',3],[690,564,764,550,11,2,'residential',3],
+      [693,582,766,569,11,2,'residential',3],[697,600,770,588,11,2,'residential',3],
+      [763,482,851,466,12,2,'commercial',4],[766,498,855,482,11,2,'residential',4],
+      [769,516,858,500,11,2,'residential',4],[773,532,862,516,11,2,'residential',4],
+      [776,550,865,534,11,2,'residential',4],[779,567,867,551,11,2,'residential',4],
+      [864,461,961,444,12,2,'commercial',4],[867,478,964,460,11,2,'residential',4],
+      [870,495,967,477,11,2,'residential',4],[873,513,970,495,11,2,'residential',4],
+      [876,530,973,512,11,2,'residential',4],[879,547,976,529,11,2,'residential',4],
+      [972,444,1009,437,12,2,'commercial',2],[1018,438,1080,426,17,3,'commercial',2],
+      [975,460,1084,441,11,2,'residential',4],[978,478,1087,458,11,2,'residential',4],
+      [981,495,1090,476,11,2,'residential',4],[984,512,1093,493,11,2,'residential',4],
+      [987,530,1096,510,11,2,'residential',4],
+    ],
+  },
+  {
+    id:'shuanglin-west',street:'双林大道',origin:[-1800,1820],scale:1,
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.161198869,37.182081207,112.179244319,37.187650737&bboxSR=4326&imageSR=3857&size=1600,620&format=jpg&f=image',
+    rows:[
+      // North, west of Shuncheng. Leave the construction lot and access to the court open.
+      [13,427,20,449,10,2],[55,452,171,435,12,2,'commercial',4],
+      [52,411,122,402,20,2,'commercial',2],[125,382,184,374,14,2],
+      [190,398,235,392,12,2],[244,386,321,378,12,2,'commercial',3],
+      [185,348,239,341,16,3],[249,336,321,327,15,3],[344,364,378,359,10,2],
+      [411,386,442,381,9,1,'commercial'],[434,346,471,338,12,3],
+      // North, east of Shuncheng. The green/setback lots between blocks are intentional.
+      [611,307,710,292,14,5,'commercial',2],[724,326,798,313,16,4,'commercial'],
+      [721,294,766,287,13,2],[807,286,834,281,14,2],
+      [795,255,937,233,12,2,'residential',4],[792,236,933,215,12,2,'residential',4],
+      [957,189,1015,181,12,2],[967,227,998,224,16,2,'public'],
+      [1028,195,1104,183,12,2,'residential',3],[1117,182,1209,166,12,2,'residential',3],
+      [1211,221,1256,213,14,3,'commercial'],[1275,191,1323,183,15,4],
+      [1366,176,1438,166,14,5],[1473,167,1550,153,18,5],[1490,137,1568,123,16,5],
+      // South. Preserve the park beside the intersection and the school grounds to the east.
+      [81,592,163,578,17,3],[193,505,277,491,13,3],[214,559,288,547,14,4],
+      [318,582,370,476,12,3,'commercial',4],[377,470,443,457,11,2,'commercial',2],
+      [462,508,498,502,13,3],[413,578,470,569,14,5],[349,593,399,585,14,5],
+      [649,446,674,442,14,6],[682,416,714,411,20,5],[688,444,734,437,17,4],
+      [748,422,809,412,15,9],[819,410,882,398,16,9],[889,395,921,388,19,6],
+      [700,496,752,488,14,4],[765,476,822,468,14,4],[843,461,896,453,14,4],
+      [911,441,935,437,13,4],[1007,387,1067,375,18,4,'commercial'],
+      [1077,334,1086,391,13,2,'commercial'],[1104,340,1113,386,23,2,'industrial'],
+      [1134,325,1143,380,14,2,'commercial'],[1163,327,1172,378,13,2,'commercial'],
+      [1189,321,1198,371,16,2,'commercial'],[1212,312,1221,363,14,2,'commercial'],
+      [1002,430,1070,418,13,3],[1077,416,1192,396,13,2,'commercial',4],
+      [1203,393,1258,383,12,2,'commercial',2],[1482,284,1564,270,15,5],
+    ],
+  },
+];
+
+function streetRoofCandidates(){
+  const result=[];
+  for(const {id,street,origin:[ox,oz],scale,rows} of streetRoofFrames){
+    const lines=regionalClearanceRoads.filter(r=>r[2]===street).flatMap(r=>segments(r[3]));
+    for(const [index,[u,v,s,t,depth,levels,buildingType='residential',count=1]] of rows.entries()){
+      const angle=-Math.atan2(t-v,s-u),w=Math.hypot(s-u,t-v)*scale/count-.8,d=depth*scale;
+      for(let j=0;j<count;j++){
+        const f=(j+.5)/count,x=ox+(u+(s-u)*f)*scale,z=oz+(v+(t-v)*f)*scale;
+        const closest=lines.map(line=>({line,...projectOnSegment([x,z],line)})).sort((a,b)=>a.distance-b.distance)[0];
+        const roadPoint=sample(closest.line,closest.t);
+        const roofColor=levels>3?'#898783':['#897e75','#995c51','#7e8380','#82786c'][(index+j)%4];
+        result.push({id:'street-roof-'+id+'-'+index+'-'+j,street,x,z,roadPoint,levels,buildingType,roofColor,
+          footprintEstimated:true,heightSource:'estimated-storeys',ring:clearanceRect(x,z,w,d,angle),
+          envelope:clearanceRect(x,z,w,d,angle,.55)});
+      }
+    }
+  }
+  return result;
+}
+
+// Roof axes from different dates sometimes run a few metres past the
+// mapped lane. Only cut back an end, never move the surviving facade or
+// shift the lane. Reject a crossing through the middle of the building.
+function streetRoofRoadFit(b,roads){
+  if(roads.clear(b.envelope))return b;
+  const [a,c,e]=b.ring,w=Math.hypot(c[0]-a[0],c[1]-a[1]),d=Math.hypot(c[0]-e[0],c[1]-e[1]);
+  const dx=(c[0]-a[0])/w,dz=(c[1]-a[1])/w,angle=-Math.atan2(dz,dx);
+  const limit=Math.min(15,w*.4,w-8);
+  for(let cut=1;cut<=limit;cut++){
+    for(const side of [1,-1]){
+      const x=b.x+side*dx*cut/2,z=b.z+side*dz*cut/2;
+      const envelope=clearanceRect(x,z,w-cut,d,angle,.55);
+      if(roads.clear(envelope))return {...b,x,z,envelope,ring:clearanceRect(x,z,w-cut,d,angle),trimmedMetres:cut};
+    }
+  }
+  return null;
+}
+
+function planStreetRoofRows(records,reserved=[]){
+  const grid=makeGrid(80),rows=[];
+  function add(ring){
+    if(!ring?.length)return;
+    const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    grid.add(ring,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+  }
+  for(const b of records)add(b.ring??b.footprint??(b.w>0&&b.d>0?clearanceRect(b.x,b.z,b.w,b.d,b.angle??0):null));
+  for(const r of reserved)add(r);
+  for(const b of mapData.buildings)add(b[2]);
+  for(const [,r] of mapData.areas)add(r);
+  for(const a of [...regionalOpenGround,...southCityOpenGround,...westLinkOpenGround])add(a.ring);
+  for(const school of schoolSites)add(school.boundary);
+  const roads=createRoadClearance([
+    ...regionalClearanceRoads.map(([type,w,name,path])=>['service',w+(/顺城/.test(name)?18:
+      ['trunk','primary','secondary','tertiary'].includes(type)?9:3),name,path]),
+    ...southCityAlleys.map(a=>['service',a.width+2,'巷道',a.points]),
+  ]);
+  for(const candidate of streetRoofCandidates()){
+    const fit=streetRoofRoadFit(candidate,roads);
+    if(!fit)continue;
+    const {envelope,...b}=fit;
+    if(schoolSiteIntersects(envelope)||southLandmarkIntersects(envelope))continue;
+    if(b.street.endsWith('东关街')){
+      // A few roof traces predate the landscaped moat. Keep the entire
+      // bank and the bridge approaches clear, including long roof edges.
+      const banks=segments([...envelope,envelope[0]]);
+      if(banks.some(line=>{
+        const count=Math.ceil(line.length/2);
+        for(let i=0;i<=count;i++){
+          const [x,z]=sample(line,i/count);
+          if(isMoatCorridor(x,z,2)||isGateApproach(x,z))return true;
+        }
+        return false;
+      }))continue;
+    }
+    const nearby=new Set(),xs=envelope.map(p=>p[0]),zs=envelope.map(p=>p[1]);
+    for(let i=Math.floor(Math.min(...xs)/80);i<=Math.floor(Math.max(...xs)/80);i++)
+      for(let j=Math.floor(Math.min(...zs)/80);j<=Math.floor(Math.max(...zs)/80);j++)
+        for(const ring of grid.at(i*80,j*80))nearby.add(ring);
+    if([...nearby].some(r=>clearancePolygonsOverlap(envelope,r)))continue;
+    rows.push(b);
+    add(b.ring);
+  }
+  return rows;
+}
+
+
+// Pair the two independently mapped carriageways at the same easting. The east
+// end crosses farms, so limit the paved outer walks to built-up sections.
+// Tree rows and openings follow the overhead views cited in street-roof-rows.
+// Exact kerbs, planting and paving are illustrative.
+const pairedBoulevardPlans={
+  '双林大道':{west:-2000,east:1300,fields:[[574,1300],[-2000,-1800]],
+    junctions:[[-1747,17],[-1267,30],[-837,15],[-665,14],[-211,13],[-63,17],[210,11],[416,20],[660,11],[1067,10]]},
+  '曙光街':{west:-2400,east:350,fields:[],
+    junctions:[[-2270,21],[-2140,8],[-1954,9],[-1828,21],[-1555,8],[-1331,31],[-1194,8],[-1049,8],[-919,14],[-623,8],[-503,19],[-402,7],[-134,18],[-76,8],[23,8],[146,10],[350,13]]},
+};
+// Generic campus paving was generated on both sides of each one-way
+// carriageway. The two inner rows cross the central planting strip.
+function inShuguangMedian(x,z){
+  const {west,east}=pairedBoulevardPlans['曙光街'];
+  if(x<west||x>east||z<1490||z>1980)return false;
+  let sides=0;
+  for(const [,width,name,points] of citySurfaceRoads){
+    if(name!=='曙光街')continue;
+    for(const {start:a,end:b,length} of segments(points)){
+      const dx=b[0]-a[0],t=(x-a[0])/dx;
+      if(t<0||t>1)continue;
+      const delta=z-(a[1]+t*(b[1]-a[1]));
+      if(-delta*dx/length>width/2)sides++;
+      break;
+    }
+  }
+  return sides===2;
+}
+function planPairedBoulevard(street,reserved=[]){
+  const {west,east,fields,junctions}=pairedBoulevardPlans[street];
+  const lanes=[[],[]],breaks=new Set([west,east]);
+  for(const road of citySurfaceRoads){
+    const [,width,name,points]=road,tags=roadEvidenceFor(road);
+    if(name!==street||tags.oneway!=='yes'||tags.bridge==='yes')continue;
+    for(const {start:a,end:b,length} of segments(points)){
+      if(Math.max(a[0],b[0])<=west||Math.min(a[0],b[0])>=east)continue;
+      const dx=b[0]-a[0];
+      lanes[dx>0?1:0].push({lo:Math.min(a[0],b[0]),hi:Math.max(a[0],b[0]),
+        z:x=>a[1]+(x-a[0])*(b[1]-a[1])/dx,half:width*.5*length/Math.abs(dx)});
+      for(const x of [a[0],b[0]])if(x>west&&x<east)breaks.add(x);
+    }
+  }
+  const grid=makeGrid(64);
+  for(const ring of [...reserved,...southLandmarkSites.map(s=>s.boundary),...schoolSites.map(s=>s.boundary),...mapData.areas.map(a=>a[1]),
+    ...regionalOpenGround.map(g=>g.ring),...southCityOpenGround.map(g=>g.ring)]){
+    if(!ring?.length)continue;
+    const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    if(Math.max(...zs)<1430||Math.min(...zs)>2460)continue;
+    grid.add(ring,Math.min(...xs)-15,Math.min(...zs)-15,Math.max(...xs)+15,Math.max(...zs)+15);
+  }
+  const access=createRoadClearance([
+    ...regionalClearanceRoads.filter(r=>r[2]!==street).map(([type,w,name,path])=>
+      ['service',w+(['primary','secondary','tertiary','trunk'].includes(type)?12:3),name,path]),
+    ...southCityAlleys.map(a=>['service',a.width+2,'支路',a.points]),
+  ]);
+  const blocked=(x,z,ring)=>grid.at(x,z).some(r=>clearancePolygonsOverlap(ring,r))||
+    !access.clear(ring)||schoolSiteIntersects(ring);
+  const pieces=[],limits=[...breaks].sort((a,b)=>a-b);
+  const lastTree=[-Infinity,-Infinity];
+  for(let i=1;i<limits.length;i++){
+    const lo=limits[i-1],hi=limits[i],mid=(lo+hi)*.5;
+    const [n,s]=lanes.map(lines=>lines.find(l=>l.lo<=mid&&l.hi>=mid));
+    if(!n||!s)continue;
+    // Interpolate the same inset across adjacent bends to avoid cracks.
+    const section=x=>lanes.map((lines,k)=>{
+      const half=Math.max(...lines.filter(l=>l.lo<=x&&l.hi>=x).map(l=>l.half));
+      return {z:(k?s:n).z(x),half};
+    });
+    const start=section(lo),end=section(hi);
+    const count=Math.ceil((hi-lo)/4),step=(hi-lo)/count;
+    const profile=(x,k,sign,extra=0)=>{
+      const fraction=(x-lo)/(hi-lo),a=start[k],b=end[k];
+      return a.z+(b.z-a.z)*fraction+sign*(a.half+(b.half-a.half)*fraction+extra);
+    };
+    for(let j=0;j<count;j++){
+      const a=lo+j*step,b=lo+(j+1)*step,x=(a+b)/2;
+      if(junctions.some(([cx,r])=>Math.abs(x-cx)<r+step/2))continue;
+      const add=(kind,sign,z0,z1,w0,w1)=>{
+        const z=(z0+z1)/2+sign*(w0+w1)/4;
+        const ring=[[a,z0],[b,z1],[b,z1+sign*w1],[a,z0+sign*w0]];
+        if(blocked(x,z,ring))return;
+        const piece={kind,sign,a,b,z0,z1,w0,w1,ring,angle:-Math.atan2(z1-z0,step)};
+        pieces.push(piece);
+        if(kind==='median')return;
+        const k=sign===1?1:0,tz=(z0+z1)/2+sign*3.75;
+        const seed=Math.abs(Math.round(x*17+tz*5));
+        // No shrub wall across shop doors. Pave occasional walk-through bays.
+        piece.crossing=Math.floor((x+2120+k*19)/4)%11===0;
+        if(piece.crossing||step<2||x-lastTree[k]<9.6+1.3*Math.sin(seed))return true;
+        const crown=(w0<=5?3.2:4.35)+.58*Math.cos(seed);
+        if(blocked(x,tz,clearanceRect(x,tz,crown+1,crown+1)))return true;
+        piece.tree={x,z:tz,crown,height:6.15+.84*Math.sin(seed*7),base:.23,seed};
+        lastTree[k]=x;
+        return true;
+      };
+      const z0=profile(a,0,1),z1=profile(b,0,1);
+      const w0=profile(a,1,-1)-z0,w1=profile(b,1,-1)-z1;
+      if(Math.min(w0,w1)>.65)add('median',1,z0,z1,w0,w1);
+      if(fields.some(([l,h])=>x>l&&x<h))continue;
+      for(const k of [0,1]){
+        const sign=k?1:-1;
+        const p=profile(a,k,sign),q=profile(b,k,sign);
+        // A separate, mapped service lane runs behind the north verge.
+        // Keep it intact, terminating the wide pavement at the access road.
+        if(!add('edge',sign,p,q,8,8)&&street==='双林大道'&&!k&&x>-1230&&x< -840)add('edge',sign,p,q,5,5);
+      }
+    }
+  }
+  return pieces;
+}
+
+// Join adjacent, collinear slices into actual walk lines. End a route at
+// a driveway, a bend, or a missing pavement instead of crossing a planting bed.
+function boulevardWalkLines(street,pieces,sidewalks){
+  const routes=[],{west,east}=pairedBoulevardPlans[street];
+  for(const side of [-1,1]){
+    let run;
+    for(const {a,b,z0,z1,w0,kind,sign} of pieces){
+      if(kind!=='edge'||sign!==side||w0<8)continue;
+      const start=[a,z0+sign*6.45],end=[b,z1+sign*6.45];
+      const slope=(z1-z0)/(b-a);
+      if(run&&Math.hypot(run[1][0]-a,run[1][1]-start[1])<.01&&
+        Math.abs((run[1][1]-run[0][1])/(run[1][0]-run[0][0])-slope)<.001)run[1]=end;
+      else{run=[start,end];routes.push(run);}
+    }
+  }
+  for(const p of sidewalks){
+    if(p.road!==street||p.side!==1||p.x<west||p.x>east)continue;
+    const dx=Math.cos(p.angle)*p.w/2,dz=-Math.sin(p.angle)*p.w/2;
+    routes.push([[p.x-dx,p.z-dz],[p.x+dx,p.z+dz]]);
+  }
+  return routes.filter(([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])>=5);
+}
+
+function addPairedBoulevard(scene,street,reserved,sidewalks=[]){
+  const root=new T.Group();root.name=street+' · 林荫慢行道与中央绿带';scene.add(root);
+  const ground=()=>0,chunkSize=320,trees=createTreeBatch(root,{ground,park:true,leafDensity:12,chunkSize});
+  const plants=createUrbanBatch(root,{chunkSize}),planting=[];
+  const buffers=new Map(),materials=new Map();
+  const metres={median:0,north:0,south:0};
+  const pieces=planPairedBoulevard(street,reserved),{west,east}=pairedBoulevardPlans[street];
+  root.walkway={street,west,east,lines:boulevardWalkLines(street,pieces,sidewalks)};
+  for(const {kind,sign,a,b,z0,z1,w0,w1,angle,tree,crossing} of pieces){
+    const x=(a+b)/2,z=(z0+z1)/2,len=Math.hypot(b-a,z1-z0),seed=Math.floor(x*7+24000);
+    metres[kind==='median'?'median':sign>0?'south':'north']+=len;
+    function strip(surface,left,right,h,end=h){
+      const key=surface+':'+Math.floor(x/512);
+      if(!buffers.has(key))buffers.set(key,{surface,pos:[],uv:[],idx:[]});
+      const {pos,uv,idx}=buffers.get(key),base=pos.length/3;
+      const v=(offset,width)=>offset<0?width+offset:offset;
+      const l0=v(left,w0),l1=v(left,w1),r0=v(right,w0),r1=v(right,w1);
+      pos.push(a,h,z0+sign*l0,b,h,z1+sign*l1,b,end,z1+sign*r1,a,end,z0+sign*r0);
+      uv.push(a,l0,b,l1,b,r1,a,r0);
+      for(const i of sign>0?[0,2,1,0,3,2]:[0,1,2,0,2,3])idx.push(base+i);
+    }
+    function curb(u,v,low){
+      strip('road-kerb',u,u,low,.255);
+      strip('road-kerb',u,v,.255);
+    }
+    if(kind==='median'){
+      curb(0,.17,.095);
+      strip('turf',.17,-.17,.225);
+      strip('road-kerb',-.17,-.001,.255);
+      strip('road-kerb',-.001,-.001,.255,.095);
+    }else{
+      strip('paint',0,.12,.127);
+      strip('road-cycle',.12,2.42,.124);
+      curb(2.42,2.62,.124);
+      strip(crossing?'road-pavers':'turf',2.62,4.93,crossing?.25:.225);
+      if(w0>5){
+        strip('road-kerb',4.93,5.1,.255);
+        strip('road-pavers',5.1,7.84,.25);
+        strip('road-kerb',7.84,8,.255);
+      }else strip('road-kerb',4.93,5,.255);
+      strip('road-kerb',w0,w0,.255,0);
+      if(crossing)continue;
+      if(tree){trees.tree(tree,tree.seed);planting.push(tree);}
+    }
+    const width=kind==='edge'?2.31:Math.min(w0,w1)-.34;
+    const rows=Math.min(3,Math.max(1,Math.floor(width/1.4)));
+    // Alternate low clipped hedge blocks with taller, loose clusters.
+    if(kind==='median'&&width>2.6&&Math.sin(x*.075)>.42){
+      const tall=.79+.52*Math.sin(x*.075)+.14*Math.cos(x);
+      plants.part('foliage','#395b3e',x,.21+tall*.43,z+(w0+w1)/4,
+        Math.min(2.3,len*.88),tall,1.68,angle);
+    }
+    const n=Math.ceil(len/1.25);
+    for(let k=0;k<n;k++)for(let r=0;r<rows;r++){
+      const t=(k+.5)/n,noise=Math.sin(seed+k*7+r*5),q0=kind==='edge'?2.62:.17;
+      const depth=kind==='edge'?width:w0+(w1-w0)*t-.34;
+      const u=q0+depth*((r+.5)/rows+.055*noise);
+      const px=a+(b-a)*t,pz=z0+(z1-z0)*t+sign*u;
+      if(tree&&Math.hypot(tree.x-px,tree.z-pz)<.55)continue;
+      const height=(kind==='median'?.62:.48)+.17*noise+.15*Math.cos(x*.15)+.12*Math.sin((px+r*6)*.34);
+      const tint=['#587443','#71874c','#4f693d','#7f904f'][(seed+k+3*r)%4];
+      plants.part('foliage',tint,px,.22+height*.4,pz,len/n*1.31,height,Math.min(2.65,width/rows*.91),angle);
+    }
+  }
+  for(const {surface,pos,uv,idx} of buffers.values()){
+    if(!materials.has(surface))materials.set(surface,
+      surface==='paint'||surface==='turf'?new T.MeshStandardMaterial({color:surface==='paint'?'#d3cfb9':'#718247',roughness:1}):
+        createStreetSurfaceMaterial(surface,{roadAligned:true}));
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();
+    const mesh=new T.Mesh(g,materials.get(surface));mesh.name=street+' · '+surface;
+    mesh.receiveShadow=true;root.add(mesh);
+  }
+  const shrubs=plants.finish();
+  shrubs.name=street+' · 灌木带';
+  for(const mesh of shrubs.children)mesh.castShadow=false;
+  root.updateTrees=createTreeDistanceLOD(root,trees.finish(),planting,ground,chunkSize,p=>p.seed);
+  root.userData={trees:planting.length,metres,estimated:true};
+  return root;
+}
+
+
+// Shopfront strips inferred from the built-up sections in street-roof-rows.
+// Do not continue through the bridgeheads, roundabout, or fields south of Yiyuan.
+const frontageSections={
+  '上东关街':(x,z)=>x>519&&x<1016&&z>285,
+  '下东关街':(x,z)=>x>401&&x<596,
+  '城南路':(x,z,dx,dz)=>z>2090&&z<2990&&(dz<0||z<2450),
+};
+
+function planFrontagePaving(reserved=[]){
+  const grid=makeGrid(48),result=[];
+  for(const ring of [...reserved,...mapData.areas.map(a=>a[1]),...mapData.buildings.map(b=>b[2]),
+    ...southCityOpenGround.map(p=>p.ring),...regionalOpenGround.map(p=>p.ring)]){
+    if(!ring?.length)continue;
+    const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    if(Math.max(...xs)<-150||Math.min(...xs)>1060)continue;
+    grid.add(ring,Math.min(...xs)-12,Math.min(...zs)-12,Math.max(...xs)+12,Math.max(...zs)+12);
+  }
+  const roads=createRoadClearance([
+    ...regionalClearanceRoads.filter(r=>!frontageSections[r[2]]).map(([,w,n,path])=>['service',w+3,n,path]),
+    ...southCityAlleys.map(p=>['service',p.width+2,'巷道',p.points]),
+  ]);
+  const clear=ring=>{
+    const x=(ring[0][0]+ring[2][0])/2,z=(ring[0][1]+ring[2][1])/2;
+    return !isMoatCorridor(x,z,6)&&!isGateApproach(x,z,6)&&roads.clear(ring)&&
+      !schoolSiteIntersects(ring)&&!grid.at(x,z).some(r=>clearancePolygonsOverlap(ring,r));
+  };
+  for(const [,width,street,path] of regionalClearanceRoads){
+    const allow=frontageSections[street];
+    if(!allow)continue;
+    const lines=segments(path),half=width/2;
+    const normals=lines.map(({start:a,end:b,length:l})=>[(a[1]-b[1])/l,(b[0]-a[0])/l]);
+    const joint=i=>{
+      const a=normals[i-1]??normals[i],b=normals[i]??a;
+      const f=1/Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
+      return [(a[0]+b[0])*f,(a[1]+b[1])*f];
+    };
+    for(const side of street==='城南路'?[1]:[-1,1]){
+      let distance=0,last=-100,run=[];
+      const finish=()=>{
+        if(run.length>=2){
+          run[0].first=true;run.at(-1).last=true;
+          // Taper the apron, sharing the narrower cross-section at each
+          // segment boundary. No open ends floating over the ground.
+          for(const [index,p] of run.entries()){
+            p.outerStart=Math.min(p.outer,run[index-1]?.outer??4.1);
+            p.outerEnd=Math.min(p.outer,run[index+1]?.outer??4.1);
+          }
+          result.push(...run);
+        }
+        run=[];
+      };
+      for(const [i,{start:[x,z],length,end:[u,v]}] of lines.entries()){
+        const dx=(u-x)/length,dz=(v-z)/length,angle=-Math.atan2(dz,dx);
+        const n=Math.ceil(length/5.8),step=length/n,left=joint(i),right=joint(i+1);
+        for(let j=0;j<n;j++){
+          const s=(j+.5)*step,station=distance+s;
+          const point=(along,offset)=>{
+            const t=(s+along)/length,k=side*(half+offset);
+            return [x+dx*(s+along)+k*(left[0]+t*(right[0]-left[0])),
+              z+dz*(s+along)+k*(left[1]+t*(right[1]-left[1]))];
+          };
+          const ringTo=outer=>[point(-step/2,0),point(step/2,0),point(step/2,outer),point(-step/2,outer)];
+          const ring=ringTo(4.1);
+          if(!allow(x+s*dx,z+s*dz,dx,dz)||!clear(ring)){finish();continue;}
+          const seed=Math.abs(Math.floor(station*7.91+side*97+x));
+          const part={street,side,point,station,step,angle,ring,seed,outer:4.1};
+          // Taper the outer concrete apron according to the actual setback.
+          for(const depth of [11,8,6])if(clear(ringTo(depth))){part.outer=depth;break;}
+          if(step>3&&station-last>9+seed%5&&j>0&&j<n-1){
+            const [cx,cz]=point(0,3.34);
+            if(clear(clearanceRect(cx,cz,step-.3,2.5,angle))){
+              if(seed%8===1)part.kind='bin';
+              else if(seed%3===0||!clear(clearanceRect(cx,cz,4.8,4.8,angle)))part.kind='parking';
+              else part.kind='tree';
+              last=station;
+            }
+          }
+          if(seed%5===2&&step>2.4)part.drain=true;
+          run.push(part);
+        }
+        distance+=length;
+      }
+      finish();
+    }
+  }
+  return result;
+}
+
+// Chengnan is classified as a trunk road, so only the marked pedestrian
+// strips produce walking routes. A driveway always ends the current walk.
+function chengnanWalkLines(parts){
+  const lines=[];
+  let current;
+  for(const p of parts){
+    if(p.street!=='城南路')continue;
+    const a=p.point(-p.step/2,1.55),b=p.point(p.step/2,1.55);
+    const dx=b[0]-a[0],dz=b[1]-a[1];
+    if(!p.first&&current&&Math.hypot(current[1][0]-a[0],current[1][1]-a[1])<.01&&
+       Math.abs((current[1][0]-current[0][0])*dz-(current[1][1]-current[0][1])*dx)<.001){
+      current[1]=b;
+    }else{
+      current=[a,b];
+      lines.push(current);
+    }
+  }
+  return lines.filter(([a,b])=>Math.hypot(a[0]-b[0],a[1]-b[1])>=5);
+}
+
+// Approximate cultivated patches west of Chengnan, from the same imagery
+// as the shop rows. Leave the sheds, fallow corners and dirt tracks open.
+// Each row gives four corners clockwise from the north-west corner.
+function chengnanFieldPlots(reserved=[]){
+  const plots=[
+    [[-147,2567],[-62,2550],[-47,2668],[-132,2684]],
+    [[-129,2692],[-43,2677],[-32,2756],[-117,2770]],
+    [[-24,2554],[49,2536],[65,2584],[-14,2597]],
+    [[-7,2686],[77,2670],[86,2726],[3,2739]],
+    [[6,2751],[89,2737],[94,2764],[10,2778]],
+    [[-117,2782],[-58,2770],[-51,2800],[-111,2810]],
+    [[-100,2841],[-5,2827],[1,2888],[-91,2902]],
+    [[13,2819],[79,2807],[83,2844],[19,2853]],
+    [[33,2900],[92,2891],[99,2931],[40,2936]],
+    [[-95,2988],[-28,2980],[-18,3071],[-80,3080]],
+    [[-14,2976],[48,2976],[57,3031],[-7,3039]],
+    [[51,2976],[141,2975],[148,3025],[63,3030]],
+    [[67,3038],[149,3031],[152,3049],[69,3061]],
+  ];
+  const land=southCityOpenGround.filter(g=>g.kind==='field'||g.kind==='soil');
+  const roads=createRoadClearance([...regionalClearanceRoads.map(([,w,n,path])=>['service',w+2,n,path]),
+    ...southCityAlleys.map(p=>['service',p.width+2,'巷道',p.points])]);
+  const nearby=reserved.filter(r=>r?.length&&!r.every(([x])=>x>161)&&!r.every(([x])=>x< -150)
+    &&!r.every(([,z])=>z<2520)&&!r.every(([,z])=>z>3110));
+  return plots.filter(r=>land.some(g=>r.every(p=>pointInRing(...p,g.ring)))&&roads.clear(r)
+    &&!schoolSiteIntersects(r)&&!nearby.some(q=>clearancePolygonsOverlap(q,r)));
+}
+
+function addChengnanFields(root,reserved){
+  const plots=chengnanFieldPlots(reserved);
+  if(!plots.length)return;
+  const positions=[],colors=[],indices=[],base=new T.Color('#9a8f77'),shade=new T.Color();
+  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  for(const [k,[nw,ne,se,sw]] of plots.entries()){
+    const n=Math.ceil(Math.hypot(sw[0]-nw[0],sw[1]-nw[1])/1.32);
+    const tint=new T.Color(['#778342','#888c4f','#657642','#938951'][k%4]);
+    for(let j=0;j<=2*n;j++){
+      const a=lerp(nw,sw,j/(2*n)),b=lerp(ne,se,j/(2*n));
+      for(let i=0;i<=8;i++){
+        const [x,z]=lerp(a,b,i/8),p=positions.length/3;
+        const crest=j%2&&i&&i<8,variation=Math.sin(i*4+j*.13+k);
+        positions.push(x,crest?.168+.028*variation:.088,z);
+        shade.copy(tint).lerp(base,crest?.05:.26).multiplyScalar((crest?1:.84)+.068*variation);
+        colors.push(shade.r/base.r,shade.g/base.g,shade.b/base.b);
+        if(i&&j)indices.push(p-10,p-1,p,p-10,p,p-9);
+      }
+    }
+  }
+  const g=new T.BufferGeometry(),m=createStreetSurfaceMaterial('road-earth');
+  m.vertexColors=true;
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.setIndex(indices);g.computeVertexNormals();
+  const mesh=new T.Mesh(g,m);mesh.name='城南路 · 西侧田垄';mesh.receiveShadow=true;
+  mesh.userData.plots=plots.length;root.add(mesh);
+
+  // A broken grass verge with a pair of unsealed wheel tracks. Its outer
+  // edge sits under the older survey polygons. Stop at field entrances.
+  const pos=[],rgb=[],idx=[];
+  const verge=new T.Color('#7b8649'),straw=new T.Color('#afa266');
+  for(const [start,end] of [[2568,2663],[2673,2725],[2741,2851],[2892,2941],[2984,3044]]){
+    const offsets=[5.35,6.5,9,11.5,12,12.6,13.4,14,14.6,16,20,25,30,35,40,45];
+    const centre=z=>z<2841.5?94.8+(z-2555.5)*51.1/286:145.9+(z-2841.5)*42.2/226.3;
+    const strip=[[centre(start)-5,start],[centre(start)-45,start],[centre(end)-45,end],[centre(end)-5,end]];
+    if(reserved.some(r=>r?.length&&clearancePolygonsOverlap(strip,r)))continue;
+    for(let z=start;z<=end;z++){
+      const fade=Math.min(1,(z-start)/4,(end-z)/4);
+      for(const [j,d] of offsets.entries()){
+        const x=centre(z)-d+(d>10&&d<16?.45*Math.sin(z*.1):0),p=pos.length/3;
+        const noise=.5+.31*Math.sin(x*.54+z*.16)+.18*Math.cos(z*.52);
+        const rut=d===12||d===14;
+        pos.push(x,.019,z);
+        shade.copy(verge).lerp(straw,noise).lerp(base,rut||!j?1:1-fade);
+        rgb.push(shade.r/base.r,shade.g/base.g,shade.b/base.b);
+        if(z>start&&j){
+          const a=p-offsets.length;
+          idx.push(a-1,a,p,a-1,p,p-1);
+        }
+      }
+    }
+  }
+  if(pos.length){
+    const ground=new T.BufferGeometry();
+    ground.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    ground.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+    ground.setIndex(idx);ground.computeVertexNormals();
+    const edge=new T.Mesh(ground,m);edge.name='城南路 · 田边土道';edge.receiveShadow=true;root.add(edge);
+  }
+}
+
+function addFrontagePaving(scene,reserved){
+  const root=new T.Group();root.name='东关街与城南路 · 店前步道';scene.add(root);
+  const batch=createUrbanBatch(root,{chunkSize:320}),trees=createTreeBatch(root,{ground:()=>0,park:true,leafDensity:12,chunkSize:320});
+  const buffers=new Map(),materials=new Map(),parking=new Map(),stats={};
+  const parts=planFrontagePaving(reserved);
+  addChengnanFields(root,reserved);
+  root.walkway={street:'城南路',lines:chengnanWalkLines(parts)};
+  for(const p of parts){
+    const {street,point,station,step,angle,side,kind,seed,first,last}=p;
+    const counts=stats[street]??={metres:0,trees:0,scooters:0,bins:0,drains:0};
+    counts.metres+=step;
+    const strip=(surface,lo,hi,y,h=y)=>{
+      const key=street+surface;
+      if(!buffers.has(key))buffers.set(key,{surface,street,pos:[],uv:[],idx:[]});
+      const {pos,uv,idx}=buffers.get(key),base=pos.length/3;
+      for(const [s,d,v] of [[-step/2,lo,y],[step/2,lo,y],[step/2,hi,h],[-step/2,hi,h]]){
+        const edge=d==='outside';
+        const distance=edge?(s<0?p.outerStart:p.outerEnd):d;
+        const height=edge&&distance===4.1&&v>0?.23:v;
+        const [x,z]=point(s,distance);
+        const ramp=(first&&s<0)||(last&&s>0);
+        pos.push(x,ramp?Math.min(.112,height):height,z);
+        uv.push(station+s,distance);
+      }
+      for(const k of side>0?[0,2,1,0,3,2]:[0,1,2,0,2,3])idx.push(base+k);
+    };
+    strip('road-compacted',0,.36,.107,.093);
+    strip('road-kerb',.36,.36,.093,.24);
+    strip('road-kerb',.36,.55,.24);
+    strip('road-pavers',.55,4.1,.23);
+    if(p.outerStart>4.1||p.outerEnd>4.1)strip('road-concrete',4.1,'outside',.23,.155);
+    strip('road-kerb','outside','outside',.155,-.13);
+    const box=(color,s,d,y,w,h,depth)=>{
+      const [x,z]=point(s,d);
+      batch.box(color,x,y,z,w,h,depth,angle);
+    };
+    if(p.drain){
+      counts.drains++;
+      box('#3a3731',0,.184,.101,.83,.021,.30);
+      for(let j=-5;j<=5;j++)box('#756c5b',j*.073,.184,.115,.032,.016,.26);
+    }
+    if(first||last)continue;
+    if(!kind&&step>3&&seed%4===1){
+      box('#807d70',0,2.85,.237,.77,.012,.54);
+      box('#605e55',0,2.85,.246,.69,.01,.47);
+      for(const s of [-.21,.21])box('#393b37',s,2.85,.254,.055,.011,.11);
+    }
+    if(!kind)continue;
+    if(kind==='tree'){
+      const [x,z]=point(0,3.34);
+      box('#786d58',0,3.34,.245,2.35,.055,1.22);
+      for(const k of [-1,1]){
+        box('#a59984',0,3.34+k*.57,.29,2.36,.12,.10);
+        box('#a59984',k*1.13,3.34,.29,.10,.12,1.08);
+      }
+      for(const k of [-1,1]){
+        const [a,b]=point(k*.69,3.34);
+        batch.part('foliage',k>0?'#688047':'#778a4d',a,.45,b,.89,.45,.83,angle);
+      }
+      trees.tree({x,z,base:.25,height:5.2+.16*(seed%9),crown:3.5+.2*(seed%4)},seed);
+      counts.trees++;
+    }else if(kind==='parking'){
+      if(!parking.has(street))parking.set(street,[]);
+      const count=step>4.45&&seed%4!==1?2:1;
+      for(let j=0;j<count;j++){
+        const [u,v]=point((j-(count-1)*.5)*2.06,3.34);
+        parking.get(street).push({u,v,angle:angle+side*Math.PI/2+.13*Math.sin(seed+j)+(seed%5===0?Math.PI:0),side:street});
+      }
+      for(const d of [2.71,3.97])box('#d4cdb3',0,d,.235,count*2.05,.008,.046);
+      counts.scooters+=count;
+    }else{
+      box('#504f45',0,3.34,.29,1.06,.12,.57);
+      for(const k of [-1,1]){
+        box(k>0?'#537873':'#616e7c',k*.244,3.34,.75,.46,.88,.50);
+        box('#263334',k*.244,3.34,.99,.35,.13,.52);
+      }
+      box('#464a43',0,3.34,1.22,1.06,.09,.62);
+      counts.bins++;
+    }
+  }
+  for(const {surface,street,pos,idx,uv} of buffers.values()){
+    if(!materials.has(surface))materials.set(surface,createStreetSurfaceMaterial(surface,{roadAligned:true}));
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    const mesh=new T.Mesh(g,materials.get(surface));mesh.receiveShadow=true;mesh.name=street+' · '+surface;root.add(mesh);
+  }
+  for(const row of parking.values())addParkedScooters(root,row,()=>.23);
+  trees.finish();batch.finish();
+  root.userData={stats,estimated:true};
+  return root;
+}
+
+
 // All street furniture shares the existing spatial batches and their near-view LOD.
 function oldTownLifeShapes(){
  const profile=[[0,-.5],[.28,-.5],[.44,-.34],[.5,.1],[.45,.32],[.31,.42],[.34,.5],[.27,.5],[.26,.38],[0,.32]];
@@ -44844,11 +46286,21 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
  window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
  const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
- const lanes=hasGarden?data.lanes.map(gardenWestLane):data.lanes.slice(),links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
+ const lanes=data.lanes.map(p=>yiyuanEastLane(hasGarden?gardenWestLane(p):p));
+ const links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
  for(const [i,part] of data.sidewalks.entries())for(const p of changyuanSidewalkPlan(part).flatMap(yonganSidewalkPlan).flatMap(p=>hasGarden?gardenSidewalkPlan(p):[p])){
   if(p.road==='柳根街'&&liugenReplacesRoadside(p.x,p.z,2.4))continue;
+  if(p.road==='曙光街'&&inShuguangMedian(p.x,p.z))continue;
   sidewalks.push(p);
-  surface(p,'#bdb7a6',.225);const {box}=tools(p);
+  const {box}=tools(p);
+  if(p.road==='顺城北路'){
+    // The continuous corridor already supplies paving and the bevel. Keep
+    // the guidance tiles on the 5.8 m walking line, clear of the parking row.
+    box('#b4a16b',0,.249,-p.side*.35,p.w,.016,.34);
+    for(const v of [-.1,0,.1])box('#d2bd7b',0,.263,-p.side*.35+v,p.w,.012,.025);
+    continue;
+  }
+  surface(p,'#bdb7a6',.225);
   // Segmented kerbs follow local terrain. Yellow guidance stays within paving;
   // the cleared breaks at roads, school gates and shop aprons remain open.
   box('#96998b',0,.22,-p.side*1.27,p.w,.22,.16);
@@ -44861,8 +46313,16 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
  for(const p of lanes){
   surface(p,'#92958b',p.top??.19,'asphalt');
   if(p.yiyuan)continue; // Gully and curb follow the two buildings.
-  const {box}=tools(p);
-  for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);
+  if(p.followEdges){
+   for(const [i,j] of [[0,1],[2,3]]){
+    const [x,z]=p.ring[i],[xx,zz]=p.ring[j],w=Math.hypot(xx-x,zz-z);
+    const cx=(x+xx)/2-(zz-z)*.1/w,cz=(z+zz)/2+(xx-x)*.1/w;
+    batch.box('#b9b6a4',cx,westGroundHeight(cx,cz)+.213,cz,w,.05,.16,-Math.atan2(zz-z,xx-x));
+   }
+  }else{
+   const {box}=tools(p);
+   for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);
+  }
  }
  for(const p of links){const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;surface({...p,x,z},'#c9c0a9',.235);}
  for(const [i,p] of data.facades.entries()){
@@ -44915,6 +46375,7 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
  for(const [i,p] of data.details.entries()){
   if(hasGarden&&gardenReplacesFixture(p))continue;
   if(yonganReserved(p.x,p.z))continue;
+  if((p.kind==='street-tree'||p.kind==='cycle-rack')&&inShuguangMedian(p.x,p.z))continue;
   if(liugenReplacesRoadside(p.x,p.z))continue;
   if(p.kind==='cycle-rack'&&isChangyuanShopParcel(p.x,p.z))continue;
   details.push(p);
@@ -46279,14 +47740,14 @@ function addTaggedRoadEdges(scene,extraRings) {
       if(side.track){
         strip('road-kerb',inner,inner,.1075,.19);
         strip('road-kerb',inner,trackStart,.19);
-        strip('road-kerb',trackStart,trackStart,.19,.155);
-        strip('road-lane',trackStart,walkStart,.155);
+        strip('road-kerb',trackStart,trackStart,.19,.125);
+        strip('road-cycle',trackStart,walkStart,.125);
       }
       if(side.walk){
-        strip('road-kerb',walkStart,walkStart,side.track?.155:.1075,.225);
-        strip('road-kerb',walkStart,walkStart+.16,.225);
-        strip('road-pavers',walkStart+.16,outer,.225);
-        strip('road-kerb',outer,outer,.225,.012);
+        strip('road-kerb',walkStart,walkStart,side.track?.125:.1075,.255);
+        strip('road-kerb',walkStart,walkStart+.16,.255);
+        strip('road-pavers',walkStart+.16,outer,.255);
+        strip('road-kerb',outer,outer,.255,.012);
       }
     }
   }
@@ -46297,7 +47758,7 @@ function addTaggedRoadEdges(scene,extraRings) {
     geometry.setIndex(indices);geometry.computeVertexNormals();
     if(!materials.has(kind))materials.set(kind,createStreetSurfaceMaterial(kind,{roadAligned:true}));
     const mesh=new T.Mesh(geometry,materials.get(kind));
-    mesh.name=kind==='road-pavers'?'东南线人行道':kind==='road-lane'?'东南线独立自行车道':'东南线慢行道缘石';
+    mesh.name=kind==='road-pavers'?'东南线人行道':kind==='road-cycle'?'东南线独立自行车道':'东南线慢行道缘石';
     mesh.receiveShadow=true;group.add(mesh);
   }
   group.userData.metres=metres;
@@ -48149,6 +49610,30 @@ function shunchengTrimOwner(ring, owner, minimumArea) {
   return result;
 }
 
+// Esri World Imagery, 900 x 1520 export, north up, approximate 0.5 m/px.
+// https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=112.1653718794,37.177230327,112.1704471621,37.1840574919&bboxSR=4326&imageSR=3857&size=900,1520&format=jpg&f=image
+// Split the long, low frontage roofs at visible changes and access gaps.
+// Heights, bay divisions and facade uses are illustrative. No new POI names.
+function shunchengSouthRoofRows(){
+  const rows=[];
+  const traces=[
+    [268,109,296,263,15,3,'west'],[321,320,358,525,16,4,'west'],
+    [366,552,425,878,16,6,'west'],[469,257,518,504,13,5,'east'],
+    [534,561,575,774,14,4,'east'],[578,777,590,851,14,2,'east'],
+    [334,1090,364,1264,13,3,'west'],[500,1349,531,1487,17,3,'west'],
+  ];
+  for(const [i,[ax,az,bx,bz,width,count,side]] of traces.entries()){
+    const angle=-Math.atan2(bz-az,bx-ax),w=Math.hypot(bx-ax,bz-az)*.5/count-.65;
+    for(let j=0;j<count;j++){
+      const t=(j+.5)/count,x=-1430+(ax+t*(bx-ax))*.5,z=2220+(az+t*(bz-az))*.5;
+      rows.push({id:'shuncheng-esri-front-'+i+'-'+j,x,z,side,ring:clearanceRect(x,z,w,width*.5,angle),
+        levels:i===5?1:2,buildingType:'commercial',roofColor:i===5?'#925952':'#878079',
+        footprintEstimated:true,footprintSource:'Esri World Imagery roof interpretation',heightSource:'estimated-frontage-levels'});
+    }
+  }
+  return rows;
+}
+
 let shunchengLayoutCache;
 function createShunchengLayout() {
   if(shunchengLayoutCache)return shunchengLayoutCache;
@@ -48179,7 +49664,7 @@ function createShunchengLayout() {
     ...regionalClearanceRoads.map((r)=>['service',r[2]?.includes('顺城')?Math.max(9.8,r[1]):r[1],r[2],r[3]]),
   ]);
   const buildings=[],omitted=[];
-  for(const original of shunchengBuildings) {
+  for(const original of [...shunchengBuildings,...shunchengSouthRoofRows()]) {
     let b=shunchengRoadAdjusted(original,roads);
     if(!b){omitted.push({id:original.id,reason:'road'});continue;}
     let owner=null;
@@ -48614,7 +50099,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
     for(let i=0;i<outer.length;i+=2)ring.push([outer[i]/10,outer[i+1]/10]);
     if(shunchengLayout.intersects(ring))replacedAtlasIds.add(sourceId);
   }
-  addAtlasFootprints(scene,replacedAtlasIds);
+  const atlasBuildings=addAtlasFootprints(scene,replacedAtlasIds);
   const guchengStation=addGuchengStation(scene);
   await checkpoint('正在准备七号巷院落…');
   const qixiangBlock=addQixiangBlock(scene);
@@ -48637,16 +50122,32 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   const oldTownStreets=addOldTownStreetDetails(scene,{courtyardLanterns:courtyardLighting.lanternPositions});
   const neighbourhoodGround=campusNeighbourhood.root.userData;
   const retailGround=ringCommerce.root.userData;
-  addTaggedRoadEdges(scene,[
+  const reservedEdges=[
     northGateHotelSite.ring,northGateHotelSite.apron,guanyunGateApron,
     ...occupiedFrontages,...ordinaryHeightRecords.map(r=>r.footprint),
     ...retailGround.shops.flatMap(p=>[p.apron,p.forecourt?.ring]),
     ...retailGround.streetFixtures.map(p=>clearanceRect(p.x,p.z,p.w,p.d,p.angle,.25)),
     ...campusCommerce.root.userData.heightRecords.map(p=>p.ring),
-    ...[...neighbourhoodGround.sidewalks,...neighbourhoodGround.links,...neighbourhoodGround.lanes].map(p=>p.ring),
+    ...[...neighbourhoodGround.links,...neighbourhoodGround.lanes].map(p=>p.ring),
     ...(scene.userData.seasonTrees??[]).map(p=>clearanceRect(p.x,p.z,1,1)),
-  ]);
-  return {yingxunPark,wenjingRoadside,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
+  ];
+  addTaggedRoadEdges(scene,[...reservedEdges,...neighbourhoodGround.sidewalks.map(p=>p.ring)]);
+  const shunchengEdges=[...reservedEdges,...neighbourhoodGround.details.map(p=>p.ring),
+    ...neighbourhoodGround.sidewalks.filter(p=>p.road!=='顺城北路').map(p=>p.ring),
+    ...shunchengLayout.buildings.map(b=>b.ring)];
+  const existingBuildings=collectBuildingRecords(scene);
+  const streetRoofs=planStreetRoofRows(existingBuildings,[...shunchengEdges,
+    ...neighbourhoodGround.facades.map(p=>clearanceRect(p.view[0],p.view[2],1.2,1.2))]);
+  addShunchengBuildings(scene,streetRoofs,{groupName:'县城街道 · 补绘沿街建筑'});
+  shunchengEdges.push(...streetRoofs.map(b=>b.ring));
+  const boulevardReservations=[...shunchengEdges,...mapData.buildings.map(b=>b[2]),
+    ...existingBuildings.map(b=>b.ring??b.footprint??(b.w>0&&b.d>0?clearanceRect(b.x,b.z,b.w,b.d,b.angle??0):null))];
+  const boulevards=['双林大道','曙光街'].map(name=>addPairedBoulevard(scene,name,boulevardReservations,neighbourhoodGround.sidewalks));
+  const frontagePaving=addFrontagePaving(scene,boulevardReservations);
+  addShunchengLife(scene,shunchengEdges);
+  addShunchengVerges(scene,[...shunchengEdges,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
+    ...schoolSites.map(p=>p.boundary),...mapData.buildings.map(b=>b[2])]);
+  return {ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }
 
 
@@ -50206,6 +51707,208 @@ function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) {
 }
 
 
+// Use the same GLB, skin, clothing and proportions as the walker. A second
+// skeleton lets the walking mixer resume unchanged when the rider dismounts.
+function createSeatedAvatar(asset,id){
+  const root=cloneStreetAvatar(asset.scene),bone=name=>root.getObjectByName(name);
+  root.name='骑行角色 · '+id;
+  root.userData.avatarId=id;
+  root.rotation.y=Math.PI;
+  root.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.receiveShadow=true;}});
+  const spine=bone('Spine'),head=bone('Head');
+  const limbs=['L','R'].map((suffix,i)=>{
+    const joint=name=>bone(name+suffix);
+    return {side:i?1:-1,hip:joint('Hip'),knee:joint('Knee'),foot:joint('Foot'),
+      shoulder:joint('Shoulder'),elbow:joint('Elbow'),wrist:joint('Wrist')};
+  });
+  const small=id==='naiwa';
+  root.position.set(0,(small?.924:.95)-limbs[0].hip.position.y,small?.106:.155);
+  // Shorter legs use raised pedal blocks on the existing crank.
+  if(small){
+    const block=new T.BoxGeometry(.125,1,.10);
+    const rubber=new T.MeshStandardMaterial({color:0x364243,roughness:.88});
+    for(const limb of limbs){
+      limb.rest=new T.Mesh(block,rubber);
+      limb.rest.userData.vehiclePart=true;
+      root.add(limb.rest);
+    }
+  }
+  const down=new T.Vector3(0,-1,0),axis=new T.Vector3(),bend=new T.Vector3();
+  const first=new T.Vector3(),second=new T.Vector3(),inv=new T.Quaternion();
+  const grip=new T.Vector3(),ankle=new T.Vector3();
+  const elbowDir=new T.Vector3(0,-1,-.35),kneeDir=new T.Vector3(0,.08,1);
+  // Solve in the parent bone frame. Clamp the reach rather than scaling
+  // bones when the outer hand or the low pedal is beyond full extension.
+  function reach(upper,lower,length,target,pole){
+    axis.subVectors(target,upper.position);
+    const a=lower.position.length(),b=length;
+    const d=T.MathUtils.clamp(axis.length(),Math.abs(a-b)+.0001,a+b-.0001);
+    axis.normalize();
+    const along=(d*d+a*a-b*b)/(2*d);
+    bend.copy(pole).addScaledVector(axis,-pole.dot(axis)).normalize();
+    first.copy(axis).multiplyScalar(along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));
+    second.copy(axis).multiplyScalar(d).sub(first);
+    upper.quaternion.setFromUnitVectors(down,first.normalize());
+    second.applyQuaternion(inv.copy(upper.quaternion).invert());
+    lower.quaternion.setFromUnitVectors(down,second.normalize());
+  }
+  function update(fork,crank){
+    spine.rotation.x=small?.20:crank?.42:.34;
+    head.rotation.x=-spine.rotation.x*.84;
+    for(const {side,hip,knee,foot,shoulder,elbow,wrist,rest} of limbs){
+      // The bike faces -Z. Rotating the +Z avatar reverses both X and Z.
+      grip.set(-side*.276,crank?.72:.85,.204).applyQuaternion(fork.quaternion).add(fork.position);
+      grip.sub(root.position);grip.x*=-1;grip.z*=-1;
+      grip.sub(spine.position).applyQuaternion(inv.copy(spine.quaternion).invert());
+      reach(shoulder,elbow,wrist?wrist.position.length()+.065:.264,grip,elbowDir);
+      const y=crank?.355-side*.15*Math.cos(crank.rotation.x):.249;
+      const z=crank?-side*.15*Math.sin(crank.rotation.x):-.106;
+      const lift=small?(crank?.163:.11):0;
+      if(rest){
+        rest.position.set(side*.146,y+lift/2-root.position.y,root.position.z-z);
+        rest.scale.y=lift;
+      }
+      ankle.set(side*(small?.166:.13),y+lift+(small?.055:.068)-root.position.y,root.position.z-z-.045);
+      reach(hip,knee,foot.position.length(),ankle,kneeDir);
+      foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert();
+    }
+  }
+  return {root,update};
+}
+
+
+// Street-level evidence, not survey points. The user supplied the four-coin
+// design and the Wu Temple vicinity. West, North and Zhaobi South are named in
+// https://www.ctnews.com.cn/paper/att/202005/26/26b53dd0-5fc2-421e-8f70-62ad036504fb.pdf
+// West traffic limit: https://mt.sohu.com/20170830/n509040879.shtml
+// North distance: https://gs.ctrip.com/html5/you/travels/365/3942161.html
+// Start at a mapped junction, then step along the street to clear its mouth.
+// Local +Z points to the approaching pedestrian.
+const walkingGateSites=[
+  ['书院街','武庙东侧',-600.1,-1,8],
+  ['西大街','沙巷口',-763.4,1,8],
+  ['北大街','西大街口以北',-445.8,1,50],
+  ['照壁南街','衙门街口',-440.9,-1,11],
+].map(([street,label,anchor,step,offset])=>{
+  const [,width,,points]=mapData.roads.find(r=>r[2]===street);
+  const i=points.findIndex(p=>p[0]===anchor),[x,z]=points[i],[ex,ez]=points[i+step];
+  const angle=Math.atan2(x-ex,z-ez),s=Math.sin(angle),c=Math.cos(angle);
+  const world=(u,v)=>[x+c*u+s*(v-offset),z-s*u+c*(v-offset)];
+  const [cx,cz]=world(0,0),half=width/2;
+  return {street,label,x:cx,z:cz,s,c,angle,half,hinge:half-1.44,world,estimated:true};
+});
+const walkingGateStops=walkingGateSites.map(({street,label,world})=>{
+  const [x,z]=world(0,6.6),[tx,tz]=world(0,0);
+  return {name:street+' · '+label+'步行街区护栏',keywords:'步行街区 步行街 栅栏 围栏 隔离栏 路障 拦车 护栏 '+label,
+    address:'按街景参考近似放置 · 两侧留有人行通道',eye:[x,1.65,z],target:[tx,1.12,tz]};
+});
+
+function walkingGateMedallion(){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  ctx.translate(256,256);
+  ctx.fillStyle='#482e29';ctx.beginPath();
+  ctx.moveTo(-57,-223);ctx.lineTo(57,-223);
+  ctx.quadraticCurveTo(57,-57,223,-57);ctx.lineTo(223,57);
+  ctx.quadraticCurveTo(57,57,57,223);ctx.lineTo(-57,223);
+  ctx.quadraticCurveTo(-57,57,-223,57);ctx.lineTo(-223,-57);
+  ctx.quadraticCurveTo(-57,-57,-57,-223);ctx.closePath();
+  ctx.fill();
+  ctx.clearRect(-46,-46,92,92);
+  ctx.strokeStyle='#a97939';ctx.lineWidth=6;ctx.strokeRect(-48,-48,96,96);
+  ctx.strokeStyle='#cb983e';ctx.lineWidth=38;ctx.beginPath();ctx.arc(0,0,231,0,Math.PI*2);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 94px "STKaiti","KaiTi","Songti SC",serif';
+  for(const [ch,x,y] of [['步',0,-133],['行',0,138],['街',-135,0],['区',135,0]]){
+    ctx.fillStyle='#211917';ctx.fillText(ch,x+3,y+3);
+    ctx.fillStyle='#ebc178';ctx.fillText(ch,x,y);
+  }
+  // Break up the painted edges without filling the four openings.
+  ctx.globalCompositeOperation='source-atop';
+  for(let i=0;i<1800;i++){
+    ctx.fillStyle=i%2?'rgba(242,209,136,.15)':'rgba(44,26,18,.19)';
+    ctx.fillRect(Math.sin(i*44.7)*250,Math.cos(i*8.3)*250,1+i%6,1+i%4);
+  }
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({map,alphaTest:.45,roughness:.73,metalness:.24});
+}
+
+function addWalkingStreetGates(scene){
+  const root=new T.Group();root.name='古城 · 步行街区护栏';scene.add(root);
+  const metal='#594742',edge='#77635a',base='#453d39';
+  const coin=walkingGateMedallion(),face=new T.PlaneGeometry(1,1);
+  const shapes={tube:new T.CylinderGeometry(.5,.5,1,12),rim:new T.TorusGeometry(.466,.032,8,40)};
+  const gates=walkingGateSites.map(site=>{
+    const {x,z,angle,street,hinge,half}=site;
+    const frame=new T.Group();frame.name=street+' · 步行街区';frame.position.set(x,.177,z);
+    frame.rotation.y=angle;root.add(frame);
+    const fixed=createUrbanBatch(frame,{shapes});
+    const leaves=[];
+    for(const side of [-1,1]){
+      const post=side*hinge,outer=side*(half-.25);
+      fixed.part('tube',metal,post,.545,0,.177,1.09,.177);
+      fixed.part('tube',edge,post,1.095,0,.196,.04,.196);
+      fixed.part('tube',base,post,.045,0,.237,.09,.237);
+      for(const y of [.205,.924])fixed.part('tube','#98754b',post,y,0,.195,.077,.195);
+      // Short return rails leave an unobstructed walk between rail and pivot.
+      for(const v of [-.67,0,.67])fixed.part('tube',edge,outer,.497,v,.056,.994,.056);
+      for(const y of [.084,.98])fixed.part('tube',metal,outer,y,0,.053,1.41,.053,0,Math.PI/2);
+      const leaf=new T.Group();leaf.position.x=post;frame.add(leaf);leaves.push(leaf);
+      const band=createUrbanBatch(leaf,{shapes}),span=hinge-.16;
+      for(const y of [.174,.955])band.part('tube',metal,-post/2,y,0,.048,hinge-.036,.048,0,0,Math.PI/2);
+      for(const u of [.128,hinge-.044])band.part('tube',metal,-side*u,.565,0,.046,.792,.046);
+      band.box(edge,-side*(hinge-.09),.984,0,.177,.055,.061);
+      band.box(base,-side*(hinge-.19),.114,0,.037,.111,.064);
+      band.part('tube',base,-side*(hinge-.19),.055,0,.11,.037,.11,0,0,Math.PI/2);
+      const diameter=Math.min(.80,span*.48);
+      for(const f of [.25,.75]){
+        const u=-side*(.128+f*span);
+        band.part('rim','#ba8836',u,.565,0,diameter,diameter,diameter);
+        for(const dir of [-1,1]){
+          const disc=new T.Mesh(face,coin);disc.position.set(u,.565,dir*.014);
+          disc.rotation.y=dir<0?Math.PI:0;disc.scale.setScalar(diameter);leaf.add(disc);
+        }
+      }
+      band.finish();
+    }
+    fixed.finish();
+    // Moving leaves have analytical collision below. Do not bake a closed
+    // gate into the static pavement when a player first enters this block.
+    frame.traverse(o=>{if(o.isMesh)o.userData.vehiclePart=true;});
+    return {...site,frame,leaves,open:0};
+  });
+  const westGate=gates.find(g=>g.street==='西大街');
+  function update(eye,cars,dt,shuttleActive=false){
+    for(const g of gates)g.frame.visible=Math.hypot(eye.x-g.x,eye.z-g.z)<260;
+    // The three-stop challenge also accepts a sedan after the first pickup.
+    const g=westGate,p=cars.position;
+    const shuttle=cars.spec?.id==='cart'||(shuttleActive&&cars.spec?.id==='sedan');
+    const near=shuttle&&p&&Math.hypot(p.x-g.x,p.z-g.z)<(cars.driving?17:4);
+    const next=T.MathUtils.clamp(g.open+(near?1:-1)*dt*1.35,0,1);
+    if(g.open===next)return;
+    g.open=next;
+    const turn=T.MathUtils.smoothstep(next,0,1)*Math.PI/2;
+    g.leaves[0].rotation.y=turn;g.leaves[1].rotation.y=-turn;
+  }
+  function blocked(x,y,z,vehicle){
+    if(y>1.4||y<-.2)return false;
+    for(const g of gates){
+      const dx=x-g.x,dz=z-g.z;
+      if(Math.abs(dx)>5||Math.abs(dz)>5)continue;
+      const u=Math.abs(dx*g.c-dz*g.s),v=dx*g.s+dz*g.c;
+      if(Math.abs(u-g.half+.25)<.10&&Math.abs(v)<.75)return true;
+      if(Math.abs(u-g.hinge)<.15&&Math.abs(v)<.17)return true;
+      if(g===westGate&&vehicle==='cart')continue;
+      const turn=g.leaves[0].rotation.y,cs=Math.cos(turn),sn=Math.sin(turn);
+      const across=g.hinge-u;
+      if(across*cs-v*sn>=-.06&&Math.abs(across*sn+v*cs)<.15&&across*cs-v*sn<=g.hinge+.04)return true;
+    }
+    return false;
+  }
+  return {root,update,blocked};
+}
+
+
 // Clear polycarbonate over the optical modules. Only the reflected sky and
 // grazing edges gain opacity, so the recessed lenses stay visible head-on.
 function sedanHeadlampCover(head){
@@ -51609,13 +53312,14 @@ function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number=
     ankle.copy(l.foot.position);ankle.y+=.056;ankle.z+=.03;
     pose(l.hip,ankle,kneeBend,.379,.383,l.leg,l.shin,l.knee);
   }
-  let mounted=false;
+  let mounted=false,avatar=null;
   function update(speed,steer,braking,dt,night){
     front.rotation.x-=speed*dt/radius;rear.rotation.x=front.rotation.x;
     fork.rotation.y=steer;
     if(crank)crank.rotation.x-=speed*dt/1.05;
+    avatar?.update(fork,crank);
     for(const l of limbs){
-      if(!mounted)continue;
+      if(!mounted||avatar)continue;
       if(crank){
         l.foot.position.set(l.s*.13,.355+l.s*.15*Math.cos(crank.rotation.x),l.s*.15*Math.sin(crank.rotation.x));
         ankle.copy(l.foot.position);ankle.y+=.056;ankle.z+=.03;
@@ -51627,12 +53331,18 @@ function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number=
     }
     headlight.emissiveIntensity=night?3.1:.34;taillight.emissiveIntensity=braking?3.6:night?1.4:.25;
   }
-  function setRiderMounted(value){
-    mounted=Boolean(value);rider.visible=mounted;stand.visible=!mounted;
+  function setRiderMounted(value,selected=null){
+    avatar?.root.removeFromParent();
+    avatar=value?selected:null;
+    if(avatar)root.add(avatar.root);
+    mounted=Boolean(value);rider.visible=mounted&&!avatar;stand.visible=!mounted;
     update(0,fork.rotation.y,false,0,headlight.emissiveIntensity>1);
   }
   setRiderMounted(false);
-  return {root,eye,update,setRiderMounted,setCockpit(enabled){head.visible=!enabled;}};
+  return {root,eye,update,setRiderMounted,setCockpit(enabled){
+    head.visible=!enabled;
+    if(avatar)avatar.root.visible=!enabled;
+  }};
 }
 
 
@@ -52928,7 +54638,7 @@ function findVehicle(value){
 }
 
 // The car's local forward axis is -Z. Positive heading and steering turn left.
-function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
+function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,pavement,ground,blocked,min,max,belowGradeRoad=()=>false}){
   const lanes=roads.filter(([type,width])=>width>=3.5&&!['footway','steps','cycleway','pedestrian','path'].includes(type))
     .flatMap(road=>segments(road[3]).map(line=>({line,name:road[2],width:road[1],spawnOnCenter:road.spawnOnCenter})));
   const {clamp,damp}=T.MathUtils;
@@ -52995,7 +54705,7 @@ function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min
       for(const u of [0,-w,w]){
         const px=x+c*u+s*v,pz=z-s*u+c*v;
         const groundY=ground(px,pz,y);
-        if(blocked(px,y+.8,pz,groundY)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
+        if(blocked(px,y+.8,pz,groundY,shape.id)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
           return {u,v,normal:Math.abs(v)===l?1:.35};
         }
       }
@@ -53092,6 +54802,8 @@ function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min
     const spot=start??findSpace(from,yaw,choice,preferredRoad);
     if(!spot)return false;
     if(model){
+      // Detach the reusable player skin before disposing vehicle resources.
+      model.setRiderMounted?.(false);
       effects?.dispose();
       scene.remove(model.root);
       const resources=new Set();
@@ -53119,7 +54831,7 @@ function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min
     speed=steer=orbit=tilt=lookTime=0;
     health=100;impact=null;shake=0;lastHit=null;
     effects=choice.id==='sedan'?createCarEffects(model):null;
-    model.setRiderMounted?.(driving);
+    model.setRiderMounted?.(driving,driving?bikeRider():null);
     model.setCockpit(cockpit);
     model.update(0,0,false,0,night);
     lastNight=night;
@@ -53270,7 +54982,7 @@ function createDriving({scene,camera,traveller,roads,pavement,ground,blocked,min
     return impact;
   }
   return {setCargo(shop){model?.setCargo?.(shop);},setGuests(on){model?.setGuests?.(on);},spawn,takeBike,nearby,contains,beside,park,turn,update,
-    enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true);setView(false);return true;},
+    enter(){if(!model||!health)return false;driving=true;followDistance=spec.chase;model.setRiderMounted?.(true,bikeRider());setView(false);return true;},
     toggleView(){if(driving&&health)setView(!cockpit);},
     get health(){return health;},get destroyed(){return health===0;},
     get position(){return model?.root.position;},get spec(){return spec;},get heading(){return heading;},
@@ -53334,6 +55046,32 @@ function indexRadarRoads(roads){
       }
     }
     return label;
+  };
+}
+
+// Buildings share the actor's projection. Index the bounds, not the centre,
+// so a large roof stays on the radar as its centre scrolls off the canvas.
+function indexRadarBuildings(records){
+  const grid=makeGrid(120),seen=new Set();
+  for(const [ring] of records){
+    if(!ring||ring.length<3||seen.has(ring))continue;
+    seen.add(ring);
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const [x,z] of ring){
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,z);bottom=Math.max(bottom,z);
+    }
+    if(!Number.isFinite(left+right+top+bottom)||right-left<1||bottom-top<1)continue;
+    grid.add({ring,left,top,right,bottom},left,top,right,bottom);
+  }
+  return ({x,z},scale,draw)=>{
+    const range=114/scale,visible=new Set();
+    for(let i=Math.floor((x-range)/120);i<=Math.floor((x+range)/120);i++)
+      for(let j=Math.floor((z-range)/120);j<=Math.floor((z+range)/120);j++)
+        for(const b of grid.at(i*120,j*120)){
+          if(visible.has(b)||b.right<x-range||b.left>x+range||b.bottom<z-range||b.top>z+range)continue;
+          visible.add(b);draw(b.ring);
+        }
   };
 }
 
@@ -53538,7 +55276,8 @@ function riderRoads(roads){
         line.town=town.contains((x+a)/2,(z+b)/2);
       }
       if(length<48)continue;
-      const route={runs,length,name,motor,junction:name==='下西关街'||name==='顺城北路'};
+      const gate=walkingGateSites.find(g=>g.street===name);
+      const route={runs,length,name,motor,gate,junction:name==='下西关街'||name==='顺城北路'};
       for(const [index,line] of runs.entries()){
         const {start:[x,z],end:[a,b]}=line;
         if(motor&&(line.town||town.contains(x,z)||town.contains(a,b)))continue;
@@ -53585,6 +55324,13 @@ function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,player,view
         const s=t*line.length+step*gap+(Math.random()-.5)*gap;
         if(s<0||s>line.length||line.at+s>route.length-12)continue;
         const x=line.start[0]+line.dx*s,z=line.start[1]+line.dz*s;
+        // Keep the opening clear, including the rear of cargo tricycles.
+        // Nearby traffic should be leaving the barrier, not queuing at it.
+        if(route.gate){
+          const gx=x-route.gate.x,gz=z-route.gate.z;
+          const distance=Math.hypot(gx,gz);
+          if(distance<10||distance<55&&gx*line.dx+gz*line.dz<0)continue;
+        }
         const d=Math.hypot(x-eye.x,z-eye.z);
         if(d>radius||d<(initial?6:radius*.78)||reserved(route,x,z))continue;
         // At the outer edge prefer traffic heading towards the player.
@@ -53626,6 +55372,10 @@ function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,player,view
       const axis=route.name==='顺城北路'?1:0;
       const light=signals[axis],stop=(-1523-pos.x)*dx+(97-pos.z)*dz-(axis?11:17);
       if(stop>=0&&stop<18&&(!light.green||light.remaining<=5))gap=Math.min(gap,stop);
+    }
+    if(route.gate){
+      const toGate=(route.gate.x-pos.x)*dx+(route.gate.z-pos.z)*dz;
+      if(toGate>=0&&toGate<18)gap=Math.min(gap,toGate-r.front-2.5);
     }
     gap=Math.max(0,gap);
     r.speed=Math.min(r.max,r.speed+dt*1.6,Math.sqrt(5*gap));
@@ -54626,7 +56376,7 @@ function createJunctionLife(scene,roads,ground,asset,cars,view){
 // Temporary sportswear palettes, not verified uniforms.
 const dismissalGates=[
   ['平遥中学',schoolToWorld(212,520),schoolAngle,0x214986],
-  ['平遥二中',[-1858,156],Math.PI+.108,0x305e71],
+  ['平遥二中',[-1858,156],Math.PI+.108,0x305e71,true],
   ...['vocational','hecheng'].map((id,i)=>{
     const s=schoolSites.find(site=>site.id===id);
     return [s.name,schoolWorld(s,...s.gate),s.angle+s.facing,[0x23579a,0x773847][i]];
@@ -54642,6 +56392,30 @@ const schoolPeriods=[
 ];
 function schoolFlow(m){
   return schoolPeriods.find(([start,end])=>m>=start&&m<end)?.[2]??0;
+}
+// Local coordinates are lateral distance from the gate and distance out of
+// campus. Walk each bend by arc length, reversing the same path for arrivals.
+function schoolWalkPoint(index,side,d){
+  const [,[x,z],a,,stone]=dismissalGates[index];
+  let lane=.8,out=d-9,angle=0;
+  if(stone){
+    // The second school's 12.8 m name stone, low motto and shrubs sit
+    // 7–10 m inside the gate. Split on opposite sides before turning in.
+    const r=1.9,arc=r*Math.PI/2,t=d-5.6;
+    const first=T.MathUtils.clamp(t/r,0,Math.PI/2);
+    const second=T.MathUtils.clamp((t-arc-2.8)/r,0,Math.PI/2);
+    lane=8.3-r*(1-Math.cos(first))-T.MathUtils.clamp(t-arc,0,2.8)-r*Math.sin(second);
+    out=-6.7+Math.min(0,t)+r*Math.sin(first)+r*(1-Math.cos(second))+Math.max(0,t-2*arc-2.8);
+    angle=second-first;
+  }
+  const radius=stone?1.9:1.65,turn=out-((stone?5.9:5)-radius);
+  if(turn>0){
+    angle=Math.min(turn/radius,Math.PI/2);
+    out+=radius*Math.sin(angle)-turn;
+    lane+=radius*(1-Math.cos(angle))+Math.max(0,turn-radius*Math.PI/2);
+  }
+  const c=Math.cos(a),s=Math.sin(a);
+  return [x+s*out+c*lane*side,z+c*out-s*lane*side,a+side*angle];
 }
 function schoolGateNote(minutes){
   const current=schoolPeriods.find(([start,end])=>minutes>=start&&minutes<end);
@@ -54717,7 +56491,7 @@ function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
     const gate=active&&dir&&dismissalGates.find(([, [x,z]])=>Math.hypot(eye.x-x,eye.z-z)<80&&eye.y-ground(x,z)<28);
     group.visible=!!gate;
     if(!gate){current=null;previous=null;return;}
-    const [name,[x,z],a,tint]=gate,c=Math.cos(a),s=Math.sin(a);
+    const [name,,,tint]=gate,index=dismissalGates.indexOf(gate);
     if(current!==gate||flow!==dir){
       current=gate;flow=dir;previous=null;
       for(let i=0;i<10;i++){
@@ -54746,15 +56520,9 @@ function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
       w.opacity=opacity;
       if(!root.visible)continue;
       const d=dir>0?w.travel:28-w.travel;
-      // A quarter circle keeps the feet moving at the gait speed as the
-      // student leaves the gate and turns onto the pavement.
-      const radius=1.65,start=14-radius,arc=radius*Math.PI/2;
-      const angle=T.MathUtils.clamp((d-start)/radius,0,Math.PI/2);
-      const out=Math.min(d,start)-9+radius*Math.sin(angle);
-      const across=w.side*(.8+radius*(1-Math.cos(angle))+Math.max(0,d-start-arc));
-      const px=x+s*out+c*across,pz=z+c*out-s*across;
+      const [px,pz,heading]=schoolWalkPoint(index,w.side,d);
       root.position.set(px,pavement.covers(px,pz)?pavement(px,pz):ground(px,pz)+.12,pz);
-      root.rotation.y=a+w.side*angle+(dir<0?Math.PI:0);
+      root.rotation.y=heading+(dir<0?Math.PI:0);
       w.rig.update(dt,w.speed);
     }
     previous=cars.driving?cars.position.clone():null;
@@ -54828,20 +56596,38 @@ function setupPedestrianDialogue(){
 }
 
 
-function pedestrianRoutes(roads){
+function pedestrianRoutes(roads,walkways=[]){
+  // Use the rendered sidewalks on rebuilt boulevards, including the older
+  // school paving. Generic centreline offsets would put walkers on hedges.
+  const byName=new Map(walkways.filter(w=>Number.isFinite(w.west)).map(w=>[w.street,w]));
+  const walks=walkways.flatMap(w=>w.lines.map(points=>['footway',0,'',points]));
   const grid=makeGrid(64),town=createRingQuery(mapData.wall);
   const streets=new Set(['primary','secondary','tertiary','residential','living_street','unclassified','service']);
-  for(const road of roads){
+  for(const road of [...roads,...walks]){
     const [type,width,name,points]=road;
     const walking=['footway','pedestrian','path'].includes(type);
     if((!walking&&!streets.has(type))||name==='顺城路 × 上西关街')continue;
     const divided=name==='顺城北路'||name==='顺城南路';
-    const sidewalkSides=walking||divided?[1]:[-1,1];
+    const paired=['双林大道','曙光街','城南路','康宁路','学府东街','学府西街','柳根街'].includes(name)&&roadEvidenceFor(road).oneway==='yes';
+    const sidewalkSides=walking||divided||paired?[1]:[-1,1];
+    const walk=byName.get(name);
     // 下西关街 has a custom cross section with paving from 4.91 to 7.4 m.
     let sidewalk=walking?width*.22:width/2+.85;
     if(name==='下西关街')sidewalk=6.1;
     if(divided)sidewalk=5.8;
-    for(const line of segments(points)){
+    if(name==='上东关街'||name==='下东关街')sidewalk=width/2+1.55;
+    for(let line of segments(points)){
+      if(walk){
+        const [a,b]=[line.start,line.end],dx=b[0]-a[0];
+        if(a[0]>=walk.west&&a[0]<=walk.east&&b[0]>=walk.west&&b[0]<=walk.east)continue;
+        const clip=p=>{
+          if(p[0]<walk.west||p[0]>walk.east||!dx)return p;
+          const x=Math.min(a[0],b[0])<walk.west?walk.west:walk.east;
+          return [x,a[1]+(x-a[0])*(b[1]-a[1])/dx];
+        };
+        line=segments([clip(a),clip(b)])[0];
+        if(!line)continue;
+      }
       const {start:[x,z],end:[ex,ez],length}=line;
       if(length<5)continue;
       const dx=(ex-x)/length,dz=(ez-z)/length;
@@ -54965,10 +56751,10 @@ function dressResident(w,index){
   }else root.userData.role='街坊';
 }
 
-function createPedestrians({scene,camera,world,view:sharedView,roads,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
+function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
   if(!asset)return {update(){}};
   const view=sharedView??createPedestrianView(camera);
-  const routes=pedestrianRoutes(roads);
+  const routes=pedestrianRoutes(roads,walkways);
   const group=new T.Group();
   group.name='街道路人';
   scene.add(group);
@@ -58437,8 +60223,8 @@ function createYingxunShow(wall){
   if(now-last<66)return lastPhase;
   last=now;
   const phase=lastPhase=Math.floor(t/10)%4;
-  const [sky,ink,title]=[['#a45a1a','#fff4b0','古城灯火'],['#122453','#8ce6ff','汾水流长'],
-    ['#183e55','#ffda88','汇通天下'],['#822028','#ffe2a5','平遥']][phase];
+  const [sky,ink]=[['#a45a1a','#fff4b0'],['#122453','#8ce6ff'],
+    ['#183e55','#ffda88'],['#822028','#ffe2a5']][phase];
   g.fillStyle=sky;g.fillRect(0,0,1536,256);
   g.strokeStyle=ink;g.fillStyle=ink;
   for(let i=0;i<16;i++){
@@ -58456,15 +60242,12 @@ function createYingxunShow(wall){
    g.beginPath();g.arc(x,y,phase%2?6:2,0,Math.PI*2);g.fill();
    if(phase%2)g.fillRect(x-1,y+5,2,9);
   }
-  // Keep the two seals clear of the projecting gatehouse, even from
-  // the rear of the square. The title sits below the bright parapet.
+  // Keep the rings clear of the gatehouse even from the rear of the square.
   g.globalAlpha=Math.min(1,Math.sin((t%10)*Math.PI/10)*3);
   for(const x of [315,1221]){
    g.lineWidth=3;
    for(const r of [33,38]){g.beginPath();g.arc(x,184,r,0,2*Math.PI);g.stroke();}
-   g.textAlign='center';g.font='bold 41px KaiTi,serif';g.fillText(title[x<768?0:title.length-1],x,197);
   }
-  g.font='bold 45px KaiTi,serif';g.fillText(title,768,193);
   g.globalAlpha=1;map.needsUpdate=true;
   return phase;
  };
@@ -59146,7 +60929,7 @@ function createTownTrails(get,camera,cars,visit,minutes,business,scene,onScore){
  get('trail-shuttle').addEventListener('click',()=>begin('ride',0,townStops[0]));
  get('trail-try').addEventListener('click',act);get('trail-close').addEventListener('click',end);
  draw();hud.hidden=true;
- return {act,end,step(seconds){
+ return {act,end,get shuttleActive(){return mode==='ride'&&hasPrev;},step(seconds){
   if(!court)return;
   if(!atCourt()){end();return;}
   court.update(seconds);
@@ -59340,7 +61123,7 @@ sun.shadow.bias = -.00002;
 sun.shadow.radius = 1.8;
 const moon=new T.DirectionalLight('#a9c3ef',0);moon.name='场景月光';
 scene.add(sun,sun.target,moon,moon.target,sky,daySky);
-const {yingxunPark,wenjingRoadside,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+const {ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
@@ -59578,19 +61361,27 @@ for(const record of collectBuildingRecords(scene)){
   else characterBuildings.push([footprint,height,record.holes,record.holeHeights]);
 }
 const buildingBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
-const characterBlocked=(x,y,z)=>buildingBlocked(x,y,z)||gongjiMasonryBlocks(x,y,z)||yingxunMasonryBlocks(x,y,z)||yingxunPlantBedBlocks(x,y,z)||yingxunCourtPostBlocks(x,y,z)||fengyiMasonryBlocks(x,y,z)||guanfengMasonryBlocks(x,y,z)||marketTowerMasonryBlocks(x,y,z)||southwestPassageBlocks(x,y,z)||wenmiaoScreenBlocks(x,y,z)||liugenMasonryBlocks(x,y,z)||guchengStationForecourtBlocks(x,y,z)||(y<9.1&&stationFacadeLampBlocks(x,z));
+const walkingGates=addWalkingStreetGates(scene);
+const characterBlocked=(x,y,z,groundY,vehicle)=>walkingGates.blocked(x,y,z,vehicle)||buildingBlocked(x,y,z)||gongjiMasonryBlocks(x,y,z)||yingxunMasonryBlocks(x,y,z)||yingxunPlantBedBlocks(x,y,z)||yingxunCourtPostBlocks(x,y,z)||fengyiMasonryBlocks(x,y,z)||guanfengMasonryBlocks(x,y,z)||marketTowerMasonryBlocks(x,y,z)||southwestPassageBlocks(x,y,z)||wenmiaoScreenBlocks(x,y,z)||liugenMasonryBlocks(x,y,z)||guchengStationForecourtBlocks(x,y,z)||(y<9.1&&stationFacadeLampBlocks(x,z));
 const bikeParking=indexBikeParking(scene);
 const characterPavement=createPavementSampler(scene,landscapeWalkingHeight);
 const [west,north,east,south] = cityExperienceBounds;
 const minBounds=new T.Vector3(west-220,1.65,north-220), maxBounds=new T.Vector3(east+220,3600,south+750);
-const cars=createDriving({scene,camera,traveller:streetAssets.traveller,roads:[...yonganNavigation(citySurfaceRoads),yuebiPublicLane,...pingyaoInterchangeNavigation,...tollPlazaDrivingLanes],pavement:characterPavement,ground:landscapeWalkingHeight,
+const seatedAvatars=new Map();
+function bikeRider(){
+  const id=streetCharacter.avatarId;
+  if(!streetAssets[id])return null;
+  if(!seatedAvatars.has(id))seatedAvatars.set(id,createSeatedAvatar(streetAssets[id],id));
+  return seatedAvatars.get(id);
+}
+const cars=createDriving({scene,camera,traveller:streetAssets.traveller,bikeRider,roads:[...yonganNavigation(citySurfaceRoads),yuebiPublicLane,...pingyaoInterchangeNavigation,...tollPlazaDrivingLanes],pavement:characterPavement,ground:landscapeWalkingHeight,
   blocked:characterBlocked,min:minBounds,max:maxBounds,belowGradeRoad:liugenBelowGradeRoad});
 const streetCharacter=createStreetPlayer(scene,landscapeWalkingHeight,streetAssets,
   (x,y,z)=>characterBlocked(x,y,z)||cars.contains(x,y,z),characterPavement);
 const pedestrianView=createPedestrianView(camera);
 const updateBikeTraffic=createBikeTraffic({scene,roads:citySurfaceRoads,ground:landscapeWalkingHeight,pavement:characterPavement,
   blocked:characterBlocked,cars,player:streetCharacter.root,view:pedestrianView});
-const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,roads:citySurfaceRoads,asset:streetAssets.traveller,
+const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,roads:citySurfaceRoads,walkways:[...boulevards.map(b=>b.walkway),frontagePaving.walkway],asset:streetAssets.traveller,
   ground:landscapeWalkingHeight,pavement:characterPavement,blocked:characterBlocked,cars,
   player:streetCharacter.root,minutes:()=>Number(timeInput.value),phrases:setupPedestrianDialogue()});
 const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestrianView);
@@ -60191,7 +61982,7 @@ function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.ope
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[junctionReview,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...liuxiStops,...schoolTours,...bikeParking.stops];
+const allStreetStops=[junctionReview,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...walkingGateStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...liuxiStops,...schoolTours,...bikeParking.stops];
 const shunchengTour=createShunchengTour(allStreetStops);
 const newShunchengStops=shunchengTour.filter(s=>!allStreetStops.includes(s));
 const heritageShortcuts=new Map();
@@ -60406,6 +62197,11 @@ const westTourRoad=citySurfaceRoads.find(r=>r[2]==='西大街')[3].filter(([x])=
 const minimap = get('minimap');
 const mapContext = minimap.getContext('2d');
 const drawNearbyRoads=indexRadarRoads(citySurfaceRoads);
+const drawNearbyRoofs=indexRadarBuildings([
+  ...characterBuildings,
+  ...oldTownFrontages.map(({x,z,w,d,angle})=>[clearanceRect(x,z,w,d,angle)]),
+  ...ancientPlots.map(({world,w,d,angle})=>[clearanceRect(...world,w,d,angle)]),
+]);
 
 let approachChimed=false;
 function updateMap() {
@@ -60419,13 +62215,20 @@ function updateMap() {
     points.forEach(([x,z],i)=>mapContext[i?'lineTo':'moveTo'](...point(x,z)));
     mapContext.strokeStyle=color;mapContext.lineWidth=width;mapContext.stroke();
   };
+  mapContext.beginPath();
+  drawNearbyRoofs(origin,scale,ring=>{
+    ring.forEach(([x,z],i)=>mapContext[i?'lineTo':'moveTo'](...point(x,z)));
+    mapContext.closePath();
+  });
+  mapContext.fillStyle='#46544e';mapContext.fill();
+  mapContext.strokeStyle='#758078';mapContext.lineWidth=scale>.5?.8:.55;mapContext.stroke();
   const roadLabel=drawNearbyRoads(origin,scale,line);
   for(const route of mapData.shunchengWays)line(route,'#a5aba1',4);
   line(mapData.wall,'#c9a374',2);
   for(const campus of schoolSites)line([...campus.boundary,campus.boundary[0]],'#739b8b',1);
   if(showWestShoppingRoute)line(westShoppingRoute,'#ffd379',2.5);
   const state=business.state;
-  get('job-menu').textContent='J 经营地图 · ¥'+state.cash;
+  get('job-menu').textContent='J 经营资产 · ¥'+state.cash;
   if(!jobPanel.hidden){
     jobPicker.hidden=jobList.hidden=!!business.job;
     if(get('job-ledger').open){
@@ -60641,6 +62444,7 @@ function render(now) {
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;
+  for(const street of boulevards)if(street.updateTrees(camera.position))renderer.shadowMap.needsUpdate=true;
   if(wenjingRoadside.updateTrees(camera.position))renderer.shadowMap.needsUpdate=true;
   if(yingxunPark.update(camera,now))renderer.shadowMap.needsUpdate=true;
   if(moatLandscape.update(camera,now))renderer.shadowMap.needsUpdate=true;
@@ -60648,6 +62452,7 @@ function render(now) {
   if(campusNeighbourhood.update(camera))renderer.shadowMap.needsUpdate=true;
   if(campusCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
+  walkingGates.update(camera.position,cars,Math.min(.15,Math.max(0,elapsed/1000)),trails.shuttleActive);
   pedestrianView.refresh(cars.driving);
   const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasonSelect.value==='winter',weather.profile.wet);
   pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);

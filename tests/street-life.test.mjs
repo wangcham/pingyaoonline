@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {streetPopulation,pedestrianImpact,pedestrianFallPose,localMapPoint} from '../dist/street-life-rules.js';
+import {indexRadarBuildings,streetPopulation,pedestrianImpact,pedestrianFallPose,localMapPoint} from '../dist/street-life-rules.js';
 test('radar centres actor and rotates forward upward',()=>{
  for(const h of [0,.8,Math.PI,-2]){
   const o={x:125,z:-300};assert.deepEqual(localMapPoint(o.x,o.z,o,h,.7),[80,80]);
@@ -23,4 +23,17 @@ test('knockdown holds then recovers',()=>{
 test('population peaks at noon and evening; nights quiet',()=>{
  assert.ok(streetPopulation(720).walkers>streetPopulation(120).walkers);
  assert.ok(streetPopulation(1080).traffic>streetPopulation(840).traffic);
+});
+
+test('radar shows buildings across cell boundaries once, including rotated corners and long roofs',()=>{
+  const corner=[[145,0],[154,0],[145,6]],far=[[250,4],[270,4],[255,10]];
+  const span=[[-400,-10],[10,0],[10,2],[-400,5]];
+  const visit=indexRadarBuildings([[corner],[corner],[far],[span],[null],[]]);
+  for(const scale of [.40,.72]){
+    const rings=[];
+    visit({x:0,z:0},scale,r=>rings.push(r));
+    assert.equal(rings.length,scale===.40?3:2);
+    assert.ok(rings.includes(span)&&rings.includes(corner));
+    assert.equal(rings.includes(far),scale===.4);
+  }
 });

@@ -56,3 +56,29 @@ export function indexRadarRoads(roads){
     return label;
   };
 }
+
+// Buildings share the actor's projection. Index the bounds, not the centre,
+// so a large roof stays on the radar as its centre scrolls off the canvas.
+export function indexRadarBuildings(records){
+  const grid=makeGrid(120),seen=new Set();
+  for(const [ring] of records){
+    if(!ring||ring.length<3||seen.has(ring))continue;
+    seen.add(ring);
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const [x,z] of ring){
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,z);bottom=Math.max(bottom,z);
+    }
+    if(!Number.isFinite(left+right+top+bottom)||right-left<1||bottom-top<1)continue;
+    grid.add({ring,left,top,right,bottom},left,top,right,bottom);
+  }
+  return ({x,z},scale,draw)=>{
+    const range=114/scale,visible=new Set();
+    for(let i=Math.floor((x-range)/120);i<=Math.floor((x+range)/120);i++)
+      for(let j=Math.floor((z-range)/120);j<=Math.floor((z+range)/120);j++)
+        for(const b of grid.at(i*120,j*120)){
+          if(visible.has(b)||b.right<x-range||b.left>x+range||b.bottom<z-range||b.top>z+range)continue;
+          visible.add(b);draw(b.ring);
+        }
+  };
+}

@@ -7,6 +7,7 @@ import {streetPopulation} from './street-life-rules.js';
 import {createElectricBicycle} from './electric-bicycle.js';
 import {westRoadSurfaceHeight} from './west-terrain.js';
 import {paintBikePlate} from './bike-parking.js';
+import {walkingGateSites} from './walking-street-gates.js';
 
 const maxStreetRiders=18,maxStreetCars=10;
 const scooterAxles=[[0,-.575],[0,.575]],trikeAxles=[[0,-.575],[-.45,1.21],[.45,1.21]];
@@ -208,7 +209,8 @@ function riderRoads(roads){
         line.town=town.contains((x+a)/2,(z+b)/2);
       }
       if(length<48)continue;
-      const route={runs,length,name,motor,junction:name==='下西关街'||name==='顺城北路'};
+      const gate=walkingGateSites.find(g=>g.street===name);
+      const route={runs,length,name,motor,gate,junction:name==='下西关街'||name==='顺城北路'};
       for(const [index,line] of runs.entries()){
         const {start:[x,z],end:[a,b]}=line;
         if(motor&&(line.town||town.contains(x,z)||town.contains(a,b)))continue;
@@ -255,6 +257,13 @@ export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,play
         const s=t*line.length+step*gap+(Math.random()-.5)*gap;
         if(s<0||s>line.length||line.at+s>route.length-12)continue;
         const x=line.start[0]+line.dx*s,z=line.start[1]+line.dz*s;
+        // Keep the opening clear, including the rear of cargo tricycles.
+        // Nearby traffic should be leaving the barrier, not queuing at it.
+        if(route.gate){
+          const gx=x-route.gate.x,gz=z-route.gate.z;
+          const distance=Math.hypot(gx,gz);
+          if(distance<10||distance<55&&gx*line.dx+gz*line.dz<0)continue;
+        }
         const d=Math.hypot(x-eye.x,z-eye.z);
         if(d>radius||d<(initial?6:radius*.78)||reserved(route,x,z))continue;
         // At the outer edge prefer traffic heading towards the player.
@@ -296,6 +305,10 @@ export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,play
       const axis=route.name==='顺城北路'?1:0;
       const light=signals[axis],stop=(-1523-pos.x)*dx+(97-pos.z)*dz-(axis?11:17);
       if(stop>=0&&stop<18&&(!light.green||light.remaining<=5))gap=Math.min(gap,stop);
+    }
+    if(route.gate){
+      const toGate=(route.gate.x-pos.x)*dx+(route.gate.z-pos.z)*dz;
+      if(toGate>=0&&toGate<18)gap=Math.min(gap,toGate-r.front-2.5);
     }
     gap=Math.max(0,gap);
     r.speed=Math.min(r.max,r.speed+dt*1.6,Math.sqrt(5*gap));

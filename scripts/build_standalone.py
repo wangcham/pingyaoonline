@@ -54,6 +54,11 @@ modules.insert(modules.index('school-sites-data.js'), 'gate-approaches.js')
 modules.insert(modules.index('west-sites-data.js'), 'tiansen-life-data.js')
 modules.remove('city-plan.js')
 modules.insert(modules.index('model.js'), 'moat.js')
+modules.insert(modules.index('model.js'), 'shuncheng-life.js')
+modules.insert(modules.index('model.js'), 'shuncheng-verges.js')
+modules.insert(modules.index('model.js'), 'street-roof-rows.js')
+modules.insert(modules.index('model.js'), 'shuanglin-boulevard.js')
+modules.insert(modules.index('model.js'), 'frontage-paving.js')
 modules.insert(modules.index('moat.js'), 'small-south-bridge.js')
 modules.insert(modules.index('street-detail.js'), 'yingxun-waterfront.js')
 modules.insert(modules.index('street-detail.js'), 'ring-commerce.js')
@@ -120,6 +125,8 @@ school_street_modules = [
 ]
 modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
 modules.insert(modules.index('city.js'), 'street-character.js')
+modules.insert(modules.index('city.js'), 'seated-avatar.js')
+modules.insert(modules.index('city.js'), 'walking-street-gates.js')
 modules[modules.index('city.js'):modules.index('city.js')] = ['car-surfaces.js', 'sedan-fascias.js', 'sedan-trim.js', 'utility-sedan.js', 'electric-bicycle.js', 'helicopter.js', 'helicopter-flight.js', 'car-wheels.js', 'tour-cart.js', 'local-business.js', 'tour-stations.js', 'car-models.js', 'car-effects.js', 'driving.js']
 modules[modules.index('city.js'):modules.index('city.js')] = ['street-life-rules.js', 'bike-traffic.js', 'street-audio.js', 'west-meals.js', 'supply-depot.js', 'junction-life.js', 'school-crowd.js', 'pedestrian-dialogue.js', 'pedestrians.js']
 modules.insert(modules.index('school-sites-data.js'), 'xiguan-corridor-data.js')

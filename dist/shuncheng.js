@@ -347,11 +347,16 @@ function addRailStationLetters(root,w,h,front){
   supports.finish().name='平遥站 · 屋顶字支脚';
 }
 
+export function nearShunchengJunction(z,margin=15){
+  return junctions.some(k=>Math.abs(k.z-z)<margin+(k.type==='boulevard'?13:k.type==='station'?9:0));
+}
+
 export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
   const buffers=new Map();
   const dashed='#e0d6bb';
   const crossPaint='#dfddd0';
   const asphalt='#666b70';
+  const track='road-cycle', gutter='#454846',edgePaint='#c4beaa';
   const turf='#7b8d59';
   const shoulder='#b3aca0';
   const kerb='#c7c0af';
@@ -361,14 +366,18 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     const start=pos.length/3;
     pos.push(...verts.flatMap(([x,y,z])=>[x,y+westGroundHeight(x,z),z]));
     if(metreUVs)uv.push(...metreUVs.flat());
-    index.push(start,start+1,start+2,start,start+2,start+3);
+    // The pavement sampler only accepts upward triangles. The west-side
+    // strips run in reverse across the carriageway, but retain their UVs.
+    const [a,b,c]=verts;
+    if((b[0]-a[0])*(c[2]-a[2])>(b[2]-a[2])*(c[0]-a[0]))
+      index.push(start,start+2,start+1,start,start+3,start+2);
+    else index.push(start,start+1,start+2,start,start+2,start+3);
   }
   function floorStrip(color,x,z,w,d,y,angle=0) {
     const c=Math.cos(angle),s=Math.sin(angle);
     quad(color,[[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>[x+(a*c+b*s)/2,y,z+(-a*s+b*c)/2]));
   }
-  const nearJunction=(z,margin=15)=>junctions.some(k=>Math.abs(k.z-z)<margin+
-    (k.type==='boulevard'?13:k.type==='station'?9:0));
+  const nearJunction=nearShunchengJunction;
 
   for(const [index,path] of scRoads.entries()) {
     const outer=index===0||index===3?-1:1;
@@ -383,8 +392,8 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
         if(color===shoulder||color===kerb){
           // Follow distance along the whole OSM way. UVs stay continuous
           // across terrain subdivisions and continue from cap to bevel to face.
-          const v1=color===shoulder?a:Math.abs(a)-4.18+y-.21;
-          const v2=color===shoulder?b:Math.abs(b)-4.18+farHeight-.21;
+          const v1=color===shoulder?a:Math.abs(a)-4.18+y-.26;
+          const v2=color===shoulder?b:Math.abs(b)-4.18+farHeight-.26;
           metreUVs=[[station+start,v1],[station+end,v1],[station+end,v2],[station+start,v2]];
         }
         quad(color,[offset(A,a,y),offset(B,a,y),offset(B,b,farHeight),offset(A,b,farHeight)],metreUVs);
@@ -392,20 +401,28 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
       const step=line.length/Math.ceil(line.length/1.5);
       for(let d=0;d<line.length-1e-6;d+=step) {
         const to=Math.min(line.length,d+step);
-        strip(asphalt,-4.8,4.8,d,to,.121);
         const [x,z]=sample(line,(d+to)/2/line.length);
         if(!nearJunction(z,11)&&!atYufengAccess(x+dz*outer*5,z-dx*outer*5)) {
-          strip(shoulder,outer*5.03,outer*7.8,d,to,.195);
-          strip(kerb,outer*4.78,outer*4.78,d,to,.121,.194);
-          strip(kerb,outer*4.78,outer*4.796,d,to,.194,.21);
-          strip(kerb,outer*4.796,outer*5.03,d,to,.21);
-          strip(kerb,outer*5.03,outer*5.03,d,to,.21,.195);
-        }
+          // Keep the rider line (3.45–3.52 m) centred between paint and drain.
+          // Adjacent bands meet edge to edge to avoid coplanar overlays.
+          // The two northbound and southbound slabs previously overlapped
+          // near the mall. Keep their inner edge behind the central planting.
+          strip(asphalt,-outer*(z>120&&z<670?4.26:4.8),outer*2.36,d,to,.121);
+          strip(edgePaint,outer*2.36,outer*2.45,d,to,.121);
+          strip(track,outer*2.45,outer*4.56,d,to,.121);
+          strip(gutter,outer*4.56,outer*4.78,d,to,.121,.108);
+          strip(shoulder,outer*5.03,outer*7.8,d,to,.245);
+          strip(kerb,outer*4.78,outer*4.78,d,to,.108,.244);
+          strip(kerb,outer*4.78,outer*4.796,d,to,.244,.26);
+          strip(kerb,outer*4.796,outer*5.03,d,to,.26);
+          strip(kerb,outer*5.03,outer*5.03,d,to,.26,.245);
+        }else strip(asphalt,-4.8,4.8,d,to,.121);
       }
       for(let d=(12-station%12)%12;d<line.length;d+=12) {
         const [x,z]=sample(line,(d+2.1)/line.length);
         if(d+4.2>line.length||nearJunction(z,12))continue;
-        for(const offset of [-1.6,1.6]) strip(dashed,offset-.05,offset+.05,d,d+4.2,.134);
+        const offset=-outer*1.54;
+        if(Math.abs(z-96)>65)strip(dashed,offset-.05,offset+.05,d,d+4.2,.134);
         if(((station+d)%48)<3) {
           const ox=x+dz*outer*6.85,oz=z-dx*outer*6.85;
           const base=westGroundHeight(ox,oz);
@@ -418,18 +435,50 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     }
   }
 
-  for (let z=-182;z<3860;z+=8) {
-    if(nearJunction(z,18))continue;
-    const pair=z<855?scSegments.slice(0,2):scSegments.slice(2);
-    const a=roadAt(pair[0],z),b=roadAt(pair[1],z);
-    const an=roadAt(pair[0],z+8),bn=roadAt(pair[1],z+8);
-    if([a,b,an,bn].some(x=>x===null))continue;
-    const lo=Math.min(a,b)+4.88,hi=Math.max(a,b)-4.88;
-    const lo2=Math.min(an,bn)+4.88,hi2=Math.max(an,bn)-4.88;
-    if(Math.min(hi-lo,hi2-lo2)<.35) continue;
-    quad(turf,[[lo,.16,z],[lo2,.16,z+8],[hi2,.16,z+8],[hi,.16,z]]);
-    if(z%40===18 && hi-lo>1.2) box(scene,'#7a8b59',(lo+hi)/2,.24,z+4,hi-lo,.32,3.3);
+  // Follow both mapped carriageways instead of using a fixed-width median.
+  // Measure perpendicular clearance even where the station approach curves.
+  const median=createUrbanBatch(scene,{ground:westGroundHeight,chunkSize:320});
+  let planted=0;
+  function medianSection(lines,z){
+    const x=roadAt(lines,z);
+    if(x===null)return null;
+    const line=lines.find(l=>z>=l.start[1]&&z<=l.end[1]);
+    const inset=z>120&&z<670?4.26:4.8;
+    return {x,offset:inset*line.length/(line.end[1]-line.start[1])};
   }
+  function section(z){
+    const pair=z<855?scSegments.slice(0,2):scSegments.slice(2);
+    const lanes=pair.map(lines=>medianSection(lines,z));
+    if(lanes.some(l=>!l))return null;
+    const [a,b]=lanes.sort((a,b)=>a.x-b.x);
+    return [a.x+a.offset,b.x-b.offset];
+  }
+  for(let z=-182;z<3860;z+=2){
+    if(nearJunction(z+1,20)||Math.abs(z+1-96)<25)continue;
+    const a=section(z),b=section(z+2);
+    if(!a||!b)continue;
+    const width=Math.min(a[1]-a[0],b[1]-b[0]);
+    if(width<.29)continue;
+    quad(turf,[[a[0],.185,z],[b[0],.185,z+2],[b[1],.185,z+2],[a[1],.185,z]]);
+    const x0=(a[0]+a[1])/2,x1=(b[0]+b[1])/2,angle=Math.atan2(x1-x0,2);
+    const span=Math.hypot(x1-x0,2),w=width*Math.cos(angle);
+    for(const i of [0,1]){
+      const offset=(i?-.055:.055);
+      const u=a[i]+offset,v=b[i]+offset;
+      median.box('#a5a294',(u+v)/2,.161,z+1,.11,.135,Math.hypot(v-u,2)-.012,Math.atan2(v-u,2));
+    }
+    const rows=w>1.62?2:1;
+    for(let j=0;j<2;j++)for(let r=0;r<rows;r++){
+      const t=.25+j*.5,noise=Math.sin(z*4.7+j*23+r*13),height=.42+.09*noise;
+      const x=x0+(x1-x0)*t+(r-(rows-1)/2)*w*.43;
+      median.part('foliage',Math.sin(z*.081+r)>.63?'#8a9452':noise>0?'#607643':'#51693d',
+        x,.18+height*.39,z+2*t,Math.min(1.22,(w-.12)/rows),height,span*.63,angle);
+      if(w>.75&&j===0)median.part('stem','#62513f',x,.322,z+2*t,.059,.31,.059);
+    }
+    planted+=span;
+  }
+  const divider=median.finish();divider.name='顺城路 · 中央分隔带';
+  divider.userData.plantedMetres=Math.round(planted);
 
   function zebra(x,z,bearing,count) {
     for(let i=0;i<count;i++) {
@@ -556,10 +605,21 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
     if(uv.length)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     geo.setIndex(index);
     geo.computeVertexNormals();
-    const finish=color===asphalt?'road-asphalt':color===shoulder?'road-pavers':color===kerb?'road-kerb':null;
-    const material=finish?createStreetSurfaceMaterial(finish,{roadAligned:color!==asphalt})
+    const finish=color===track?track:color===asphalt?'road-asphalt':color===shoulder?'road-pavers':color===kerb?'road-kerb':null;
+    const material=finish?createStreetSurfaceMaterial(finish,{roadAligned:color===kerb||color===shoulder})
       :new T.MeshStandardMaterial({color,roughness:.93,side:T.DoubleSide});
+    if(color===kerb){
+      // Baked contact darkening on the riser, fading into the sunlit bevel.
+      const tones=[];
+      for(let i=0;i<pos.length/3;i++){
+        const t=i%16<2?.32:i%16<4?.66:1;
+        tones.push(t,t,t);
+      }
+      geo.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+      material.vertexColors=true;
+    }
     const mesh=new T.Mesh(geo,material);
+    if(color===track)mesh.name='顺城路 · 非机动车道';
     mesh.receiveShadow=true;
     scene.add(mesh);
   }

@@ -21,6 +21,24 @@ export const yiyuanStationeryOblique={eye:[-654.9981,2.2,2588.4029],target:[-648
 // shell locations. One close-up cannot be tied to an individual opening.
 export const yiyuanRetailIds=new Set(['B0H3X93IPN','B0FFHXN5TV','B0FFH6GBNZ','B0GKPHXSBJ','B0FFFTRRKO','B0MGT18PFB','B0JD4LLW9U','B0JDPZTMGO']);
 const west=-23.48,centre=-3.15,east=8.46,far=38.756;
+// Join the five northern slabs to the narrower gap between the new
+// shopfronts. Adjacent slabs share both edge points around the bend.
+export function yiyuanEastLane(p){
+ if(p.school!=='vocational'||p.yiyuan)return p;
+ const dx=p.x-origin[0],dz=p.z-origin[1],u=dx*C-dz*S,v=dx*S+dz*C;
+ if(u<41||u>44||v< -30||v> -5)return p;
+ const i=Math.floor((v+30)/5);
+ function section(k){
+  if(k===0)return [[-604.494,2527.291],[-608.109,2527.792]]; // previous slab
+  const t=-30+4.95*k,mid=43.125+(42.01-43.125)*k/5;
+  return [yiyuanStationeryWorld(mid+p.d/2,t),yiyuanStationeryWorld(mid-p.d/2,t)];
+ }
+ const [a,b]=section(i),[c,d]=section(i+1),ring=[a,c,d,b];
+ const x=(a[0]+b[0]+c[0]+d[0])/4,z=(a[1]+b[1]+c[1]+d[1])/4;
+ const ex=(c[0]+d[0]-a[0]-b[0])/2,ez=(c[1]+d[1]-a[1]-b[1])/2;
+ return {...p,x,z,w:Math.hypot(ex,ez),angle:-Math.atan2(ez,ex),ring,followEdges:true};
+}
+
 const portions=[
  {id:'B0GKPHXSBJ',l:west,r:-19.00,label:'熙品铺子',color:'#45464a',ink:'#fffcf5',kind:'xipin'},
  {l:-19.00,r:-14.95,label:'神话',color:'#334b73',ink:'#edece1',kind:'blue'},

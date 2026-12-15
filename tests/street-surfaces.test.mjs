@@ -66,6 +66,15 @@ test('Shuncheng curb caps, bevels and vertical faces follow existing openings an
   const byFinish=key=>scene.children.filter(o=>o.material?.userData.streetFinish===key);
   assert.equal(byFinish('road-asphalt').length,1);
   assert.equal(byFinish('road-pavers').length,1);
+  const median=scene.getObjectByName('顺城路 · 中央分隔带');
+  assert.ok(median.userData.plantedMetres>2800);
+  assert.ok(median.children.some(mesh=>mesh.userData.seasonFoliage));
+  const [track]=byFinish('road-cycle');
+  assert.equal(track.name,'顺城路 · 非机动车道');
+  for(const mesh of [track,...byFinish('road-pavers'),...byFinish('road-asphalt')]){
+    const normal=mesh.geometry.attributes.normal;
+    for(let i=0;i<normal.count;i++)assert.ok(normal.getY(i)>.95,'both sides support the pavement sampler');
+  }
   const [kerb]=byFinish('road-kerb');
   const {position,uv}=kerb.geometry.attributes;
   const sidewalk=byFinish('road-pavers')[0].geometry;
@@ -83,7 +92,7 @@ test('Shuncheng curb caps, bevels and vertical faces follow existing openings an
     // the curb edge into its traffic lane.
     assert.equal(position.getX(i),position.getX(i+3));
     assert.equal(position.getZ(i),position.getZ(i+3));
-    assert.ok(position.getY(i+3)-position.getY(i)>.07);
+    assert.ok(position.getY(i+3)-position.getY(i)>.13);
   }
   assert.ok(length>5000,'covers both sides of a continuous major corridor');
   assert.equal(sidewalk.attributes.uv.count,sidewalk.attributes.position.count);

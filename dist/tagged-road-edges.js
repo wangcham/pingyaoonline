@@ -141,14 +141,14 @@ export function addTaggedRoadEdges(scene,extraRings) {
       if(side.track){
         strip('road-kerb',inner,inner,.1075,.19);
         strip('road-kerb',inner,trackStart,.19);
-        strip('road-kerb',trackStart,trackStart,.19,.155);
-        strip('road-lane',trackStart,walkStart,.155);
+        strip('road-kerb',trackStart,trackStart,.19,.125);
+        strip('road-cycle',trackStart,walkStart,.125);
       }
       if(side.walk){
-        strip('road-kerb',walkStart,walkStart,side.track?.155:.1075,.225);
-        strip('road-kerb',walkStart,walkStart+.16,.225);
-        strip('road-pavers',walkStart+.16,outer,.225);
-        strip('road-kerb',outer,outer,.225,.012);
+        strip('road-kerb',walkStart,walkStart,side.track?.125:.1075,.255);
+        strip('road-kerb',walkStart,walkStart+.16,.255);
+        strip('road-pavers',walkStart+.16,outer,.255);
+        strip('road-kerb',outer,outer,.255,.012);
       }
     }
   }
@@ -159,7 +159,7 @@ export function addTaggedRoadEdges(scene,extraRings) {
     geometry.setIndex(indices);geometry.computeVertexNormals();
     if(!materials.has(kind))materials.set(kind,createStreetSurfaceMaterial(kind,{roadAligned:true}));
     const mesh=new T.Mesh(geometry,materials.get(kind));
-    mesh.name=kind==='road-pavers'?'东南线人行道':kind==='road-lane'?'东南线独立自行车道':'东南线慢行道缘石';
+    mesh.name=kind==='road-pavers'?'东南线人行道':kind==='road-cycle'?'东南线独立自行车道':'东南线慢行道缘石';
     mesh.receiveShadow=true;group.add(mesh);
   }
   group.userData.metres=metres;

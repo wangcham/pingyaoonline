@@ -1,3 +1,7 @@
+import {addFrontagePaving} from './frontage-paving.js';
+import {addPairedBoulevard} from './shuanglin-boulevard.js';
+import {addShunchengVerges} from './shuncheng-verges.js';
+import {addShunchengLife} from './shuncheng-life.js';
 import {createShunchengLayout} from './shuncheng-layout.js';
 import {addXiguanCorridor} from './xiguan-corridor.js';
 import {xiguanNamedShops,xiguanBuildings,xiguanWestFrontages,xiguanNamedFaceReserved,isXiguanBuilding,xiguanBuildingIntersects} from './xiguan-corridor-layout.js';
@@ -57,7 +61,9 @@ import * as T from 'three';
 import {createUrbanBatch} from './urban-batch.js';
 import {isPingyaoSchoolParcel} from './pingyao-school-data.js';
 import {addPingyaoSchool} from './pingyao-school.js';
-import {resolveBuildingHeight} from './building-heights.js';
+import {planStreetRoofRows} from './street-roof-rows.js';
+import {addShunchengBuildings} from './shuncheng-buildings.js';
+import {resolveBuildingHeight,collectBuildingRecords} from './building-heights.js';
 import {mapData} from './map-data.js';
 import {addGuanfengTower,guanfengBuilding} from './guanfeng-tower.js';
 import {addSouthwestPassage,southwestPassageBuilding} from './southwest-passage.js';
@@ -429,7 +435,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     for(let i=0;i<outer.length;i+=2)ring.push([outer[i]/10,outer[i+1]/10]);
     if(shunchengLayout.intersects(ring))replacedAtlasIds.add(sourceId);
   }
-  addAtlasFootprints(scene,replacedAtlasIds);
+  const atlasBuildings=addAtlasFootprints(scene,replacedAtlasIds);
   const guchengStation=addGuchengStation(scene);
   await checkpoint('正在准备七号巷院落…');
   const qixiangBlock=addQixiangBlock(scene);
@@ -452,14 +458,30 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const oldTownStreets=addOldTownStreetDetails(scene,{courtyardLanterns:courtyardLighting.lanternPositions});
   const neighbourhoodGround=campusNeighbourhood.root.userData;
   const retailGround=ringCommerce.root.userData;
-  addTaggedRoadEdges(scene,[
+  const reservedEdges=[
     northGateHotelSite.ring,northGateHotelSite.apron,guanyunGateApron,
     ...occupiedFrontages,...ordinaryHeightRecords.map(r=>r.footprint),
     ...retailGround.shops.flatMap(p=>[p.apron,p.forecourt?.ring]),
     ...retailGround.streetFixtures.map(p=>clearanceRect(p.x,p.z,p.w,p.d,p.angle,.25)),
     ...campusCommerce.root.userData.heightRecords.map(p=>p.ring),
-    ...[...neighbourhoodGround.sidewalks,...neighbourhoodGround.links,...neighbourhoodGround.lanes].map(p=>p.ring),
+    ...[...neighbourhoodGround.links,...neighbourhoodGround.lanes].map(p=>p.ring),
     ...(scene.userData.seasonTrees??[]).map(p=>clearanceRect(p.x,p.z,1,1)),
-  ]);
-  return {yingxunPark,wenjingRoadside,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
+  ];
+  addTaggedRoadEdges(scene,[...reservedEdges,...neighbourhoodGround.sidewalks.map(p=>p.ring)]);
+  const shunchengEdges=[...reservedEdges,...neighbourhoodGround.details.map(p=>p.ring),
+    ...neighbourhoodGround.sidewalks.filter(p=>p.road!=='顺城北路').map(p=>p.ring),
+    ...shunchengLayout.buildings.map(b=>b.ring)];
+  const existingBuildings=collectBuildingRecords(scene);
+  const streetRoofs=planStreetRoofRows(existingBuildings,[...shunchengEdges,
+    ...neighbourhoodGround.facades.map(p=>clearanceRect(p.view[0],p.view[2],1.2,1.2))]);
+  addShunchengBuildings(scene,streetRoofs,{groupName:'县城街道 · 补绘沿街建筑'});
+  shunchengEdges.push(...streetRoofs.map(b=>b.ring));
+  const boulevardReservations=[...shunchengEdges,...mapData.buildings.map(b=>b[2]),
+    ...existingBuildings.map(b=>b.ring??b.footprint??(b.w>0&&b.d>0?clearanceRect(b.x,b.z,b.w,b.d,b.angle??0):null))];
+  const boulevards=['双林大道','曙光街'].map(name=>addPairedBoulevard(scene,name,boulevardReservations,neighbourhoodGround.sidewalks));
+  const frontagePaving=addFrontagePaving(scene,boulevardReservations);
+  addShunchengLife(scene,shunchengEdges);
+  addShunchengVerges(scene,[...shunchengEdges,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
+    ...schoolSites.map(p=>p.boundary),...mapData.buildings.map(b=>b[2])]);
+  return {ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }
