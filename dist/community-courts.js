@@ -102,8 +102,14 @@ export function addCommunityCourts(scene){
   for(const u of [-3,-1])box('#384244',u,.26,1.73,.095,.47,.5);
   for(const side of [-1,1]){
    const u=side*4.52;
-   box('#868c87',u,.23,0,.82,.46,5.94);
-   for(let k=-5;k<=5;k++)batch.part('foliage',k%3?'#54743d':'#8a984b',u,.61,k*.52,.78,.53,.82);
+   // The western garden path enters the fitness area through this opening.
+   const entrance=garden&&side<0;
+   if(entrance)for(const end of [-1,1])box('#868c87',u,.23,2.14*end,.82,.46,1.66);
+   else box('#868c87',u,.23,0,.82,.46,5.94);
+   for(let k=-5;k<=5;k++){
+    if(entrance&&Math.abs(k)<3)continue;
+    batch.part('foliage',k%3?'#54743d':'#8a984b',u,.61,k*.52,.78,.53,.82);
+   }
   }
   batch.finish();
  }

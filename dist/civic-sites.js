@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {insideGardenWalk} from './liugen-garden.js';
 import {addOutletsDetail} from './outlets-detail.js';
 import {addOutletsContext} from './outlets-context.js';
 import {schoolGroundMaterial,schoolSurfaceScale} from './school-appearance.js';
@@ -19,6 +20,9 @@ export function addCivicSite(scene,survey){
  const buildingRings=survey.buildings.filter(b=>b.type!=='roof').map(b=>clearanceRect(b.u,b.v,b.w+.7,b.d+.7));
  const laneRings=localLanes.flatMap(l=>segments(l.points).map(e=>clearanceRect((e.start[0]+e.end[0])/2,(e.start[1]+e.end[1])/2,e.length,l.width,-Math.atan2(e.end[1]-e.start[1],e.end[0]-e.start[0]))));
  function safeRing(ring,{lanes=true}={}){
+  // The northwestern tip of the Ziyuechen survey overlaps the traced
+  // circular green. Keep the lower base but stop kerbs and fixtures here.
+  if(survey.id==='ziyuechen'&&insideGardenWalk(ring.map(p=>civicWorld(survey,...p))))return false;
   return ring.every(p=>pointInRing(...p,boundary))&&!buildingRings.some(b=>clearancePolygonsOverlap(ring,b))&&(!lanes||!laneRings.some(l=>clearancePolygonsOverlap(ring,l)))&&civicPublicClearance.clear(ring.map(p=>civicWorld(survey,...p)));
  }
  function safe(u,v,w=1,d=w,{lanes=true}={}){
@@ -181,6 +185,7 @@ export function addCivicSite(scene,survey){
   const n=Math.ceil(e.length/2.5);for(let i=0;i<n;i++){
    const u=e.start[0]+(e.end[0]-e.start[0])*(i+.5)/n,v=e.start[1]+(e.end[1]-e.start[1])*(i+.5)/n;
    const a=-Math.atan2(e.end[1]-e.start[1],e.end[0]-e.start[0]),cs=Math.cos(a),sn=Math.sin(a);
+   if(survey.id==='ziyuechen'&&insideGardenWalk(clearanceRect(...civicWorld(survey,u,v),e.length/n+.3,.4,survey.angle+a)))continue;
    if(Math.hypot(u-survey.gate[0],v-survey.gate[1])<12||!civicPublicClearance.clear(clearanceRect(...civicWorld(survey,u,v),e.length/n+.3,.4,survey.angle+a)))continue;
    frameBox(box,'#858779',u,.85,v,.18,1.5,.18);for(const y of [.42,1.3])frameBox(box,'#727e73',u,y,v,e.length/n,.07,.07,a);
    for(let j=-1;j<=1;j++)frameBox(box,'#727e73',u+j*.65*cs,.88,v-j*.65*sn,.045,.86,.045);

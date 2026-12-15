@@ -1,3 +1,4 @@
+import {insideGardenWalk,addGardenWalk} from './liugen-garden.js';
 import {xiguanCoreIntersects} from './xiguan-corridor-data.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createModernSite} from './modern-site.js';
@@ -20,12 +21,14 @@ function neighbourhoodBuildingHit(ring){const candidates=new Set(),xs=ring.map(p
 export function* createWestNeighbourhoodSteps(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:100}),{box,glass,part,trees}=s;
  const ground=createSurveySurfaces(s.root,{ground:s.ground}),details={lanes:[],green:[],trees:[],parking:[],furniture:[],shopfronts:[],sidewalks:[]};
+ const garden=survey.id==='C04-09';
  const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
  const local=p=>[p[0]-survey.origin[0],p[1]-survey.origin[1]],world=(u,v)=>[u+survey.origin[0],v+survey.origin[1]];
  const distant=createUrbanBatch(s.root,{chunkSize:100});
  const treePoints=[],paint='#d4d2bd';let lampCount=0;
  function belongs(x,z){return survey.query.contains(x,z)||survey.buildings.some(b=>b.query.contains(x,z));}
- function safe(ring,{buildings=true,lanes=true}={}){
+ function safe(ring,{buildings=true,lanes=true,parking=false}={}){
+  if(garden&&lanes&&!parking&&insideGardenWalk(ring))return false;
   if(survey.id==='C04-10'&&(buildings||lanes)&&xingpingCourtIntersects(ring))return false;
   if(survey.id==='C04-11'&&(buildings||lanes)&&shulinCourtIntersects(ring))return false;
   if(xiguanCoreIntersects(ring)||!ring.every(p=>belongs(...p))||civicSiteIntersects(ring)||!westNeighbourRoadClearance.clear(ring))return false;
@@ -124,6 +127,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   if(index%4===3)yield;
  }
  // Internal roads and footways are clipped against full wall envelopes.
+ let parkingIndex=0;
  for(const l of survey.lanes)for(const e of segments(l.points)){
   const count=Math.ceil(e.length/2),dx=(e.end[0]-e.start[0])/count,dz=(e.end[1]-e.start[1])/count,a=-Math.atan2(dz,dx),len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
   for(let i=0;i<count;i++){
@@ -137,11 +141,14 @@ export function* createWestNeighbourhoodSteps(scene,survey){
    if(i%17===5){block('#555f58',x,.254,z,.65,.035,.65,a);for(let k=0;k<4;k++)block('#a2a394',x-.2+k*.14,.276,z,.035,.012,.5,a);}
    if(i%11===3)for(const side of [-1,1]){
     const px=x+nx*side*(l.width/2+4.4),pz=z+nz*side*(l.width/2+4.4),ring=clearanceRect(px,pz,2.55,4.8,a);
-    if(!safe(ring))continue;
+    if(!safe(ring,{parking:true}))continue;
+    // Preserve the existing distribution of cars outside the pedestrian green.
+    parkingIndex++;
+    if(garden&&insideGardenWalk(ring))continue;
     const c=Math.cos(a),sn=Math.sin(a);for(const off of [-1.2,1.2])line(paint,[px+off*c-2.35*sn,pz-off*sn-2.35*c],[px+off*c+2.35*sn,pz-off*sn+2.35*c],.09,.02,.32);
     details.parking.push({x:px,z:pz,angle:a});
-    if(details.parking.length%8===1){
-     block(['#d0d2ca','#596567','#b6b1a3'][details.parking.length%3],px,.85,pz,1.7,.65,3.8,a);
+    if(parkingIndex%8===1){
+     block(['#d0d2ca','#596567','#b6b1a3'][parkingIndex%3],px,.85,pz,1.7,.65,3.8,a);
      const [u,v]=local([px,pz]);glass('#42585f',u,s.ground(u,v)+1.35,v,1.55,.55,2.05,a);
      for(const side of [-1,1])for(const along of [-1.15,1.15])part('globe','#303833',u+side*.85*c+along*sn,s.ground(u,v)+.52,v-side*.85*sn+along*c,.22,.5,.5,a);
      details.furniture.push({kind:'parked-car',x:px,z:pz,estimated:true});
@@ -189,6 +196,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  }
  if(lampCount===0){const p=details.trees[0];if(p)lamp(p.x+3,p.z);}
  const releaseGate=survey.id==='C04-10'?addXingpingEntrance(s,survey.origin):null;
+ if(garden)s.root.userData.gardenWalk=addGardenWalk(s,survey,ground,distant);
  s.root.userData.neighbourhoodDetails=details;
  const surfaceController=ground.finish(),controller=s.finish(),release=controller.dispose,baseUpdate=controller.update;
  const nearMeshes=[];s.root.traverse(o=>{if(o.isInstancedMesh&&o.userData.chunkId)nearMeshes.push(o);});
