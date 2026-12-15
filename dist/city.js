@@ -391,7 +391,7 @@ const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPav
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
 const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'));
-const business=createTownBusiness({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+const business=createTownBusiness();
 const trails=createTownTrails(get,camera,cars,(stop,time)=>{
   selectSceneTime(time);visitStreet(stop);
 },()=>currentClock.minutes,business,scene,()=>streetAudio.chime());
@@ -1282,7 +1282,7 @@ function updateMap() {
       const label=(business.target===i?'◆ ':'')+name.replace('西大街 · ','')+' · '+status;
       if(button.textContent!==label)button.textContent=label;
     });
-    get('job-balance').textContent='店铺 '+state.owned.length+'/2 · 送客 '+state.trips+' 趟'+(!business.saved?' · 未存档':business.recovered?' · 已恢复备份':'');
+    get('job-balance').textContent='店铺 '+state.owned.length+'/2 · 送客 '+state.trips+' 趟';
     get('job-shops').textContent=state.owned.map(i=>townJobs[i][0]+' · '+(state.fault===i?'缺货停收':'每趟 +¥'+(i===3?24:36))).join('\n');
     get('job-load').textContent=business.job==='supply'?'在途 · '+shopSupplies[business.target]:business.job==='tour'?'车上 · 6 位游客':state.fault!==null?'待取 · '+shopSupplies[state.fault]:'';
     get('job-next').textContent=business.job?'G 取消本趟':'G 换目标';

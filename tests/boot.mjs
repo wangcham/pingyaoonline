@@ -44,12 +44,13 @@ if(process.argv.includes('--standalone')){
   assert.ok(bytes.equals(Buffer.from(embedded[file],'base64')),file+' matches the model in the modular game');
  }
  if(process.argv.includes('--tour-check')){
-   const saves=new Map();
+   const previous=JSON.stringify({owned:[3,4],cash:120,trips:5,orders:3,fault:3,jinglinUndo20261215:true});
+   const saves=new Map([['pingyao.business.v1',previous],['pingyao.business.v1.backup',previous]]);
    globalThis.localStorage={getItem:key=>saves.get(key)??null,setItem:(key,value)=>saves.set(key,value)};
    // Expose only to this in-memory test module. Use the production collision
    // probes and refresh the local street geometry along the complete route.
    app=app.replace('return {setCargo(shop){model?', 'return {probe:contact,setCargo(shop){model?');
-   app=app.replace('renderer.setAnimationLoop(render);','globalThis.tourFixture={cars,characterPavement,oldTownStreets,westTourRoad};renderer.setAnimationLoop(render);');
+   app=app.replace('renderer.setAnimationLoop(render);','globalThis.tourFixture={cars,characterPavement,oldTownStreets,westTourRoad,business};renderer.setAnimationLoop(render);');
  }
  const previousError=console.error;let bootError;console.error=error=>{bootError=error;};
  try{await import('data:text/javascript,'+encodeURIComponent(app.replace("import('three')","await import('three')")));}finally{console.error=previousError;}
@@ -1234,6 +1235,7 @@ for(const [shop,price] of [['景林江米油糕','9,999,999'],['晓亮书店',36
  const entry=ids.get('street-results').children.find(item=>item.children[0].textContent===shop);
  assert.ok(entry,shop);
  entry.click();testRenderer.frame(effectsTime+=150);
+ assert.ok(testRenderer.scene.getObjectByName('购买圈 · '+shop).visible,shop+' for sale despite old saves');
  assert.ok(ids.get('job-goal').textContent.includes(shop));
  assert.ok(ids.get('job-hint').textContent.includes('¥'+price));
 }
@@ -1321,7 +1323,8 @@ if(process.argv.includes('--tour-check')){
 }
 
 if(process.argv.includes('--tour-check')){
- const {cars,westTourRoad}=globalThis.tourFixture;
+ const {cars,westTourRoad,business}=globalThis.tourFixture;
+ assert.deepEqual(business.state,{cash:999_999_999,owned:[],trips:0,orders:0,fault:null,ledger:[]});
  openStreetDirectory();streetQuery.value='经营 · 西大街 · 西口候车点';streetQuery.dispatchEvent(new Event('input'));
  ids.get('street-results').children[0].click();testRenderer.frame(effectsTime+=150);
  vehicleKey('Tab');submitCar('观光小巴');enterCar('观光小巴');vehicleKey('KeyE');
@@ -1386,13 +1389,9 @@ if(process.argv.includes('--tour-check')){
  assert.match(ids.get('job-menu').textContent,/¥990000080$/);
  ids.get('job-ledger').open=true;testRenderer.frame(effectsTime+=180);
  assert.match(ids.get('job-receipts').textContent,/购入景林江米油糕.*9999999.*余 ¥990000080\n送客至中段候车点.*80.*余 ¥1000000079/);
- const saved=localStorage.getItem('pingyao.business.v1');
- assert.equal(saved,localStorage.getItem('pingyao.business.v1.backup'));
- const {createTownBusiness}=await import('../dist/local-business.js');
- const resumed=createTownBusiness(localStorage);
- assert.deepEqual(resumed.state.owned,[3]);assert.equal(resumed.state.trips,1);
- assert.equal(resumed.state.cash,990_000_080);assert.equal(resumed.state.ledger.length,2);
- console.log('Keyboard-only West Street first fare, Jinglin purchase, ledger and reload passed');
+ assert.deepEqual(business.state.owned,[3]);assert.equal(business.state.trips,1);
+ assert.equal(business.state.cash,990_000_080);assert.equal(business.state.ledger.length,2);
+ console.log('Keyboard-only West Street first fare, Jinglin purchase and current ledger passed');
 
  function startTrip(name){
    openStreetDirectory();streetQuery.value='经营 · '+name;streetQuery.dispatchEvent(new Event('input'));
@@ -1432,14 +1431,16 @@ if(process.argv.includes('--tour-check')){
  driveRoute(supplyCorridor(townData.lowerWestRoad),-1888);
  assert.match(ids.get('job-hint').textContent,/恢复营业/);
  assert.equal(cargo.visible,false);
- const restored=createTownBusiness(localStorage);
- assert.equal(restored.state.cash,990_000_427);assert.equal(restored.state.fault,null);
- assert.equal(restored.state.trips,4);
+ assert.equal(business.state.cash,990_000_427);assert.equal(business.state.fault,null);
+ assert.equal(business.state.trips,4);
  startTrip('西大街 · 西口候车点');
  ids.get('overview').click();ids.get('trip-leave').click();
  assert.ok(!cars.driving&&testRenderer.camera.position.y>2000);
- assert.equal(createTownBusiness(localStorage).state.cash,990_000_427);
- assert.equal(createTownBusiness(localStorage).state.trips,4);
+ assert.equal(business.state.cash,990_000_427);
+ assert.equal(business.state.trips,4);
+ for(const slot of ['pingyao.business.v1','pingyao.business.v1.backup']){
+   assert.deepEqual(JSON.parse(localStorage.getItem(slot)),{owned:[3,4],cash:120,trips:5,orders:3,fault:3,jinglinUndo20261215:true});
+ }
  console.log('Continuous three-stop loop, three-point turn, purchase income, shortage, real cargo drive and restored trading passed');
 }
 for(const [query,label,name] of [['骑自行车','骑自行车','自行车'],['骑电动车','骑电动车','电瓶车']]){

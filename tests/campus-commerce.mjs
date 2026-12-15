@@ -105,6 +105,16 @@ for(const [p,direction] of [[optics,-1],[stationery,1]]){
  assert.ok(pairedFrontHit(p,direction*(p.w/2+.038),5.15,signs),'the fascia must reach the shared seam');
 }
 const opticsGlass=controller.root.children.filter(m=>m.name.startsWith('生活街区材质-glass:'));
+const dessertMeshes=controller.root.children.filter(o=>o.isMesh);
+const dessertGlass=pairedFrontHit(dessertShop,-1.7,dessertShop.base+1.4,dessertMeshes);
+assert.ok(dessertGlass?.object.name.startsWith('生活街区材质-glass:'),'plain glazing instead of display shelves');
+const dessertDoor=pairedFrontHit(dessertShop,2.2,dessertShop.base+1.81,dessertMeshes);
+assert.ok(dessertDoor?.object.name.startsWith('生活街区材质-glass:'),'no door stickers');
+for(const [u,y] of [[-2.75,.85],[-1,1.2],[-1.2,2.55],[-1.2,2.69]]){
+ const {x,z,base,angle}=dessertShop,c=Math.cos(angle),s=Math.sin(angle);
+ const ray=new T.Raycaster(new T.Vector3(x+c*u+s*1.6,base+y,z-s*u+c*1.6),new T.Vector3(-s,0,-c),0,1);
+ assert.equal(ray.intersectObjects(dessertMeshes,false).length,0,'no menu board, food stand or awning');
+}
 const frost=pairedFrontHit(optics,optics.w*.235,optics.base+.99,opticsGlass);
 const clear=pairedFrontHit(optics,optics.w*.235,optics.base+1.64,opticsGlass);
 assert.ok(frost&&clear);
@@ -112,6 +122,10 @@ assert.ok(frost.object.geometry.attributes.color.getX(frost.face.a)>clear.object
 const door=pairedFrontHit(optics,-optics.w*.235,optics.base+1.63,opticsGlass);
 assert.ok(door&&Math.hypot(opticsFront.doorCenter[0]-door.point.x,opticsFront.doorCenter[2]-door.point.z)<.4);
 for(const d of controller.root.userData.details){
+ if(d.id===dessertShop.id){
+  assert.equal(d.front,'plain-glass');assert.equal(d.signStyle,'none');
+  assert.equal(d.goods,0);assert.ok(d.doorWidth>=1.1);continue;
+ }
  if(d.id==='B0MGT18PFB'){assert.equal(d.front,'unlocated-photo');assert.equal(d.doorWidth,null);assert.equal(d.goods,null);continue;}
  if(['B0FFFTRRKO','B0JD4LLW9U','B0JDPZTMGO'].includes(d.id)){assert.equal(d.goods,0);assert.ok(d.doorWidth>=1.1);continue;}
  if(d.id==='B0FFJ037SH'){

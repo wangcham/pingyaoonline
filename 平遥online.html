@@ -16159,7 +16159,7 @@ function addWestFrontages(scene,namedBoard) {
     {wall:'#aa9782',band:'#635040',trim:'#ebd4ab',glass:'#635d4c',metal:'#766857'},
     {wall:'#aaa495',band:'#48544e',trim:'#cac1a5',glass:'#52645a',metal:'#6c7167'},
   ];
-  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null,refined=false) {
+  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null,refined=null) {
     const c=Math.cos(theta),s=Math.sin(theta);
     const cornerHeights=[-1,1].flatMap(a=>[-1,1].map(b=>westGroundHeight(x+c*a*width/2+s*b*depth/2,z-s*a*width/2+c*b*depth/2)));
     const base=Math.max(...cornerHeights)+.025,low=Math.min(...cornerHeights)-.12;
@@ -16230,6 +16230,7 @@ function addWestFrontages(scene,namedBoard) {
       add('#697370',-width*.32,4.1,front+.59,.6,.35,.035);
     }
     for(const side of [-1,1])add(p.trim,0,roof+.38,side*(depth/2-.12),width,.45,.22);
+    if(refined?.id===wukaDessertPoi)return base;
     // Small service details stay attached to the facade, clear of the doorway.
     add('#626e68',-width*.46,roof/2,front+.13,.065,roof,.09);
     add('#4c5552',-width*.46,.18,front+.21,.13,.15,.23);
@@ -16328,8 +16329,8 @@ function addWestFrontages(scene,namedBoard) {
       source:levels?'single-storey-frontage-reference':null});
     if(shop?.food){record.height=4.5;record.heightSource='门头照片比例估算';}
     const refined=campusCommerceShops.find(p=>p.hostId===`west-shop-${unit.row}-${heightRecords.length}`);
-    unit.photoGlazing=isXiguanShopPair(refined?.id);
-    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,Boolean(refined));
+    unit.photoGlazing=isXiguanShopPair(refined?.id)||refined?.id===wukaDessertPoi;
+    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,refined);
     unit.base=base;unit.buildingRecord={id:`west-shop-${unit.row}-${heightRecords.length}`,name:shop?.name||'沿街商铺（未核实名称）',x,z,w:width,d:depth,angle:yaw,...record,footprintSource:'image-reviewed-connected-frontage',footprintEstimated:true};
     heightRecords.push(unit.buildingRecord);
     // Paved apron slopes from the door platform down to the existing sidewalk.
@@ -17587,6 +17588,7 @@ function addYingxunWaterfront(scene){
  return {root,setNight(v){mat.emissiveIntensity=v?1.5:0;lakeNight.value=Number(v);},update(now){lakeTime.value=now*.001;}};
 }
 
+const wukaDessertPoi='B0HRJHNC41';
 const optics='B0FFFRK5XX',stationery='B0FFH6U4Y3';
 function isXiguanShopPair(id){return id===optics||id===stationery;}
 
@@ -23184,7 +23186,6 @@ function campusCommerceFaceReserved(p){
 
 const wuyuBookshopPoi='B01620NBO5';
 const changhelinPoi='B0MAUDS2ZX';
-const wukaDessertPoi='B0HRJHNC41'; // Keep the storefront and search stop without a fascia.
 
 function paintChanghelinSign(ctx,x,y){
  ctx.fillStyle='#bd404b';ctx.fillRect(x,y,1024,128);
@@ -23481,7 +23482,14 @@ function addCampusCommerce(scene,named=campusCommerceShops){
   for(const u of [door-.12,door+.12])box('#e2d3b5',u,1.23,.53,.035,.4,.065);
   for(const y of [.27,2.60])box(frame,display,y,.45,displayW+.13,.07,.09);
   for(const u of [display-displayW/2,display+displayW/2])box(frame,u,1.43,.45,.06,2.35,.08);
-  box(frame,display,2.16,.46,displayW,.05,.08);box('#e1d6bf',door,2.80,.42,dw+.2,.09,.12);
+  box(frame,display,2.16,.46,displayW,.05,.08);
+  if(p.id===wukaDessertPoi){
+   box(frame,display,1.43,.46,.055,2.35,.07);
+   details.push({id:p.id,role:p.role,goods:0,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,
+    facadePhotoReviewed:p.facadePhotoReviewed,signStyle:'none',front:'plain-glass'});
+   continue;
+  }
+  box('#e1d6bf',door,2.80,.42,dw+.2,.09,.12);
   // Door stickers and transom slats add a human scale without invented prices.
   for(const side of [-1,1])box('#8f3935',door+side*(dw/2+.09),1.35,.48,.085,1.8,.025);
   box(p.tone,door,1.81,.435,dw*.7,.14,.015);
@@ -23495,14 +23503,12 @@ function addCampusCommerce(scene,named=campusCommerceShops){
    }
   }
   for(let u=-w/2+.18;u<w/2;u+=.28)box('#93998e',u,2.77,.29,.12,.21,.12);
-  if(p.id!==wukaDessertPoi){
-   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
-   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
-   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-   signQuad(0,3.28,.467,w-.16,.82);
-   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
-   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
-  }
+  box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
+  if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
+  if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
+  signQuad(0,3.28,.467,w-.16,.82);
+  box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
+  for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
    const aw=displayW+.3;box(p.tone,display,2.69,.84,aw,.08,.82);box(p.tone,display,2.55,1.22,aw,.23,.06);
    for(let u=display-aw/2+.15;u<display+aw/2;u+=.36)box('#d8c9ae',u,2.735,.84,.11,.013,.80);
@@ -23581,7 +23587,7 @@ function addCampusCommerce(scene,named=campusCommerceShops){
   for(let j=0;j<5;j++)box('#d5c7a4',board,1.17-j*.14,1.095,.26,.018,.008);
   }
   box('#888d7e',w*.46,2.0,.31,.25,.38,.17);box('#58615b',w*.46,2.0,.41,.17,.24,.025);
-  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:p.id===wukaDessertPoi?'none':f.signStyle??'generic',front:f.front??'glass'});
+  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:f.signStyle??'generic',front:f.front??'glass'});
  }
  // Printed labels share a mesh across doors. Only the frames and walls should block walking.
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
@@ -54061,12 +54067,14 @@ const shopSupplies={3:'糯米与红枣',4:'教辅与文具'};
 const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+name,keywords:'经营任务 赚钱 '+(i<3?'观光车 载客 巴士':i===5?'补货 原料':'购买 资产'),
   address:'游戏经营点 · '+kind,eye:[x,1.8,z],
   target:i===5?[x,1.58,z-6]:i>=3?[x,2.3,z+9]:i===2?[x-12,1.65,z+2]:[x+12,1.65,z-2]}));
-function createTownBusiness(storage){
+// The game starts fresh on every page load. Persistence requires an explicit store.
+function createTownBusiness(storage=null){
   const key='pingyao.business.v1';
   let state={cash:999_999_999,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
   const mirror=key+'.backup';
   let recovered=false;
   function load(slot){
+    if(!storage)return null;
     try{
       const raw=storage.getItem(slot);
       if(raw==null)return null;
@@ -54096,6 +54104,7 @@ function createTownBusiness(storage){
     state.ledger.length=Math.min(8,state.ledger.length);
   }
   function save(){
+    if(!storage)return;
     const raw=JSON.stringify(state);
     try{
       storage.setItem(key,raw);
@@ -61542,7 +61551,7 @@ const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPav
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
 const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'));
-const business=createTownBusiness({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+const business=createTownBusiness();
 const trails=createTownTrails(get,camera,cars,(stop,time)=>{
   selectSceneTime(time);visitStreet(stop);
 },()=>currentClock.minutes,business,scene,()=>streetAudio.chime());
@@ -62433,7 +62442,7 @@ function updateMap() {
       const label=(business.target===i?'◆ ':'')+name.replace('西大街 · ','')+' · '+status;
       if(button.textContent!==label)button.textContent=label;
     });
-    get('job-balance').textContent='店铺 '+state.owned.length+'/2 · 送客 '+state.trips+' 趟'+(!business.saved?' · 未存档':business.recovered?' · 已恢复备份':'');
+    get('job-balance').textContent='店铺 '+state.owned.length+'/2 · 送客 '+state.trips+' 趟';
     get('job-shops').textContent=state.owned.map(i=>townJobs[i][0]+' · '+(state.fault===i?'缺货停收':'每趟 +¥'+(i===3?24:36))).join('\n');
     get('job-load').textContent=business.job==='supply'?'在途 · '+shopSupplies[business.target]:business.job==='tour'?'车上 · 6 位游客':state.fault!==null?'待取 · '+shopSupplies[state.fault]:'';
     get('job-next').textContent=business.job?'G 取消本趟':'G 换目标';

@@ -3,7 +3,7 @@ import {campusCommerceShops,campusCommerceInfill} from './campus-commerce-data.j
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
-import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {wukaDessertPoi,isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
 import {addCourierSides} from './shuguang-tea.js';
 import {southProjection,isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
 import {isAgencyRow,agencyArt,addAgencyFront,agencyProjection} from './shuguang-agency.js';
@@ -40,7 +40,6 @@ export function campusCommerceFaceReserved(p){
 
 const wuyuBookshopPoi='B01620NBO5';
 const changhelinPoi='B0MAUDS2ZX';
-const wukaDessertPoi='B0HRJHNC41'; // Keep the storefront and search stop without a fascia.
 
 function paintChanghelinSign(ctx,x,y){
  ctx.fillStyle='#bd404b';ctx.fillRect(x,y,1024,128);
@@ -337,7 +336,14 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   for(const u of [door-.12,door+.12])box('#e2d3b5',u,1.23,.53,.035,.4,.065);
   for(const y of [.27,2.60])box(frame,display,y,.45,displayW+.13,.07,.09);
   for(const u of [display-displayW/2,display+displayW/2])box(frame,u,1.43,.45,.06,2.35,.08);
-  box(frame,display,2.16,.46,displayW,.05,.08);box('#e1d6bf',door,2.80,.42,dw+.2,.09,.12);
+  box(frame,display,2.16,.46,displayW,.05,.08);
+  if(p.id===wukaDessertPoi){
+   box(frame,display,1.43,.46,.055,2.35,.07);
+   details.push({id:p.id,role:p.role,goods:0,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,
+    facadePhotoReviewed:p.facadePhotoReviewed,signStyle:'none',front:'plain-glass'});
+   continue;
+  }
+  box('#e1d6bf',door,2.80,.42,dw+.2,.09,.12);
   // Door stickers and transom slats add a human scale without invented prices.
   for(const side of [-1,1])box('#8f3935',door+side*(dw/2+.09),1.35,.48,.085,1.8,.025);
   box(p.tone,door,1.81,.435,dw*.7,.14,.015);
@@ -351,14 +357,12 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    }
   }
   for(let u=-w/2+.18;u<w/2;u+=.28)box('#93998e',u,2.77,.29,.12,.21,.12);
-  if(p.id!==wukaDessertPoi){
-   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
-   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
-   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-   signQuad(0,3.28,.467,w-.16,.82);
-   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
-   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
-  }
+  box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
+  if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
+  if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
+  signQuad(0,3.28,.467,w-.16,.82);
+  box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
+  for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
    const aw=displayW+.3;box(p.tone,display,2.69,.84,aw,.08,.82);box(p.tone,display,2.55,1.22,aw,.23,.06);
    for(let u=display-aw/2+.15;u<display+aw/2;u+=.36)box('#d8c9ae',u,2.735,.84,.11,.013,.80);
@@ -437,7 +441,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   for(let j=0;j<5;j++)box('#d5c7a4',board,1.17-j*.14,1.095,.26,.018,.008);
   }
   box('#888d7e',w*.46,2.0,.31,.25,.38,.17);box('#58615b',w*.46,2.0,.41,.17,.24,.025);
-  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:p.id===wukaDessertPoi?'none':f.signStyle??'generic',front:f.front??'glass'});
+  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:f.signStyle??'generic',front:f.front??'glass'});
  }
  // Printed labels share a mesh across doors. Only the frames and walls should block walking.
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}

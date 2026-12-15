@@ -12,12 +12,14 @@ export const shopSupplies={3:'糯米与红枣',4:'教辅与文具'};
 export const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+name,keywords:'经营任务 赚钱 '+(i<3?'观光车 载客 巴士':i===5?'补货 原料':'购买 资产'),
   address:'游戏经营点 · '+kind,eye:[x,1.8,z],
   target:i===5?[x,1.58,z-6]:i>=3?[x,2.3,z+9]:i===2?[x-12,1.65,z+2]:[x+12,1.65,z-2]}));
-export function createTownBusiness(storage){
+// The game starts fresh on every page load. Persistence requires an explicit store.
+export function createTownBusiness(storage=null){
   const key='pingyao.business.v1';
   let state={cash:999_999_999,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
   const mirror=key+'.backup';
   let recovered=false;
   function load(slot){
+    if(!storage)return null;
     try{
       const raw=storage.getItem(slot);
       if(raw==null)return null;
@@ -47,6 +49,7 @@ export function createTownBusiness(storage){
     state.ledger.length=Math.min(8,state.ledger.length);
   }
   function save(){
+    if(!storage)return;
     const raw=JSON.stringify(state);
     try{
       storage.setItem(key,raw);

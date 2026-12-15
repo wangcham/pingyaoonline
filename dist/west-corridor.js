@@ -1,5 +1,5 @@
 import {campusCommerceShops} from './campus-commerce-data.js';
-import {isXiguanShopPair} from './xiguan-shop-pair.js';
+import {isXiguanShopPair,wukaDessertPoi} from './xiguan-shop-pair.js';
 import {createWindowMaterial,windowLightLevel} from './building-lighting.js';
 import {isJinglinContext,jinglinContext,jinglinContextWorld} from './jinglin-context-data.js';
 import * as T from 'three';
@@ -220,7 +220,7 @@ export function addWestFrontages(scene,namedBoard) {
     {wall:'#aa9782',band:'#635040',trim:'#ebd4ab',glass:'#635d4c',metal:'#766857'},
     {wall:'#aaa495',band:'#48544e',trim:'#cac1a5',glass:'#52645a',metal:'#6c7167'},
   ];
-  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null,refined=false) {
+  function buildUnit(x,z,theta,width,depth,variant,connected=false,buildingRecord=null,shop=null,refined=null) {
     const c=Math.cos(theta),s=Math.sin(theta);
     const cornerHeights=[-1,1].flatMap(a=>[-1,1].map(b=>westGroundHeight(x+c*a*width/2+s*b*depth/2,z-s*a*width/2+c*b*depth/2)));
     const base=Math.max(...cornerHeights)+.025,low=Math.min(...cornerHeights)-.12;
@@ -291,6 +291,7 @@ export function addWestFrontages(scene,namedBoard) {
       add('#697370',-width*.32,4.1,front+.59,.6,.35,.035);
     }
     for(const side of [-1,1])add(p.trim,0,roof+.38,side*(depth/2-.12),width,.45,.22);
+    if(refined?.id===wukaDessertPoi)return base;
     // Small service details stay attached to the facade, clear of the doorway.
     add('#626e68',-width*.46,roof/2,front+.13,.065,roof,.09);
     add('#4c5552',-width*.46,.18,front+.21,.13,.15,.23);
@@ -389,8 +390,8 @@ export function addWestFrontages(scene,namedBoard) {
       source:levels?'single-storey-frontage-reference':null});
     if(shop?.food){record.height=4.5;record.heightSource='门头照片比例估算';}
     const refined=campusCommerceShops.find(p=>p.hostId===`west-shop-${unit.row}-${heightRecords.length}`);
-    unit.photoGlazing=isXiguanShopPair(refined?.id);
-    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,Boolean(refined));
+    unit.photoGlazing=isXiguanShopPair(refined?.id)||refined?.id===wukaDessertPoi;
+    const base=buildUnit(x,z,yaw,width,depth,variant,true,record,shop,refined);
     unit.base=base;unit.buildingRecord={id:`west-shop-${unit.row}-${heightRecords.length}`,name:shop?.name||'沿街商铺（未核实名称）',x,z,w:width,d:depth,angle:yaw,...record,footprintSource:'image-reviewed-connected-frontage',footprintEstimated:true};
     heightRecords.push(unit.buildingRecord);
     // Paved apron slopes from the door platform down to the existing sidewalk.

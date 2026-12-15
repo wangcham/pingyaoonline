@@ -9,7 +9,7 @@ const noop=()=>{},ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedA
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const scene=new T.Scene();addWestFrontages(scene,()=>{});
 const root=scene.getObjectByName('下西关街连续商铺'),details=root.userData.commerceDetails;
-const business=createTownBusiness({getItem:()=>null,setItem:()=>{}});
+const business=createTownBusiness();
 const purchases=createShopPurchases(scene,business);
 for(const i of [3,4]){
  const [name,x,z]=townJobs[i],circle=scene.getObjectByName('购买圈 · '+name);
@@ -33,6 +33,19 @@ for(const i of [3,4]){
  assert.equal(circle.visible,false);
  assert.equal(purchases.offerAt(center),undefined);
 }
+// Reopening creates new business and marker instances for the same streets.
+const reopened=new T.Scene();reopened.add(root);
+const fresh=createTownBusiness(),newOffers=createShopPurchases(reopened,fresh);
+assert.equal(fresh.state.cash,999_999_999);
+assert.deepEqual(fresh.state.owned,[]);
+for(const i of [3,4]){
+ const circle=reopened.getObjectByName('购买圈 · '+townJobs[i][0]);
+ newOffers.update(circle.position.clone().add(new T.Vector3(0,1.8,-5)),true,undefined,0);
+ assert.ok(circle.visible&&circle.children.some(o=>o.isSprite&&o.visible));
+ assert.equal(newOffers.offerAt(circle.position),i);
+ fresh.select(i);assert.equal(fresh.act(circle.position,null,0),'已购买'+townJobs[i][0]);
+}
+scene.add(root);
 assert.equal(details.find(p=>p.name==='晓亮书店').role,'bookshop');
 assert.equal(details.find(p=>p.name==='鲜活香超市').role,'grocer');
 assert.equal(details.find(p=>p.name==='景林江米油糕').role,'breakfast');

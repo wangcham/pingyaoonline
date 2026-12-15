@@ -1,3 +1,4 @@
+export const wukaDessertPoi='B0HRJHNC41';
 const optics='B0FFFRK5XX',stationery='B0FFH6U4Y3';
 export function isXiguanShopPair(id){return id===optics||id===stationery;}
 
