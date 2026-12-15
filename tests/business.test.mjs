@@ -1,21 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTownBusiness,townJobs} from '../dist/local-business.js';
+test('new accounts can buy both shops immediately and old saves keep their balances',()=>{
+ const store=new Map();
+ const b=createTownBusiness({getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)});
+ assert.equal(b.state.cash,999_999_999);
+ for(const i of [3,4]){
+  const [name,x,z]=townJobs[i];
+  b.select(i);
+  assert.equal(b.act({x,z},null,0),'已购买'+name);
+  assert.match(b.act({x,z},null,0),/营业中/);
+ }
+ assert.equal(b.state.cash,999_999_439);
+ assert.equal(b.state.ledger.length,2);
+ assert.deepEqual(createTownBusiness({getItem:k=>store.get(k)}).state,b.state);
+ const old=createTownBusiness({getItem:()=>JSON.stringify({cash:120,owned:[],trips:0,orders:0,fault:null})});
+ old.select(3);
+ assert.match(old.act({x:townJobs[3][1],z:townJobs[3][2]},null,0),/还差 ¥80/);
+ assert.equal(old.state.cash,120);assert.deepEqual(old.state.owned,[]);
+});
 test('passengers, property income, interrupted supply, restocking and reload',()=>{
  let data=null;
  const store={getItem:()=>data,setItem:(k,v)=>data=v};
  const b=createTownBusiness(store);
  const at=(i,vehicle='cart',speed=0)=>b.act({x:townJobs[i][1],z:townJobs[i][2]},vehicle,speed);
  at(0,'sedan');at(0,'cart',2);assert.equal(b.job,null);
- at(0);at(0);assert.equal(b.state.cash,120);
- at(1);assert.equal(b.state.cash,200);
- b.select(3);at(3,null);at(3,null);assert.equal(b.state.cash,0);
+ at(0);at(0);assert.equal(b.state.cash,999_999_999);
+ at(1);assert.equal(b.state.cash,1_000_000_079);
+ b.select(3);at(3,null);at(3,null);assert.equal(b.state.cash,999_999_879);
  for(let i=0;i<3;i++){b.select(0);at(0);at(1);}
- assert.equal(b.state.cash,312);assert.equal(b.state.fault,3);
+ assert.equal(b.state.cash,1_000_000_191);assert.equal(b.state.fault,3);
  assert.equal(b.target,5);at(5,'ebike');assert.equal(b.job,null);
  at(5,'sedan');assert.equal(b.job,'supply');b.cancel();
  assert.equal(b.state.fault,3);assert.equal(b.target,5);at(5,'sedan');at(3,'sedan');
- assert.equal(b.state.cash,347);assert.equal(b.state.fault,null);
+ assert.equal(b.state.cash,1_000_000_226);assert.equal(b.state.fault,null);
  assert.deepEqual(createTownBusiness(store).state,b.state);
 });
 
@@ -106,7 +124,7 @@ test('disabled browser storage keeps play available and marks progress unsaved',
  const b=createTownBusiness({getItem:deny,setItem:deny});
  assert.equal(b.saved,false);
  for(const [,x,z] of townJobs.slice(0,2))b.act({x,z},'cart',0);
- assert.equal(b.state.cash,200);assert.equal(b.saved,false);
+ assert.equal(b.state.cash,1_000_000_079);assert.equal(b.saved,false);
 });
 
 test('pickup guidance returns to corridor and distinguishes approaching, braking and stopped',()=>{
@@ -155,7 +173,7 @@ test('outside wall or unusable cart releases passengers, cargo and job lock with
  assert.equal(b.target,1);assert.equal(b.job,null);assert.equal(car.guests,false);
  b.act({x:-823.7,z:-5.3},'cart',0);car.destroyed=true;
  assert.match(checkBusinessTrip(b,car,inside),/原站/);
- assert.equal(b.state.cash,120);assert.equal(b.state.trips,0);assert.equal(b.target,1);
+ assert.equal(b.state.cash,999_999_999);assert.equal(b.state.trips,0);assert.equal(b.target,1);
  const shop=createTownBusiness({getItem:()=>JSON.stringify({cash:30,trips:4,orders:3,fault:3,owned:[3]})});
  shop.act({x:-2027,z:151},'cart',0);car.cargo=3;car.destroyed=false;
  assert.equal(checkBusinessTrip(shop,car,inside),'');

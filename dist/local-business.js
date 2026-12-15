@@ -13,7 +13,7 @@ export const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+nam
   target:i===5?[x,1.58,z-6]:i>=3?[x,2.3,z+9]:i===2?[x-12,1.65,z+2]:[x+12,1.65,z-2]}));
 export function createTownBusiness(storage){
   const key='pingyao.business.v1';
-  let state={cash:120,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
+  let state={cash:999_999_999,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
   const mirror=key+'.backup';
   let recovered=false;
   function load(slot){
@@ -103,7 +103,7 @@ export function createTownBusiness(storage){
     if(state.owned.includes(target))return '营业中 · 每次送客收入 ¥'+(target===3?24:36);
     const price=townJobs[target][4];
     if(state.cash<price)return '还差 ¥'+(price-state.cash)+'，可先送客';
-    record('购入'+name,-price);state.owned.push(target);save();return '已购入'+name;
+    record('购入'+name,-price);state.owned.push(target);save();return '已购买'+name;
   }
   return {act,cycle,prompt,get pickup(){return pickup;},get state(){return state;},get job(){return job;},get target(){return target;},get saved(){return saved;},get recovered(){return recovered;},
     select(i){if(!job&&Number.isInteger(i)&&i>=0&&i<townJobs.length)target=i;},

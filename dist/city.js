@@ -397,6 +397,15 @@ const trails=createTownTrails(get,camera,cars,(stop,time)=>{
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
+const purchaseNotice=get('purchase-notice');
+let purchaseTimer;
+function showPurchase(message){
+  clearTimeout(purchaseTimer);
+  purchaseNotice.textContent=message;
+  purchaseNotice.hidden=false;
+  purchaseTimer=setTimeout(()=>{purchaseNotice.hidden=true;},3500);
+  streetAudio.chime();
+}
 const jobHelp='搜“经营”前往西口，Tab 选观光小巴，F 上车。停车后按 E 接送。';
 function showDestinationHelp(){
   const i=business.target;
@@ -415,8 +424,9 @@ function jobAction(code){
     else{business.cycle();showDestinationHelp();}
   }else{
     if(cars.driving&&cars.destroyed){jobHint.textContent='请先更换车辆';return;}
-    const oldJob=business.job;
+    const oldJob=business.job,ownedBefore=business.state.owned.length;
     jobHint.textContent=business.act(cars.driving?cars.position:playerPosition(),cars.driving?cars.spec.id:null,cars.driving?cars.speed:0);
+    if(business.state.owned.length>ownedBefore)showPurchase(jobHint.textContent);
     if(oldJob!==business.job){approachChimed=false;streetAudio.chime();}
     cars.setGuests(business.job==='tour');
     cars.setCargo(business.job==='supply'?business.target:null);
@@ -600,6 +610,7 @@ function returnToIntro(exitFullscreen=true){
   if(streetCharacter.root.visible||cars.driving)streetLevelView();
   stopDriving();
   setCharacterMode(false);
+  clearTimeout(purchaseTimer);purchaseNotice.hidden=true;
   entered=false;escapeArmed=false;schoolVisitPanel.hidden=true;markSchoolEntrance(null);
   updateVehicleUI();
   get('vehicle-notice').hidden=true;

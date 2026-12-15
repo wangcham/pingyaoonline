@@ -37,7 +37,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
+body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -239,7 +239,22 @@ body.driving #instruments{display:block}
 
 #instruments:not([hidden]){pointer-events:auto}
 #job-menu,#job-panel button{font-size:12px;color:#ffedc2;padding:5px 7px;background:#24362f;border:1px solid #ffffff35}
-#job-menu{width:100%;margin-bottom:5px}
+#job-menu{width:100%;margin-bottom:5px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#job-menu{width:116px;line-height:1.4;text-wrap:balance}}
+#purchase-notice{
+  position:fixed;z-index:15;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:.65em;width:max-content;max-width:94vw;padding:.75em 1.1em;
+  color:#fff4ce;background:#123c30f5;border:1px solid #f2ca80;border-radius:12px;
+  box-shadow:0 6px 24px #0a1d1a66;font-size:clamp(18px,2vw,24px);font-weight:700;pointer-events:none
+}
+#purchase-notice::before{
+  content:'✓';display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;
+  background:#f6d18d;color:#123c30;flex:none
+}
+@media(prefers-reduced-motion:no-preference){
+  #purchase-notice{animation:purchase-in .2s ease-out}
+  @keyframes purchase-in{from{opacity:0;transform:translate(-50%,-8px)}}
+}
 #job-panel{position:absolute;left:calc(100% + 8px);bottom:0;width:205px;background:#142620ed;padding:12px;border-radius:8px;line-height:1.65;font-size:13px;color:#fff4d7}
 #job-panel button{margin:4px 2px 2px 0}
 #job-hint{color:#bee5d1;font-size:12px}

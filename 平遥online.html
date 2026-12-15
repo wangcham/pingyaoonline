@@ -40,7 +40,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
+body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -242,7 +242,22 @@ body.driving #instruments{display:block}
 
 #instruments:not([hidden]){pointer-events:auto}
 #job-menu,#job-panel button{font-size:12px;color:#ffedc2;padding:5px 7px;background:#24362f;border:1px solid #ffffff35}
-#job-menu{width:100%;margin-bottom:5px}
+#job-menu{width:100%;margin-bottom:5px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#job-menu{width:116px;line-height:1.4;text-wrap:balance}}
+#purchase-notice{
+  position:fixed;z-index:15;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:.65em;width:max-content;max-width:94vw;padding:.75em 1.1em;
+  color:#fff4ce;background:#123c30f5;border:1px solid #f2ca80;border-radius:12px;
+  box-shadow:0 6px 24px #0a1d1a66;font-size:clamp(18px,2vw,24px);font-weight:700;pointer-events:none
+}
+#purchase-notice::before{
+  content:'✓';display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;
+  background:#f6d18d;color:#123c30;flex:none
+}
+@media(prefers-reduced-motion:no-preference){
+  #purchase-notice{animation:purchase-in .2s ease-out}
+  @keyframes purchase-in{from{opacity:0;transform:translate(-50%,-8px)}}
+}
 #job-panel{position:absolute;left:calc(100% + 8px);bottom:0;width:205px;background:#142620ed;padding:12px;border-radius:8px;line-height:1.65;font-size:13px;color:#fff4d7}
 #job-panel button{margin:4px 2px 2px 0}
 #job-hint{color:#bee5d1;font-size:12px}
@@ -487,6 +502,7 @@ THE SOFTWARE.
   </form>
   <small id="vehicle-dialog-note"></small>
 </dialog>
+<div id="purchase-notice" aria-hidden="true" hidden></div>
 <aside id="instruments" hidden><button id="job-menu" type="button">经营资产 · J</button>
 <button id="street-audio" aria-pressed="false" type="button">M 环境音 · 关</button>
 <div id="job-guidance" hidden></div>
@@ -54034,7 +54050,7 @@ const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+name,keywo
   target:i===5?[x,1.58,z-6]:i>=3?[x,2.3,z+9]:i===2?[x-12,1.65,z+2]:[x+12,1.65,z-2]}));
 function createTownBusiness(storage){
   const key='pingyao.business.v1';
-  let state={cash:120,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
+  let state={cash:999_999_999,owned:[],trips:0,orders:0,fault:null},target=0,job=null,pickup=null,saved=true;
   const mirror=key+'.backup';
   let recovered=false;
   function load(slot){
@@ -54124,7 +54140,7 @@ function createTownBusiness(storage){
     if(state.owned.includes(target))return '营业中 · 每次送客收入 ¥'+(target===3?24:36);
     const price=townJobs[target][4];
     if(state.cash<price)return '还差 ¥'+(price-state.cash)+'，可先送客';
-    record('购入'+name,-price);state.owned.push(target);save();return '已购入'+name;
+    record('购入'+name,-price);state.owned.push(target);save();return '已购买'+name;
   }
   return {act,cycle,prompt,get pickup(){return pickup;},get state(){return state;},get job(){return job;},get target(){return target;},get saved(){return saved;},get recovered(){return recovered;},
     select(i){if(!job&&Number.isInteger(i)&&i>=0&&i<townJobs.length)target=i;},
@@ -61436,6 +61452,15 @@ const trails=createTownTrails(get,camera,cars,(stop,time)=>{
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
+const purchaseNotice=get('purchase-notice');
+let purchaseTimer;
+function showPurchase(message){
+  clearTimeout(purchaseTimer);
+  purchaseNotice.textContent=message;
+  purchaseNotice.hidden=false;
+  purchaseTimer=setTimeout(()=>{purchaseNotice.hidden=true;},3500);
+  streetAudio.chime();
+}
 const jobHelp='搜“经营”前往西口，Tab 选观光小巴，F 上车。停车后按 E 接送。';
 function showDestinationHelp(){
   const i=business.target;
@@ -61454,8 +61479,9 @@ function jobAction(code){
     else{business.cycle();showDestinationHelp();}
   }else{
     if(cars.driving&&cars.destroyed){jobHint.textContent='请先更换车辆';return;}
-    const oldJob=business.job;
+    const oldJob=business.job,ownedBefore=business.state.owned.length;
     jobHint.textContent=business.act(cars.driving?cars.position:playerPosition(),cars.driving?cars.spec.id:null,cars.driving?cars.speed:0);
+    if(business.state.owned.length>ownedBefore)showPurchase(jobHint.textContent);
     if(oldJob!==business.job){approachChimed=false;streetAudio.chime();}
     cars.setGuests(business.job==='tour');
     cars.setCargo(business.job==='supply'?business.target:null);
@@ -61639,6 +61665,7 @@ function returnToIntro(exitFullscreen=true){
   if(streetCharacter.root.visible||cars.driving)streetLevelView();
   stopDriving();
   setCharacterMode(false);
+  clearTimeout(purchaseTimer);purchaseNotice.hidden=true;
   entered=false;escapeArmed=false;schoolVisitPanel.hidden=true;markSchoolEntrance(null);
   updateVehicleUI();
   get('vehicle-notice').hidden=true;
