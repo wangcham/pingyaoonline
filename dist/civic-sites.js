@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addZiyuechenFacade,addZiyuechenGate} from './ziyuechen-east.js';
 import {insideGardenWalk} from './liugen-garden.js';
 import {addOutletsDetail} from './outlets-detail.js';
 import {addOutletsContext} from './outlets-context.js';
@@ -30,12 +31,15 @@ export function addCivicSite(scene,survey){
  }
  function frameBox(fn,color,u,y,v,w,h,d,a=0){fn(color,u,s.ground(u,v)+y,v,w,h,d,a);}
  s.surface(boundary,survey.kind==='outlets'?'#aaa69c':survey.kind==='residential'?'#a3a297':'#b2b0a5',.16,'pavers');
- const paint=survey.kind==='hospital'?'#d2d1c3':survey.kind==='outlets'?'#c5b293':survey.kind==='residential'?'#71685e':'#cecbbb';
+ const ziyuechen=survey.id==='ziyuechen',facades=[];
+ let releaseGate;
+ const paint=survey.kind==='hospital'?'#d2d1c3':survey.kind==='outlets'?'#c5b293':survey.kind==='residential'?'#65564c':'#cecbbb';
  for(const p of survey.buildings){
   if(p.type==='roof')continue;
   const role=survey.kind==='hospital'?({inpatient:'住院综合楼',outpatient:'门诊楼','medical-west':'医技西翼','medical-link':'连接楼体','south-west':'南部楼体','north-annex':'北部附楼','west-annex':'西部附楼','south-annex':'南侧附楼',canteen:'东南附楼'}[p.id]??p.id):survey.kind==='residential'?`${p.id} 号楼（编号按地图）`:p.id==='main'?'主楼':'商业/附属楼体';
-  const b=s.building({...p,name:`${survey.name} · ${role}`,color:paint,trimColor:survey.kind==='residential'?'#a69b89':'#d4d1c3',glassColor:survey.kind==='outlets'?'#3e525c':'#596e74',pierColor:'#b3b4a7',roofColor:survey.kind==='government'?'#496986':'#85877c',storeyHeight:survey.kind==='hospital'?3.8:survey.kind==='outlets'?4.15:undefined},{photoLevels:true});
+  const b=s.building({...p,name:`${survey.name} · ${role}`,color:paint,trimColor:survey.kind==='residential'?'#594d44':'#d4d1c3',glassColor:survey.kind==='outlets'?'#3e525c':'#596e74',pierColor:'#b3b4a7',roofColor:survey.kind==='government'?'#496986':'#85877c',storeyHeight:survey.kind==='hospital'?3.8:survey.kind==='outlets'?4.15:undefined},{photoLevels:true,windows:!ziyuechen});
   masses.push(b);
+  if(ziyuechen){facades.push(addZiyuechenFacade(s,b,Number(p.id)));continue;}
   // Every building has articulated entrances, glazing, frames, plinth and roof.
   // Extra façade signatures distinguish the four sites without invented tenants.
   for(const face of [0,Math.PI]){
@@ -47,18 +51,7 @@ export function addCivicSite(scene,survey){
     at(glass,'#3b4d55',0,2.05,b.w-.5,3.7,.14,.27);at(box,'#383f3e',0,4.15,b.w,.9,.35,.3);
     for(let x=-b.w/2+1.8;x<b.w/2;x+=4){at(box,'#bfae93',x,2.1,.32,4.2,.5,.4);at(box,'#a8b2b0',x+1.3,1.95,.06,3.8,.07,.38);at(box,'#a59d8a',x,4.72,3.6,.16,1.15,.65);}
     for(let f=1;f<b.levels;f++)at(box,'#e0d2b8',0,f*4.15+.22,b.w,.48,.32);
-   }else if(survey.kind==='residential'){
-    for(let x=-b.w/2+5;x<b.w/2-2;x+=12){
-     at(box,'#4c514c',x,1.2,1.5,2.4,.16,.32);at(box,'#b5b1a1',x,2.7,2.5,.2,1.4,.8);
-     for(let f=1;f<b.levels;f++){
-      at(box,'#a39c8c',x,f*3.05+.55,3.2,.17,.9,.6);at(glass,'#607071',x,f*3.05+1.65,2.9,2,.12,.91);
-      for(const dx of [-1.5,0,1.5])at(box,'#c6c8bb',x+dx,f*3.05+1.65,.07,2.12,.1,.99);
-      at(box,'#b0b4aa',x+3.1,f*3.05+.68,.75,.52,.48,.52);at(box,'#525e5b',x+3.1,f*3.05+.68,.5,.31,.02,.78);
-     }
-    }
-    // Roof stair enclosure and open roof screen, visible in the reference photo.
-    for(let x=-b.w/2+1;x<b.w/2;x+=3.5)at(box,'#a99f8e',x,b.h+1.1,.12,1.35,.12,-.35);
-    at(box,'#958a77',0,b.h+1.8,b.w,.14,.24,-.35);
+
    }
   }
   for(let k=0;k<Math.floor(b.w/15);k++){
@@ -142,15 +135,8 @@ export function addCivicSite(scene,survey){
   entrance([main.u,main.v+main.d/2+2],15,0,'政务服务');
   sign('平遥县政务服务中心',main.u,main.base+main.h-1.2,main.v+main.d/2+.42,Math.min(44,main.w),1.55,0,'#dedccf','#8e3634');
   for(const du of [-5,0,5])frameBox(box,'#a9b4b0',survey.gate[0]+du,5.1,survey.gate[1]-16,.1,9.7,.1);
- }else if(survey.kind==='residential'){
-  const [u,v]=survey.gate;
-  for(const side of [-1,1])frameBox(box,'#605b52',u,2.2,v+side*5,1,4.4,.9);
-  frameBox(box,'#ada28d',u,4.55,v,1.7,.55,11.3);
-  sign('紫悦宸',u+.91,s.ground(u,v)+4.55,v,8,.6,Math.PI/2,'#695f50','#e7d8ad');
-  if(safe(u-4,v+7,3.5,3.5,{lanes:false})){frameBox(box,'#b6b0a0',u-4,1.5,v+7,3,3,3);frameBox(glass,'#607876',u-2.45,1.8,v+7,.05,1.1,2.5);}
-  frameBox(box,'#e3e1ce',u-.7,1.15,v-2,.12,.12,5.5);
-  // Small bicycle shelter and resident seating near the southeast open area.
-  const [bu,bv]=image([893,488]);if(safe(bu,bv,7,4)){frameBox(glass,'#718584',bu,2.6,bv,6.5,.14,3);for(const du of [-3,3])frameBox(box,'#6b7470',bu+du,1.35,bv,.1,2.7,.1);for(let i=0;i<6;i++)frameBox(box,'#9caaa4',bu-2.5+i, .65,bv,.05,.8,1);}
+ }else if(ziyuechen){
+  releaseGate=addZiyuechenGate(s,masses,facades,greenSurfaces);
  }else{
   // Photo reference: broad folded canopy bridging two modern commercial wings.
   const [u,v]=survey.gate,face=Math.PI/2,base=s.ground(u,v),w=21;
@@ -196,6 +182,6 @@ export function addCivicSite(scene,survey){
  const planting=greenSurfaces.finish(),controller=s.finish(),release=controller.dispose;let disposed=false;
  const context=survey.kind==='outlets'?addOutletsContext(scene):null;
  if(context){const night=controller.setNight,update=controller.update;controller.context=context;controller.setNight=v=>{night(v);context.setNight(v);};controller.update=c=>{update(c);context.update(c);};}
- controller.dispose=()=>{if(disposed)return;disposed=true;context?.dispose();outletsDetail?.dispose();planting.dispose();release();};controller.record=civicSiteRecords.find(r=>r.id===survey.id);return controller;
+ controller.dispose=()=>{if(disposed)return;disposed=true;releaseGate?.();context?.dispose();outletsDetail?.dispose();planting.dispose();release();};controller.record=civicSiteRecords.find(r=>r.id===survey.id);return controller;
 }
 export function addCivicSites(scene){return civicSiteSurveys.map(s=>addCivicSite(scene,s));}
