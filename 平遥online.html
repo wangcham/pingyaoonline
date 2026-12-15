@@ -40,7 +40,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
+body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-action,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -244,6 +244,13 @@ body.driving #instruments{display:block}
 #job-menu,#job-panel button{font-size:12px;color:#ffedc2;padding:5px 7px;background:#24362f;border:1px solid #ffffff35}
 #job-menu{width:100%;margin-bottom:5px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#job-menu{width:116px;line-height:1.4;text-wrap:balance}}
+#purchase-action{
+  position:fixed;z-index:14;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
+  width:max-content;max-width:94vw;min-height:48px;padding:.7em 1.1em;border-radius:12px;
+  color:#123c30;background:#ffdc8d;border:2px solid #fff4ce;box-shadow:0 5px 20px #0a1d1a66;
+  font-size:clamp(16px,1.6vw,20px);font-weight:700
+}
+#purchase-action:hover{background:#ffedb5}
 #purchase-notice{
   position:fixed;z-index:15;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:.65em;width:max-content;max-width:94vw;padding:.75em 1.1em;
@@ -356,7 +363,7 @@ main:has(#trail-hud.hoops-hud:not([hidden])) :is(#street-location,#instruments,#
 body.in-school #school-visit{top:18px;bottom:auto;display:flex;align-items:center;gap:10px}
 #school-guide{background:#162b29eb;text-align:left;border-left:3px solid #e5c28c;padding:8px 12px;border-radius:3px}
 #school-guide small{display:block;margin-top:4px;color:#ead7bb}
-body.in-school :is(#instruments,#vehicle-bar,#vehicle-notice,#street-location,header,footer,#world>:not(canvas),#touch-space,#touch button[data-key="KeyQ"]){display:none!important}
+body.in-school :is(#purchase-action,#instruments,#vehicle-bar,#vehicle-notice,#street-location,header,footer,#world>:not(canvas),#touch-space,#touch button[data-key="KeyQ"]){display:none!important}
 @media(max-width:700px),(pointer:coarse){
   #school-visit{bottom:12px;font-size:12px}
   #school-action{font-size:13px;flex-shrink:0}
@@ -502,6 +509,7 @@ THE SOFTWARE.
   </form>
   <small id="vehicle-dialog-note"></small>
 </dialog>
+<button id="purchase-action" type="button" hidden></button>
 <div id="purchase-notice" aria-hidden="true" hidden></div>
 <aside id="instruments" hidden><button id="job-menu" type="button">经营资产 · J</button>
 <button id="street-audio" aria-pressed="false" type="button">M 环境音 · 关</button>
@@ -23176,6 +23184,7 @@ function campusCommerceFaceReserved(p){
 
 const wuyuBookshopPoi='B01620NBO5';
 const changhelinPoi='B0MAUDS2ZX';
+const wukaDessertPoi='B0HRJHNC41'; // Keep the storefront and search stop without a fascia.
 
 function paintChanghelinSign(ctx,x,y){
  ctx.fillStyle='#bd404b';ctx.fillRect(x,y,1024,128);
@@ -23282,6 +23291,7 @@ function addCampusCommerce(scene,named=campusCommerceShops){
  for(let start=0;start<shops.length;start+=32){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
   shops.slice(start,start+32).forEach((p,j)=>{
+   if(p.id===wukaDessertPoi)return;
    const x=j%2*1024,y=Math.floor(j/2)*128;
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
@@ -23485,12 +23495,14 @@ function addCampusCommerce(scene,named=campusCommerceShops){
    }
   }
   for(let u=-w/2+.18;u<w/2;u+=.28)box('#93998e',u,2.77,.29,.12,.21,.12);
-  box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
-  if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
-  if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-  signQuad(0,3.28,.467,w-.16,.82);
-  box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
-  for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
+  if(p.id!==wukaDessertPoi){
+   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
+   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
+   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
+   signQuad(0,3.28,.467,w-.16,.82);
+   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
+   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
+  }
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
    const aw=displayW+.3;box(p.tone,display,2.69,.84,aw,.08,.82);box(p.tone,display,2.55,1.22,aw,.23,.06);
    for(let u=display-aw/2+.15;u<display+aw/2;u+=.36)box('#d8c9ae',u,2.735,.84,.11,.013,.80);
@@ -23569,7 +23581,7 @@ function addCampusCommerce(scene,named=campusCommerceShops){
   for(let j=0;j<5;j++)box('#d5c7a4',board,1.17-j*.14,1.095,.26,.018,.008);
   }
   box('#888d7e',w*.46,2.0,.31,.25,.38,.17);box('#58615b',w*.46,2.0,.41,.17,.24,.025);
-  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:f.signStyle??'generic',front:f.front??'glass'});
+  details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:p.id===wukaDessertPoi?'none':f.signStyle??'generic',front:f.front??'glass'});
  }
  // Printed labels share a mesh across doors. Only the frames and walls should block walking.
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
@@ -54040,10 +54052,11 @@ const townJobs=[
   ['西大街 · 西口候车点',-1075.4,42.9,'客'],
   ['西大街 · 中段候车点',-823.7,-5.3,'客'],
   ['西大街 · 北大街口',-445.8,-77.5,'客'],
-  ['景林江米油糕',-1888,136,'店',200],
+  ['景林江米油糕',-1888,136,'店',9_999_999],
   ['晓亮书店',-1766,123,'店',360],
   ['下西关街 · 物资中转点',-2027,151,'货']
 ];
+const shopPrice=amount=>'¥'+amount.toLocaleString('zh-CN');
 const shopSupplies={3:'糯米与红枣',4:'教辅与文具'};
 const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+name,keywords:'经营任务 赚钱 '+(i<3?'观光车 载客 巴士':i===5?'补货 原料':'购买 资产'),
   address:'游戏经营点 · '+kind,eye:[x,1.8,z],
@@ -54102,7 +54115,7 @@ function createTownBusiness(storage){
     if(job)return job==='tour'?'送达游客':'卸货复业';
     if(target<3)return '小巴接客';
     if(target===5)return state.fault===null?'查看中转点':'开车装货';
-    if(!state.owned.includes(target))return '买店 ¥'+townJobs[target][4];
+    if(!state.owned.includes(target))return '买店 '+shopPrice(townJobs[target][4]);
     return state.fault===target?'前往取货':'查看营业';
   }
   function act(pos,vehicle,speed){
@@ -54139,7 +54152,7 @@ function createTownBusiness(storage){
     if(state.fault===target){target=5;return '供货车故障，请到中转点取货';}
     if(state.owned.includes(target))return '营业中 · 每次送客收入 ¥'+(target===3?24:36);
     const price=townJobs[target][4];
-    if(state.cash<price)return '还差 ¥'+(price-state.cash)+'，可先送客';
+    if(state.cash<price)return '还差 '+shopPrice(price-state.cash)+'，可先送客';
     record('购入'+name,-price);state.owned.push(target);save();return '已购买'+name;
   }
   return {act,cycle,prompt,get pickup(){return pickup;},get state(){return state;},get job(){return job;},get target(){return target;},get saved(){return saved;},get recovered(){return recovered;},
@@ -55892,6 +55905,90 @@ function createSupplyDepot(scene,business,pavement){
     ctx.fillStyle=ready?'#ffcf79':'#c2e5d7';ctx.font='bold 47px sans-serif';
     ctx.fillText(status,384,171,730);map.needsUpdate=true;
   };
+}
+
+
+function purchaseSign(price){
+  const canvas=document.createElement('canvas');
+  const label=shopPrice(price),width=340+label.length*42;
+  canvas.width=width;canvas.height=192;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffdc8d';
+  ctx.beginPath();ctx.roundRect(4,4,width-8,148,42);ctx.fill();
+  ctx.beginPath();ctx.moveTo(width/2-37,150);ctx.lineTo(width/2+37,150);ctx.lineTo(width/2,190);ctx.fill();
+  ctx.fillStyle='#103e33';
+  ctx.beginPath();ctx.roundRect(12,12,width-24,132,35);ctx.fill();
+  ctx.fillStyle='#ffdc8d';
+  ctx.fillRect(51,74,68,40);
+  ctx.fillStyle='#103e33';ctx.fillRect(74,85,22,29);
+  for(let i=0;i<5;i++){
+    ctx.fillStyle=i%2?'#ffc15b':'#fff0c2';
+    ctx.beginPath();ctx.moveTo(50+i*14,43);ctx.lineTo(64+i*14,43);
+    ctx.arc(49+i*18,67,9,0,Math.PI);ctx.fill();
+  }
+  ctx.textBaseline='middle';ctx.font='bold 68px sans-serif';
+  ctx.fillStyle='#fff6db';ctx.fillText('购买',151,83);
+  ctx.fillStyle='#ffdc8d';ctx.fillText(label,306,83,width-326);
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+  const sprite=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,toneMapped:false}));
+  sprite.raycast=()=>{};
+  return sprite;
+}
+
+function createShopPurchases(scene,business){
+  const {heightRecords,commerceDetails}=scene.getObjectByName('下西关街连续商铺').userData;
+  const radius=1.15,shops=[];
+  for(const [index,[name,,,kind,price]] of townJobs.entries()){
+    if(kind!=='店')continue;
+    // The delivery stop stays in the road. Project the actual door onto the sidewalk.
+    const building=heightRecords.find(b=>b.name===name);
+    const {doorOffset}=commerceDetails.find(detail=>detail.name===name);
+    const c=Math.cos(building.angle),s=Math.sin(building.angle),front=building.d/2+3;
+    const x=building.x+c*doorOffset+s*front,z=building.z-s*doorOffset+c*front;
+    const root=new T.Group(),sign=purchaseSign(price);
+    root.name='购买圈 · '+name;root.visible=false;
+    root.position.set(x,westRoadSurfaceHeight(x,z),z);
+    scene.add(root);root.add(sign);
+    function ring(inner,outer,color,opacity){
+      const geometry=new T.RingGeometry(inner,outer,80).rotateX(-Math.PI/2);
+      const points=geometry.attributes.position;
+      for(let i=0;i<points.count;i++){
+        points.setY(i,westRoadSurfaceHeight(x+points.getX(i),z+points.getZ(i))-root.position.y+.045);
+      }
+      const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false}));
+      mesh.raycast=()=>{};root.add(mesh);
+      return mesh.material;
+    }
+    const fill=ring(0,radius-.16,0xffbb32,.23);
+    ring(radius-.16,radius-.125,0xfff4ae,1);
+    ring(radius-.075,radius,0xffce4d,1);
+    shops.push({root,index,sign,fill});
+  }
+  function offerAt(pos){
+    if(!pos||business.job)return;
+    return shops.find(({root:{position:p},index})=>!business.state.owned.includes(index)&&
+      Math.abs(pos.y-p.y)<2.5&&Math.hypot(pos.x-p.x,pos.z-p.z)<=radius)?.index;
+  }
+  function update(eye,entered,offer,now){
+    for(const {root,index,sign,fill} of shops){
+      const distance=root.position.distanceTo(eye);
+      root.visible=entered&&!business.job&&!business.state.owned.includes(index)&&distance<65;
+      if(!root.visible)continue;
+      fill.opacity=offer===index?.48:.24+.06*Math.sin(now*.003);
+      sign.visible=offer!==index&&distance>1.9;
+      const height=T.MathUtils.clamp(distance*.08,.35,1.4);
+      sign.scale.set(height*sign.material.map.image.width/192,height,1);
+      sign.position.y=1.65+.05*Math.sin(now*.003);
+    }
+  }
+  // Face the purchase circle on arrival, including stores with an off-centre door.
+  function approach(index){
+    const shop=shops.find(s=>s.index===index);
+    if(!shop||business.state.owned.includes(index))return;
+    const {x,z}=shop.root.position;
+    return {eye:[x,1.85,z-5.6],target:[x,1.7,z]};
+  }
+  return {offerAt,update,approach};
 }
 
 
@@ -61301,7 +61398,7 @@ schoolBack.addEventListener('click',()=>{
   schoolBack.blur();
 });
 let interior=null,indoorGuide=null;
-function schoolControl(key,label){return touch.matches?label:key+' · '+label;}
+function controlLabel(key,label){return touch.matches?label:key+' · '+label;}
 schoolInteract.addEventListener('click',()=>{
   if(interior&&canMoveCamera())useIndoorExhibit();
   schoolInteract.blur();
@@ -61313,7 +61410,7 @@ function useIndoorExhibit(){
 function showIndoorGuide(open){
   schoolMap.hidden=!open;
   schoolMapToggle.setAttribute('aria-expanded',String(open));
-  schoolMapToggle.textContent=schoolControl('H',open?'收起':'导览');
+  schoolMapToggle.textContent=controlLabel('H',open?'收起':'导览');
 }
 schoolMapToggle.addEventListener('click',()=>{
   if(interior)showIndoorGuide(schoolMap.hidden);
@@ -61328,7 +61425,7 @@ function showSchoolAction(){
   const action=nearbySchoolAction();
   markSchoolEntrance(action);
   schoolVisitPanel.hidden=!action;
-  if(action)schoolButton.textContent=schoolControl('B',action.inside?'进入教学楼':'前往校内楼前');
+  if(action)schoolButton.textContent=controlLabel('B',action.inside?'进入教学楼':'前往校内楼前');
 }
 function leaveSchool(){
   if(!interior)return;
@@ -61351,14 +61448,14 @@ function useSchoolAction(){
   interior=buildSchoolInterior(stop,nightActive,weather.root.userData.mode,seasonSelect.value);
   indoorGuide=createSchoolGuide(stop,schoolMap);
   schoolMapToggle.hidden=false;schoolBack.hidden=true;
-  schoolBack.textContent=schoolControl('Esc','退出特写');
+  schoolBack.textContent=controlLabel('Esc','退出特写');
   get('school-route').hidden=false;
   showIndoorGuide(false);
   keys.clear();
   document.body.classList.toggle('in-school',true);
   get('school-route').textContent=indoorGuide.hint(interior.room,touch.matches);
   get('school-guide').hidden=schoolVisitPanel.hidden=false;
-  schoolButton.textContent=schoolControl('B','返回校园');
+  schoolButton.textContent=controlLabel('B','返回校园');
   resize();
 }
 schoolButton.addEventListener('click',()=>{useSchoolAction();schoolButton.blur();});
@@ -61381,7 +61478,7 @@ function renderInterior(dt){
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,false);
   const action=interior.action;
   if(schoolInteract.hidden===!!action)schoolInteract.hidden=!action;
-  const actionLabel=action&&schoolControl('E',action);
+  const actionLabel=action&&controlLabel('E',action);
   if(actionLabel&&schoolInteract.textContent!==actionLabel)schoolInteract.textContent=actionLabel;
   indoorGuide.draw(eye);
   interior.animate(dt);
@@ -61452,7 +61549,24 @@ const trails=createTownTrails(get,camera,cars,(stop,time)=>{
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
-const purchaseNotice=get('purchase-notice');
+const purchases=createShopPurchases(scene,business);
+const purchaseAction=get('purchase-action'),purchaseNotice=get('purchase-notice');
+function nearbyOffer(){
+  return !interior&&canMoveCamera()&&!cars.driving?purchases.offerAt(playerPosition()):undefined;
+}
+function updatePurchases(now){
+  const offer=nearbyOffer();
+  purchases.update(camera.position,entered,offer,now);
+  purchaseAction.hidden=offer===undefined;
+  if(offer!==undefined){
+    const [name,,,,price]=townJobs[offer];
+    const label=controlLabel('E','购买'+name+' · '+shopPrice(price));
+    if(purchaseAction.textContent!==label)purchaseAction.textContent=label;
+  }
+}
+function buyingShop(){
+  return !business.job&&townJobs[business.target][3]==='店'&&!business.state.owned.includes(business.target);
+}
 let purchaseTimer;
 function showPurchase(message){
   clearTimeout(purchaseTimer);
@@ -61467,11 +61581,13 @@ function showDestinationHelp(){
   jobHint.textContent=i<3?jobHelp:i===5?'补货需驾驶轿车或空载小巴。':
     business.state.fault===i?'供货车故障。按 E 导航到中转点取货。':
     business.state.owned.includes(i)?'到店按 E 查看营业情况。':
-    '到店停车或步行至店前，按 E 购买 · ¥'+townJobs[i][4];
+    '步行进入店门口的金色光圈，按 E 购买 · '+shopPrice(townJobs[i][4]);
 }
 showDestinationHelp();
-function jobAction(code){
-  if(!canMoveCamera())return;
+function jobAction(code,fromCircle=false){
+  if(!canMoveCamera()||interior)return;
+  const offer=code==='KeyE'?nearbyOffer():undefined;
+  if(fromCircle&&offer===undefined)return;
   if(code==='KeyJ'){jobPanel.hidden=!jobPanel.hidden;return;}
   jobPanel.hidden=false;
   if(code==='KeyG'){
@@ -61479,14 +61595,20 @@ function jobAction(code){
     else{business.cycle();showDestinationHelp();}
   }else{
     if(cars.driving&&cars.destroyed){jobHint.textContent='请先更换车辆';return;}
+    if(offer!==undefined)business.select(offer);
+    else if(buyingShop()){showDestinationHelp();return;}
     const oldJob=business.job,ownedBefore=business.state.owned.length;
     jobHint.textContent=business.act(cars.driving?cars.position:playerPosition(),cars.driving?cars.spec.id:null,cars.driving?cars.speed:0);
-    if(business.state.owned.length>ownedBefore)showPurchase(jobHint.textContent);
+    if(business.state.owned.length>ownedBefore){
+      updatePurchases(performance.now());
+      showPurchase(jobHint.textContent);
+    }
     if(oldJob!==business.job){approachChimed=false;streetAudio.chime();}
     cars.setGuests(business.job==='tour');
     cars.setCargo(business.job==='supply'?business.target:null);
   }
 }
+purchaseAction.addEventListener('click',()=>jobAction('KeyE',true));
 for(const [id,code] of [['job-menu','KeyJ'],['job-next','KeyG'],['job-act','KeyE']])get(id).addEventListener('click',()=>jobAction(code));
 const jobPicker=get('job-picker'),jobList=get('job-list');
 jobList.addEventListener('click',()=>{if(!business.job)openStreetSearch('经营');});
@@ -61665,7 +61787,7 @@ function returnToIntro(exitFullscreen=true){
   if(streetCharacter.root.visible||cars.driving)streetLevelView();
   stopDriving();
   setCharacterMode(false);
-  clearTimeout(purchaseTimer);purchaseNotice.hidden=true;
+  clearTimeout(purchaseTimer);purchaseNotice.hidden=purchaseAction.hidden=true;
   entered=false;escapeArmed=false;schoolVisitPanel.hidden=true;markSchoolEntrance(null);
   updateVehicleUI();
   get('vehicle-notice').hidden=true;
@@ -62109,17 +62231,20 @@ function visitStreet(stop) {
     townJobs.findIndex(([name,x,z,kind])=>kind==='店'&&stop.name===name&&
       Math.hypot(stop.eye[0]-x,stop.eye[2]-z)<13);
   if(destination>=0){
-    business.select(destination);jobPanel.hidden=false;showDestinationHelp();
+    business.select(destination);
+    jobPanel.hidden=buyingShop()&&(touch.matches||canvas.clientWidth<1050);
+    showDestinationHelp();
   }
   selectedStreetStop=stop.length ? null : stop;
   showWestShoppingRoute=westShoppingStops.includes(stop);
   lastStreetHUD=-Infinity;
-  if(!stop.freeCamera&&streetCharacter.root.visible&&stop.eye[1]<6&&streetCharacter.teleport(stop.eye,stop.target)){
+  const {eye,target}=purchases.approach(destination)??stop;
+  if(!stop.freeCamera&&streetCharacter.root.visible&&eye[1]<6&&streetCharacter.teleport(eye,target)){
     pause();
     return;
   }
   if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
-  aimFromStreet(stop.eye,stop.target);
+  aimFromStreet(eye,target);
   if(schoolTours.includes(stop)){pitch=-.102;look();}
   pause();
 }
@@ -62304,7 +62429,7 @@ function updateMap() {
     if(business.job)jobPicker.open=false;
     if(jobPicker.open)destinationButtons.forEach((button,i)=>{
       const [name,x,z,kind,price]=townJobs[i];
-      const status=price?(state.fault===i?'缺货':state.owned.includes(i)?'已购':'¥'+price):kind;
+      const status=price?(state.fault===i?'缺货':state.owned.includes(i)?'已购':shopPrice(price)):kind;
       const label=(business.target===i?'◆ ':'')+name.replace('西大街 · ','')+' · '+status;
       if(button.textContent!==label)button.textContent=label;
     });
@@ -62312,7 +62437,8 @@ function updateMap() {
     get('job-shops').textContent=state.owned.map(i=>townJobs[i][0]+' · '+(state.fault===i?'缺货停收':'每趟 +¥'+(i===3?24:36))).join('\n');
     get('job-load').textContent=business.job==='supply'?'在途 · '+shopSupplies[business.target]:business.job==='tour'?'车上 · 6 位游客':state.fault!==null?'待取 · '+shopSupplies[state.fault]:'';
     get('job-next').textContent=business.job?'G 取消本趟':'G 换目标';
-    get('job-act').textContent='E '+business.prompt();
+    const offer=nearbyOffer();
+    get('job-act').textContent=offer===undefined?'E '+business.prompt():'E 购买'+townJobs[offer][0]+' '+shopPrice(townJobs[offer][4]);
   }
   const compact=get('job-guidance');
   compact.hidden=!jobPanel.hidden||!business.job;
@@ -62323,6 +62449,7 @@ function updateMap() {
     if(business.job&&leg?.approaching&&!approachChimed){
       streetAudio.chime();approachChimed=true;
     }
+    if(leg?.arrived&&buyingShop())leg.cue=cars.driving?'下车走进金色光圈':nearbyOffer()===business.target?'按 E 购买':'走进店门口的金色光圈';
     const distance=leg?.remaining??Math.round(Math.hypot(tx-origin.x,tz-origin.z));
     if(!compact.hidden){
       const cue=leg?.cue??'直线距离';
@@ -62522,6 +62649,7 @@ function render(now) {
   pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
   updateBikeTraffic(Math.max(0,Math.min(elapsed/1000,.15)),camera.position,Number(timeInput.value),entered,elapsed,junctionSignals);
   updateDepot(camera.position,entered);
+  updatePurchases(now);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
   if(updateLand(camera.position,nightActive)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
   const projection=updateShow(now,currentClock.minutes,camera.position,wallMs);

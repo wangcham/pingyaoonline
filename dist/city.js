@@ -3,6 +3,7 @@ import {oldTownFrontages} from './old-town-streets-data.js';
 import {addWalkingStreetGates,walkingGateStops} from './walking-street-gates.js';
 import {createSeatedAvatar} from './seated-avatar.js';
 import {indexRadarBuildings,indexRadarRoads} from './street-life-rules.js';
+import {createShopPurchases} from './shop-purchase.js';
 import {createSupplyDepot} from './supply-depot.js';
 import {pancakeStop,createPancakeMorning} from './pingyao-mornings.js';
 import {lanternShowStop,createYingxunShow} from './yingxun-show.js';
@@ -17,7 +18,7 @@ import {createOpenLand} from './open-land.js';
 import {createWestMeals,createWestSweeper,mealStops} from './west-meals.js';
 import {createStreetAudio} from './street-audio.js';
 import {createTourStations} from './tour-stations.js';
-import {createTownBusiness,checkBusinessTrip,townJobs,townStops,shopSupplies,tourGuidance,supplyCorridor} from './local-business.js';
+import {createTownBusiness,checkBusinessTrip,townJobs,townStops,shopPrice,shopSupplies,tourGuidance,supplyCorridor} from './local-business.js';
 import {createSchoolCrowd,dismissalStops,schoolGateNote} from './school-crowd.js';
 import {createJunctionLife,junctionReview} from './junction-life.js';
 import {localMapPoint} from './street-life-rules.js';
@@ -246,7 +247,7 @@ schoolBack.addEventListener('click',()=>{
   schoolBack.blur();
 });
 let interior=null,indoorGuide=null;
-function schoolControl(key,label){return touch.matches?label:key+' · '+label;}
+function controlLabel(key,label){return touch.matches?label:key+' · '+label;}
 schoolInteract.addEventListener('click',()=>{
   if(interior&&canMoveCamera())useIndoorExhibit();
   schoolInteract.blur();
@@ -258,7 +259,7 @@ function useIndoorExhibit(){
 function showIndoorGuide(open){
   schoolMap.hidden=!open;
   schoolMapToggle.setAttribute('aria-expanded',String(open));
-  schoolMapToggle.textContent=schoolControl('H',open?'收起':'导览');
+  schoolMapToggle.textContent=controlLabel('H',open?'收起':'导览');
 }
 schoolMapToggle.addEventListener('click',()=>{
   if(interior)showIndoorGuide(schoolMap.hidden);
@@ -273,7 +274,7 @@ function showSchoolAction(){
   const action=nearbySchoolAction();
   markSchoolEntrance(action);
   schoolVisitPanel.hidden=!action;
-  if(action)schoolButton.textContent=schoolControl('B',action.inside?'进入教学楼':'前往校内楼前');
+  if(action)schoolButton.textContent=controlLabel('B',action.inside?'进入教学楼':'前往校内楼前');
 }
 function leaveSchool(){
   if(!interior)return;
@@ -296,14 +297,14 @@ function useSchoolAction(){
   interior=buildSchoolInterior(stop,nightActive,weather.root.userData.mode,seasonSelect.value);
   indoorGuide=createSchoolGuide(stop,schoolMap);
   schoolMapToggle.hidden=false;schoolBack.hidden=true;
-  schoolBack.textContent=schoolControl('Esc','退出特写');
+  schoolBack.textContent=controlLabel('Esc','退出特写');
   get('school-route').hidden=false;
   showIndoorGuide(false);
   keys.clear();
   document.body.classList.toggle('in-school',true);
   get('school-route').textContent=indoorGuide.hint(interior.room,touch.matches);
   get('school-guide').hidden=schoolVisitPanel.hidden=false;
-  schoolButton.textContent=schoolControl('B','返回校园');
+  schoolButton.textContent=controlLabel('B','返回校园');
   resize();
 }
 schoolButton.addEventListener('click',()=>{useSchoolAction();schoolButton.blur();});
@@ -326,7 +327,7 @@ function renderInterior(dt){
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,false);
   const action=interior.action;
   if(schoolInteract.hidden===!!action)schoolInteract.hidden=!action;
-  const actionLabel=action&&schoolControl('E',action);
+  const actionLabel=action&&controlLabel('E',action);
   if(actionLabel&&schoolInteract.textContent!==actionLabel)schoolInteract.textContent=actionLabel;
   indoorGuide.draw(eye);
   interior.animate(dt);
@@ -397,7 +398,24 @@ const trails=createTownTrails(get,camera,cars,(stop,time)=>{
 const updateDepot=createSupplyDepot(scene,business,characterPavement);
 const updateTourStations=createTourStations(scene,citySurfaceRoads,streetAssets.traveller,landscapeWalkingHeight,characterPavement,business,cars,pedestrianView);
 const jobPanel=get('job-panel'),jobHint=get('job-hint');
-const purchaseNotice=get('purchase-notice');
+const purchases=createShopPurchases(scene,business);
+const purchaseAction=get('purchase-action'),purchaseNotice=get('purchase-notice');
+function nearbyOffer(){
+  return !interior&&canMoveCamera()&&!cars.driving?purchases.offerAt(playerPosition()):undefined;
+}
+function updatePurchases(now){
+  const offer=nearbyOffer();
+  purchases.update(camera.position,entered,offer,now);
+  purchaseAction.hidden=offer===undefined;
+  if(offer!==undefined){
+    const [name,,,,price]=townJobs[offer];
+    const label=controlLabel('E','购买'+name+' · '+shopPrice(price));
+    if(purchaseAction.textContent!==label)purchaseAction.textContent=label;
+  }
+}
+function buyingShop(){
+  return !business.job&&townJobs[business.target][3]==='店'&&!business.state.owned.includes(business.target);
+}
 let purchaseTimer;
 function showPurchase(message){
   clearTimeout(purchaseTimer);
@@ -412,11 +430,13 @@ function showDestinationHelp(){
   jobHint.textContent=i<3?jobHelp:i===5?'补货需驾驶轿车或空载小巴。':
     business.state.fault===i?'供货车故障。按 E 导航到中转点取货。':
     business.state.owned.includes(i)?'到店按 E 查看营业情况。':
-    '到店停车或步行至店前，按 E 购买 · ¥'+townJobs[i][4];
+    '步行进入店门口的金色光圈，按 E 购买 · '+shopPrice(townJobs[i][4]);
 }
 showDestinationHelp();
-function jobAction(code){
-  if(!canMoveCamera())return;
+function jobAction(code,fromCircle=false){
+  if(!canMoveCamera()||interior)return;
+  const offer=code==='KeyE'?nearbyOffer():undefined;
+  if(fromCircle&&offer===undefined)return;
   if(code==='KeyJ'){jobPanel.hidden=!jobPanel.hidden;return;}
   jobPanel.hidden=false;
   if(code==='KeyG'){
@@ -424,14 +444,20 @@ function jobAction(code){
     else{business.cycle();showDestinationHelp();}
   }else{
     if(cars.driving&&cars.destroyed){jobHint.textContent='请先更换车辆';return;}
+    if(offer!==undefined)business.select(offer);
+    else if(buyingShop()){showDestinationHelp();return;}
     const oldJob=business.job,ownedBefore=business.state.owned.length;
     jobHint.textContent=business.act(cars.driving?cars.position:playerPosition(),cars.driving?cars.spec.id:null,cars.driving?cars.speed:0);
-    if(business.state.owned.length>ownedBefore)showPurchase(jobHint.textContent);
+    if(business.state.owned.length>ownedBefore){
+      updatePurchases(performance.now());
+      showPurchase(jobHint.textContent);
+    }
     if(oldJob!==business.job){approachChimed=false;streetAudio.chime();}
     cars.setGuests(business.job==='tour');
     cars.setCargo(business.job==='supply'?business.target:null);
   }
 }
+purchaseAction.addEventListener('click',()=>jobAction('KeyE',true));
 for(const [id,code] of [['job-menu','KeyJ'],['job-next','KeyG'],['job-act','KeyE']])get(id).addEventListener('click',()=>jobAction(code));
 const jobPicker=get('job-picker'),jobList=get('job-list');
 jobList.addEventListener('click',()=>{if(!business.job)openStreetSearch('经营');});
@@ -610,7 +636,7 @@ function returnToIntro(exitFullscreen=true){
   if(streetCharacter.root.visible||cars.driving)streetLevelView();
   stopDriving();
   setCharacterMode(false);
-  clearTimeout(purchaseTimer);purchaseNotice.hidden=true;
+  clearTimeout(purchaseTimer);purchaseNotice.hidden=purchaseAction.hidden=true;
   entered=false;escapeArmed=false;schoolVisitPanel.hidden=true;markSchoolEntrance(null);
   updateVehicleUI();
   get('vehicle-notice').hidden=true;
@@ -1054,17 +1080,20 @@ function visitStreet(stop) {
     townJobs.findIndex(([name,x,z,kind])=>kind==='店'&&stop.name===name&&
       Math.hypot(stop.eye[0]-x,stop.eye[2]-z)<13);
   if(destination>=0){
-    business.select(destination);jobPanel.hidden=false;showDestinationHelp();
+    business.select(destination);
+    jobPanel.hidden=buyingShop()&&(touch.matches||canvas.clientWidth<1050);
+    showDestinationHelp();
   }
   selectedStreetStop=stop.length ? null : stop;
   showWestShoppingRoute=westShoppingStops.includes(stop);
   lastStreetHUD=-Infinity;
-  if(!stop.freeCamera&&streetCharacter.root.visible&&stop.eye[1]<6&&streetCharacter.teleport(stop.eye,stop.target)){
+  const {eye,target}=purchases.approach(destination)??stop;
+  if(!stop.freeCamera&&streetCharacter.root.visible&&eye[1]<6&&streetCharacter.teleport(eye,target)){
     pause();
     return;
   }
   if(streetCharacter.root.visible){pause();setCharacterMode(false);setFlying(false);}
-  aimFromStreet(stop.eye,stop.target);
+  aimFromStreet(eye,target);
   if(schoolTours.includes(stop)){pitch=-.102;look();}
   pause();
 }
@@ -1249,7 +1278,7 @@ function updateMap() {
     if(business.job)jobPicker.open=false;
     if(jobPicker.open)destinationButtons.forEach((button,i)=>{
       const [name,x,z,kind,price]=townJobs[i];
-      const status=price?(state.fault===i?'缺货':state.owned.includes(i)?'已购':'¥'+price):kind;
+      const status=price?(state.fault===i?'缺货':state.owned.includes(i)?'已购':shopPrice(price)):kind;
       const label=(business.target===i?'◆ ':'')+name.replace('西大街 · ','')+' · '+status;
       if(button.textContent!==label)button.textContent=label;
     });
@@ -1257,7 +1286,8 @@ function updateMap() {
     get('job-shops').textContent=state.owned.map(i=>townJobs[i][0]+' · '+(state.fault===i?'缺货停收':'每趟 +¥'+(i===3?24:36))).join('\n');
     get('job-load').textContent=business.job==='supply'?'在途 · '+shopSupplies[business.target]:business.job==='tour'?'车上 · 6 位游客':state.fault!==null?'待取 · '+shopSupplies[state.fault]:'';
     get('job-next').textContent=business.job?'G 取消本趟':'G 换目标';
-    get('job-act').textContent='E '+business.prompt();
+    const offer=nearbyOffer();
+    get('job-act').textContent=offer===undefined?'E '+business.prompt():'E 购买'+townJobs[offer][0]+' '+shopPrice(townJobs[offer][4]);
   }
   const compact=get('job-guidance');
   compact.hidden=!jobPanel.hidden||!business.job;
@@ -1268,6 +1298,7 @@ function updateMap() {
     if(business.job&&leg?.approaching&&!approachChimed){
       streetAudio.chime();approachChimed=true;
     }
+    if(leg?.arrived&&buyingShop())leg.cue=cars.driving?'下车走进金色光圈':nearbyOffer()===business.target?'按 E 购买':'走进店门口的金色光圈';
     const distance=leg?.remaining??Math.round(Math.hypot(tx-origin.x,tz-origin.z));
     if(!compact.hidden){
       const cue=leg?.cue??'直线距离';
@@ -1467,6 +1498,7 @@ function render(now) {
   pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
   updateBikeTraffic(Math.max(0,Math.min(elapsed/1000,.15)),camera.position,Number(timeInput.value),entered,elapsed,junctionSignals);
   updateDepot(camera.position,entered);
+  updatePurchases(now);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
   if(updateLand(camera.position,nightActive)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
   const projection=updateShow(now,currentClock.minutes,camera.position,wallMs);

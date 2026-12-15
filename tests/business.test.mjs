@@ -5,18 +5,19 @@ test('new accounts can buy both shops immediately and old saves keep their balan
  const store=new Map();
  const b=createTownBusiness({getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)});
  assert.equal(b.state.cash,999_999_999);
+ assert.equal(townJobs[3][4],9_999_999);
  for(const i of [3,4]){
   const [name,x,z]=townJobs[i];
   b.select(i);
   assert.equal(b.act({x,z},null,0),'已购买'+name);
   assert.match(b.act({x,z},null,0),/营业中/);
  }
- assert.equal(b.state.cash,999_999_439);
+ assert.equal(b.state.cash,989_999_640);
  assert.equal(b.state.ledger.length,2);
  assert.deepEqual(createTownBusiness({getItem:k=>store.get(k)}).state,b.state);
  const old=createTownBusiness({getItem:()=>JSON.stringify({cash:120,owned:[],trips:0,orders:0,fault:null})});
  old.select(3);
- assert.match(old.act({x:townJobs[3][1],z:townJobs[3][2]},null,0),/还差 ¥80/);
+ assert.match(old.act({x:townJobs[3][1],z:townJobs[3][2]},null,0),/还差 ¥9,999,879/);
  assert.equal(old.state.cash,120);assert.deepEqual(old.state.owned,[]);
 });
 test('passengers, property income, interrupted supply, restocking and reload',()=>{
@@ -27,13 +28,13 @@ test('passengers, property income, interrupted supply, restocking and reload',()
  at(0,'sedan');at(0,'cart',2);assert.equal(b.job,null);
  at(0);at(0);assert.equal(b.state.cash,999_999_999);
  at(1);assert.equal(b.state.cash,1_000_000_079);
- b.select(3);at(3,null);at(3,null);assert.equal(b.state.cash,999_999_879);
+ b.select(3);at(3,null);at(3,null);assert.equal(b.state.cash,990_000_080);
  for(let i=0;i<3;i++){b.select(0);at(0);at(1);}
- assert.equal(b.state.cash,1_000_000_191);assert.equal(b.state.fault,3);
+ assert.equal(b.state.cash,990_000_392);assert.equal(b.state.fault,3);
  assert.equal(b.target,5);at(5,'ebike');assert.equal(b.job,null);
  at(5,'sedan');assert.equal(b.job,'supply');b.cancel();
  assert.equal(b.state.fault,3);assert.equal(b.target,5);at(5,'sedan');at(3,'sedan');
- assert.equal(b.state.cash,1_000_000_226);assert.equal(b.state.fault,null);
+ assert.equal(b.state.cash,990_000_427);assert.equal(b.state.fault,null);
  assert.deepEqual(createTownBusiness(store).state,b.state);
 });
 
@@ -140,14 +141,14 @@ test('pickup guidance returns to corridor and distinguishes approaching, braking
 });
 
 test('ledger migrates old saves, excludes cancellations and records each operating shop separately',()=>{
- let data=JSON.stringify({cash:600,owned:[],trips:0,orders:0,fault:null});
+ let data=JSON.stringify({cash:10_000_600,owned:[],trips:0,orders:0,fault:null});
  const store={getItem:()=>data,setItem:(k,v)=>data=v};
  const b=createTownBusiness(store),at=i=>{
    b.select(i);return b.act({x:townJobs[i][1],z:townJobs[i][2]},'cart',0);
  };
  assert.deepEqual(b.state.ledger,[]);
  at(3);at(4);at(0);b.cancel();
- assert.deepEqual(b.state.ledger.map(r=>r.amount),[-360,-200]);
+ assert.deepEqual(b.state.ledger.map(r=>r.amount),[-360,-9_999_999]);
  for(let i=0;i<3;i++){at(0);at(1);}
  assert.equal(b.state.ledger.length,8);
  assert.deepEqual(b.state.ledger.slice(0,3).map(r=>r.amount),[36,24,80]);

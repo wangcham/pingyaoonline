@@ -37,7 +37,7 @@ kbd{background:#17221bd9;padding:3px 6px;border:1px solid #e7dcc653;border-radiu
 #touch button{touch-action:none;user-select:none}
 [hidden]{display:none!important}
 /* Fullscreen is a clean scene; restore the existing UI state on exit. */
-body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
+body.scene-fullscreen main > :where(:not(#world,#trail-hud,#basket-aim,#school-visit,#purchase-action,#purchase-notice,#instruments,#street-dialog,#vehicle-dialog,#vehicle-hud,#vehicle-bar,#vehicle-notice)),
 body.scene-fullscreen #world > :not(canvas),
 body.scene-fullscreen main::after{display:none!important}
 @media(pointer:coarse){
@@ -241,6 +241,13 @@ body.driving #instruments{display:block}
 #job-menu,#job-panel button{font-size:12px;color:#ffedc2;padding:5px 7px;background:#24362f;border:1px solid #ffffff35}
 #job-menu{width:100%;margin-bottom:5px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#job-menu{width:116px;line-height:1.4;text-wrap:balance}}
+#purchase-action{
+  position:fixed;z-index:14;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
+  width:max-content;max-width:94vw;min-height:48px;padding:.7em 1.1em;border-radius:12px;
+  color:#123c30;background:#ffdc8d;border:2px solid #fff4ce;box-shadow:0 5px 20px #0a1d1a66;
+  font-size:clamp(16px,1.6vw,20px);font-weight:700
+}
+#purchase-action:hover{background:#ffedb5}
 #purchase-notice{
   position:fixed;z-index:15;top:clamp(76px,23vh,200px);left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:.65em;width:max-content;max-width:94vw;padding:.75em 1.1em;
@@ -353,7 +360,7 @@ main:has(#trail-hud.hoops-hud:not([hidden])) :is(#street-location,#instruments,#
 body.in-school #school-visit{top:18px;bottom:auto;display:flex;align-items:center;gap:10px}
 #school-guide{background:#162b29eb;text-align:left;border-left:3px solid #e5c28c;padding:8px 12px;border-radius:3px}
 #school-guide small{display:block;margin-top:4px;color:#ead7bb}
-body.in-school :is(#instruments,#vehicle-bar,#vehicle-notice,#street-location,header,footer,#world>:not(canvas),#touch-space,#touch button[data-key="KeyQ"]){display:none!important}
+body.in-school :is(#purchase-action,#instruments,#vehicle-bar,#vehicle-notice,#street-location,header,footer,#world>:not(canvas),#touch-space,#touch button[data-key="KeyQ"]){display:none!important}
 @media(max-width:700px),(pointer:coarse){
   #school-visit{bottom:12px;font-size:12px}
   #school-action{font-size:13px;flex-shrink:0}

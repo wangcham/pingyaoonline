@@ -1229,7 +1229,7 @@ for(const [index,[minutes,location]] of expectedDayScenes.entries()){
  assert.equal(Number(ids.get('scene-time').value),minutes);
  assert.ok(ids.get('street-name').textContent.includes(location),ids.get('street-name').textContent);
 }
-for(const [shop,price] of [['景林江米油糕',200],['晓亮书店',360]]){
+for(const [shop,price] of [['景林江米油糕','9,999,999'],['晓亮书店',360]]){
  openStreetDirectory();streetQuery.value=shop;streetQuery.dispatchEvent(new Event('input'));
  const entry=ids.get('street-results').children.find(item=>item.children[0].textContent===shop);
  assert.ok(entry,shop);
@@ -1252,7 +1252,7 @@ assert.ok(testRenderer.scene.getObjectByName('观光小巴站 · 西大街 · �
 const navPicker=ids.get('job-picker'), navButtons=ids.get('job-destinations').children;
 navPicker.open=true;testRenderer.frame(effectsTime+=150);
 assert.equal(navButtons.length,6);
-assert.match(navButtons[3].textContent,/景林江米油糕.*200/);
+assert.match(navButtons[3].textContent,/景林江米油糕.*9,999,999/);
 navButtons[3].click();testRenderer.frame(effectsTime+=150);
 assert.match(ids.get('job-goal').textContent,/景林江米油糕/);
 assert.ok(waitingGroup.visible&&!navPicker.open);
@@ -1360,19 +1360,38 @@ if(process.argv.includes('--tour-check')){
  assert.match(ids.get('job-menu').textContent,/¥1000000079$/);
  openStreetDirectory();streetQuery.value='景林江米油糕';streetQuery.dispatchEvent(new Event('input'));
  ids.get('street-results').children.find(item=>item.children[0].textContent==='景林江米油糕').click();
- testRenderer.frame(effectsTime+=180);vehicleKey('KeyE');testRenderer.frame(effectsTime+=180);
+ const circle=testRenderer.scene.getObjectByName('购买圈 · 景林江米油糕');
+ const purchaseAction=ids.get('purchase-action');
+ testRenderer.frame(effectsTime+=180);vehicleKey('KeyE');
+ assert.ok(circle.visible&&purchaseAction.hidden);
+ assert.match(ids.get('job-menu').textContent,/¥1000000079$/);
+ const walkToCircle=()=>{
+   for(let i=0;i<25&&purchaseAction.hidden;i++)vehicleKey('KeyW');
+   assert.equal(purchaseAction.hidden,false,'walk into the purchase circle');
+ };
+ ids.get('job-next').click();vehicleKey('KeyJ');
+ walkToCircle();
+ assert.match(purchaseAction.textContent,/景林江米油糕.*9,999,999/);
+ vehicleKey('KeyS',3);
+ assert.ok(purchaseAction.hidden);
+ purchaseAction.click();
+ testRenderer.frame(effectsTime+=180);
+ assert.match(ids.get('job-menu').textContent,/¥1000000079$/);
+ walkToCircle();
+ vehicleKey('KeyE');testRenderer.frame(effectsTime+=180);
+ assert.ok(!circle.visible&&purchaseAction.hidden);
  assert.equal(ids.get('job-hint').textContent,'已购买景林江米油糕');
  assert.equal(ids.get('purchase-notice').hidden,false);
  assert.equal(ids.get('purchase-notice').textContent,'已购买景林江米油糕');
- assert.match(ids.get('job-menu').textContent,/¥999999879$/);
+ assert.match(ids.get('job-menu').textContent,/¥990000080$/);
  ids.get('job-ledger').open=true;testRenderer.frame(effectsTime+=180);
- assert.match(ids.get('job-receipts').textContent,/购入景林江米油糕.*200.*余 ¥999999879\n送客至中段候车点.*80.*余 ¥1000000079/);
+ assert.match(ids.get('job-receipts').textContent,/购入景林江米油糕.*9999999.*余 ¥990000080\n送客至中段候车点.*80.*余 ¥1000000079/);
  const saved=localStorage.getItem('pingyao.business.v1');
  assert.equal(saved,localStorage.getItem('pingyao.business.v1.backup'));
  const {createTownBusiness}=await import('../dist/local-business.js');
  const resumed=createTownBusiness(localStorage);
  assert.deepEqual(resumed.state.owned,[3]);assert.equal(resumed.state.trips,1);
- assert.equal(resumed.state.cash,999_999_879);assert.equal(resumed.state.ledger.length,2);
+ assert.equal(resumed.state.cash,990_000_080);assert.equal(resumed.state.ledger.length,2);
  console.log('Keyboard-only West Street first fare, Jinglin purchase, ledger and reload passed');
 
  function startTrip(name){
@@ -1398,7 +1417,7 @@ if(process.argv.includes('--tour-check')){
  }
  driveRoute(westTourRoad.slice().reverse(),-1075.4);
  assert.match(ids.get('job-hint').textContent,/供货车故障/);
- assert.match(ids.get('job-menu').textContent,/¥1000000191$/);
+ assert.match(ids.get('job-menu').textContent,/¥990000392$/);
  startTrip('下西关街 · 物资中转点');
  assert.match(ids.get('job-hint').textContent,/糯米与红枣已装车/);
  const cargo=testRenderer.scene.getObjectByName('随车补货箱');
@@ -1414,12 +1433,12 @@ if(process.argv.includes('--tour-check')){
  assert.match(ids.get('job-hint').textContent,/恢复营业/);
  assert.equal(cargo.visible,false);
  const restored=createTownBusiness(localStorage);
- assert.equal(restored.state.cash,1_000_000_226);assert.equal(restored.state.fault,null);
+ assert.equal(restored.state.cash,990_000_427);assert.equal(restored.state.fault,null);
  assert.equal(restored.state.trips,4);
  startTrip('西大街 · 西口候车点');
  ids.get('overview').click();ids.get('trip-leave').click();
  assert.ok(!cars.driving&&testRenderer.camera.position.y>2000);
- assert.equal(createTownBusiness(localStorage).state.cash,1_000_000_226);
+ assert.equal(createTownBusiness(localStorage).state.cash,990_000_427);
  assert.equal(createTownBusiness(localStorage).state.trips,4);
  console.log('Continuous three-stop loop, three-point turn, purchase income, shortage, real cargo drive and restored trading passed');
 }

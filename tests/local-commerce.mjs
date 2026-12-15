@@ -1,12 +1,38 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {addWestFrontages,planWestFrontages} from '../dist/west-corridor.js';
+import {createShopPurchases} from '../dist/shop-purchase.js';
+import {createTownBusiness,townJobs} from '../dist/local-business.js';
 import {createCommerceMaterials} from '../dist/local-commerce-materials.js';
 
 const noop=()=>{},ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const scene=new T.Scene();addWestFrontages(scene,()=>{});
 const root=scene.getObjectByName('下西关街连续商铺'),details=root.userData.commerceDetails;
+const business=createTownBusiness({getItem:()=>null,setItem:()=>{}});
+const purchases=createShopPurchases(scene,business);
+for(const i of [3,4]){
+ const [name,x,z]=townJobs[i],circle=scene.getObjectByName('购买圈 · '+name);
+ const center=circle.position,eye=new T.Vector3(x,center.y+1.8,z);
+ purchases.update(eye,true,undefined,0);
+ assert.ok(circle.visible&&circle.children.some(o=>o.isSprite&&o.visible));
+ assert.equal(purchases.offerAt(eye),undefined,'roadside delivery is outside the circle');
+ assert.equal(purchases.offerAt(center),i);
+ assert.equal(purchases.offerAt(center.clone().add(new T.Vector3(0,1.8,0))),i);
+ assert.equal(purchases.offerAt(center.clone().add(new T.Vector3(0,5,0))),undefined);
+ const radius=Math.max(...circle.children.filter(o=>o.isMesh).map(o=>o.geometry.parameters.outerRadius));
+ for(const delta of [-.01,.01]){
+   const edge=center.clone().add(new T.Vector3(radius+delta,0,0));
+   assert.equal(purchases.offerAt(edge),delta<0?i:undefined,'offer follows the painted edge');
+ }
+ business.select(0);business.act({x:townJobs[0][1],z:townJobs[0][2]},'cart',0);
+ assert.equal(purchases.offerAt(center),undefined,'passenger trip has priority');
+ business.cancel();business.select(i);
+ assert.equal(business.act(center,null,0),'已购买'+name);
+ purchases.update(eye,true,undefined,10);
+ assert.equal(circle.visible,false);
+ assert.equal(purchases.offerAt(center),undefined);
+}
 assert.equal(details.find(p=>p.name==='晓亮书店').role,'bookshop');
 assert.equal(details.find(p=>p.name==='鲜活香超市').role,'grocer');
 assert.equal(details.find(p=>p.name==='景林江米油糕').role,'breakfast');

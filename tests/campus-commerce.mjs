@@ -93,6 +93,13 @@ function pairedFrontHit(p,u,y,meshes){
  return new T.Raycaster(new T.Vector3(p.x+c*u+s,y,p.z-s*u+c),new T.Vector3(-s,0,-c),0,1.1).intersectObjects(meshes,false)[0];
 }
 const signs=controller.root.children.filter(m=>m.name==='校园周边店铺 · 实名门头');
+const dessertShop=campusCommerceShops.find(p=>p.name==='雾咖甜品店');
+for(const u of [-2,0,2]){
+ const height=dessertShop.base+3.28;
+ assert.equal(pairedFrontHit(dessertShop,u,height,signs),undefined);
+ const wall=pairedFrontHit(dessertShop,u,height,controller.root.children.filter(o=>o.isMesh));
+ assert.ok(wall&&wall.object.name.startsWith('生活街区材质-stone:'),'bare wall without a backing panel');
+}
 for(const [p,direction] of [[optics,-1],[stationery,1]]){
  // Sample the short span between the two registered host parcels, in world height.
  assert.ok(pairedFrontHit(p,direction*(p.w/2+.038),5.15,signs),'the fascia must reach the shared seam');

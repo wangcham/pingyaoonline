@@ -128,7 +128,7 @@ modules.insert(modules.index('city.js'), 'street-character.js')
 modules.insert(modules.index('city.js'), 'seated-avatar.js')
 modules.insert(modules.index('city.js'), 'walking-street-gates.js')
 modules[modules.index('city.js'):modules.index('city.js')] = ['car-surfaces.js', 'sedan-fascias.js', 'sedan-trim.js', 'utility-sedan.js', 'electric-bicycle.js', 'helicopter.js', 'helicopter-flight.js', 'car-wheels.js', 'tour-cart.js', 'local-business.js', 'tour-stations.js', 'car-models.js', 'car-effects.js', 'driving.js']
-modules[modules.index('city.js'):modules.index('city.js')] = ['street-life-rules.js', 'bike-traffic.js', 'street-audio.js', 'west-meals.js', 'supply-depot.js', 'junction-life.js', 'school-crowd.js', 'pedestrian-dialogue.js', 'pedestrians.js']
+modules[modules.index('city.js'):modules.index('city.js')] = ['street-life-rules.js', 'bike-traffic.js', 'street-audio.js', 'west-meals.js', 'supply-depot.js', 'shop-purchase.js', 'junction-life.js', 'school-crowd.js', 'pedestrian-dialogue.js', 'pedestrians.js']
 modules.insert(modules.index('school-sites-data.js'), 'xiguan-corridor-data.js')
 modules.insert(modules.index('street-detail.js'), 'green-estate.js')
 modules.insert(modules.index('street-detail.js'), 'green-south-row.js')

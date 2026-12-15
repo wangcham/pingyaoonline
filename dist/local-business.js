@@ -3,10 +3,11 @@ export const townJobs=[
   ['西大街 · 西口候车点',-1075.4,42.9,'客'],
   ['西大街 · 中段候车点',-823.7,-5.3,'客'],
   ['西大街 · 北大街口',-445.8,-77.5,'客'],
-  ['景林江米油糕',-1888,136,'店',200],
+  ['景林江米油糕',-1888,136,'店',9_999_999],
   ['晓亮书店',-1766,123,'店',360],
   ['下西关街 · 物资中转点',-2027,151,'货']
 ];
+export const shopPrice=amount=>'¥'+amount.toLocaleString('zh-CN');
 export const shopSupplies={3:'糯米与红枣',4:'教辅与文具'};
 export const townStops=townJobs.map(([name,x,z,kind],i)=>({name:'经营 · '+name,keywords:'经营任务 赚钱 '+(i<3?'观光车 载客 巴士':i===5?'补货 原料':'购买 资产'),
   address:'游戏经营点 · '+kind,eye:[x,1.8,z],
@@ -65,7 +66,7 @@ export function createTownBusiness(storage){
     if(job)return job==='tour'?'送达游客':'卸货复业';
     if(target<3)return '小巴接客';
     if(target===5)return state.fault===null?'查看中转点':'开车装货';
-    if(!state.owned.includes(target))return '买店 ¥'+townJobs[target][4];
+    if(!state.owned.includes(target))return '买店 '+shopPrice(townJobs[target][4]);
     return state.fault===target?'前往取货':'查看营业';
   }
   function act(pos,vehicle,speed){
@@ -102,7 +103,7 @@ export function createTownBusiness(storage){
     if(state.fault===target){target=5;return '供货车故障，请到中转点取货';}
     if(state.owned.includes(target))return '营业中 · 每次送客收入 ¥'+(target===3?24:36);
     const price=townJobs[target][4];
-    if(state.cash<price)return '还差 ¥'+(price-state.cash)+'，可先送客';
+    if(state.cash<price)return '还差 '+shopPrice(price-state.cash)+'，可先送客';
     record('购入'+name,-price);state.owned.push(target);save();return '已购买'+name;
   }
   return {act,cycle,prompt,get pickup(){return pickup;},get state(){return state;},get job(){return job;},get target(){return target;},get saved(){return saved;},get recovered(){return recovered;},
