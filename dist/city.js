@@ -4,6 +4,7 @@ import {createSupplyDepot} from './supply-depot.js';
 import {pancakeStop,createPancakeMorning} from './pingyao-mornings.js';
 import {lanternShowStop,createYingxunShow} from './yingxun-show.js';
 import {createYingxunAudience,pingyaoMinutes} from './yingxun-audience.js';
+import {wenhuaHotel,wenhuaLobby} from './wenhua-hotel.js';
 import {courtyardHotel,courtyardHotelLobby} from './pingyao-hotel.js';
 import {isTheaterAnnex,theaterHallBarriers} from './theater-lobby.js';
 import {createTownTrails} from './town-trails.js';
@@ -348,7 +349,8 @@ for(const record of collectBuildingRecords(scene)){
   const {x,z,w,d,angle=0,height}=record;
   const footprint=record.ring??record.footprint??(
     [x,z,w,d].every(Number.isFinite)?clearanceRect(x,z,w,d,angle):null);
-  if(record.id===courtyardHotel.host)characterBuildings.push([footprint,height,[courtyardHotelLobby],[4.27]]);
+  if(record.id===wenhuaHotel.host)characterBuildings.push([footprint,height,[wenhuaLobby],[6.54]]);
+  else if(record.id===courtyardHotel.host)characterBuildings.push([footprint,height,[courtyardHotelLobby],[4.27]]);
   else characterBuildings.push([footprint,height,record.holes,record.holeHeights]);
 }
 const buildingBlocked=createAvatarClearance(characterBuildings,landscapeWalkingHeight);
