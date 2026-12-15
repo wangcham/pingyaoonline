@@ -41,12 +41,20 @@ export function greenEastPlan(buildings){
  // In front of the southern row the existing gate paving extends to -13.86.
  return planRows(buildings,9,[-16.21,-68.11,-111.33,-146.18,-194.38,-231.56,-270.4,-311.72,-349.77]);
 }
+export function greenMiddlePlan(buildings){
+ return planRows(buildings,18,[-111.6,-153.7,-195.12,-226.57,-263.47,-301.23,-340.61]);
+}
 function planRows(buildings,first,lanes){
  const rows=buildings.filter(p=>p.zone==='绿色都城');
  return lanes.map((lane,i)=>{
   const number=i+first,block=rows.find(p=>p.id==='xiguan-roof-'+number);
-  const opposite=rows.find(p=>p.id==='xiguan-roof-'+(number-1));
-  const [x,z]=local([block.x,block.z]),back=number===9?-13.86:local([opposite.x,opposite.z])[1]-opposite.d/2;
+  // The centre courts also face the ends of offset western rows.
+  // Clear both rear walls wherever a footway passes the gap.
+  const across=number===18?[3]:number===19?[4,18]:number===21?[6,20]:[number-1];
+  const [x,z]=local([block.x,block.z]),back=number===9?-13.86:Math.min(...across.map(n=>{
+   const p=rows.find(b=>b.id==='xiguan-roof-'+n);
+   return local([p.x,p.z])[1]-p.d/2;
+  }));
   const front=z+block.d/2,width=block.w,left=x-width/2,right=x+width/2;
   const n=Math.round(width/13),span=width/n;
   const doors=Array.from({length:n},(_,j)=>left+(j+.5)*span);

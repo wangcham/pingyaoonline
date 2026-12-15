@@ -1,5 +1,5 @@
 import {xiguanRoofCandidates,xiguanRouteRoads,xiguanSchoolGround,xiguanBusinessReferences,xiguanImage,isXiguanCore} from './xiguan-corridor-data.js';
-import {geographicToLocal} from './landmarks/coordinates.js';
+import {geographicToLocal,localToGeographic} from './landmarks/coordinates.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {segments,sample,projectOnSegment,pointInRing} from './geography.js';
 import {citySurfaceRoads} from './city-extension.js';
@@ -27,7 +27,11 @@ function xiguanAccept(p,core=false){
  const base=Math.max(...p.ring.map(([x,z])=>westGroundHeight(x,z)))+.18;
  xiguanBuildings.push({...p,base,height:p.levels*3.1,u:p.x,v:p.z,rotation:p.angle,estimated:true});return true;
 }
-for(const p of xiguanRoofCandidates)xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
+// The western ends of three centre rows overlap the adjacent traced roofs.
+// Reserve their eastern ends and fit them after the street runs so existing
+// generated shop identifiers stay stable.
+const greenGables=new Map([['xiguan-roof-18','xiguan-roof-4'],['xiguan-roof-19','xiguan-roof-5'],['xiguan-roof-20','xiguan-roof-6']]);
+for(const p of xiguanRoofCandidates)if(!greenGables.has(p.id))xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
 // Fill only observed developed street edges, between existing traced roofs.
 // The low shop shells are pattern estimates, never claimed as measured parcels.
 const xiguanObserved=[...xiguanExisting,...xiguanBuildings];
@@ -57,6 +61,15 @@ for(let i=xiguanBuildings.length-1;i>=0;i--){
  }else if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
  else if(p.footprintMethod==='observed-street-row-infill-estimate'&&xingpingCourtIntersects(p.ring))
   xiguanBuildings.splice(i,1,...splitXingpingRow(p,-11.6,13));
+}
+for(const [id,neighbour] of greenGables){
+ const p=xiguanRoofCandidates.find(b=>b.id===id),west=xiguanBuildings.find(b=>b.id===neighbour);
+ if(!west){xiguanAccept(p,true);continue;}
+ const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ const cut=Math.max(0,(west.x-p.x)*c-(west.z-p.z)*s+(west.w+p.w)/2+4.65);
+ const x=p.x+c*cut/2,z=p.z-s*cut/2,w=p.w-cut;
+ xiguanAccept({...p,x,z,w,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,p.d,p.angle),
+  footprintMethod:'trim-overlap-at-west-gable',trimmedWest:cut},true);
 }
 export const xiguanHostBuildings=[...xiguanExisting,...xiguanBuildings];
 const xiguanRoadEdges=xiguanRouteRoads.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
