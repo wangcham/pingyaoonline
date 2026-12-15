@@ -1,3 +1,4 @@
+import {greenAmenity} from './green-east.js';
 import {greenGateWorld} from './green-estate.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {addParkedScooters} from './street-scooters.js';
@@ -34,11 +35,18 @@ export const greenWestStops=[
 // Use the traced roof edges for each yard. Retain the longitudinal strips
 // from the existing survey where visible. The three other lanes are inferred.
 export function greenWestPlan(buildings){
+ return planRows(buildings,2,[-39.81,-68.63,-111.81,-154.11,-195.48,-232.08,-271.32]);
+}
+export function greenEastPlan(buildings){
+ // In front of the southern row the existing gate paving extends to -13.86.
+ return planRows(buildings,9,[-16.21,-68.11,-111.33,-146.18,-194.38,-231.56,-270.4,-311.72,-349.77]);
+}
+function planRows(buildings,first,lanes){
  const rows=buildings.filter(p=>p.zone==='绿色都城');
- return [-39.81,-68.63,-111.81,-154.11,-195.48,-232.08,-271.32].map((lane,i)=>{
-  const number=i+2,block=rows.find(p=>p.id==='xiguan-roof-'+number);
+ return lanes.map((lane,i)=>{
+  const number=i+first,block=rows.find(p=>p.id==='xiguan-roof-'+number);
   const opposite=rows.find(p=>p.id==='xiguan-roof-'+(number-1));
-  const [x,z]=local([block.x,block.z]),back=local([opposite.x,opposite.z])[1]-opposite.d/2;
+  const [x,z]=local([block.x,block.z]),back=number===9?-13.86:local([opposite.x,opposite.z])[1]-opposite.d/2;
   const front=z+block.d/2,width=block.w,left=x-width/2,right=x+width/2;
   const n=Math.round(width/13),span=width/n;
   const doors=Array.from({length:n},(_,j)=>left+(j+.5)*span);
@@ -211,6 +219,14 @@ export function addGreenYards(site,rows,paving){
   // Never use a planter to close a landing. Cross the row at the centres
   // of the entrances, with a continuous walk along both building lines.
   const verges=[[front+3.45,lane-2.463],[lane+2.445,back-2.601]];
+  // Two deeper courts can fit a second strip of greenery and a walk.
+  const wide=verges.find(([lo,hi])=>hi-lo>11);
+  if(wide){
+   const centre=(wide[0]+wide[1])/2;
+   verges.push([centre+1.552,wide[1]]);
+   wide[1]=centre-1.552;
+   pad(x,centre,width-.131,2.938,'#9b8873',.237);
+  }
   let roofed=false;
   for(const [i,u] of doors.entries()){
    pad(u,(front+lane-2.071)/2,2.863,lane-front-2.197,'#b3aa9b',.233);
@@ -223,7 +239,12 @@ export function addGreenYards(site,rows,paving){
    for(const [j,[lo,hi]] of verges.entries()){
     if(hi-lo<1.632)continue;
     const seed=number*19+i+j*7,v=(hi+lo)/2,d=Math.min(4.066,hi-lo-.09);
-    if(!roofed&&hi-lo>3.27&&(i===Math.round(doors.length*.72)||i>=doors.length-2)&&place('shed',mid,v,6.601,3.124)){
+    if(wide&&j===2&&i%3!==0&&place('amenity',mid,v,6.559,3.678)){
+     const kind=i%2?'pergola':'exercise';
+     facilities[facilities.length-1].kind=kind;
+     pad(mid,v,6.502,3.654,'#948979',.232);
+     greenAmenity(site,{box,glass,part},kind,mid,v);
+    }else if(!roofed&&hi-lo>3.27&&(i===Math.round(doors.length*.72)||i>=doors.length-2)&&place('shed',mid,v,6.601,3.124)){
      shed(mid,v,seed);roofed=true;
     }else if(hi-lo>=3.07&&(i+number+j)%5===0&&place('chess',mid,v,4.382,2.947)){
      pad(mid,v,4.38,2.935,'#a28772',.24);
