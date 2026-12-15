@@ -310,11 +310,11 @@ export const gutaoShops=[
  {
   "id": "B0FFIZ8I8B",
   "name": "九福饭庄",
-  "section": "east",
+  "section": "liuxi111",
   "u": 134,
-  "w": 12,
+  "w": 10.5,
   "role": "food",
-  "tone": "#8e4132",
+  "tone": "#b83b45",
   "upper": false,
   "coordinate": [
    112.163541,
@@ -322,17 +322,17 @@ export const gutaoShops=[
   ],
   "address": "柳根西街路北",
   "source": "https://www.amap.com/place/B0FFIZ8I8B",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0IGCS9ULP",
   "name": "大卫美术教育",
-  "section": "east",
+  "section": "liuxi111",
   "u": 150,
-  "w": 12,
+  "w": 7.2,
   "role": "education",
-  "tone": "#cab16d",
+  "tone": "#c55055",
   "upper": false,
   "coordinate": [
    112.163735,
@@ -340,35 +340,36 @@ export const gutaoShops=[
   ],
   "address": "古陶镇柳根西街柳西门面111号",
   "source": "https://www.amap.com/place/B0IGCS9ULP",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0MBKZPP9N",
   "name": "爱麻仕自助棋牌室",
   "section": "east",
-  "u": 176,
+  "u": 176.1,
   "w": 10,
   "role": "service",
-  "tone": "#536856",
-  "upper": false,
+  "tone": "#cf4739",
+  "streetEntrance": true,
+  "upper": true,
   "coordinate": [
    112.164054,
    37.192881
   ],
   "address": "柳根西街一幼路口东",
   "source": "https://www.amap.com/place/B0MBKZPP9N",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0H1JHPQU3",
   "name": "复康眼镜",
   "section": "east",
-  "u": 206,
-  "w": 10,
+  "u": 218,
+  "w": 9.4,
   "role": "optics",
-  "tone": "#bd8a56",
+  "tone": "#e8b078",
   "upper": false,
   "coordinate": [
    112.16441,
@@ -383,10 +384,10 @@ export const gutaoShops=[
   "id": "B0FFL2D7O8",
   "name": "Sweet Cake 法式甜品",
   "section": "east",
-  "u": 217,
-  "w": 9,
+  "u": 204,
+  "w": 8,
   "role": "bakery",
-  "tone": "#d6c3a1",
+  "tone": "#efefea",
   "upper": false,
   "coordinate": [
    112.16448,
@@ -394,7 +395,7 @@ export const gutaoShops=[
   ],
   "address": "柳根路检察院西100米",
   "source": "https://www.amap.com/place/B0FFL2D7O8",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
@@ -437,8 +438,8 @@ export const gutaoShops=[
   "id": "B0L25HBZ01",
   "name": "Hi·Boss 影院足道",
   "section": "east",
-  "u": 254,
-  "w": 12,
+  "u": 244.3,
+  "w": 6,
   "role": "service",
   "tone": "#546167",
   "upper": true,
@@ -455,10 +456,10 @@ export const gutaoShops=[
   "id": "B0MAJC35C7",
   "name": "吉凰珠宝",
   "section": "east",
-  "u": 245,
-  "w": 5,
+  "u": 257.3,
+  "w": 5.3,
   "role": "jewelry",
-  "tone": "#9c8055",
+  "tone": "#c6ad73",
   "upper": false,
   "coordinate": [
    112.164809,
@@ -466,15 +467,15 @@ export const gutaoShops=[
   ],
   "address": "柳西商务2号商铺210室",
   "source": "https://www.amap.com/place/B0MAJC35C7",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0K6PCWERW",
   "name": "郭大叔的进口网红超市",
   "section": "east",
-  "u": 255,
-  "w": 12,
+  "u": 244.25,
+  "w": 5.9,
   "role": "grocer",
   "tone": "#bf8044",
   "upper": false,
@@ -491,10 +492,10 @@ export const gutaoShops=[
   "id": "B0LKZADXGY",
   "name": "猫晓严选",
   "section": "east",
-  "u": 268,
-  "w": 10,
+  "u": 250.95,
+  "w": 7.2,
   "role": "grocer",
-  "tone": "#687f77",
+  "tone": "#9eae35",
   "upper": false,
   "coordinate": [
    112.164832,
@@ -502,17 +503,33 @@ export const gutaoShops=[
   ],
   "address": "柳根西街与永安北路交叉口西160米",
   "source": "https://www.amap.com/place/B0LKZADXGY",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
+  "placementEstimated": true
+ },
+ {
+  "id": "B0K3MZSSAW",
+  "name": "鲸鱼财税",
+  "section": "east",
+  "u": 262.6,
+  "w": 5,
+  "role": "service",
+  "tone": "#274b94",
+  "upper": false,
+  "coordinate": [112.165165,37.193026],
+  "address": "城西街道柳根西街柳西商铺209号",
+  "source": "https://www.amap.com/place/B0K3MZSSAW",
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  },
  {
   "id": "B0MAU1UW7H",
   "name": "道虎壁王氏妇科 · 二层",
   "section": "east",
-  "u": 270,
-  "w": 10,
+  "u": 273.95,
+  "w": 6.8,
   "role": "service",
-  "tone": "#849390",
+  "tone": "#302622",
+  "streetEntrance": true,
   "upper": true,
   "coordinate": [
    112.165017,
@@ -520,8 +537,20 @@ export const gutaoShops=[
   ],
   "address": "古陶镇柳根西路柳西商铺205室2层",
   "source": "https://www.amap.com/place/B0MAU1UW7H",
-  "facadePhotoReviewed": false,
+  "facadePhotoReviewed": true,
   "placementEstimated": true
  }
 ];
-export const gutaoRetailExtensions=[{id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},{id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:202,v:64,w:151,d:18,levels:3}];
+// The photographed corner at 一幼路口 breaks the row into two buildings.
+// Both retain the existing street alignment. Alley width is estimated.
+function liuxiOpenings(ids){
+ const openings=gutaoShops.filter(q=>ids.includes(q.id)).map(q=>[q.u-q.w/2+.4,q.u+q.w/2-.4]).sort((a,b)=>a[0]-b[0]);
+ return {depth:4.6,height:3.02,openings};
+}
+export const gutaoRetailExtensions=[
+ {id:"gutao-retail-west",section:"west",name:"古陶一中西侧柳西商铺",u:-160,v:64,w:146,d:22,levels:2},
+ {id:"gutao-retail-east",section:"east",name:"古陶一中东侧柳西商务商铺",u:224.25,v:64,w:106.5,d:18,levels:3,
+  shopRecess:liuxiOpenings(['B0FFL2D7O8','B0H3AUCZZG','B0LKZADXGY','B0K3MZSSAW','B0MAU1UW7H'])},
+ {id:"gutao-retail-111",section:"liuxi111",name:"柳西门面111号与九福饭庄",u:144.5,v:64,w:36,d:18,levels:3,
+  shopRecess:liuxiOpenings(['B0FFIZ8I8B'])}
+];

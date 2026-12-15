@@ -27,6 +27,30 @@ export function addParkedScooters(root,placements,ground=()=>0){
   piece('box','#414b47',p,0,1.27,.39,.73,.055,.07);
   for(const side of [-1,1]){piece('box','#535f58',p,side*.31,1.40,.39,.025,.26,.025);piece('box','#bbc5bf',p,side*.36,1.54,.39,.16,.1,.055);}
   piece('box','#ded9b7',p,0,1.02,.58,.25,.14,.055);piece('box','#9e4232',p,0,.61,-.69,.28,.09,.045);
+  if(p.detail){
+   // Rear mudguard and licence bracket, front fork, split grips and stand.
+   piece('box','#414949',p,0,.59,-.723,.194,.047,.241,.24);
+   piece('box','#454747',p,0,.535,-.813,.167,.114,.032);
+   piece('box','#373939',p,0,.583,.561,.179,.053,.413,-.06);
+   for(const s of [-1,1]){
+    piece('box','#9ba9a4',p,.081*s,.434,.539,.034,.317,.032,-.11);
+    piece('box','#303637',p,.299*s,1.269,.397,.158,.077,.077);
+    piece('box','#9c9d93',p,.132*s,.176,-.161,.026,.352,.033,.29);
+    piece('box','#424341',p,.142*s,.024,-.211,.057,.027,.125);
+   }
+   piece('box','#7a8179',p,0,.31,.018,.393,.062,.49);
+  }
+  // Winter covers are attached to the vehicle slot so they go with the bike.
+  if(p.cover){
+   piece('box',p.cover,p,0,1.048,.177,.596,.672,.111,-.393);
+   piece('box',p.cover,p,0,.737,.012,.556,.254,.127,-.532);
+   for(const k of [-1,1]){
+    piece('box',p.cover,p,k*.295,1.284,.283,.207,.182,.379,-.133);
+    piece('box','#40343b',p,k*.294,1.255,.098,.149,.105,.028,-.133);
+    piece('box','#edd9b7',p,k*.244,1.055,.121,.022,.633,.018,-.393);
+   }
+   for(let j=-2;j<=2;j++)piece('box',p.cover,p,0,1.055+j*.116,.12+j*.048,.495,.034,.02,-.393);
+  }
   if(seed%4===0){
    piece('box','#344444',p,0,1.04,-.52,.425,.27,.36);
    piece('box',color,p,0,1.183,-.52,.44,.05,.38);

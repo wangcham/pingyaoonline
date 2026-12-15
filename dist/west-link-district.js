@@ -32,7 +32,7 @@ export function addSurveyDistrict(scene,config){
 }
 export function resolveSurveyBuildingRecord(p,useRaster){
   const {x,z,w,d,angle,kind}=p;
-  const r=resolveBuildingHeight({x,z,w,d,angle,buildingType:kind==='lowrise'?'residential':kind==='shed'?'industrial':kind,fallbackFloors:p.levels,knownHeight:p.knownHeight,osmHeight:p.osmHeight,osmLevels:p.osmLevels,source:p.heightSource,useRasterHeight:useRaster,preserveFloorClass:true,preferRasterHeight:useRaster!==false&&p.levels<8});
+  const r=resolveBuildingHeight({x,z,w,d,angle,buildingType:kind==='lowrise'?'residential':kind==='shed'?'industrial':kind,fallbackFloors:p.levels,levels:p.xinhuaResidence?p.levels:undefined,knownHeight:p.knownHeight,osmHeight:p.osmHeight,osmLevels:p.osmLevels,source:p.heightSource,useRasterHeight:useRaster,preserveFloorClass:true,preferRasterHeight:useRaster!==false&&p.levels<8});
   return {...p,...r,heightSource:r.heightSource==='existing-approximation'?'satellite-morphology-estimate':r.heightSource,levelsSource:'类型和建筑形态估计，非实测层数',heightClass:r.floors<=1?'single-storey':r.floors<=3?'low-rise':r.floors<=7?'multi-storey':'high-rise',name:kind==='residential'?'影像判读住宅楼':kind==='public'?'影像判读公共楼群':kind==='shed'?'影像判读蓝顶长屋':'影像判读低层连排楼房',confidence:r.estimated?Math.min(r.confidence,p.levels>=10?.25:.4):r.confidence,estimated:r.estimated,footprintEstimated:true};
 }
 
@@ -72,18 +72,30 @@ export function* createSurveyDistrictSteps(scene,config){
     const r=resolveSurveyBuildingRecord(p,config.useRaster);
     const height=r.height,h=height-(kind==='shed'?1.1:.55),storey=h/r.floors;
     heightRecords.push(r);
-    const cornerHost=p.id==='link-south-46';
-    const paint=cornerHost?'#d4b16e':p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
+    const cornerHost=p.id==='link-south-46',eastHost=p.id==='link-south-50';
+    // The photo above 晨晨酥饼 shows an ochre end wall with a circled 2.
+    const bakeryHost=p.id==='link-south-14';
+    const paint=bakeryHost?'#daa856':cornerHost||eastHost?'#d4b16e':p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
     function local(fn,color,u,y,v,ww,hh,dd,a=0){fn(color,x+u*c+v*s,base+y,z-u*s+v*c,ww,hh,dd,angle+a);}
-    if(cornerHost){
+    if(cornerHost||eastHost){
       addYonganHostRecess(p,r,h,(...args)=>local(box,...args),paint);
-      for(const y of [.37*h,.59*h,.82*h]){
+      if(eastHost){
+        local(box,'#a25d4a',-w/2-.028,1.685,d/2-2.526,.073,3.354,4.931);
+        local(box,'#9c604d',-w/2-.064,3.449,d/2-2.526,.087,.143,4.942);
+      }else for(const y of [.37*h,.59*h,.82*h]){
         local(box,'#a68e64',-w/2-.044,y,-.34,.090,.70,.92);
         local(box,'#535d58',-w/2-.10,y,-.34,.035,.57,.76);
         local(box,'#ab9f84',-w/2-.13,y,-.34,.033,.58,.050);
       }
       local(box,'#865140',-w/2-.13,h+.21,0,.32,.36,d+.62);
     }else{local(box,'#88867a',0,-.08,0,w+.2,.4,d+.2);local(box,paint,0,h/2,0,w,h,d);}
+    if(bakeryHost||p.shuguangRetailTrim){
+      for(const k of [-1,1]){
+        local(box,'#944d38',0,h+.36,k*d/2,w+.38,.46,.294);
+        local(box,'#914b35',k*w/2,h+.36,0,.32,.46,d+.33);
+        local(box,'#c99d5e',-w/2-.043,h/2,k*(d/2-.226),.102,h,.361);
+      }
+    }
     if(kind==='shed'){
       addSurveyShedRoof(batch,p,base+h,true);
     }else{
@@ -95,10 +107,12 @@ export function* createSurveyDistrictSteps(scene,config){
     // actual walls/sills/entrances. Keeps long apartment rows inexpensive.
     addXuefuApartmentFront(p,storey,(...args)=>local(box,...args));
     for(let face=0;face<4;face++){
+      if(p.xinhuaResidence&&face===0)continue;
       const a=face*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),span=face%2?d:w,depth=face%2?w:d;
       if(campusResidentialFaceReserved(x+Math.sin(angle+a)*(depth/2+.14),z+Math.cos(angle+a)*(depth/2+.14),angle+a,span))continue;
       const bays=Math.max(1,Math.round(span/(kind==='shed'?7:3.8))),bay=span/bays;
       for(let floor=0;floor<r.floors;floor++)for(let i=0;i<bays;i++){
+        if((bakeryHost||p.shuguangRetailTrim)&&face===3&&(floor<2||(i>0&&i<bays-1)))continue;
         if(xuefuApartmentBay(p.id,face,floor,i)||yonganHostWindowHidden(p,face,floor,i,bays))continue;
         const off=(i+.5)*bay-span/2,u=off*ca+(depth/2+.035)*sa,v=-off*sa+(depth/2+.035)*ca;
         const ww=Math.min(2.5,bay*.73),hh=Math.min(1.75,storey*.53),y=floor*storey+storey*.57;
@@ -108,11 +122,22 @@ export function* createSurveyDistrictSteps(scene,config){
           local(box,'#93978f',du,2.46,dv,2.3,.16,1.1,a);
           if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
         }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
+        // Projecting window cages above the photographed Shuguang shops.
+        if((cornerHost||eastHost)&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
+          const trim=(i+floor)%2?'#ebe5d9':'#d5d2c8',y0=y-hh*.5;
+          for(const k of [-1,1]){
+            local(box,trim,u+k*ww*.511,y,v+.258,.044,hh+.12,.489);
+            local(box,trim,u,y+k*(hh*.5+.042),v+.258,ww+.146,.075,.501);
+          }
+          for(let j=-6;j<=6;j++)local(box,trim,u+j*ww/13,y,v+.492,.023,hh,.021);
+          for(const dy of [.28,.63])local(box,trim,u,y0+dy,v+.509,ww+.087,.027,.027);
+        }
         if(face%2===0&&floor>0&&i%3===0&&kind==='residential'){
           local(box,'#c6c4b5',u,floor*storey+.6,v,ww+.35,.13,.6,a);
           local(box,'#bdbcae',u,floor*storey+.95,v+.22*ca,ww+.25,.55,.08,a);
         }
       }
+      if((bakeryHost||p.shuguangRetailTrim)&&face===3)continue;
       if(r.floors>1)for(let f=1;f<r.floors;f++)local(box,'#aaa99d',(depth/2+.02)*sa,f*storey,-0+(depth/2+.02)*ca,span,.12,.14,a);
     }
     if(!campusResidentialFaceReserved(x+Math.sin(angle)*(d/2+.14),z+Math.cos(angle)*(d/2+.14),angle,w)&&config.courtyardWalls&&kind==='lowrise'&&r.floors<=2&&!config.retailFrontages?.some(s=>s.buildingId===p.id&&Math.cos(s.angle-angle)>.9)){

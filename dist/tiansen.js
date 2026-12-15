@@ -1,3 +1,5 @@
+import {addTiansenCorner} from './tiansen-corner.js';
+import {tiansenRetailFronts} from './tiansen-life-data.js';
 import {addTiansenStreetDetails} from './tiansen-street-details.js';
 import {addTiansenStreetLife,addTiansenBookstore} from './tiansen-street-life.js';
 import {createModernSite} from './modern-site.js';
@@ -10,9 +12,31 @@ export function addTiansen(scene,roofIntersects){
   // Adjacent homes are context, not part of the mall's clickable identity.
   const context=createModernSite(scene,{...tiansenSurvey,id:'tiansen-context',name:'田森西侧住宅街坊'});
   const image=(u,v)=>s.local(tiansenImagePoint(u,v));
-  context.surface(tiansenSurvey.contextBoundary.map(s.local),'#9d9b8b',.14);
-  s.surface(tiansenSurvey.boundary.map(s.local),'#aba99c',.19);
-  const masses=tiansenBuildings.map(p=>s.building(p,{windows:false,photoLevels:true}));
+  // The survey apron extends through the road opposite the bookstore.
+  // Intersect the two south edges with the northern kerb of Shangxiguan.
+  function northApron([nw,ne,se,sw]){
+    const trim=(a,b)=>{
+      const distance=([x,z])=>866.1-(x+1476.9)*42.6/349.4-3.537-z;
+      const t=distance(a)/(distance(a)-distance(b));
+      return a.map((v,i)=>v+t*(b[i]-v));
+    };
+    return [nw,ne,trim(ne,se),trim(nw,sw)].map(s.local);
+  }
+  context.surface(northApron(tiansenSurvey.contextBoundary),'#9d9b8b',.14);
+  s.surface(northApron(tiansenSurvey.boundary),'#aba99c',.19);
+  const masses=tiansenBuildings.map(p=>{
+    if(p.id!=='main')return s.building(p,{windows:false,photoLevels:true});
+    // Cut the structure, stone skin and glazing with the same intervals.
+    const openings=tiansenRetailFronts.filter(shop=>shop.interiorDepth).sort((a,b)=>a.v-b.v);
+    const solids=[];let edge=p.v-p.d/2;
+    for(const shop of openings){
+      const radius=shop.width/2-.34;
+      solids.push([edge,shop.v-radius]);edge=shop.v+radius;
+    }
+    solids.push([edge,p.v+p.d/2]);
+    const eastRecess={height:3.84,depth:Math.max(...openings.map(shop=>shop.interiorDepth)),solids};
+    return s.building({...p,eastRecess},{windows:false,photoLevels:true});
+  });
   const skin=addCommerceMallSkin(s.root,masses);
   for(const p of tiansenNeighbours)context.building(p);
   // Continuous retail elevations face Shuncheng Road (east) and Shangxiguan (south).
@@ -23,9 +47,15 @@ export function addTiansen(scene,roofIntersects){
       // For east elevations the horizontal span is the building's north/south length.
       const length=face?d:w,c=Math.cos(face),sn=Math.sin(face);
       const at=(fn,col,off,y,ww,hh,dd,out=.12)=>fn(col,u+off*c+(front+out)*sn,base+y,v-off*sn+(front+out)*c,ww,hh,dd,face);
-      at(glass,'#3f5358',0,2.35,length-1,4.35,.18);
+      const recess=face?p.eastRecess:null;
+      if(recess){
+        for(const [a,b] of recess.solids)at(glass,'#3f5358',v-(a+b)/2,2.35,b-a,4.35,.18);
+      }else at(glass,'#3f5358',0,2.35,length-1,4.35,.18);
       at(box,'#e0d8bf',0,4.85,length+.1,.85,.45,.3);
       for(let x=-length/2+2;x<length/2;x+=4.5){
+        // The southeast display cases and doorway have their own mullions.
+        if(p===masses[2]&&!face&&x>length/2-14)continue;
+        if(recess&&!recess.solids.some(([a,b])=>v-x>=a+3.5&&v-x<=b-.25))continue;
         at(box,'#bfb79d',x,2.35,.34,4.5,.5,.3);
         at(box,'#bdc6c2',x+1.5,2.35,.06,4.1,.1,.29);
         at(box,'#806953',x,4.2,3.7,.55,.12,.43);
@@ -38,9 +68,7 @@ export function addTiansen(scene,roofIntersects){
     }
   }
   const front=masses[0],south=masses[2];
-  // Burgundy perforated corner volume, buff lower façade and olive/plum entrance tower.
-  box('#8a474b',south.u+south.w/2-9,south.base+11.9,south.v+south.d/2-5,18,7,13);
-  for(let x=-7;x<=7;x+=1)for(let y=9.2;y<14.7;y+=.85)box('#b18a81',south.u+south.w/2-9+x,south.base+y,south.v+south.d/2+1.54,.17,.17,.05);
+  addTiansenCorner(s,south);
   const eu=front.u+front.w/2+.4,ev=front.v-25,eb=front.base;
   box('#8a8570',eu-2,eb+9.5,ev,5,19,14);
   for(let k=0;k<7;k++)box(k%3===0?'#856777':'#b1ad6d',eu+.58,eb+9.5,ev-6+k*2,.24,18.8,1.8);

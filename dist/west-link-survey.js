@@ -5,7 +5,7 @@ import {mapData} from './map-data.js';
 import {westSiteIntersectsRing} from './west-sites-data.js';
 import {isWestDistrictParcel} from './west-district.js';
 import {subtractQixiangBlock,qixiangStops} from './qixiang-block-data.js';
-import {clearancePolygonsOverlap} from './road-clearance.js';
+import {clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 
 // Amap's documented /ssr/embed/view, 1280 × 720 CSS px, north-up zoom 17.
 // Only hand-interpreted vectors are stored. No imagery or API credentials.
@@ -141,7 +141,16 @@ const westLinkRoadEdges=mapData.roads.flatMap(([type,width,name,points])=>segmen
 const westLinkRoadGrid=makeGrid(80);
 for(const item of westLinkRoadEdges){const {line,width}=item,pad=width/2+41;westLinkRoadGrid.add(item,Math.min(line.start[0],line.end[0])-pad,Math.min(line.start[1],line.end[1])-pad,Math.max(line.start[0],line.end[0])+pad,Math.max(line.start[1],line.end[1])+pad);}
 export function westLinkRoadClear(x,z,radius=0){return !(radius<=40?westLinkRoadGrid.at(x,z):westLinkRoadEdges).some(({line,width})=>projectOnSegment([x,z],line).distance<width/2+radius+1);}
-function linkRoadPieces(p){return splitSurveyRoof(p,westLinkRoadEdges);}
+// The three central blue roofs were traced through the west service
+// road. Trim only the intersecting ends, keeping the other gable fixed.
+const marketAccess=createRoadClearance(westLinkAlleys.map(a=>['service',a.width,'巷道',a.points]));
+function linkRoadPieces(p){
+  if(/^link-south-[345]$/.test(p.id)){
+    const clipped=splitSurveyRoof(p,marketAccess.conflicts(linkRoofRing(p)));
+    if(clipped.length===1)p={...clipped[0],id:p.id};
+  }
+  return splitSurveyRoof(p,westLinkRoadEdges);
+}
 const surveyRoadBounds=new WeakMap();
 export function splitSurveyRoof(p,edges){
   // Roof rows are connected homes, not indivisible surveyed buildings. Where
@@ -191,6 +200,29 @@ export function createWestLinkLayout(){
       westLinkRingsIntersect(q.ring,ring))){omitted.push(p.id);continue;}
     accepted.push({...p,ring});
     }
+  }
+  // One long roof trace spans several properties. The entrance photograph
+  // shows a four-storey home to the west of the driveway. Do not raise the
+  // entire 71 m row or add another overlapping footprint.
+  const index=accepted.findIndex(p=>p.id==='link-north-48');
+  if(index>=0){
+    const p=accepted[index];
+    const piece=(a,b,suffix)=>{
+      const u=(a+b)/2,x=p.x+u*Math.cos(p.angle),z=p.z-u*Math.sin(p.angle);
+      const part={...p,x,z,w:b-a,coordinate:localToGeographic([x,z]),id:p.id+suffix};
+      if(!suffix)Object.assign(part,{kind:'residential',levels:4,wallColor:'#e1cda6',
+        heightSource:'place-photos-estimated',xinhuaResidence:true});
+      return {...part,ring:linkRoofRing(part)};
+    };
+    accepted.splice(index,1,piece(-p.w/2,-20.42,'-west'),piece(-20.4,9.8,''),piece(9.82,p.w/2,'-east'));
+  }
+  // The one-storey run from the barbecue shop to the laundry occupies the
+  // west end of this roof trace. Preserve the east gable and the raw survey.
+  for(const [id,trim] of [['link-south-43',6.711],['link-south-44',5.944],['link-south-45',3.883]]){
+    const row=accepted.find(p=>p.id===id);if(!row)continue;
+    row.x+=Math.cos(row.angle)*trim/2;row.z-=Math.sin(row.angle)*trim/2;
+    row.w-=trim;row.coordinate=localToGeographic([row.x,row.z]);row.ring=linkRoofRing(row);
+    row.wallColor='#dfb679';row.shuguangRetailTrim=trim;
   }
   westLinkLayoutCache={roofs:accepted,omitted};return westLinkLayoutCache;
 }

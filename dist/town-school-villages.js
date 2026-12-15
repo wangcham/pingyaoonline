@@ -92,6 +92,22 @@ export function addTownSchoolVillages(s,survey,surfaces){
   for(const [a,q] of [[l+.1,gate-1.6],[gate+1.6,r-.1]])box('#988e7a',(a+q)/2,1.04,b-.21,q-a,1.91,.3);
   for(const x of [gate-1.64,gate+1.64])box('#8e8170',x,1.37,b-.48,.42,2.58,.56);
   box(roof,gate,2.75,b-.7,4.05,.2,1.34);
+  // Offset lintels, tiled coping, number plates and a small lived-in corner.
+  if(!shed&&w>9){
+   for(const side of [-1,1]){
+    box('#545750',gate+side*1.64,2.52,b-.43,.59,.13,.73);
+    box('#9b4032',gate+side*1.64,1.56,b-.181,.156,1.54,.024);
+   }
+   box('#365977',gate+1.66,2.26,b-.16,.28,.175,.03);
+   box('#c7cbbb',gate+1.66,2.26,b-.14,.17,.042,.014);
+   if(Math.floor(cx)%3===0){
+    box('#575750',cx-1.8,.39,b-.01,1.6,.12,.37);
+    for(const offset of [-.54,.54])box('#786959',cx-1.8+offset,.23,b-.01,.14,.31,.29);
+   }else{
+    box('#547760',cx-1,.47,b-.01,.56,.78,.43);
+    box('#355c4a',cx-1,.89,b-.01,.62,.1,.49);
+   }
+  }
   if(!shed&&d>17&&random()<.62){
    const sw=Math.min(4.3,w*.26),sd=(b-front)*.61,sz=front+1.1+sd/2;
    box(wall,l+sw/2+.73,1.56,sz,sw,2.94,sd);
@@ -163,6 +179,80 @@ export function addTownSchoolVillages(s,survey,surfaces){
   village(91,50,254,201,8,6);
   village(29,79,90,198,3,5,true);
   plots(256,-210,350,199,28);
+ }
+ // Interpret a village arch at a field-lane mouth. Keep the lane clear.
+ const gx=ninggu?145:-280,gz=ninggu?-77:65;
+ const span=ninggu?2.4:4.25;
+ // At Yuebi the road runs east-west. Rotate the entire portal into its normal.
+ const post=(x,z)=>ninggu?[x,z]:[gx+z-gz,gz-(x-gx)];
+ function archBox(col,x,y,z,w,h,d){
+  const [u,v]=uv(...post(x,z));
+  s.box(col,u,s.ground(u,v)+y,v,w,h,d,0);
+ }
+ if([-1,1].every(k=>{
+  const [x,z]=post(gx+k*span,gz);
+  return clear(ring(x-.6,z-.6,x+.6,z+.6));
+ })){
+  const box=archBox;
+  for(const k of [-1,1]){
+   const x=gx+k*span;
+   box('#88857c',x,.52,gz,1.08,.94,1.03);
+   box('#8b4134',x,2.87,gz,.55,4.36,.55);
+   for(const y of [4.74,5.02,5.31])box('#745844',x,y,gz,1.33+(y-4.7),.17,1.26);
+  }
+  box('#865242',gx,5.05,gz,span*2+1.45,.59,1.08);
+  box('#355653',gx,5.2,gz+.56,3.4,.79,.09);
+  box('#505657',gx,5.71,gz,span*2+2.9,.21,2.05);
+  for(let k=-3;k<=3;k++)box('#616461',gx,6.06-Math.abs(k)*.1,gz+k*.28,span*2+2.5,.15,.31);
+  // Terracotta ends, stepped eaves and paired stone plinths.
+  const extent=span+1.35;
+  for(let k=0;k<Math.ceil(extent*10);k++){
+   const t=k/Math.ceil(extent*10)*2-1,up=.48*Math.pow(t,8);
+   box('#404644',gx+t*extent,5.84+up,gz+.93,.16,.19,1.04);
+   box('#696c66',gx+t*extent,5.96+up,gz+.98,.13,.055,.99);
+   box('#4d514f',gx+t*extent,6.18+up,gz,.21,.16,.23);
+  }
+  for(const dir of [-1,1]){
+   const x=gx+dir*span;
+   for(const y of [.16,.88,1.04,4.47])box('#aaa699',x,y,gz,1.2,.12,1.16);
+   box('#67402d',x,2.91,gz+.298,.31,3.15,.08);
+   for(let k=0;k<9;k++)box('#bc9860',x,1.63+.31*k,gz+.345,.12,.15,.023);
+   const lx=x-dir*.85;
+   box('#563830',lx,4.49,gz+.47,.05,.64,.06);
+   const [lu,lv]=uv(...post(lx,gz+.47));
+   s.part('globe','#b63223',lu,4.11,lv,.58,.69,.58);
+   box('#cd9a42',lx,3.64,gz+.47,.05,.36,.05);
+   for(let k=0;k<8;k++){
+    const [tx,tz]=post(gx+dir*(span+1.15),gz-6-k*7.1);
+    if(!clear(ring(tx-.75,tz-.75,tx+.75,tz+.75)))continue;
+    if(ninggu||dir===-1){
+     tree(tx,tz);
+     box('#6b7364',gx+dir*(span+1.15),.25,gz-6-k*7.1,1.18,.31,1.11);
+    }
+   }
+  }
+  if(ninggu){
+   paint(143.55,-163,146.45,-73,'#949088',.159,'soil');
+   // A small field shed, with the rest of the cultivated band left intact.
+   for(const x of [158]){
+    if(!clear(ring(x-4.7,-98,x+4.7,-84)))continue;
+    box('#9a9286',x,1.92,-91,8.8,3.66,12);
+    box('#555c5d',x,3.87,-91,9.15,.24,12.4);
+    box('#653f2e',x-2,1.4,-84.88,1.72,2.65,.22);
+    box('#435357',x+1.49,1.99,-84.88,2.88,1.46,.15);
+    for(const dx of [-1.45,0,1.45])box('#c6c3b6',x+1.49+dx,1.99,-84.77,.06,1.48,.05);
+   }
+  }else{
+   lane(-317,65,-159,69.3);
+   for(let n=0;n<11;n++){
+    const v=-310+n*14;
+    s.box('#656b68',-68.1,1.95,v,.11,3.9,.11);
+    s.box('#dfdab6',-68.1,4,v,.39,.31,.39);
+   }
+  }
+  const [u,v]=uv(...post(gx,gz+.625));
+  s.sign(ninggu?'宁固':'岳壁',u,s.ground(u,v)+5.2,v,3.15,.67,0,'#355653','#ead095');
+  stats.arch={x:gx,z:gz,estimated:true};
  }
  s.root.userData.townVillage=stats;
  return stats;

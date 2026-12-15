@@ -11,12 +11,17 @@ import {schoolImageryGround} from './west-block-data.js';
 
 export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout){
   const batch=createUrbanBatch(scene);
-  const parkingLines=createUrbanBatch(scene,{ground:westGroundHeight});
   const storefrontSigns=[];
   let buildings=0,houseNumber=0;const heightRecords=[];
   for(const p of layout.plots){
     if(p.kind!=='imagery'&&shunchengLayout&&!shunchengLayout.westPlotsWithFacades.has(p)
       &&(shunchengLayout.surveyed(...p.world)||shunchengLayout.intersects(clearanceRect(...p.world,p.w,p.d,p.angle)))){
+      houseNumber+=2;
+      continue;
+    }
+    // The two inferred rows at this parcel are replaced by the hotel
+    // and its through passages. Reserve their IDs for downstream records.
+    if(p.kind==='residential'&&Math.hypot(p.world[0]+1384.27474,p.world[1]-294.92957)<.1){
       houseNumber+=2;
       continue;
     }
@@ -124,6 +129,13 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,sh
       house(0,0,p.w,p.d,p.floors??(p.w>35?2:1));
       continue;
     }else if(p.kind==='residential'){
+      // The photographed forecourt south of Wenhua takes the place of the
+      // northern inferred house. Keep the rear wing and later record IDs.
+      if(Math.hypot(p.world[0]+1365.6425,p.world[1]-763.6521)<.1){
+        houseNumber++;
+        house(0,p.d*.34,p.w-3,5,1,Math.PI,false);
+        continue;
+      }
       house(0,-p.d*.25,p.w-1,10,3+p.variant%2,0,false);
       house(0,p.d*.34,p.w-3,5,1,Math.PI,false);
     }else if(p.kind==='workshop'){
@@ -135,9 +147,33 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,sh
       house(0,p.d*.265,p.w-2,p.d*.43,1+(p.variant+1)%2,Math.PI,false);
     }
     for(const side of [-1,1]){
-      const count=Math.ceil(p.d/1.5);for(let j=0;j<count;j++){const zz=(j+.5)*p.d/count-p.d/2,[wx,wz]=local(side*p.w/2,zz),ring=clearanceRect(wx,wz,.28,p.d/count+.06,p.angle);if(!campusNeighbourhoodGroundReserved(ring))box('#a0a196',side*p.w/2,.65,zz,.22,1.3,p.d/count);}
+      // Keep every reserved opening, but coalesce contiguous fence panels.
+      // Cap runs below 8 m so the pedestrian sampler retains their bounds.
+      const count=Math.ceil(p.d/1.5),step=p.d/count;
+      let start=0;
+      for(let j=0;j<=count;j++){
+        const zz=(j+.5)*step-p.d/2;
+        const gap=j===count||campusNeighbourhoodGroundReserved(clearanceRect(...local(side*p.w/2,zz),.28,step+.06,p.angle));
+        if(gap||j-start===5){
+          if(j>start)box('#a0a196',side*p.w/2,.65,(start+j)*step/2-p.d/2,.22,1.3,(j-start)*step);
+          start=gap?j+1:j;
+        }
+      }
     }
     box('#575d53',p.w*.25,.45,p.d*.14,.75,.9,.65);
+  }
+  // Parking markings share the building batch and retain per-stripe elevation.
+  for(const {kind,ring} of schoolImageryGround){
+    if(kind==='parking'){
+      const [x,z]=ring[0], [endX,endZ]=ring.at(-1);
+      const length=Math.hypot(endX-x,endZ-z),dx=(endX-x)/length,dz=(endZ-z)/length;
+      for(let offset=4;offset<length-4;offset+=2.7){
+        const px=x+dx*offset+dz*3.4,pz=z+dz*offset-dx*3.4;
+        if([1,5.8].every(inset=>pointInRing(x+dx*offset+dz*inset,z+dz*offset-dx*inset,ring))){
+          batch.box('#c5c0ae',px,westGroundHeight(px,pz)+.065,pz,4.8,.016,.1,Math.atan2(dx,dz));
+        }
+      }
+    }
   }
   const root=batch.finish();root.name='下西关街两侧内部街坊（近似）';
   for(const {x,y,z,w,angle} of storefrontSigns)namedBoard?.(root,'光大时尚',x,y,z,w,1.35,angle,'#a9baca','#963f55');
@@ -155,18 +191,8 @@ export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,sh
     }));
     mesh.name=name??(kind==='parking'?'卫星影像 · 停车硬地':'卫星影像 · 开敞地面');
     mesh.receiveShadow=true;root.add(mesh);
-    if(kind==='parking'){
-      const [x,z]=ring[0], [endX,endZ]=ring.at(-1);
-      const length=Math.hypot(endX-x,endZ-z),dx=(endX-x)/length,dz=(endZ-z)/length;
-      for(let offset=4;offset<length-4;offset+=2.7){
-        const px=x+dx*offset+dz*3.4,pz=z+dz*offset-dx*3.4;
-        if([1,5.8].every(inset=>pointInRing(x+dx*offset+dz*inset,z+dz*offset-dx*inset,ring))){
-          parkingLines.box('#c5c0ae',px,.065,pz,4.8,.016,.1,Math.atan2(dx,dz));
-        }
-      }
-    }
+
   }
-  root.add(parkingLines.finish());
   const vertices=[];
   for(const {a,b,width} of layout.laneSegments){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;

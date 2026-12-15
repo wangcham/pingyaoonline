@@ -1,19 +1,19 @@
 import * as T from 'three';
 import {setWindowNight} from './building-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
-import {createTreeBatch} from './vegetation.js';
+import {createTreeBatch,createTreeDistanceLOD} from './vegetation.js';
 import {resolveBuildingHeight} from './building-heights.js';
 import {westGroundHeight} from './west-terrain.js';
 import {siteToWorld,worldToSite} from './west-sites-data.js';
 
 // Shared rendering only; each site's footprint, massing and entrances are data-driven.
-export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
+export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDetail=null,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
   const root=new T.Group();root.name=survey.name;root.position.set(survey.origin[0],0,survey.origin[1]);root.rotation.y=survey.angle;
   scene.add(root);
   const batch=createUrbanBatch(root,{chunkSize}),glazing=createUrbanBatch(root,{chunkSize}),lights=[],litMaterials=[],textures=new Set();
   const heightRecords=[];root.userData.heightRecords=heightRecords;root.userData.survey=survey;
   const ground=(u,v)=>westGroundHeight(...siteToWorld(survey,u,v));
-  const trees=createTreeBatch(root,{ground,leafDensity,chunkSize});
+  const trees=createTreeBatch(root,{ground,leafDensity,chunkSize:treeDetail?.size??chunkSize,wholeTrees:!!treeDetail});
   const box=(...p)=>batch.box(...p),glass=(...p)=>glazing.window(...p);
   function line(color,a,b,width=.12,height=.04,y=.22){
     const u=(a[0]+b[0])/2,v=(a[1]+b[1])/2;
@@ -92,7 +92,22 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
       return {...record,u,v,h,base};
     }
     box('#8e8a80',u,base-.12,v,w+.35,.6,d+.35);
-    box(color,u,base+h/2,v,w,h,d);
+    if(p.eastRecess){
+      const {height,depth,solids}=p.eastRecess;
+      box(color,u,base+(height+h)/2,v,w,h-height,d);
+      box(color,u-depth/2,base+height/2,v,w-depth,height,d);
+      for(const [a,b] of solids)box(color,u+(w-depth)/2,base+height/2,(a+b)/2,depth,height,b-a);
+    }else if(p.shopRecess){
+      const {depth,height,openings}=p.shopRecess;
+      // Preserve footprint, floor slab, upper storeys and solid rear block.
+      box(color,u,base+(height+h)/2,v,w,h-height,d);
+      box(color,u,base+height/2,v-depth/2,w,height,d-depth);
+      let left=u-w/2;
+      for(const [start,end] of [...openings,[u+w/2,u+w/2]]){
+        if(start>left)box(color,(left+start)/2,base+height/2,v+(d-depth)/2,start-left,height,depth);
+        left=end;
+      }
+    }else box(color,u,base+h/2,v,w,h,d);
     if(type==='public')box(p.plinthColor??'#a47662',u,base+.38,v,w+.08,.76,d+.08);
     box(p.roofColor??'#717975',u,base+h+.1,v,w+.15,.2,d+.15);
     for(const side of [-1,1]){
@@ -128,9 +143,14 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,surfac
   }
   function finish(){
     batch.finish();const g=glazing.finish();for(const m of g.children){m.material.roughness=.35;m.material.metalness=.16;}
-    trees.finish();root.updateMatrixWorld(true);let night=false,disposed=false;
+    const canopy=trees.finish(),eye=new T.Vector3();
+    const updateTrees=treeDetail&&createTreeDistanceLOD(root,canopy,canopy.userData.treePositions,ground,
+      treeDetail.size,undefined,{...treeDetail,anchored:true});
+    root.updateMatrixWorld(true);let night=false,disposed=false;
     const controller={root,record:null,setNight(value){night=value;setWindowNight(g,value);litMaterials.forEach(m=>m.emissiveIntensity=value?.35:0);lights.forEach(l=>{l.intensity=value?14:0;l.visible=value;});},
-      update(camera){if(disposed)return;const near=Math.hypot(camera.position.x-survey.origin[0],camera.position.z-survey.origin[1])<220;lights.forEach(l=>l.visible=night&&near);},
+      update(camera){if(disposed)return;const near=Math.hypot(camera.position.x-survey.origin[0],camera.position.z-survey.origin[1])<220;lights.forEach(l=>l.visible=night&&near);
+        if(updateTrees)return updateTrees(root.worldToLocal(eye.copy(camera.position)));
+      },
       dispose(){if(disposed)return;disposed=true;root.removeFromParent();const geometries=new Set(),materials=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
     return controller;
   }

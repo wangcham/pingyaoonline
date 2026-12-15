@@ -4,27 +4,39 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {stableDetailVisibility} from './render-stability.js';
 import {isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
+import {addCourierSides} from './shuguang-tea.js';
+import {southProjection,isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
+import {isAgencyRow,agencyArt,addAgencyFront,agencyProjection} from './shuguang-agency.js';
+import {isPastryRow,pastryArt,addPastryFront} from './shuguang-pastry.js';
+import {dessertProjection,isDessertRow,dessertArt,addDessertFront} from './shuguang-dessert-fronts.js';
+import {isShuguangWestShop,paintShuguangWest,addShuguangWestFront} from './shuguang-west-fronts.js';
 import {isShuguangShop,paintShuguangSign,addShuguangShopFront} from './shuguang-shopfronts.js';
 import {chunleiNoodleId,isChunleiFlank,paintChunleiNoodle,addChunleiNoodleShell,addChunleiNoodleFront,addChunleiFlank} from './chunlei-noodle-front.js';
 import {isXuefuShop,paintXuefuShopSign,addXuefuShopShell,addXuefuShopFront} from './xuefu-pair.js';
 import {isShuanglinMarket,paintShuanglinMarket,addShuanglinMarketShell,addShuanglinMarketFront} from './shuanglin-market-pair.js';
 import {chunleiGrocerRole,paintChunleiGrocerSign,addChunleiGrocerShell,addChunleiGrocerFront} from './chunlei-grocers.js';
 import {yonganCornerRole,yonganCornerStop,addYonganCornerShop} from './yongan-corner-shops.js';
-import {yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
+import {kaikaiPoi,kaikaiSign,addKaikaiFront} from './yiyuan-kaikai.js';
+import {yiyuanParkingStops,yiyuanForecourtStops,yiyuanEndStops,yiyuanMealStops,yiyuanMarketStops,yiyuanDrinkStops,yiyuanXipinStops,yiyuanBackyardStops,yiyuanParkStops,yiyuanCourtStops,yiyuanAlleyStops,yiyuanRetailIds,yiyuanStationeryView,yiyuanStationeryStops,surveyedYiyuanShop,addYiyuanStationeryRow} from './yiyuan-stationery-row.js';
 
-export const campusCommerceStops=[...campusCommerceShops,...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>({id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*14,3,p.z+Math.cos(p.angle)*14],target:[p.x,2.2,p.z]}));
+export const campusCommerceStops=[...campusCommerceShops.map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill.filter(p=>p.verifiedPhotoName)].map(p=>{
+ const close=p.agencyRow||isSouthShop(p.id)||p.id===kaikaiPoi,distance=close?8.4:14;
+ return {id:'campus-shop-'+p.id,name:p.name,keywords:`${p.schoolName} 校门 对面 附近 店铺 商铺 ${p.shortName} ${p.road}`,address:`${p.address} · 门面位置与外观含近似`,eye:[p.x+Math.sin(p.angle)*distance,close?2.16:3,p.z+Math.cos(p.angle)*distance],target:[p.x,2.2,p.z]};
+});
 campusCommerceStops.push(yonganCornerStop);
 for(const stop of yiyuanStationeryStops){
  const current=campusCommerceStops.find(p=>p.id===stop.id);
  if(current)Object.assign(current,{eye:stop.eye,target:stop.target,address:stop.address});else campusCommerceStops.push(stop);
 }
-campusCommerceStops.push(yiyuanStationeryView);
+campusCommerceStops.push(yiyuanStationeryView,...yiyuanAlleyStops,...yiyuanCourtStops,...yiyuanParkStops,...yiyuanBackyardStops,...yiyuanXipinStops,...yiyuanDrinkStops,...yiyuanMarketStops,...yiyuanMealStops,...yiyuanEndStops,...yiyuanForecourtStops,...yiyuanParkingStops);
 const yiyuanUnlocated=campusCommerceStops.find(p=>p.id==='campus-shop-B0MGT18PFB');
 if(yiyuanUnlocated)yiyuanUnlocated.address+='。高德标点位于北侧前场，照片可读店名，所在门洞待核。';
 // Both the generic retail layer and progressive courtyard details use these
 // reservations. Retain the existing Jinglin / Gutao hand-authored storefronts.
-const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
-export function campusCommerceFaceReserved(p){return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
+const campusReservedFaces=[...campusCommerceShops.map(surveyedYiyuanShop).map(dessertProjection).map(agencyProjection).map(southProjection),...campusCommerceInfill].filter(p=>!p.locationStatus?.startsWith('POI only'));
+export function campusCommerceFaceReserved(p){
+ if(p.buildingId==='link-south-50'&&Math.cos(p.angle-.15)>.97)return true;
+ return campusReservedFaces.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<(p.w+q.w)/2+1.4);}
 
 const wuyuBookshopPoi='B01620NBO5';
 const changhelinPoi='B0MAUDS2ZX';
@@ -126,9 +138,10 @@ function addWuyuBookshopFront(w,box,tex,sign){
 }
 
 export function addCampusCommerce(scene,named=campusCommerceShops){
+ named=named.map(dessertProjection).map(agencyProjection).map(southProjection);
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
  const root=new T.Group();root.name='校园周边实名商铺';scene.add(root);
- const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
+ const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
  // Shared atlases retain readable Chinese names without 100 canvas textures.
  for(let start=0;start<shops.length;start+=32){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
@@ -137,6 +150,12 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(p.id===wuyuBookshopPoi){paintWuyuBookshop(ctx,x,y);return;}
    if(p.id===changhelinPoi){paintChanghelinSign(ctx,x,y);return;}
    if(isXiguanShopPair(p.id)){paintXiguanShopSign(ctx,x,y,p.id);return;}
+   if(p.id===kaikaiPoi){kaikaiSign(ctx,x,y);return;}
+   if(isSouthShop(p.id)){southSign(ctx,x,y,p.id);return;}
+   if(isAgencyRow(p.id)){agencyArt(ctx,x,y,p.id);return;}
+   if(isPastryRow(p.id)){pastryArt(ctx,x,y,p.id);return;}
+   if(isDessertRow(p.id)){dessertArt(ctx,x,y,p.id);return;}
+   if(isShuguangWestShop(p.id)){paintShuguangWest(ctx,x,y,p.id);return;}
    if(isShuguangShop(p.id)){paintShuguangSign(ctx,x,y,p.id);return;}
    if(p.id===chunleiNoodleId){paintChunleiNoodle(ctx,x,y);return;}
    if(isXuefuShop(p.id)){paintXuefuShopSign(ctx,x,y,p.id);return;}
@@ -173,7 +192,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
  let nextNeutralTone=named.filter(p=>!p.replacedNeutralBays).length;
  const dedicatedCornerMaterials=[];
  const yiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ')?addYiyuanStationeryRow(root):null;
- if(yiyuanRow)dedicatedCornerMaterials.push(yiyuanRow.material);
+ if(yiyuanRow)dedicatedCornerMaterials.push(yiyuanRow.material,yiyuanRow.eastMaterial);
  for(const [index,p] of shops.entries()){
   let toneIndex=index;
   if(p.contextOnly){
@@ -198,7 +217,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    else{addChunleiGrocerShell(p,grocerRole,box,tex,at,skin.quad);h=6.54;}
    const center=at(0,0,-p.depth/2);
    heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d:p.depth,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:p.levels,levels:p.levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.45});
-  }else if(p.newBuilding){
+  }else if(p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
    const changhelin=p.id===changhelinPoi;
    const d=p.depth,levels=p.levels,h=3.8+(levels-1)*3.05,wall=f.upperWall??(p.school==='pingyao'?['#caa17e','#c0b7a4','#b4826f'][toneIndex%3]:p.school==='experimental'?'#b38b72':['#c5b9a4','#b5a997','#c2b8aa'][toneIndex%3]);
    tex('plaster',wall,0,h/2,-d/2,w,h,d);box('#8b8778',0,.14,-d/2,w,.28,d);
@@ -224,6 +243,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
     if(level===1&&!changhelin&&!chunleiFlank&&f.upperAC!==false){box('#c6c6b8',-w*.34,y-1.02,.39,.82,.49,.5);round('#717b79',-w*.34,y-1.02,.665,.32,.04,.32);for(let j=0;j<4;j++)box('#8c9286',-w*.34+.28,y-1.19+j*.1,.66,.17,.025,.035);}
    }
    const center=at(0,0,-d/2);heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:levels,levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.25});
+   if(p.id==='B0MA11GIS6')addCourierSides({box,tex,round});
    if(!changhelin){box('#747b72',w*.46,h/2,.15,.07,h,.08);box('#7d8476',w*.46,.2,.24,.14,.18,.25);}
   }
   // A complete facade sits in front of the existing shell. Reserved apron is
@@ -253,6 +273,30 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   if(isXiguanShopPair(p.id)){
    const frontDetail=addXiguanShopFront(p,box,tex,signQuad,at);
    details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:true,signStyle:'shared-grey-fascia',...frontDetail});
+   continue;
+  }
+  if(p.id===kaikaiPoi){
+   const {record,detail}=addKaikaiFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   heightRecords.push(record);details.push(detail);continue;
+  }
+  if(isSouthShop(p.id)){
+   details.push(addSouthShop(p,{box,tex,round,ball,at,solid,sign:signQuad}));continue;
+  }
+  if(isAgencyRow(p.id)){
+   const {record,detail,extra}=addAgencyFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   if(extra)heightRecords.push(extra);
+   heightRecords.push(record);details.push(detail);continue;
+  }
+  if(isPastryRow(p.id)){
+   details.push(addPastryFront(p,{box,tex,round,ball,at,solid,sign:signQuad}));continue;
+  }
+  if(isDessertRow(p.id)){
+   const {record,detail}=addDessertFront(p,{box,tex,round,ball,at,solid,sign:signQuad});
+   heightRecords.push(record);details.push(detail);continue;
+  }
+  if(isShuguangWestShop(p.id)){
+   const front=addShuguangWestFront(p,{box,tex,round,ball,sign:signQuad,at,quad:skin.quad,solid});
+   details.push({id:p.id,role:p.role,apron:p.apron,facadePhotoReviewed:false,...front});
    continue;
   }
   if(isShuguangShop(p.id)){
@@ -391,7 +435,8 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   box('#888d7e',w*.46,2.0,.31,.25,.38,.17);box('#58615b',w*.46,2.0,.41,.17,.24,.025);
   details.push({id:p.id,role:p.role,goods,doorWidth:dw,doorCenter:at(door,0,0),apron:p.apron,facadePhotoReviewed:p.facadePhotoReviewed,signStyle:f.signStyle??'generic',front:f.front??'glass'});
  }
- for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';root.add(mesh);}
+ // Printed labels share a mesh across doors. Only the frames and walls should block walking.
+ for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  if(yiyuanRow)heightRecords.push(...yiyuanRow.records);
  root.userData={shops:yiyuanRow?named.map(surveyedYiyuanShop):named,infill,details:details.filter(p=>!p.id.startsWith('context-')||p.verifiedPhotoName),heightRecords,people:0,estimated:true,photoReviewed:details.filter(p=>p.facadePhotoReviewed).length};

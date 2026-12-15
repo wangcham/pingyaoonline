@@ -9,7 +9,7 @@ import {southCityAlleys} from '../dist/south-city-survey.js';
 import {westLinkAlleys} from '../dist/west-link-survey.js';
 import {regionalAlleys} from '../dist/regional-survey.js';
 import {citySurfaceRoads} from '../dist/city-extension.js';
-import {campusCommerceShops,campusCommerceInfill} from '../dist/campus-commerce-data.js';
+import {campusCommerceInfill} from '../dist/campus-commerce-data.js';
 import {schoolSites} from '../dist/school-sites-data.js';
 import {schoolBoundary} from '../dist/pingyao-school-data.js';
 import {thirdSchoolSurvey} from '../dist/west-sites-data.js';
@@ -22,7 +22,7 @@ for(const z of data.zones){assert(data.facades.some(p=>p.school===z.id));assert(
 const records=collectBuildingRecords(testRenderer.scene).filter(b=>Number.isFinite(b.x)&&Number.isFinite(b.z)&&b.w&&b.d).map((b,i)=>({...b,key:b.id||`existing-${i}`,ring:b.ring||b.footprint||clearanceRect(b.x,b.z,b.w,b.d,b.angle||0)}));
 const grid=makeGrid(50);for(const b of records){const xs=b.ring.map(p=>p[0]),zs=b.ring.map(p=>p[1]);grid.add(b,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));}
 const near=ring=>{const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]),set=new Set();for(let x=Math.floor(Math.min(...xs)/50)*50;x<=Math.max(...xs);x+=50)for(let z=Math.floor(Math.min(...zs)/50)*50;z<=Math.max(...zs);z+=50)for(const b of grid.at(x+.01,z+.01))set.add(b);return [...set];};
-const protectedRings=[schoolBoundary,thirdSchoolSurvey.boundary,mapData.campus,...schoolSites.map(s=>s.boundary),jinglinContextRing,...[...campusCommerceShops,...campusCommerceInfill].map(p=>p.apron)];
+const protectedRings=[schoolBoundary,thirdSchoolSurvey.boundary,mapData.campus,...schoolSites.map(s=>s.boundary),jinglinContextRing,...[...testRenderer.scene.getObjectByName('校园周边实名商铺').userData.shops,...campusCommerceInfill].map(p=>p.apron).filter(Boolean)];
 const roadClear=createRoadClearance([...citySurfaceRoads,...[...southCityAlleys,...westLinkAlleys,...regionalAlleys].map(p=>['service',p.width,'既有内部通道',p.points])]);
 // Remove 1 cm from generated boundaries to ignore serialization / shared-edge
 // rounding. This still catches buildings, blocked doors and lanes at human scale.

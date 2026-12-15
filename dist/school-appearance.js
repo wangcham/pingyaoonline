@@ -39,8 +39,13 @@ export function createSchoolFacades(s,survey){
    const panel=(kind,col,x,y,w,h,off=.021)=>quad(kind,col,[pos(x-w/2,y-h/2,off),pos(x+w/2,y-h/2,off),pos(x+w/2,y+h/2,off),pos(x-w/2,y+h/2,off)],[[0,0],[w/schoolSurfaceScale(kind),0],[w/schoolSurfaceScale(kind),h/schoolSurfaceScale(kind)],[0,h/schoolSurfaceScale(kind)]]);
    const part=(fn,col,x,y,w,h,d,off=.12)=>fn(col,...pos(x,y,off),w,h,d,a);
    const vocational=survey.id==='vocational'&&!p.neighbour,openGallery=vocational&&p.galleryFace===face,sparse=vocational||survey.id==='hecheng';
-   panel(style.wall,style.color,0,b.h/2,span,b.h);
-   panel('stone',vocational?'#b7b9b2':p.neighbour?'#77796f':'#655f56',0,.45,span,.9,.035);
+   if(p.shopRecess&&face===0){
+    const opening=p.shopRecess.height;
+    panel(style.wall,style.color,0,(b.h+opening)/2,span,b.h-opening);
+   }else{
+    panel(style.wall,style.color,0,b.h/2,span,b.h);
+    panel('stone',vocational?'#b7b9b2':p.neighbour?'#77796f':'#655f56',0,.45,span,.9,.035);
+   }
    if(face===0&&['拱廊教学楼','校徽楼'].includes(p.name))continue;
    const bay=span/Math.max(1,Math.round(span/(p.type==='shed'?4.8:sparse?5.5:p.neighbour?3.8:4.1)));
    for(let level=0;level<b.levels;level++){

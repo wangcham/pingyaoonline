@@ -1,3 +1,4 @@
+import {southRecesses} from './shuguang-south.js';
 import * as T from 'three';
 import {createUrbanBatch} from './urban-batch.js';
 import {clearanceRect} from './road-clearance.js';
@@ -13,20 +14,37 @@ export const yonganCornerStop={id:'yongan-corner-shops',name:'曙光西街 · �
 export function addYonganHostRecess(p,r,h,box,paint){
  const side=p.w/2,front=p.d/2,lo=-side+1.02,hi=lo+6.34,recess=3.25,head=4.20;
  const wall=(a,b,c,d,bottom,top,color)=>box(color,(a+b)/2,(bottom+top)/2,(c+d)/2,b-a,top-bottom,d-c);
- wall(-side,side,-front,front-recess,0,h,paint);
- wall(-side,lo,front-recess,front,0,h,paint);wall(hi,side,front-recess,front,0,h,paint);
- wall(lo,hi,front-recess,front,head,h,paint);
- wall(-side,side,-front,front-recess,-.28,.12,'#88867a');
- wall(-side,lo,front-recess,front,-.28,.12,'#88867a');wall(hi,side,front-recess,front,-.28,.12,'#88867a');
- const sn=Math.sin(p.angle),cs=Math.cos(p.angle),u=(lo+hi)/2,v=front-recess/2;
- const x=p.x+u*cs+v*sn,z=p.z-u*sn+v*cs,ring=clearanceRect(x,z,hi-lo,recess+.02,p.angle);
- r.holes=[ring];
- r.holeHeights=[head];
+ const openings=southRecesses(p);
+ if(p.id==='link-south-46')openings.unshift({lo,hi,depth:recess,aisle:hi-lo,walk:recess});
+ const deep=Math.max(...openings.map(b=>b.depth));
+ const sn=Math.sin(p.angle),cs=Math.cos(p.angle);
+ const solid=(a,b,depth)=>{
+  if(b-a<=0||depth<=0)return;
+  wall(a,b,front-deep,front-deep+depth,0,h,paint);
+  wall(a,b,front-deep,front-deep+depth,-.28,.12,'#88867a');
+ };
+ wall(-side,side,-front,front-deep,0,h,paint);
+ wall(-side,side,-front,front-deep,-.28,.12,'#88867a');
+ let last=-side;
+ r.holes=[];r.holeHeights=[];
+ for(const bay of openings){
+  solid(last,bay.lo,deep);
+  solid(bay.lo,bay.hi,deep-bay.depth);
+  wall(bay.lo,bay.hi,front-bay.depth,front,head,h,paint);
+  const u=(bay.lo+bay.hi)/2,v=front-bay.walk/2;
+  const x=p.x+u*cs+v*sn,z=p.z-u*sn+v*cs;
+  r.holes.push(clearanceRect(x,z,bay.aisle,bay.walk+.02,p.angle));
+  r.holeHeights.push(head);
+  last=bay.hi;
+ }
+ solid(last,side,deep);
 }
 export function yonganHostWindowHidden(p,face,floor,i,bays){
+ if(p.id==='link-south-50')return face===0&&floor===0;
  if(p.id!=='link-south-46')return false;
  if(face===3)return true;
- return face===0&&floor===0&&(i+.5)*p.w/bays<8.05;
+ const offset=(i+.5)*p.w/bays;
+ return face===0&&floor===0&&offset<59.34;
 }
 
 function yonganSignArt(ctx,id){

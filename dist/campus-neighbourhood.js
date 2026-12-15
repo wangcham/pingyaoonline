@@ -1,3 +1,4 @@
+import {yiyuanAlleyLinks} from './yiyuan-stationery-row.js';
 import {parkedBike} from './bike-parking.js';
 import {setWindowNight} from './building-lighting.js';
 import * as T from 'three';
@@ -42,7 +43,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
  const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
- const lanes=hasGarden?data.lanes.map(gardenWestLane):data.lanes,links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
+ const lanes=hasGarden?data.lanes.map(gardenWestLane):data.lanes.slice(),links=hasGarden?data.links.flatMap(gardenEntryLinks):data.links;
  for(const [i,part] of data.sidewalks.entries())for(const p of changyuanSidewalkPlan(part).flatMap(yonganSidewalkPlan).flatMap(p=>hasGarden?gardenSidewalkPlan(p):[p])){
   if(p.road==='柳根街'&&liugenReplacesRoadside(p.x,p.z,2.4))continue;
   sidewalks.push(p);
@@ -55,7 +56,13 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
   for(const v of [-.1,0,.1])box('#d2bd7b',0,.253,p.side*.22+v,p.w,.012,.025);
   if(i%7===0){box('#56615a',0,.24,-p.side*1.06,.72,.018,.28);for(let u=-.28;u<=.3;u+=.11)box('#8b9185',u,.255,-p.side*1.06,.035,.012,.26);}
  }
- for(const p of lanes){surface(p,'#92958b',.19,'asphalt');const {box}=tools(p);for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);}
+ if(includeSchoolStreets)lanes.push(...yiyuanAlleyLinks());
+ for(const p of lanes){
+  surface(p,'#92958b',p.top??.19,'asphalt');
+  if(p.yiyuan)continue; // Gully and curb follow the two buildings.
+  const {box}=tools(p);
+  for(const side of [-1,1])box('#b9b6a4',0,.213,side*(p.d/2-.10),p.w,.05,.16);
+ }
  for(const p of links){const x=(p.a[0]+p.b[0])/2,z=(p.a[1]+p.b[1])/2;surface({...p,x,z},'#c9c0a9',.235);}
  for(const [i,p] of data.facades.entries()){
   const {box,tex,part,window}=tools(p),low=p.kind==='lane-house',trim=low?'#b8b0a0':'#d2cdbb';

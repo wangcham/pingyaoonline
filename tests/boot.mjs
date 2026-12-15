@@ -534,7 +534,9 @@ for(const name of ['三味文化生活馆(东城新村小区店)','惠达通讯(
 const {collectBuildingRecords:bootCommerceInventory}=await import('../dist/building-heights.js');
 const {clearanceRect:bootCommerceRect,clearancePolygonsOverlap:bootCommerceOverlap}=await import('../dist/road-clearance.js');
 const oldCommerceRecords=bootCommerceInventory(testRenderer.scene).filter(p=>!p.id?.startsWith('campus-retail-'));
-for(const p of [...bootCampusShops,...bootCampusInfill].filter(p=>p.newBuilding))for(const b of oldCommerceRecords){
+// Compare the actual projected storefronts, not the superseded POI boxes.
+assert.deepEqual(campusShopRoot.userData.shops.map(p=>p.id).sort(),bootCampusShops.map(p=>p.id).sort());
+for(const p of [...campusShopRoot.userData.shops,...bootCampusInfill].filter(p=>p.newBuilding))for(const b of oldCommerceRecords){
  if(Math.hypot(b.x-p.x,b.z-p.z)>Math.max(b.w,b.d)+30)continue;
  assert.ok(!bootCommerceOverlap(p.ring,b.ring??b.footprint??bootCommerceRect(b.x,b.z,b.w,b.d,b.angle??0)),p.name+' must not overlap existing '+b.name);
 }
@@ -592,8 +594,35 @@ const replacedXiguan=new Set([93,94,95,96,97,108,110].map(n=>'xiguan-edge-'+n));
 const unchangedXiguan=frozenXiguan.filter(b=>!replacedXiguan.has(b.id));
 const currentXiguan=new Map(bootXiguan.userData.heightRecords.map(b=>[b.id.replace(/^xiguan-corridor-/,''),b]));
 assert.equal(unchangedXiguan.length,168);
-assert.deepEqual([...currentXiguan.keys()].filter(id=>id!=='xiguan-edge-110-east'),unchangedXiguan.map(b=>b.id));
-for(const b of unchangedXiguan)assert.deepEqual(currentXiguan.get(b.id).ring,b.ring,b.id+' retains its frozen footprint');
+// Separate from the frozen inventory, 绿色都城 recovered three gables,
+// two diagonal blocks and seven lane ends after resolving overlaps.
+const restoredXiguan=[18,19,20,25,27,48,49,50,51,52,53,54].map(n=>'xiguan-roof-'+n);
+assert.deepEqual([...currentXiguan.keys()].filter(id=>id!=='xiguan-edge-110-east'),
+ [...unchangedXiguan.map(b=>b.id),...restoredXiguan]);
+for(const b of unchangedXiguan){
+ const record=currentXiguan.get(b.id);
+ if(b.id==='xiguan-roof-26'){
+  // The middle row was shortened within its original envelope to clear
+  // both restored neighbours. Check all four corners in the archived frame.
+  const corners=[[-23.65,-9.05],[27.13,-9.05],[27.13,9.05],[-23.65,9.05]];
+  assert.equal(record.ring.length,corners.length);
+  corners.forEach(([u,v],i)=>{
+   const [x,z]=record.ring[i],c=Math.cos(b.angle),s=Math.sin(b.angle);
+   assert.ok(Math.hypot(x-b.x-u*c-v*s,z-b.z+u*s-v*c)<1e-8,'绿色都城 middle corner '+i);
+  });
+ }else if(b.id==='xiguan-edge-143'){
+  // The archived 西5号 entrance cuts only the eastern 6.574 m of this
+  // estimated shop row. Pin the two original corners and both new ends.
+  assert.equal(record.entranceTrim,'B0L2B5JWV7');
+  assert.ok(Math.abs(record.w-11.426)<1e-8);
+  b.ring.forEach(([x,z],i)=>{
+   const cut=i===1||i===2?6.574:0;
+   const [u,v]=record.ring[i];
+   assert.ok(Math.hypot(u-x+cut*Math.cos(b.angle),v-z-cut*Math.sin(b.angle))<1e-8,
+    '西5号 entrance corner '+i);
+  });
+ }else assert.deepEqual(record.ring,b.ring,b.id+' retains its frozen footprint');
+}
 for(const id of replacedXiguan)assert.ok(!currentXiguan.has(id));
 const eastRemnant=currentXiguan.get('xiguan-edge-110-east'),oldEast=frozenXiguan.find(b=>b.id==='xiguan-edge-110');
 assert.ok(Math.abs(eastRemnant.w-14.1813)<.001&&eastRemnant.w<oldEast.w);
@@ -1188,14 +1217,14 @@ testRenderer.frame(effectsTime+=150);
 assert.equal(ids.get('street-name').textContent,corridorChoices[0].children[0].textContent);
 console.log('Shuncheng buildings and north-to-south tour passed.');
 const expectedDayScenes=[
- [370,'清扫街面'],[440,'早市蒸笼'],[570,'西口'],[705,'饭点街坊'],
+ [360,'四块钱的烙饼'],[370,'清扫街面'],[440,'早市蒸笼'],[570,'西口'],[705,'饭点街坊'],
  [720,'平遥中学'],[720,'平遥二中'],[720,'现代工程技术学校'],[720,'和诚中学'],
- [900,'动态交通'],[1065,'动态交通'],[1160,'景林江米油糕'],[1260,'中段']
+ [900,'动态交通'],[1065,'动态交通'],[1160,'景林江米油糕'],[1200,'灯光秀'],[1260,'中段']
 ];
 for(const [index,[minutes,location]] of expectedDayScenes.entries()){
  openStreetDirectory();
  const links=ids.get('day-scene-links').children;
- assert.equal(links.length,12);assert.ok(!links[index].disabled);
+ assert.equal(links.length,expectedDayScenes.length);assert.ok(!links[index].disabled);
  links[index].click();testRenderer.frame(effectsTime+=180);
  assert.equal(Number(ids.get('scene-time').value),minutes);
  assert.ok(ids.get('street-name').textContent.includes(location),ids.get('street-name').textContent);

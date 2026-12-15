@@ -1,5 +1,5 @@
 import {xiguanRoofCandidates,xiguanRouteRoads,xiguanSchoolGround,xiguanBusinessReferences,xiguanImage,isXiguanCore} from './xiguan-corridor-data.js';
-import {geographicToLocal} from './landmarks/coordinates.js';
+import {geographicToLocal,localToGeographic} from './landmarks/coordinates.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
 import {segments,sample,projectOnSegment,pointInRing} from './geography.js';
 import {citySurfaceRoads} from './city-extension.js';
@@ -27,7 +27,33 @@ function xiguanAccept(p,core=false){
  const base=Math.max(...p.ring.map(([x,z])=>westGroundHeight(x,z)))+.18;
  xiguanBuildings.push({...p,base,height:p.levels*3.1,u:p.x,v:p.z,rotation:p.angle,estimated:true});return true;
 }
-for(const p of xiguanRoofCandidates)xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
+// The western ends of three centre rows overlap the adjacent traced roofs.
+// Reserve their eastern ends and fit them after the street runs so existing
+// generated shop identifiers stay stable.
+const greenGables=new Map([['xiguan-roof-18','xiguan-roof-4'],['xiguan-roof-19','xiguan-roof-5'],['xiguan-roof-20','xiguan-roof-6']]);
+// The three diagonal traces share a bearing but overlap by up to 35 m.
+// Keep each new envelope inside its own source rectangle and leave two
+// passages. Measurements use the centre of the middle trace as the origin.
+const greenDiagonalBounds=new Map([
+ ['xiguan-roof-25',[-64.4,-28.4,3.06,17.15]],
+ ['xiguan-roof-26',[-23.65,27.13,-9.05,9.05]],
+ ['xiguan-roof-27',[32.03,78.67,-16.57,-3.27]]
+]);
+function greenDiagonalRoof(p){
+ const [l,r,n,s]=greenDiagonalBounds.get(p.id),ref=xiguanRoofCandidates.find(b=>b.id==='xiguan-roof-26');
+ const u=(l+r)/2,v=(n+s)/2,c=Math.cos(p.angle),sn=Math.sin(p.angle),w=r-l,d=s-n;
+ const x=ref.x+u*c+v*sn,z=ref.z-u*sn+v*c;
+ return {...p,x,z,w,d,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,d,p.angle),
+  footprintMethod:'fit-staggered-diagonal-rows',diagonal:{l,r,n,s}};
+}
+// The east neighbourhood also appears in the west-link frame. Only
+// keep the ends west of its long roofs and the north-south lane.
+const greenLaneEnds=new Map(Array.from({length:7},(_,i)=>['xiguan-roof-'+(48+i),i]));
+for(const p of xiguanRoofCandidates){
+ if(greenLaneEnds.has(p.id))continue;
+ if(p.id==='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
+ else if(!greenGables.has(p.id)&&!greenDiagonalBounds.has(p.id))xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
+}
 // Fill only observed developed street edges, between existing traced roofs.
 // The low shop shells are pattern estimates, never claimed as measured parcels.
 const xiguanObserved=[...xiguanExisting,...xiguanBuildings];
@@ -46,11 +72,36 @@ for(const [,width,road,path] of xiguanRouteRoads)for(const line of segments(path
 }
 // The photographed compound entrance interrupts the inferred two-storey street row.
 const yonganReplacedRows=xiguanBuildings.filter(yonganConflictingRow);
+const xinhuaOldRows=[];
 for(let i=xiguanBuildings.length-1;i>=0;i--){
  const p=xiguanBuildings[i];
- if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
+ // The mapped entrance to 上西关街西5号 interrupts a generic shop bay.
+ if(p.footprintMethod==='observed-street-row-infill-estimate'&&Math.hypot(p.x+2081.394,p.z-936.36)<.1){
+  xinhuaOldRows.push(p);
+  const cut=6.574,w=p.w-cut,x=p.x-cut/2*Math.cos(p.angle),z=p.z+cut/2*Math.sin(p.angle);
+  xiguanBuildings[i]={...p,x,z,u:x,v:z,w,ring:clearanceRect(x,z,w,p.d,p.angle),entranceTrim:'B0L2B5JWV7'};
+ }else if(yonganReplacedRows.includes(p))xiguanBuildings.splice(i,1);
  else if(p.footprintMethod==='observed-street-row-infill-estimate'&&xingpingCourtIntersects(p.ring))
   xiguanBuildings.splice(i,1,...splitXingpingRow(p,-11.6,13));
+}
+for(const [id,neighbour] of greenGables){
+ const p=xiguanRoofCandidates.find(b=>b.id===id),west=xiguanBuildings.find(b=>b.id===neighbour);
+ if(!west){xiguanAccept(p,true);continue;}
+ const c=Math.cos(p.angle),s=Math.sin(p.angle);
+ const cut=Math.max(0,(west.x-p.x)*c-(west.z-p.z)*s+(west.w+p.w)/2+4.65);
+ const x=p.x+c*cut/2,z=p.z-s*cut/2,w=p.w-cut;
+ xiguanAccept({...p,x,z,w,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,p.d,p.angle),
+  footprintMethod:'trim-overlap-at-west-gable',trimmedWest:cut},true);
+}
+for(const p of xiguanRoofCandidates)if(greenDiagonalBounds.has(p.id)&&p.id!=='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
+for(const p of xiguanRoofCandidates){
+ if(!greenLaneEnds.has(p.id))continue;
+ const index=greenLaneEnds.get(p.id),[ox,oz]=xiguanImage('green',402,516);
+ const c=Math.cos(p.angle),s=Math.sin(p.angle),u=(p.x-ox)*c-(p.z-oz)*s,v=(p.x-ox)*s+(p.z-oz)*c;
+ const l=Math.max(136.65,u-p.w/2+.04),r=index===6?197.56:157.12;
+ const mid=(l+r)/2,w=r-l,x=ox+mid*c+v*s,z=oz-mid*s+v*c;
+ xiguanAccept({...p,x,z,w,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,p.d,p.angle),
+  footprintMethod:'western-end-before-link-roofs',laneEnd:{id:p.id,l,r,index,n:v-p.d/2,s:v+p.d/2}});
 }
 export const xiguanHostBuildings=[...xiguanExisting,...xiguanBuildings];
 const xiguanRoadEdges=xiguanRouteRoads.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
@@ -86,7 +137,7 @@ export const xiguanWestFrontages=xiguanFrontages.filter(p=>p.x< -2200&&!xiguanNa
 export function xiguanBuildingIntersects(ring){return xiguanBuildings.some(p=>clearancePolygonsOverlap(ring,p.ring));}
 export function isXiguanBuilding(x,z,pad=0,preserveInfillSeed=false){
  const inside=p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;};
- return xiguanBuildings.some(inside)||(preserveInfillSeed&&yonganReplacedRows.some(inside));
+ return xiguanBuildings.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
 }
 
 export const xiguanShopStops=xiguanNamedShops.map(p=>({name:p.name,keywords:'西城 绿色都城 上西关街 店面',address:p.address+' · 门面近似',eye:[p.x+Math.sin(p.angle)*8,3,p.z+Math.cos(p.angle)*8],target:[p.x,2.5,p.z]}));

@@ -52,7 +52,8 @@ for(const x of [-76,-71.5,-67])for(const y of [1,2.5,4]){
   const ray=new T.Raycaster(new T.Vector3(x,y,720),new T.Vector3(0,0,-1),0,55);
   assert.equal(ray.intersectObject(park,true)[0],undefined,`gate approach ${x}, ${y}`);
 }
-const grass=park.getObjectByName('卫星判读地表-ground');
+const grass=park.getObjectByName('卫星判读地表-grass');
+assert.ok(grass?.isMesh);
 for(const ring of yingxunPonds){
   const [x,z]=ring.reduce((a,p)=>a.map((v,i)=>v+p[i]/ring.length),[0,0]);
   assert.ok(pointInRing(x,z,ring));

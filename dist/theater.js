@@ -1,9 +1,13 @@
 import * as T from 'three';
+import {theaterPlazaStops,addTheaterPlaza} from './theater-plaza.js';
+import {theaterTicket,theaterHallStops,addTheaterHall} from './theater-lobby.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createTreeBatch} from './vegetation.js';
 
 export const theaterStops = [
+  ...theaterHallStops,
+  ...theaterPlazaStops,
   {name:'又见平遥 · 入口广场',keywords:'又见平遥剧场 票务 售票 入口',address:'剧场南侧广场 · 外观按地图轮廓和公开照片建模',eye:[-1272,2.8,548],target:[-1250,8,505]},
   {name:'又见平遥 · 瓦顶与夯土墙',keywords:'又见平遥剧场 航拍 屋顶 瓦顶',address:'剧场外观 · 观察起伏瓦顶',eye:[-1311,33,541],target:[-1250,10,452]},
 ];
@@ -115,34 +119,16 @@ export function addTheater(scene, legacyBox, namedBoard) {
   // OSM's separate southern building is 47.7 × 38.1 m, almost centred on
   // the main volume. The former 30 × 16 m eastern block was undersized.
   // Its low roof and entry treatment are photo/imagery interpretations.
-  const ticket={x:3.2,z:123.4,width:47.7,depth:38.1};
-  skin.box('stone','#a67c56',ticket.x,2.3,ticket.z,ticket.width,4.6,ticket.depth);
+  const ticket=theaterTicket;
+  theater.userData.ticketHall=addTheaterHall(theater,batch,skin,namedBoard);
   box(theater,'#514c43',ticket.x,4.70,ticket.z,ticket.width+.35,.20,ticket.depth+.35);
   for(let i=0;i<8;i++){
     const x=ticket.x-ticket.width/2+2.3+i*6.1;
     box(theater,'#b1a28b',x,4.91,ticket.z,.24,.22,ticket.depth+.45);
     box(theater,'#797d72',x+.28,4.83,ticket.z,.18,.045,ticket.depth);
   }
-  box(theater,'#58706c',ticket.x,1.85,104.25,21,2.65,.14);
-  for(let i=-3;i<=3;i++)box(theater,'#c5b59a',ticket.x+i*3,1.85,104.15,.1,2.7,.14);
-  box(theater,'#776b57',ticket.x,3.3,103.8,23,.18,1.5);
-  namedBoard(theater,'又见平遥 · 售票中心',ticket.x,3.95,104.12,22,.8,Math.PI,'#684b34');
 
-  // Plaza paving, seating and low lamps follow the public-side approach.
-  skin.box('stone','#aaa396',-1,.06,89,99,.12,42);
-  skin.box('paving','#c3b49e',0,.134,89,64,.035,42);
-  for(let lane=-7;lane<=7;lane++) box(theater,'#ac9e8b',lane*4.55,.155,89,.035,.01,42);
-  for(let row=0;row<10;row++) box(theater,'#ac9e8b',0,.156,69+row*4.5,64,.012,.035);
-  for(const side of [-1,1]) {
-    for(let i=0;i<3;i++) {
-      const z=78+i*12;
-      box(theater,'#b5aa95',side*37,.20,z,5.4,.4,5.8);
-      box(theater,'#676e54',side*37,.42,z,4.9,.08,5.3);
-      box(theater,'#786354',side*33,.49,z,2.1,.35,.58);
-      box(theater,'#6c5943',side*44,.69,z+2,.22,1.38,.22);
-      box(theater,'#e1cc9d',side*44,1.32,z+2,.24,.12,.24);
-    }
-  }
+  const plaza=addTheaterPlaza(theater,batch,skin,trees);
   // Full side walls carry the same layered earth material as the roof gables.
   for(const side of [-1,1])quad([side*41.53,.1,-66.5],[side*41.53,.1,66.5],[side*41.53,3.8,66.5],[side*41.53,3.8,-66.5],earth,3.2);
   quad([-41.5,0,66.51],[41.5,0,66.51],[41.5,3.8,66.51],[-41.5,3.8,66.51],earth,3.2);
@@ -170,8 +156,13 @@ export function addTheater(scene, legacyBox, namedBoard) {
   tileEnds.forEach(([x,y,z],i)=>{tileTransform.position.set(x,y,z);tileTransform.rotation.set(Math.PI/2,0,0);tileTransform.updateMatrix();tileMesh.setMatrixAt(i,tileTransform.matrix);});tileMesh.castShadow=true;theater.add(tileMesh);
   // Layered buttresses and dark tile-filled vertical wall slots from Amap photo.
   for(const x of [-42,-36,35,42]){
-   skin.box('stone','#ac7c54',x,2.0,69,.75,4.0,.95);
-   for(let y=.3;y<3.9;y+=.25)box(theater,'#8b6549',x,y,69.51,.8,.025,.055);
+   const end=x>0?4.99:4;
+   skin.box('stone','#ac7c54',x,end/2,67.98,.75,end,2.99);
+   box(theater,'#936b4e',x,end+.04,67.98,.87,.095,3.05);
+   for(let y=.3;y<end;y+=.25){
+    box(theater,'#8b6549',x,y,69.475,.8,.029,.05);
+    for(const s of [-1,1])box(theater,'#8b6549',x+s*.375,y,67.98,.041,.027,2.99);
+   }
   }
   for(const [x,width]of entries){
    for(const side of [-1,1]){box(theater,'#b7b8aa',x+side*width*.27,1.6,70.85,.055,2.8,.06);box(theater,'#c6c6b5',x+side*.16,1.35,70.92,.035,.48,.055);}
@@ -180,18 +171,12 @@ export function addTheater(scene, legacyBox, namedBoard) {
    box(theater,'#50594e',x,.18,72,width*.75,.025,.6);
    for(let n=0;n<12;n++)box(theater,'#a6aa9b',x-width*.35+n*width*.064,.20,72,.035,.018,.53);
   }
-  for(const side of [-1,1])for(let i=0;i<3;i++){
-   const z=78+i*12;trees.tree({x:side*37,z,height:5.4,crown:3.5,base:.46});
-   for(let n=0;n<5;n++)box(theater,'#907052',side*33,.72,z-.25+n*.12,2.1,.07,.09);
-   for(const dx of [-.8,.8])box(theater,'#535e53',side*33+dx,.4,z,.09,.55,.45);
-  }
-  for(const x of [-44,44]){box(theater,'#626a5f',x,.65,106,.65,1.1,.65);box(theater,'#a6aa95',x,1.24,106,.73,.08,.73);}
   const spotMaterial=new T.MeshStandardMaterial({color:'#ddd0ac',emissive:'#ffbd69',emissiveIntensity:0,roughness:.7}),spotGeo=new T.BoxGeometry(.32,.09,.2),spotPositions=[];
   for(let x=-39;x<=39;x+=6)spotPositions.push([x,.22,67.5]);
   const spots=new T.InstancedMesh(spotGeo,spotMaterial,spotPositions.length);spots.name='又见平遥墙脚照明';spotPositions.forEach(([x,y,z],i)=>{tileTransform.position.set(x,y,z);tileTransform.rotation.set(0,0,0);tileTransform.updateMatrix();spots.setMatrixAt(i,tileTransform.matrix);});theater.add(spots);
   batch.finish();trees.finish();const cladding=skin.finish();
   theater.userData.detailReview={checked:'2026-11-28',source:'https://www.amap.com/place/B0FFFYEU41',heightSource:'https://www.ju-cheng.com/hycase/dmtj/2018/0227/238.html',roofHeightEstimated:9,undergroundHeightReference:6,mainFootprint:[86,135],ticketFootprint:[ticket.width,ticket.depth],ticketCenter:[ticket.x,ticket.z],reference:'9 m above ground; 6 m underground is not added to the visible height. OSM main and southern footprints preserved; individual roof planes, facade and plaza facilities approximate.',tileEnds:tileEnds.length,entrances:entries.map(([u,w])=>({u,w,front:70.8,clearWidth:3.6}))};
   let released=false;
-  return {root:theater,setNight(v){spotMaterial.emissiveIntensity=v?1.5:0;cladding.setNight(v);},dispose(){if(released)return;released=true;cladding.dispose();theater.removeFromParent();const gs=new Set(),ms=new Set(),maps=new Set();theater.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[]){ms.add(m);if(m.map)maps.add(m.map);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());theater.clear();}};
+  return {root:theater,setNight(v){spotMaterial.emissiveIntensity=v?1.5:0;cladding.setNight(v);plaza.setNight(v);},dispose(){if(released)return;released=true;cladding.dispose();theater.removeFromParent();const gs=new Set(),ms=new Set(),maps=new Set();theater.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of o.material?Array.isArray(o.material)?o.material:[o.material]:[]){ms.add(m);if(m.map)maps.add(m.map);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());theater.clear();}};
 
 }
