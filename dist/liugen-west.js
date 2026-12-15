@@ -2,11 +2,14 @@ import {liugenGardenPoint} from './liugen-garden.js';
 import {clearanceRect} from './road-clearance.js';
 import {addKerbsideCars} from './kerbside-cars.js';
 
-const yaw=.18,c=Math.cos(yaw),s=Math.sin(yaw),[x0,z0]=liugenGardenPoint(0,0);
-export const liugenWestPoint=(u,v)=>[x0+c*u+s*v,z0-s*u+c*v];
-function local([x,z]){
- return [c*(x-x0)-s*(z-z0),s*(x-x0)+c*(z-z0)];
+const [x0,z0]=liugenGardenPoint(0,0);
+export function liugenRowFrame(yaw){
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ return {yaw,world:(u,v)=>[x0+c*u+s*v,z0-s*u+c*v],
+  local:([x,z])=>[c*(x-x0)-s*(z-z0),s*(x-x0)+c*(z-z0)]};
 }
+const westFrame=liugenRowFrame(.18),{yaw,local}=westFrame;
+export const liugenWestPoint=westFrame.world;
 export const liugenWestStops=[
  ["花园西三排",[-107,122,-12],[-108,0,-18]],
  ["西巷东望",[-177.8,2.14,2.45],[-61,2.27,1]],
@@ -46,22 +49,23 @@ export function insideLiugenWest(ring){
  });
 }
 
-export function createLiugenRowKit(site,ground,distant){
- const toSite=(u,v)=>site.local(liugenWestPoint(u,v));
+export function createLiugenRowKit(site,ground,distant,frame=westFrame){
+ const {world,local,yaw}=frame;
+ const toSite=(u,v)=>site.local(world(u,v));
  const xyz=(u,y,v)=>{const [a,b]=toSite(u,v);return [a,site.ground(a,b)+y,b];};
  const part=(k,t,u,y,v,w,h,d,a=0,pitch=0)=>site.part(k,t,...xyz(u,y,v),w,h,d,yaw+a,pitch);
  const box=(t,u,y,v,w,h,d,a=0,pitch=0)=>part('box',t,u,y,v,w,h,d,a,pitch);
  const glass=(t,u,y,v,w,h,d)=>site.glass(t,...xyz(u,y,v),w,h,d,yaw);
  const slab=(u,v,w,d,t,y=.324,kind='paving',a=0)=>ground.polygon(clearanceRect(...toSite(u,v),w,d,yaw+a),t,y,kind);
  const rows=[],fixtures=[],cars=[],roads=[],walks=[];
- const record=(kind,u,v,w,d)=>fixtures.push({kind,u,v,ring:clearanceRect(...liugenWestPoint(u,v),w,d,yaw)});
+ const record=(kind,u,v,w,d)=>fixtures.push({kind,u,v,ring:clearanceRect(...world(u,v),w,d,yaw)});
  const stone='#9a9a8e',cream='#d3cdbb',iron='#374d50',wood='#87573c',rust='#954b39',teal='#406669';
  // Follow the long east-west approaches. A short north-south link stays
  // between gables where the wider overview trace wanders into a building.
  function road(u,v,x,z,w,level){
   const a=-Math.atan2(z-v,x-u),len=Math.hypot(x-u,z-v);
   const at=(k,y,d,t,kind)=>slab((u+x)/2+k*Math.sin(a),(v+z)/2+k*Math.cos(a),len+.28,d,t,y,kind,a);
-  roads.push({u,v,x,z,w,ring:clearanceRect(...liugenWestPoint((u+x)/2,(v+z)/2),len,w,yaw+a)});
+  roads.push({u,v,x,z,w,ring:clearanceRect(...world((u+x)/2,(v+z)/2),len,w,yaw+a)});
   at(0,level,w,'#757b79','asphalt');
   for(const side of [-1,1])at(side*(w/2-.108),level+.005,.092,'#bcb9a7','paving');
  }

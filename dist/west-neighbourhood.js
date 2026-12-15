@@ -1,3 +1,4 @@
+import {insideLiugenRim,isLiugenRimRow,addLiugenRim} from './liugen-rim.js';
 import {insideLiugenNorth,isLiugenNorthRow,addLiugenNorth} from './liugen-north.js';
 import {insideLiugenEast,isLiugenEastRow,addLiugenEast} from './liugen-east.js';
 import {insideLiugenWest,isLiugenWestRow,addLiugenWest} from './liugen-west.js';
@@ -24,8 +25,14 @@ function neighbourhoodBuildingHit(ring){const candidates=new Set(),xs=ring.map(p
 export function* createWestNeighbourhoodSteps(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:100}),{box,glass,part,trees}=s;
  const ground=createSurveySurfaces(s.root,{ground:s.ground}),details={lanes:[],green:[],trees:[],parking:[],furniture:[],shopfronts:[],sidewalks:[]};
- const garden=survey.id==='C04-09',westRows=[],eastRows=[],northRows=[];
- const reserved=ring=>garden&&(insideGardenWalk(ring)||insideLiugenWest(ring)||insideLiugenEast(ring)||insideLiugenNorth(ring));
+ const garden=survey.id==='C04-09';
+ const courts= garden ? [
+  {key:'liugenWest',inside:insideLiugenWest,owns:isLiugenWestRow,build:addLiugenWest,rows:[]},
+  {key:'liugenEast',inside:insideLiugenEast,owns:isLiugenEastRow,build:addLiugenEast,rows:[]},
+  {key:'liugenNorth',inside:insideLiugenNorth,owns:isLiugenNorthRow,build:addLiugenNorth,rows:[]},
+  {key:'liugenRim',inside:insideLiugenRim,owns:isLiugenRimRow,build:addLiugenRim,rows:[]}
+ ] : [];
+ const reserved=ring=>garden&&(insideGardenWalk(ring)||courts.some(c=>c.inside(ring)));
  const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
  const local=p=>[p[0]-survey.origin[0],p[1]-survey.origin[1]],world=(u,v)=>[u+survey.origin[0],v+survey.origin[1]];
  const distant=createUrbanBatch(s.root,{chunkSize:100});
@@ -68,7 +75,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  }
  for(const [index,p] of survey.buildings.entries()){
   if(p.shulinFront){s.root.userData.shulinPassage=addShulinFrontage(s,p,distant);yield;continue;}
-  const row= garden && (isLiugenWestRow(p)?westRows:isLiugenEastRow(p)?eastRows:isLiugenNorthRow(p)?northRows:null);
+  const row=garden&&courts.find(c=>c.owns(p))?.rows;
   const b=s.building({...p,trimColor:p.levels>=10?'#ded6bf':'#c4baa7',glassColor:'#596c70',roofColor:p.pitched?'#836d5c':'#8d9084'},{photoLevels:true,windows:!p.xingpingTower,customFront:!!row});
   distant.box(p.color,b.u,b.base+b.h/2,b.v,b.w,b.h,b.d,p.angle);
   distant.box('#8c8879',b.u,b.base+b.h+.3,b.v,b.w+.2,.5,b.d+.2,p.angle);
@@ -204,17 +211,15 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  const releaseGate=survey.id==='C04-10'?addXingpingEntrance(s,survey.origin):null;
  if(garden){
   s.root.userData.gardenWalk=addGardenWalk(s,survey,ground,distant);
-  yield;
-  s.root.userData.liugenWest=addLiugenWest(s,survey,ground,distant,westRows);
-  yield;
-  s.root.userData.liugenEast=addLiugenEast(s,survey,ground,distant,eastRows);
-  yield;
-  s.root.userData.liugenNorth=addLiugenNorth(s,survey,ground,distant,northRows);
+  for(const court of courts){
+   yield;
+   s.root.userData[court.key]=court.build(s,survey,ground,distant,court.rows);
+  }
  }
  s.root.userData.neighbourhoodDetails=details;
  const surfaceController=ground.finish(),controller=s.finish(),release=controller.dispose,baseUpdate=controller.update;
  const nearMeshes=[];s.root.traverse(o=>{if(o.isInstancedMesh&&o.userData.chunkId)nearMeshes.push(o);});
- const parkedCars=s.root.children.filter(m=>m.userData.liugenCar||m.userData.liugenEastCar||m.userData.liugenNorthCar);
+ const parkedCars=s.root.children.filter(m=>m.userData.liugenCar||m.userData.liugenEastCar||m.userData.liugenNorthCar||m.userData.liugenRimCar);
  const farRoot=distant.finish(),chunks=new Map();
  for(const [meshes,far] of [[nearMeshes,false],[farRoot.children,true]])for(const mesh of meshes){const id=mesh.userData.chunkId;if(!chunks.has(id))chunks.set(id,{id,near:true,nearMeshes:[],farMeshes:[]});chunks.get(id)[far?'farMeshes':'nearMeshes'].push(mesh);mesh.visible=!far;}
  let lastLod=-Infinity;controller.update=(camera,now=performance.now())=>{if(disposed)return;baseUpdate(camera);if(now-lastLod<150)return;lastLod=now;
