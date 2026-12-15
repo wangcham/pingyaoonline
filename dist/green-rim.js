@@ -212,7 +212,9 @@ export function addGreenRim(site,plan,paving){
   [102.72,-164.22,1],[98,-206.11,1],[105.87,-287.81,1],[90.13,-325.41,1],[107.11,-362.08,1]])bench(...p);
  for(let j=0;j<17;j++){
   const z=-22.81-j*21.16,x=greenRimAxis(z);
-  lamp(x+3.46,z);
+  // Leave the three narrow eastbound alley mouths clear.
+  const lampZ=({2:-67.13,3:-90.57,4:-104.12})[j]??z;
+  lamp(greenRimAxis(lampZ)+3.46,lampZ);
   for(const k of [-1,1]){
    const u=x+k*2.059;
    if(!routes.slice(0,-1).some(r=>clearancePolygonsOverlap(r,ring(u,z,1.04,2.071)))){

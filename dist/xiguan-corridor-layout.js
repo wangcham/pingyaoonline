@@ -46,7 +46,11 @@ function greenDiagonalRoof(p){
  return {...p,x,z,w,d,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,d,p.angle),
   footprintMethod:'fit-staggered-diagonal-rows',diagonal:{l,r,n,s}};
 }
+// The east neighbourhood also appears in the west-link frame. Only
+// keep the ends west of its long roofs and the north-south lane.
+const greenLaneEnds=new Map(Array.from({length:7},(_,i)=>['xiguan-roof-'+(48+i),i]));
 for(const p of xiguanRoofCandidates){
+ if(greenLaneEnds.has(p.id))continue;
  if(p.id==='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
  else if(!greenGables.has(p.id)&&!greenDiagonalBounds.has(p.id))xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
 }
@@ -90,6 +94,15 @@ for(const [id,neighbour] of greenGables){
   footprintMethod:'trim-overlap-at-west-gable',trimmedWest:cut},true);
 }
 for(const p of xiguanRoofCandidates)if(greenDiagonalBounds.has(p.id)&&p.id!=='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
+for(const p of xiguanRoofCandidates){
+ if(!greenLaneEnds.has(p.id))continue;
+ const index=greenLaneEnds.get(p.id),[ox,oz]=xiguanImage('green',402,516);
+ const c=Math.cos(p.angle),s=Math.sin(p.angle),u=(p.x-ox)*c-(p.z-oz)*s,v=(p.x-ox)*s+(p.z-oz)*c;
+ const l=Math.max(136.65,u-p.w/2+.04),r=index===6?197.56:157.12;
+ const mid=(l+r)/2,w=r-l,x=ox+mid*c+v*s,z=oz-mid*s+v*c;
+ xiguanAccept({...p,x,z,w,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,p.d,p.angle),
+  footprintMethod:'western-end-before-link-roofs',laneEnd:{id:p.id,l,r,index,n:v-p.d/2,s:v+p.d/2}});
+}
 export const xiguanHostBuildings=[...xiguanExisting,...xiguanBuildings];
 const xiguanRoadEdges=xiguanRouteRoads.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
 export const xiguanFrontages=[];

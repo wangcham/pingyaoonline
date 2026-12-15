@@ -1,3 +1,4 @@
+import {addGreenLanes} from './green-lanes.js';
 import {greenRimPlan,addGreenRim} from './green-rim.js';
 import {greenNorthPlan,addGreenNorth} from './green-north.js';
 import {greenLinkPlan,addGreenLinks} from './green-middle.js';
@@ -26,7 +27,7 @@ export function addXiguanCorridor(scene){
  const safe=(x,z,w,d,a=0)=>!isXiguanBuilding(x,z,Math.hypot(w,d)/2)&&xiguanRoadClearance.clear(clearanceRect(x,z,w,d,a));
  for(const [i,p] of xiguanBuildings.entries()){
   const southRow=p.id==='xiguan-roof-1',yard=p.diagonal?north.rows.find(r=>r.id===p.id):yardPlan.find(r=>r.id===p.id);
-  const b=s.building({...p,name:`${p.zone} · ${p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true,customFront:southRow||!!yard});buildings.push(b);
+  const b=s.building({...p,name:`${p.zone} · ${p.laneEnd?'低层民居':p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true,windows:!p.laneEnd,customFront:southRow||!!yard});buildings.push(b);
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,b.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
   if(p.type==='residential'){
    if(southRow||yard)greenRearDetails(s,{...b,id:p.id});
@@ -62,6 +63,7 @@ export function addXiguanCorridor(scene){
  s.root.userData.greenLinks=addGreenLinks(s,links,paving);
  s.root.userData.greenNorth=addGreenNorth(s,north);
  s.root.userData.greenRim=addGreenRim(s,rim,paving);
+ s.root.userData.greenLanes=addGreenLanes(s,buildings);
  const gardenClear=(ring)=>!inYard(ring)&&ring.every(p=>pointInRing(...p,estate))&&
    xiguanRoadClearance.clear(ring)&&!xiguanBuildings.some(b=>clearancePolygonsOverlap(b.ring,ring));
  const beds=[],axis=.17;
