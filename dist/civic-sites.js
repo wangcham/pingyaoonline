@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addZiyuechenSouth} from './ziyuechen-south.js';
 import {addZiyuechenFacade,addZiyuechenGate} from './ziyuechen-east.js';
 import {insideGardenWalk} from './liugen-garden.js';
 import {addOutletsDetail} from './outlets-detail.js';
@@ -90,7 +91,7 @@ export function addCivicSite(scene,survey){
    frameBox(box,'#555c55',u+sn*1.95,.31,v-cs*1.95,1.7,.12,.15,angle);
    detailRecords.parking.push([u,v]);
    // A minority of bays have simple parked cars; no vehicles on circulation lanes.
-   if(index%4===1){frameBox(box,['#d5d7d1','#586367','#b8b2a5'][index%3],u,.83,v,1.75,.65,3.8,angle);frameBox(glass,'#46575c',u+sn*.15,1.38,v-cs*.15,1.55,.6,2.05,angle);for(const side of [-1,1])for(const along of [-1.15,1.15])part('globe','#303936',u+side*.85*cs-along*sn,s.ground(u,v)+.53,v+side*.85*sn+along*cs,.22,.52,.52,angle);}
+   if(!ziyuechen&&index%4===1){frameBox(box,['#d5d7d1','#586367','#b8b2a5'][index%3],u,.83,v,1.75,.65,3.8,angle);frameBox(glass,'#46575c',u+sn*.15,1.38,v-cs*.15,1.55,.6,2.05,angle);for(const side of [-1,1])for(const along of [-1.15,1.15])part('globe','#303936',u+side*.85*cs-along*sn,s.ground(u,v)+.53,v+side*.85*sn+along*cs,.22,.52,.52,angle);}
   }
  }
  for(const [i,px] of survey.trees.entries()){
@@ -137,6 +138,7 @@ export function addCivicSite(scene,survey){
   for(const du of [-5,0,5])frameBox(box,'#a9b4b0',survey.gate[0]+du,5.1,survey.gate[1]-16,.1,9.7,.1);
  }else if(ziyuechen){
   releaseGate=addZiyuechenGate(s,masses,facades,greenSurfaces);
+  addZiyuechenSouth(s,greenSurfaces,detailRecords);
  }else{
   // Photo reference: broad folded canopy bridging two modern commercial wings.
   const [u,v]=survey.gate,face=Math.PI/2,base=s.ground(u,v),w=21;
