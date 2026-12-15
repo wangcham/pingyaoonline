@@ -1,3 +1,4 @@
+import {insideLiugenEast,isLiugenEastRow,addLiugenEast} from './liugen-east.js';
 import {insideLiugenWest,isLiugenWestRow,addLiugenWest} from './liugen-west.js';
 import {insideGardenWalk,addGardenWalk} from './liugen-garden.js';
 import {xiguanCoreIntersects} from './xiguan-corridor-data.js';
@@ -22,8 +23,8 @@ function neighbourhoodBuildingHit(ring){const candidates=new Set(),xs=ring.map(p
 export function* createWestNeighbourhoodSteps(scene,survey){
  const s=createModernSite(scene,survey,{leafDensity:20,chunkSize:100}),{box,glass,part,trees}=s;
  const ground=createSurveySurfaces(s.root,{ground:s.ground}),details={lanes:[],green:[],trees:[],parking:[],furniture:[],shopfronts:[],sidewalks:[]};
- const garden=survey.id==='C04-09',westRows=[];
- const reserved=ring=>garden&&(insideGardenWalk(ring)||insideLiugenWest(ring));
+ const garden=survey.id==='C04-09',westRows=[],eastRows=[];
+ const reserved=ring=>garden&&(insideGardenWalk(ring)||insideLiugenWest(ring)||insideLiugenEast(ring));
  const gardenTrades=['社区便利店','家常面馆','果蔬','生活五金','早点','洗衣店'];
  const local=p=>[p[0]-survey.origin[0],p[1]-survey.origin[1]],world=(u,v)=>[u+survey.origin[0],v+survey.origin[1]];
  const distant=createUrbanBatch(s.root,{chunkSize:100});
@@ -66,8 +67,8 @@ export function* createWestNeighbourhoodSteps(scene,survey){
  }
  for(const [index,p] of survey.buildings.entries()){
   if(p.shulinFront){s.root.userData.shulinPassage=addShulinFrontage(s,p,distant);yield;continue;}
-  const westRow=garden&&isLiugenWestRow(p);
-  const b=s.building({...p,trimColor:p.levels>=10?'#ded6bf':'#c4baa7',glassColor:'#596c70',roofColor:p.pitched?'#836d5c':'#8d9084'},{photoLevels:true,windows:!p.xingpingTower,customFront:westRow});
+  const westRow=garden&&isLiugenWestRow(p),eastRow=garden&&isLiugenEastRow(p);
+  const b=s.building({...p,trimColor:p.levels>=10?'#ded6bf':'#c4baa7',glassColor:'#596c70',roofColor:p.pitched?'#836d5c':'#8d9084'},{photoLevels:true,windows:!p.xingpingTower,customFront:westRow||eastRow});
   distant.box(p.color,b.u,b.base+b.h/2,b.v,b.w,b.h,b.d,p.angle);
   distant.box('#8c8879',b.u,b.base+b.h+.3,b.v,b.w+.2,.5,b.d+.2,p.angle);
   if(p.pitched)distant.part('roof','#776b5e',b.u,b.base+b.h+.45,b.v,b.w+.35,Math.min(2.5,b.d*.18),b.d+.35,p.angle);
@@ -78,7 +79,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
    at(box,'#b2a28c',0,b.h+rise+.52,0,b.w+.4,.16,.2);
    for(let x=-b.w/2+2;x<b.w/2;x+=5.5)at(box,'#8e8271',x,b.h+rise*.7,b.d*.16,.7,.9,.7);
   }
-  if(westRow){westRows.push(b);yield;continue;}
+  if(westRow||eastRow){(eastRow?eastRows:westRows).push(b);yield;continue;}
   for(const side of [-1,1]){
    const face=p.angle+(side<0?Math.PI:0),front=b.d/2;
    for(let x=-b.w/2+5;x<b.w/2-2;x+=11.5){
@@ -204,11 +205,13 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   s.root.userData.gardenWalk=addGardenWalk(s,survey,ground,distant);
   yield;
   s.root.userData.liugenWest=addLiugenWest(s,survey,ground,distant,westRows);
+  yield;
+  s.root.userData.liugenEast=addLiugenEast(s,survey,ground,distant,eastRows);
  }
  s.root.userData.neighbourhoodDetails=details;
  const surfaceController=ground.finish(),controller=s.finish(),release=controller.dispose,baseUpdate=controller.update;
  const nearMeshes=[];s.root.traverse(o=>{if(o.isInstancedMesh&&o.userData.chunkId)nearMeshes.push(o);});
- const parkedCars=s.root.children.filter(m=>m.userData.liugenCar);
+ const parkedCars=s.root.children.filter(m=>m.userData.liugenCar||m.userData.liugenEastCar);
  const farRoot=distant.finish(),chunks=new Map();
  for(const [meshes,far] of [[nearMeshes,false],[farRoot.children,true]])for(const mesh of meshes){const id=mesh.userData.chunkId;if(!chunks.has(id))chunks.set(id,{id,near:true,nearMeshes:[],farMeshes:[]});chunks.get(id)[far?'farMeshes':'nearMeshes'].push(mesh);mesh.visible=!far;}
  let lastLod=-Infinity;controller.update=(camera,now=performance.now())=>{if(disposed)return;baseUpdate(camera);if(now-lastLod<150)return;lastLod=now;

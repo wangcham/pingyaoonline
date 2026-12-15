@@ -46,7 +46,7 @@ export function insideLiugenWest(ring){
  });
 }
 
-export function addLiugenWest(site,survey,ground,distant,buildings){
+export function createLiugenRowKit(site,ground,distant){
  const toSite=(u,v)=>site.local(liugenWestPoint(u,v));
  const xyz=(u,y,v)=>{const [a,b]=toSite(u,v);return [a,site.ground(a,b)+y,b];};
  const part=(k,t,u,y,v,w,h,d,a=0,pitch=0)=>site.part(k,t,...xyz(u,y,v),w,h,d,yaw+a,pitch);
@@ -56,13 +56,6 @@ export function addLiugenWest(site,survey,ground,distant,buildings){
  const rows=[],fixtures=[],cars=[],roads=[],walks=[];
  const record=(kind,u,v,w,d)=>fixtures.push({kind,u,v,ring:clearanceRect(...liugenWestPoint(u,v),w,d,yaw)});
  const stone='#9a9a8e',cream='#d3cdbb',iron='#374d50',wood='#87573c',rust='#954b39',teal='#406669';
- const routes=survey.lanes.filter(l=>l.frame==='overview'&&l.width===4&&l.points.length===2)
-  .map(l=>l.points.map(local)).filter(([[,v]])=>v>-40&&v<45).sort((a,b)=>a[0][1]-b[0][1]);
- const axis=(i,u)=>{
-  if(i<0)return -75.75;
-  const [[x,z],[xx,zz]]=routes[i];
-  return z+(zz-z)*(u-x)/(xx-x);
- };
  // Follow the long east-west approaches. A short north-south link stays
  // between gables where the wider overview trace wanders into a building.
  function road(u,v,x,z,w,level){
@@ -71,21 +64,6 @@ export function addLiugenWest(site,survey,ground,distant,buildings){
   roads.push({u,v,x,z,w,ring:clearanceRect(...liugenWestPoint((u+x)/2,(v+z)/2),len,w,yaw+a)});
   at(0,level,w,'#757b79','asphalt');
   for(const side of [-1,1])at(side*(w/2-.108),level+.005,.092,'#bcb9a7','paving');
- }
- road(-194,-75.75,-33,-75.75,4.2,.342);
- for(const [i,[start,end]] of [[-194,-32],[-192,-30.6],[-188,-32]].entries()){
-  road(start,axis(i,start),end,axis(i,end),4.27,.343);
- }
- road(-105.65,-77.8,-105.65,44.81,4.624,.355);
- // Cover discontinuities in the older road tiles with continuous courtyard paving.
- slab(-113,-16.44,161.5,122.24,'#a19e90',.297,'courtyard');
- for(const [i,[a,b]] of [[-192,-33],[-190,-32],[-188,-33]].entries()){
-  for(let u=a+3;u<b;u+=17.56){
-   if(Math.abs(u+105.65)<4)continue;
-   const v=axis(i,u)+1.54;
-   box('#4f5653',u,.363,v,.76,.032,.379);
-   for(let j=-3;j<=3;j++)box('#93978c',u+j*.09,.384,v,.032,.015,.296);
-  }
  }
  function tree(u,v,i){
   const [x,z]=toSite(u,v),height=5.5+i%4*.66,crown=3.76+i%3*.365;
@@ -300,6 +278,34 @@ export function addLiugenWest(site,survey,ground,distant,buildings){
    const z=v+k*(d-.576);
    part('stem',iron,wall+dir*1.029,.74,z,.147,.814,.147);
    part('stem','#e0bd61',wall+dir*1.029,1.008,z,.152,.105,.152);
+  }
+ }
+
+ return {toSite,xyz,part,box,glass,slab,rows,fixtures,cars,roads,walks,record,road,bed,seat,lamp,bin,shelter,parked,facade,gable};
+}
+
+export function addLiugenWest(site,survey,ground,distant,buildings){
+ const {box,slab,rows,fixtures,cars,roads,walks,road,bed,seat,lamp,bin,shelter,parked,facade,gable}=createLiugenRowKit(site,ground,distant);
+ const routes=survey.lanes.filter(l=>l.frame==='overview'&&l.width===4&&l.points.length===2)
+  .map(l=>l.points.map(local)).filter(([[,v]])=>v>-40&&v<45).sort((a,b)=>a[0][1]-b[0][1]);
+ const axis=(i,u)=>{
+  if(i<0)return -75.75;
+  const [[x,z],[xx,zz]]=routes[i];
+  return z+(zz-z)*(u-x)/(xx-x);
+ };
+ road(-194,-75.75,-33,-75.75,4.2,.342);
+ for(const [i,[start,end]] of [[-194,-32],[-192,-30.6],[-188,-32]].entries()){
+  road(start,axis(i,start),end,axis(i,end),4.27,.343);
+ }
+ road(-105.65,-77.8,-105.65,44.81,4.624,.355);
+ // Cover discontinuities in the older road tiles with continuous courtyard paving.
+ slab(-113,-16.44,161.5,122.24,'#a19e90',.297,'courtyard');
+ for(const [i,[a,b]] of [[-192,-33],[-190,-32],[-188,-33]].entries()){
+  for(let u=a+3;u<b;u+=17.56){
+   if(Math.abs(u+105.65)<4)continue;
+   const v=axis(i,u)+1.54;
+   box('#4f5653',u,.363,v,.76,.032,.379);
+   for(let j=-3;j<=3;j++)box('#93978c',u+j*.09,.384,v,.032,.015,.296);
   }
  }
  const sorted=[...buildings].sort((a,b)=>local([a.x,a.z])[1]-local([b.x,b.z])[1]);
