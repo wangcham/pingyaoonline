@@ -51786,6 +51786,14 @@ function createSeatedAvatar(asset,id,walkingSkin){
   root.rotation.y=Math.PI;
   root.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.receiveShadow=true;}});
   const spine=bone('Spine'),head=bone('Head');
+  // The helmet faces -Z on the bike, while the avatar faces +Z in bone space.
+  const helmetMount=id==='traveller'?new T.Group():null;
+  if(helmetMount){
+    helmetMount.position.set(0,.12,-.006);
+    helmetMount.rotation.y=Math.PI;
+    helmetMount.scale.set(1.18,.9,1.1);
+    head.add(helmetMount);
+  }
   const limbs=['L','R'].map((suffix,i)=>{
     const joint=name=>bone(name+suffix);
     return {side:i?1:-1,hip:joint('Hip'),knee:joint('Knee'),foot:joint('Foot'),
@@ -51843,7 +51851,7 @@ function createSeatedAvatar(asset,id,walkingSkin){
       foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert();
     }
   }
-  return {root,update};
+  return {root,update,helmetMount};
 }
 
 
@@ -53362,6 +53370,11 @@ function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number=
     const mesh=new T.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;
     mesh.userData.vehiclePart=true;parent.add(mesh);
   }
+  // The original rider is modelled in bike coordinates. Pivot the shell at
+  // the brim so the same mesh can move between the two head attachments.
+  const helmetRim=v(0,1.605,.038);
+  helmet.position.copy(helmetRim);
+  for(const mesh of helmet.children)mesh.position.copy(helmetRim).negate();
   const axis=v(0,0,0),bend=v(0,0,0),joint=v(0,0,0),target=v(0,0,0),ankle=v(0,0,0);
   const armBend=v(0,-1,.55),kneeBend=v(0,.02,-1);
   function between(segment,start,end){
@@ -53405,6 +53418,13 @@ function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number=
     avatar?.root.removeFromParent();
     avatar=value?selected:null;
     if(avatar)root.add(avatar.root);
+    if(!pedal&&avatar?.helmetMount){
+      avatar.helmetMount.add(helmet);
+      helmet.position.set(0,0,0);
+    }else if(helmet.parent!==head){
+      head.add(helmet);
+      helmet.position.copy(helmetRim);
+    }
     mounted=Boolean(value);rider.visible=mounted&&!avatar;stand.visible=!mounted;
     update(0,fork.rotation.y,false,0,headlight.emissiveIntensity>1);
   }

@@ -334,6 +334,11 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     const mesh=new T.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;
     mesh.userData.vehiclePart=true;parent.add(mesh);
   }
+  // The original rider is modelled in bike coordinates. Pivot the shell at
+  // the brim so the same mesh can move between the two head attachments.
+  const helmetRim=v(0,1.605,.038);
+  helmet.position.copy(helmetRim);
+  for(const mesh of helmet.children)mesh.position.copy(helmetRim).negate();
   const axis=v(0,0,0),bend=v(0,0,0),joint=v(0,0,0),target=v(0,0,0),ankle=v(0,0,0);
   const armBend=v(0,-1,.55),kneeBend=v(0,.02,-1);
   function between(segment,start,end){
@@ -377,6 +382,13 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     avatar?.root.removeFromParent();
     avatar=value?selected:null;
     if(avatar)root.add(avatar.root);
+    if(!pedal&&avatar?.helmetMount){
+      avatar.helmetMount.add(helmet);
+      helmet.position.set(0,0,0);
+    }else if(helmet.parent!==head){
+      head.add(helmet);
+      helmet.position.copy(helmetRim);
+    }
     mounted=Boolean(value);rider.visible=mounted&&!avatar;stand.visible=!mounted;
     update(0,fork.rotation.y,false,0,headlight.emissiveIntensity>1);
   }

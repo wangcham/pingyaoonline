@@ -1,6 +1,9 @@
 // node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/original-ev.mjs
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {readFileSync} from 'node:fs';
+import {GLTFLoader} from '../dist/vendor/loaders/GLTFLoader.js';
+import {createSeatedAvatar} from '../dist/seated-avatar.js';
 import {createCarModel} from '../dist/car-models.js';
 import {utilitySedanSpec} from '../dist/utility-sedan.js';
 import {createDriving, findVehicle, vehicleCatalog} from '../dist/driving.js';
@@ -153,6 +156,49 @@ function testBicycle() {
   return bike.eye;
 }
 
+async function testOriginalRiderHelmet() {
+  const bytes=readFileSync(new URL('../dist/avatar/figure.glb',import.meta.url));
+  const asset=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  const skin=asset.scene.getObjectByName('StreetAvatar');
+  const player=createSeatedAvatar(asset,'traveller',skin);
+  const bike=createCarModel('ebike'),head=player.root.getObjectByName('Head');
+  const helmet=bike.root.getObjectByName('ebike-helmet');
+  function visibleHelmets(){
+    let count=0;
+    bike.root.traverseVisible(o=>{if(o.name==='ebike-helmet'&&o.children.some(m=>m.isMesh&&m.visible))count++;});
+    return count;
+  }
+  for(let mount=0;mount<2;mount++){
+    bike.setRiderMounted(true,player);
+    bike.update(5,.24,false,.15,false);
+    bike.root.updateMatrixWorld(true);
+    assert.equal(visibleHelmets(),1);
+    assert.equal(head.getObjectByName('ebike-helmet'),helmet);
+    assert.equal(player.root.getObjectByName('StreetAvatar').material,skin.material);
+    const hit=(x,y,z,dy,dz)=>new T.Raycaster(
+      head.localToWorld(new T.Vector3(x,y,z)),
+      new T.Vector3(0,dy,dz).transformDirection(head.matrixWorld)
+    ).intersectObject(helmet,true)[0];
+    assert.ok(hit(0,.35,0,-1,0)?.distance<.15,'shell covers hair above the crown');
+    for(const x of [-.04,.04]){
+      const eye=hit(x,.076,.35,0,-1);
+      assert.ok(!eye||eye.distance>.28,'eyes stay clear');
+    }
+    bike.setCockpit(true);
+    assert.equal(visibleHelmets(),0);
+    bike.setCockpit(false);
+    assert.equal(visibleHelmets(),1);
+    bike.setRiderMounted(false);
+    assert.equal(visibleHelmets(),0);
+    assert.equal(head.getObjectByName('ebike-helmet'),undefined);
+    assert.equal(bike.root.getObjectByName('ebike-rider-head').getObjectByName('ebike-helmet'),helmet);
+  }
+  const pedal=createCarModel('bicycle');
+  pedal.setRiderMounted(true,player);
+  assert.equal(head.getObjectByName('ebike-helmet'),undefined);
+  assert.equal(asset.scene.getObjectByName('ebike-helmet'),undefined);
+}
+
 function testDriving({id, accel}, eye) {
   const bicycle = id === 'ebike';
   const scene = new T.Scene(), camera = new T.PerspectiveCamera();
@@ -219,4 +265,5 @@ console.log(findVehicle(sedan.id).name, JSON.stringify(sedanModel.stats));
 const bike = findVehicle('电动自行车');
 assert.equal(bike.id, 'ebike');
 testDriving(bike, testBicycle());
-console.log('Sedan and e-bike passed geometry, wheel, road, obstacle, camera and rider checks.');
+await testOriginalRiderHelmet();
+console.log('Sedan and e-bike passed geometry, wheel, road, obstacle, camera and original rider helmet checks.');

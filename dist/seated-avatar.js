@@ -13,6 +13,14 @@ export function createSeatedAvatar(asset,id,walkingSkin){
   root.rotation.y=Math.PI;
   root.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.receiveShadow=true;}});
   const spine=bone('Spine'),head=bone('Head');
+  // The helmet faces -Z on the bike, while the avatar faces +Z in bone space.
+  const helmetMount=id==='traveller'?new T.Group():null;
+  if(helmetMount){
+    helmetMount.position.set(0,.12,-.006);
+    helmetMount.rotation.y=Math.PI;
+    helmetMount.scale.set(1.18,.9,1.1);
+    head.add(helmetMount);
+  }
   const limbs=['L','R'].map((suffix,i)=>{
     const joint=name=>bone(name+suffix);
     return {side:i?1:-1,hip:joint('Hip'),knee:joint('Knee'),foot:joint('Foot'),
@@ -70,5 +78,5 @@ export function createSeatedAvatar(asset,id,walkingSkin){
       foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert();
     }
   }
-  return {root,update};
+  return {root,update,helmetMount};
 }
