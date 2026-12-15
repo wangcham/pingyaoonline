@@ -419,7 +419,7 @@ THE SOFTWARE.
 <section id="intro">
 <p class="eyebrow">山西 · 晋中</p><h1>平遥online</h1>
 <div id="scene-settings" aria-label="季节、时间与节日"><div class="season-festival-row"><label for="season-select">季节 <select id="season-select"><option value="spring">春季</option><option value="summer" selected>夏季</option><option value="autumn">秋季</option><option value="winter">冬季</option></select></label><label id="festival-setting" for="festival-select">节日 <select id="festival-select"><option value="ordinary">日常</option><option value="spring">春节</option></select></label></div>
-<div id="scene-clock"><span><label for="scene-time">时间</label> <label><input id="beijing-clock" type="checkbox"> 跟随北京时间</label></span><output id="scene-time-value" for="scene-time">14:00 · 日间</output><input id="scene-time" type="range" min="0" max="1439" step="1" value="840" aria-valuetext="14:00 日间"></div>
+<div id="scene-clock"><span><label for="scene-time">时间</label> <label><input id="beijing-clock" type="checkbox" checked> 跟随北京时间</label></span><output id="scene-time-value" for="scene-time">14:00 · 日间</output><input id="scene-time" type="range" min="0" max="1439" step="1" value="840" aria-valuetext="14:00 日间"></div>
 <fieldset id="weather-tabs"><legend>天气</legend>
 <label><input type="radio" name="weather" id="weather-clear" value="clear" checked><span>晴天</span></label>
 <label><input type="radio" name="weather" id="weather-rain" value="rain"><span>下雨</span></label>
@@ -58368,11 +58368,14 @@ function createPancakeMorning(scene){
 }
 
 return {pancakeStop,pancakeTime,createPancakeMorning};})();
-const {lanternShowStop,showAtYingxun,createYingxunShow}=(()=>{
+const {yingxunStart,yingxunEnd,lanternShowStop,showAtYingxun,createYingxunShow}=(()=>{
 
+// Regular slot listed by the scenic area at https://www.pygc.com/single/13
+const yingxunStart=20*60;
+const yingxunEnd=yingxunStart+18;
 const lanternShowStop={name:'迎薰门 · 古城灯光秀',keywords:'城墙 光影秀 南门 广场 夜游',
- address:'游戏时间 20:00–20:18 · 原创光影画面',eye:[-38,3.6,723],target:[-65,8.6,646]};
-function showAtYingxun(m){return m>=1200&&m<1218;}
+ address:'迎薰门外广场 · 常规场 20:00–20:18 · 原创光影画面',eye:[-38,3.6,723],target:[-65,8.6,646]};
+function showAtYingxun(m){return m>=yingxunStart&&m<yingxunEnd;}
 
 // Project on the existing brickwork, including the curved outer gate. The
 // opening is never covered with a screen. The player clock can stand still.
@@ -58417,15 +58420,22 @@ function createYingxunShow(wall){
     }`);
   };
  }
- let start=null,last=-Infinity;
- return (now,minutes,pos)=>{
+ let start=null,last=-Infinity,minute=null,lastPhase=0;
+ return (now,minutes,pos,wallMs=null)=>{
+  // In live mode, a visitor who arrives halfway through sees the same part
+  // of the projection as one who was here at 20:00. Scrubbing selects a
+  // minute in the show, then lets the projection animate at that time.
+  if(minute!==minutes||now<last){
+   start=now;minute=minutes;last=-Infinity;
+  }
+  const t=(minutes-yingxunStart)*60+(wallMs==null?now-start:wallMs%60000)/1000;
   enabled.value=Number(showAtYingxun(minutes)&&Math.hypot(pos.x+64,pos.z-650)<520&&pos.z>630);
   beams.visible=!!enabled.value;
-  if(beams.visible)beams.children.forEach((beam,i)=>{beam.rotation.z=(i<7?1:-1)*(.12+i%7*.135+.09*Math.sin(now*.00056+i*.1));});
-  if(!enabled.value){start=null;last=-Infinity;return;}
-  if(now-last<66)return;
-  start??=now;last=now;
-  const t=(now-start)/1000,phase=Math.floor(t/10)%4;
+  if(beams.visible)beams.children.forEach((beam,i)=>{beam.rotation.z=(i<7?1:-1)*(.12+i%7*.135+.09*Math.sin(t*.56+i*.1));});
+  if(!enabled.value){last=-Infinity;return 0;}
+  if(now-last<66)return lastPhase;
+  last=now;
+  const phase=lastPhase=Math.floor(t/10)%4;
   const [sky,ink,title]=[['#a45a1a','#fff4b0','古城灯火'],['#122453','#8ce6ff','汾水流长'],
     ['#183e55','#ffda88','汇通天下'],['#822028','#ffe2a5','平遥']][phase];
   g.fillStyle=sky;g.fillRect(0,0,1536,256);
@@ -58454,10 +58464,11 @@ function createYingxunShow(wall){
   }
   g.font='bold 48px KaiTi,serif';g.fillText(title,768,181);
   g.globalAlpha=1;map.needsUpdate=true;
+  return phase;
  };
 }
 
-return {lanternShowStop,showAtYingxun,createYingxunShow};})();
+return {yingxunStart,yingxunEnd,lanternShowStop,showAtYingxun,createYingxunShow};})();
 const {communityCourts,yardStops,villageArchStops,addCommunityCourts}=(()=>{
 
 // Coordinates are in the existing Amap image frames. The equipment is illustrative.
@@ -59175,7 +59186,7 @@ function pingyaoMinutes(now){
 // Regular season, per the scenic area's visitor notice. Arrival/departure
 // times and the number of observers are staged, not measured attendance.
 function audienceFraction(minutes){
- return Math.max(0,Math.min(1,(minutes-1180)/20,(1228-minutes)/10));
+ return Math.max(0,Math.min(1,(minutes-(yingxunStart-20))/20,(yingxunEnd+10-minutes)/10));
 }
 function spectatorPlaces(){
  const places=[];
@@ -59189,29 +59200,89 @@ function spectatorPlaces(){
  return places;
 }
 
+// Live viewers and the camera app share the four projection palettes.
+// A tiny drawn preview avoids rendering the whole city again per handset.
+function phonePreview(phase){
+ const w=96,h=48,data=new Uint8Array(w*h*4);
+ const tint=[[238,152,62],[74,160,245],[67,183,181],[205,67,42]][phase];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const d=Math.abs(x-44);
+  let rgb=[19,27,57];
+  if(y<9)rgb=[35,33,51];
+  if(y>=9&&y<21&&!(d<3&&y<16))rgb=tint;
+  if(y===21&&x%6<4)rgb=tint;
+  if(y>=21&&y<=34&&d<8)rgb=[207,119,34];
+  if((y===25||y===31||y===35)&&d<12-(y-25)*.34)rgb=[255,221,121];
+  if(y>22&&d>9&&Math.abs((d-10)%(y-20)-.49*(y-20))<.9)rgb=[163,163,126];
+  if(x>84)rgb=[17,20,27];
+  if(Math.hypot(x-90,y-24)<4)rgb=[255,59,46];
+  if(x<6||y===0||y===h-1)rgb=[18,17,24];
+  data.set(rgb,4*(y*w+x));data[4*(y*w+x)+3]=255;
+ }
+ const texture=new T.DataTexture(data,w,h);
+ texture.colorSpace=T.SRGBColorSpace;texture.magFilter=T.LinearFilter;texture.needsUpdate=true;
+ return texture;
+}
+
+// All targets are in the spine frame. Solve each arm as two rigid segments,
+// keeping the palms on the phone edges while the idle clip moves the torso.
+function phoneGrip(body,device){
+ const spine=body.getObjectByName('Spine'),head=body.getObjectByName('Head');
+ const arms=[-1,1].map(side=>{
+  const suffix=side===1?'R':'L';
+  const shoulder=body.getObjectByName('Shoulder'+suffix),elbow=body.getObjectByName('Elbow'+suffix);
+  return {side,shoulder,elbow,upper:elbow.position.length(),palm:.231};
+ });
+ const axis=new T.Vector3(),bend=new T.Vector3(),upperDir=new T.Vector3(),down=new T.Vector3(0,-1,0);
+ const inverse=new T.Quaternion();
+ spine.add(device);
+ return (t,n)=>{
+  const pan=.038*Math.sin(t*.67+n*2.19),rise=.017*Math.sin(t*.92+n*1.81);
+  device.position.set(pan,.588+rise+.011*Math.cos(n),.342);
+  device.rotation.set(-.14+.04*Math.cos(t*.62+n),pan*1.36,.039*Math.sin(t*.781+n));
+  head.rotation.set(.029-rise,pan*.93,.019*Math.cos(t*.71+n));
+  for(const {side,shoulder,elbow,upper,palm} of arms){
+   axis.set(.084*side,-.011,-.007).applyQuaternion(device.quaternion).add(device.position).sub(shoulder.position);
+   const reach=axis.length();
+   axis.normalize();
+   const along=(upper*upper+reach*reach-palm*palm)/(2*reach);
+   bend.set(side*.36,-1,.03);
+   bend.addScaledVector(axis,-axis.dot(bend)).normalize();
+   upperDir.copy(axis).multiplyScalar(along).addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)));
+   axis.multiplyScalar(reach).sub(upperDir).normalize();
+   shoulder.quaternion.setFromUnitVectors(down,upperDir.normalize());
+   axis.applyQuaternion(inverse.copy(shoulder.quaternion).invert());
+   elbow.quaternion.setFromUnitVectors(down,axis);
+  }
+ };
+}
+
 function createYingxunAudience(scene,asset,view){
  if(!asset)return ()=>{};
  const root=new T.Group(),places=spectatorPlaces(),pool=[];
  root.name='迎薰门广场 · 观演游客';root.visible=false;scene.add(root);
- const phoneCase=new T.BoxGeometry(.144,.078,.009),screen=new T.BoxGeometry(.129,.064,.01);
- const shell=new T.MeshStandardMaterial({color:0x202226}),glow=new T.MeshBasicMaterial({color:0xffdf9a});
+ const phoneCase=new T.BoxGeometry(.158,.083,.011),screen=new T.PlaneGeometry(.144,.071);
+ const shell=new T.MeshStandardMaterial({color:0x202226}),previews=[0,1,2,3].map(phonePreview);
+ const glow=new T.MeshBasicMaterial({map:previews[0],toneMapped:false});
  function make(n){
-  const rig=createPedestrianRig(asset,n%7,view),body=rig.root,p=places[n];
+  const rig=createPedestrianRig(asset,n%6,view),body=rig.root,p=places[n];
   body.scale.setScalar(p.height);body.position.set(p.x,.076,p.z);body.rotation.y=p.yaw;
-  if(n%4===1){
-   const device=new T.Group();device.add(new T.Mesh(phoneCase,shell));
-   const face=new T.Mesh(screen,glow);face.position.z=-.003;device.add(face);
-   device.position.set(.033,1.58,.337);device.rotation.x=-.28;body.add(device);
+  if(n%8===1||n%8===4){
+   const device=new T.Group();device.name='游客横拍手机';device.add(new T.Mesh(phoneCase,shell));
+   const face=new T.Mesh(screen,glow);face.position.z=-.006;face.rotation.y=Math.PI;device.add(face);
+   rig.grip=phoneGrip(body,device);rig.device=device;
   }
   body.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.castShadow=false;}});
   root.add(body);return rig;
  }
  let elapsed=0;
- return (dt,eye,minutes)=>{
+ return (dt,eye,minutes,projection=0)=>{
   const count=Math.ceil(places.length*audienceFraction(minutes));
   root.visible=count>0&&Math.hypot(eye.x+43,eye.z-704,eye.y)<165;
   if(!root.visible)return;
   elapsed+=dt;
+  const watching=showAtYingxun(minutes);
+  glow.map=previews[projection]??previews[0];
   // Stagger the first allocation to keep a direct jump to the show responsive.
   for(let k=0;k<5&&pool.length<count;k++)pool.push(make(pool.length));
   for(const [n,rig] of pool.entries()){
@@ -59219,8 +59290,17 @@ function createYingxunAudience(scene,asset,view){
    if(n>=count){body.visible=false;continue;}
    const phase=(elapsed*.063+n*.38)%1;
    body.visible=true;
-   body.rotation.y=p.yaw+.06*Math.sin(elapsed*.8+n);
-   rig.update(dt,0,n%4===1?'look':n%5?'nod':'talk',n%4===1?.5+.018*Math.sin(elapsed+n):phase);
+   body.rotation.y=p.yaw+(watching?.028:.094)*Math.sin(elapsed*.8+n);
+   // The normal gesture overlay saves and restores the idle joints. Override
+   // them only after sampling it, never editing the shared pedestrian clips.
+   rig.update(dt,0,watching||n%5?'nod':'talk',phase);
+   if(rig.device)rig.device.visible=watching;
+   if(!body.visible||!watching)continue;
+   if(rig.grip)rig.grip(elapsed,n);
+   else{
+    const head=rig.head??=body.getObjectByName('Head');
+    head.rotation.set(-.129+.029*Math.sin(elapsed*.73+n),.067*Math.sin(elapsed*.43+n),.019*Math.cos(elapsed+n));
+   }
   }
  };
 }
@@ -59322,7 +59402,8 @@ function lighting(clock) {
 }
 const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`).checked);
 weather.setMode(selectedWeather??'clear');
-selectSceneTime(Number(timeInput.value||840));
+if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);
+else selectSceneTime(Number(timeInput.value||840));
 lighting(pendingClock);
 pendingClock=null;
 for(const mode of Object.keys(sceneWeatherProfiles)){
@@ -60475,8 +60556,9 @@ function updateStreetHUD(now,altitude){
 }
 function withinTownWall(pos){return pointInRing(pos.x,pos.z,mapData.wall);}
 function render(now) {
-  if(beijingClock.checked){
-    const minutes=pingyaoMinutes(Date.now());
+  const wallMs=beijingClock.checked?Date.now():null;
+  if(wallMs!==null){
+    const minutes=pingyaoMinutes(wallMs);
     if(minutes!==currentClock.minutes)selectSceneTime(minutes,true);
   }
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
@@ -60571,8 +60653,8 @@ function render(now) {
   updateDepot(camera.position,entered);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
   if(updateLand(camera.position,nightActive)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
-  updateShow(now,currentClock.minutes,camera.position);
-  updateAudience(dt,camera.position,currentClock.minutes);
+  const projection=updateShow(now,currentClock.minutes,camera.position,wallMs);
+  updateAudience(dt,camera.position,currentClock.minutes,projection);
   if(updatePancakes(dt,camera.position,currentClock.minutes,entered)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
   updateMeals(dt,camera.position,Number(timeInput.value),entered);
   updateTourStations(dt,camera.position,entered,weather.profile.wet,festivalSelect.value==='spring',nightActive,weather.profile.snow);

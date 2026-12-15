@@ -1,8 +1,11 @@
 import * as T from 'three';
 
+// Regular slot listed by the scenic area at https://www.pygc.com/single/13
+export const yingxunStart=20*60;
+export const yingxunEnd=yingxunStart+18;
 export const lanternShowStop={name:'迎薰门 · 古城灯光秀',keywords:'城墙 光影秀 南门 广场 夜游',
- address:'游戏时间 20:00–20:18 · 原创光影画面',eye:[-38,3.6,723],target:[-65,8.6,646]};
-export function showAtYingxun(m){return m>=1200&&m<1218;}
+ address:'迎薰门外广场 · 常规场 20:00–20:18 · 原创光影画面',eye:[-38,3.6,723],target:[-65,8.6,646]};
+export function showAtYingxun(m){return m>=yingxunStart&&m<yingxunEnd;}
 
 // Project on the existing brickwork, including the curved outer gate. The
 // opening is never covered with a screen. The player clock can stand still.
@@ -47,15 +50,22 @@ export function createYingxunShow(wall){
     }`);
   };
  }
- let start=null,last=-Infinity;
- return (now,minutes,pos)=>{
+ let start=null,last=-Infinity,minute=null,lastPhase=0;
+ return (now,minutes,pos,wallMs=null)=>{
+  // In live mode, a visitor who arrives halfway through sees the same part
+  // of the projection as one who was here at 20:00. Scrubbing selects a
+  // minute in the show, then lets the projection animate at that time.
+  if(minute!==minutes||now<last){
+   start=now;minute=minutes;last=-Infinity;
+  }
+  const t=(minutes-yingxunStart)*60+(wallMs==null?now-start:wallMs%60000)/1000;
   enabled.value=Number(showAtYingxun(minutes)&&Math.hypot(pos.x+64,pos.z-650)<520&&pos.z>630);
   beams.visible=!!enabled.value;
-  if(beams.visible)beams.children.forEach((beam,i)=>{beam.rotation.z=(i<7?1:-1)*(.12+i%7*.135+.09*Math.sin(now*.00056+i*.1));});
-  if(!enabled.value){start=null;last=-Infinity;return;}
-  if(now-last<66)return;
-  start??=now;last=now;
-  const t=(now-start)/1000,phase=Math.floor(t/10)%4;
+  if(beams.visible)beams.children.forEach((beam,i)=>{beam.rotation.z=(i<7?1:-1)*(.12+i%7*.135+.09*Math.sin(t*.56+i*.1));});
+  if(!enabled.value){last=-Infinity;return 0;}
+  if(now-last<66)return lastPhase;
+  last=now;
+  const phase=lastPhase=Math.floor(t/10)%4;
   const [sky,ink,title]=[['#a45a1a','#fff4b0','古城灯火'],['#122453','#8ce6ff','汾水流长'],
     ['#183e55','#ffda88','汇通天下'],['#822028','#ffe2a5','平遥']][phase];
   g.fillStyle=sky;g.fillRect(0,0,1536,256);
@@ -84,5 +94,6 @@ export function createYingxunShow(wall){
   }
   g.font='bold 48px KaiTi,serif';g.fillText(title,768,181);
   g.globalAlpha=1;map.needsUpdate=true;
+  return phase;
  };
 }

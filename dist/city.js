@@ -181,7 +181,8 @@ function lighting(clock) {
 }
 const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`).checked);
 weather.setMode(selectedWeather??'clear');
-selectSceneTime(Number(timeInput.value||840));
+if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);
+else selectSceneTime(Number(timeInput.value||840));
 lighting(pendingClock);
 pendingClock=null;
 for(const mode of Object.keys(sceneWeatherProfiles)){
@@ -1334,8 +1335,9 @@ function updateStreetHUD(now,altitude){
 }
 function withinTownWall(pos){return pointInRing(pos.x,pos.z,mapData.wall);}
 function render(now) {
-  if(beijingClock.checked){
-    const minutes=pingyaoMinutes(Date.now());
+  const wallMs=beijingClock.checked?Date.now():null;
+  if(wallMs!==null){
+    const minutes=pingyaoMinutes(wallMs);
     if(minutes!==currentClock.minutes)selectSceneTime(minutes,true);
   }
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
@@ -1430,8 +1432,8 @@ function render(now) {
   updateDepot(camera.position,entered);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
   if(updateLand(camera.position,nightActive)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
-  updateShow(now,currentClock.minutes,camera.position);
-  updateAudience(dt,camera.position,currentClock.minutes);
+  const projection=updateShow(now,currentClock.minutes,camera.position,wallMs);
+  updateAudience(dt,camera.position,currentClock.minutes,projection);
   if(updatePancakes(dt,camera.position,currentClock.minutes,entered)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
   updateMeals(dt,camera.position,Number(timeInput.value),entered);
   updateTourStations(dt,camera.position,entered,weather.profile.wet,festivalSelect.value==='spring',nightActive,weather.profile.snow);
