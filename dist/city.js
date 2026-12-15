@@ -4,6 +4,7 @@ import {createSupplyDepot} from './supply-depot.js';
 import {pancakeStop,createPancakeMorning} from './pingyao-mornings.js';
 import {lanternShowStop,createYingxunShow} from './yingxun-show.js';
 import {createYingxunAudience,pingyaoMinutes} from './yingxun-audience.js';
+import {isTheaterAnnex,theaterHallBarriers} from './theater-lobby.js';
 import {createTownTrails} from './town-trails.js';
 import {liuxiStops} from './liuxi-fronts.js';
 import {addCommunityCourts,yardStops,villageArchStops} from './community-courts.js';
@@ -336,9 +337,10 @@ const streetAssets=Object.fromEntries(await Promise.all(streetAvatarCatalog.map(
   return [model.id,asset];
 })));
 const shunchengFootprints=createShunchengLayout();
-const characterBuildings=mapData.buildings.filter(b=>
+const characterBuildings=mapData.buildings.filter(b=>!isTheaterAnnex(b)&&
   b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding&&!shunchengFootprints.intersects(b[2]))
   .map(([,height,footprint])=>[footprint,height]);
+characterBuildings.push(...theaterHallBarriers);
 // Campus and shop records use rings or oriented dimensions, while ordinary
 // buildings may use footprints. All of them must stop the player and camera.
 for(const record of collectBuildingRecords(scene)){

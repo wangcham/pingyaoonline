@@ -1,9 +1,11 @@
 import * as T from 'three';
+import {theaterTicket,theaterHallStops,addTheaterHall} from './theater-lobby.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createTreeBatch} from './vegetation.js';
 
 export const theaterStops = [
+  ...theaterHallStops,
   {name:'又见平遥 · 入口广场',keywords:'又见平遥剧场 票务 售票 入口',address:'剧场南侧广场 · 外观按地图轮廓和公开照片建模',eye:[-1272,2.8,548],target:[-1250,8,505]},
   {name:'又见平遥 · 瓦顶与夯土墙',keywords:'又见平遥剧场 航拍 屋顶 瓦顶',address:'剧场外观 · 观察起伏瓦顶',eye:[-1311,33,541],target:[-1250,10,452]},
 ];
@@ -115,18 +117,14 @@ export function addTheater(scene, legacyBox, namedBoard) {
   // OSM's separate southern building is 47.7 × 38.1 m, almost centred on
   // the main volume. The former 30 × 16 m eastern block was undersized.
   // Its low roof and entry treatment are photo/imagery interpretations.
-  const ticket={x:3.2,z:123.4,width:47.7,depth:38.1};
-  skin.box('stone','#a67c56',ticket.x,2.3,ticket.z,ticket.width,4.6,ticket.depth);
+  const ticket=theaterTicket;
+  theater.userData.ticketHall=addTheaterHall(theater,batch,skin,namedBoard);
   box(theater,'#514c43',ticket.x,4.70,ticket.z,ticket.width+.35,.20,ticket.depth+.35);
   for(let i=0;i<8;i++){
     const x=ticket.x-ticket.width/2+2.3+i*6.1;
     box(theater,'#b1a28b',x,4.91,ticket.z,.24,.22,ticket.depth+.45);
     box(theater,'#797d72',x+.28,4.83,ticket.z,.18,.045,ticket.depth);
   }
-  box(theater,'#58706c',ticket.x,1.85,104.25,21,2.65,.14);
-  for(let i=-3;i<=3;i++)box(theater,'#c5b59a',ticket.x+i*3,1.85,104.15,.1,2.7,.14);
-  box(theater,'#776b57',ticket.x,3.3,103.8,23,.18,1.5);
-  namedBoard(theater,'又见平遥 · 售票中心',ticket.x,3.95,104.12,22,.8,Math.PI,'#684b34');
 
   // Plaza paving, seating and low lamps follow the public-side approach.
   skin.box('stone','#aaa396',-1,.06,89,99,.12,42);
