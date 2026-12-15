@@ -1,3 +1,4 @@
+import {greenNorthPlan,addGreenNorth} from './green-north.js';
 import {greenLinkPlan,addGreenLinks} from './green-middle.js';
 import {addGreenParcel,greenRearDetails,addGreenPassage} from './green-east.js';
 import {addGreenYards,faceGreenRow,greenWestPlan,greenEastPlan,greenMiddlePlan} from './green-yards.js';
@@ -17,11 +18,12 @@ export function addXiguanCorridor(scene){
  const westYards=greenWestPlan(xiguanBuildings),eastYards=greenEastPlan(xiguanBuildings);
  const middleYards=greenMiddlePlan(xiguanBuildings);
  const links=greenLinkPlan(westYards,middleYards,eastYards);
- const yardPlan=[...westYards,...eastYards,...middleYards,...links.strips,...links.westLinks,...links.alleys];
+ const north=greenNorthPlan(xiguanBuildings);
+ const yardPlan=[...north.paving,...westYards,...eastYards,...middleYards,...links.strips,...links.westLinks,...links.alleys];
  const inYard=ring=>yardPlan.some(p=>clearancePolygonsOverlap(p.ring,ring));
  const safe=(x,z,w,d,a=0)=>!isXiguanBuilding(x,z,Math.hypot(w,d)/2)&&xiguanRoadClearance.clear(clearanceRect(x,z,w,d,a));
  for(const [i,p] of xiguanBuildings.entries()){
-  const southRow=p.id==='xiguan-roof-1',yard=yardPlan.find(r=>r.id===p.id);
+  const southRow=p.id==='xiguan-roof-1',yard=p.diagonal?north.rows.find(r=>r.id===p.id):yardPlan.find(r=>r.id===p.id);
   const b=s.building({...p,name:`${p.zone} · ${p.type==='residential'?'住宅楼':p.zone==='西关小学'?'教学及附属用房':'沿街楼房'}`,color:p.type==='residential'?'#b9b7a3':p.type==='public'?'#d5c7aa':['#b9afa0','#c2baa8','#c8bead'][i%3],roofColor:p.type==='residential'?'#777e70':'#899088',trimColor:'#d5d0bb',storeyHeight:3.1},{photoLevels:true,customFront:southRow||!!yard});buildings.push(b);
   const c=Math.cos(p.angle),sn=Math.sin(p.angle),at=(fn,color,u,y,v,w,h,d)=>fn(color,p.x+u*c+v*sn,b.base+y,p.z-u*sn+v*c,w,h,d,p.angle);
   if(p.type==='residential'){
@@ -56,6 +58,7 @@ export function addXiguanCorridor(scene){
  s.root.userData.greenEast=addGreenYards(s,eastYards,paving);
  s.root.userData.greenMiddle=addGreenYards(s,middleYards,paving);
  s.root.userData.greenLinks=addGreenLinks(s,links,paving);
+ s.root.userData.greenNorth=addGreenNorth(s,north);
  const gardenClear=(ring)=>!inYard(ring)&&ring.every(p=>pointInRing(...p,estate))&&
    xiguanRoadClearance.clear(ring)&&!xiguanBuildings.some(b=>clearancePolygonsOverlap(b.ring,ring));
  const beds=[],axis=.17;

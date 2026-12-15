@@ -63,11 +63,11 @@ function planRows(buildings,first,lanes){
  });
 }
 
-function builders(site){
- const xyz=(u,y,v)=>{const [x,z]=at(u,v);return [x,y+site.ground(x,z),z];};
- const box=(col,u,y,v,w,h,d,turn=0,tilt=0)=>site.box(col,...xyz(u,y,v),w,h,d,yaw+turn,tilt);
- const part=(kind,col,u,y,v,w,h,d)=>site.part(kind,col,...xyz(u,y,v),w,h,d,yaw);
- const glass=(col,u,y,v,w,h,d)=>site.glass(col,...xyz(u,y,v),w,h,d,yaw);
+function builders(site,world=at,angle=yaw){
+ const xyz=(u,y,v)=>{const [x,z]=world(u,v);return [x,y+site.ground(x,z),z];};
+ const box=(col,u,y,v,w,h,d,turn=0,tilt=0)=>site.box(col,...xyz(u,y,v),w,h,d,angle+turn,tilt);
+ const part=(kind,col,u,y,v,w,h,d)=>site.part(kind,col,...xyz(u,y,v),w,h,d,angle);
+ const glass=(col,u,y,v,w,h,d)=>site.glass(col,...xyz(u,y,v),w,h,d,angle);
  return {box,part,glass};
 }
 
@@ -75,7 +75,7 @@ const trim='#d5d1bc',stone='#aaa99c',metal='#576159',rail='#465556';
 const walls=['#b6b29e','#b8b5a4','#c5b8a3','#a8ac9d'];
 const frames=['#425e55','#385660','#695a4a'];
 export function faceGreenRow(site,b,row){
- const {front:v,span,doors,number}=row,{box,glass,part}=builders(site);
+ const {front:v,span,doors,number}=row,{box,glass,part}=builders(site,row.world,b.angle);
  const H=b.h/b.floors;
  for(const [i,u] of doors.entries()){
   const paint=walls[(Math.floor(i/3)+number)%4],frame=frames[number%3];
@@ -83,7 +83,10 @@ export function faceGreenRow(site,b,row){
   box('#777a70',u,.638,v+.086,span-.017,.915,.113);
   // Three shallow steps and an intercom outside each closed stairwell.
   for(let j=0;j<3;j++)box(j===2?'#aaac9f':'#bdb9ac',u,.279+j*.072,v+.965-j*.156,2.696,.136,1.556-j*.314);
-  box(frame,u,1.623,v+.156,2.533,2.532,.196);
+  // On the oblique row, keep the collision boxes of the door backing
+  // inside the edge of the steps.
+  const pieces=row.world?5:1;
+  for(let j=0;j<pieces;j++)box(frame,u+(j-(pieces-1)/2)*2.533/pieces,1.623,v+.156,2.533/pieces,2.532,.196);
   for(const k of [-1,1]){
    box('#434d49',u+k*.453,1.542,v+.277,.858,2.042,.077);
    glass('#496268',u+k*.453,1.824,v+.336,.698,1.106,.059);

@@ -31,7 +31,25 @@ function xiguanAccept(p,core=false){
 // Reserve their eastern ends and fit them after the street runs so existing
 // generated shop identifiers stay stable.
 const greenGables=new Map([['xiguan-roof-18','xiguan-roof-4'],['xiguan-roof-19','xiguan-roof-5'],['xiguan-roof-20','xiguan-roof-6']]);
-for(const p of xiguanRoofCandidates)if(!greenGables.has(p.id))xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
+// The three diagonal traces share a bearing but overlap by up to 35 m.
+// Keep each new envelope inside its own source rectangle and leave two
+// passages. Measurements use the centre of the middle trace as the origin.
+const greenDiagonalBounds=new Map([
+ ['xiguan-roof-25',[-64.4,-28.4,3.06,17.15]],
+ ['xiguan-roof-26',[-23.65,27.13,-9.05,9.05]],
+ ['xiguan-roof-27',[32.03,78.67,-16.57,-3.27]]
+]);
+function greenDiagonalRoof(p){
+ const [l,r,n,s]=greenDiagonalBounds.get(p.id),ref=xiguanRoofCandidates.find(b=>b.id==='xiguan-roof-26');
+ const u=(l+r)/2,v=(n+s)/2,c=Math.cos(p.angle),sn=Math.sin(p.angle),w=r-l,d=s-n;
+ const x=ref.x+u*c+v*sn,z=ref.z-u*sn+v*c;
+ return {...p,x,z,w,d,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,d,p.angle),
+  footprintMethod:'fit-staggered-diagonal-rows',diagonal:{l,r,n,s}};
+}
+for(const p of xiguanRoofCandidates){
+ if(p.id==='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
+ else if(!greenGables.has(p.id)&&!greenDiagonalBounds.has(p.id))xiguanAccept(p,p.zone==='绿色都城'||p.zone==='西关小学');
+}
 // Fill only observed developed street edges, between existing traced roofs.
 // The low shop shells are pattern estimates, never claimed as measured parcels.
 const xiguanObserved=[...xiguanExisting,...xiguanBuildings];
@@ -71,6 +89,7 @@ for(const [id,neighbour] of greenGables){
  xiguanAccept({...p,x,z,w,coordinate:localToGeographic([x,z]),ring:clearanceRect(x,z,w,p.d,p.angle),
   footprintMethod:'trim-overlap-at-west-gable',trimmedWest:cut},true);
 }
+for(const p of xiguanRoofCandidates)if(greenDiagonalBounds.has(p.id)&&p.id!=='xiguan-roof-26')xiguanAccept(greenDiagonalRoof(p),true);
 export const xiguanHostBuildings=[...xiguanExisting,...xiguanBuildings];
 const xiguanRoadEdges=xiguanRouteRoads.flatMap(([,width,name,path])=>segments(path).map(line=>({line,width,name})));
 export const xiguanFrontages=[];
