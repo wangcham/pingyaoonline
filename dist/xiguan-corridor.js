@@ -1,3 +1,4 @@
+import {greenRimPlan,addGreenRim} from './green-rim.js';
 import {greenNorthPlan,addGreenNorth} from './green-north.js';
 import {greenLinkPlan,addGreenLinks} from './green-middle.js';
 import {addGreenParcel,greenRearDetails,addGreenPassage} from './green-east.js';
@@ -19,7 +20,8 @@ export function addXiguanCorridor(scene){
  const middleYards=greenMiddlePlan(xiguanBuildings);
  const links=greenLinkPlan(westYards,middleYards,eastYards);
  const north=greenNorthPlan(xiguanBuildings);
- const yardPlan=[...north.paving,...westYards,...eastYards,...middleYards,...links.strips,...links.westLinks,...links.alleys];
+ const rim=greenRimPlan(eastYards);
+ const yardPlan=[...rim.paving,...north.paving,...westYards,...eastYards,...middleYards,...links.strips,...links.westLinks,...links.alleys];
  const inYard=ring=>yardPlan.some(p=>clearancePolygonsOverlap(p.ring,ring));
  const safe=(x,z,w,d,a=0)=>!isXiguanBuilding(x,z,Math.hypot(w,d)/2)&&xiguanRoadClearance.clear(clearanceRect(x,z,w,d,a));
  for(const [i,p] of xiguanBuildings.entries()){
@@ -59,6 +61,7 @@ export function addXiguanCorridor(scene){
  s.root.userData.greenMiddle=addGreenYards(s,middleYards,paving);
  s.root.userData.greenLinks=addGreenLinks(s,links,paving);
  s.root.userData.greenNorth=addGreenNorth(s,north);
+ s.root.userData.greenRim=addGreenRim(s,rim,paving);
  const gardenClear=(ring)=>!inYard(ring)&&ring.every(p=>pointInRing(...p,estate))&&
    xiguanRoadClearance.clear(ring)&&!xiguanBuildings.some(b=>clearancePolygonsOverlap(b.ring,ring));
  const beds=[],axis=.17;

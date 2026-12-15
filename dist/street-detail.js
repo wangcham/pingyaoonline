@@ -15,6 +15,7 @@ import {addEastShuncheng,eastShunchengStops} from './tiansen-opposite.js';
 import {addTiansenApron,tiansenApronStops} from './tiansen-apron.js';
 import {addShunchengIsland,shunchengIslandStops} from './shuncheng-island.js';
 import {addShunchengBuildings} from './shuncheng-buildings.js';
+import {greenRimStops} from './green-rim.js';
 import {greenNorthStops} from './green-north.js';
 import {greenMiddleStops} from './green-middle.js';
 import {greenEastStops} from './green-east.js';
@@ -51,7 +52,7 @@ import {addShuncheng, isShunchengParcel, shunchengStops} from './shuncheng.js';
 import {makeGrid, createRingQuery,pointInRing, projectOnSegment, segments} from './geography.js';
 
 export const streetStops = [
-  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,
+  ...xiguanStops,...greenGateStops,...greenSouthStops,...greenWestStops,...greenEastStops,...greenMiddleStops,...greenNorthStops,...greenRimStops,
   ...heritageStops,
   ...stationDetailStops,
   ...ringCommerceStops,
