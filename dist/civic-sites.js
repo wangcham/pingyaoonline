@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addZiyuechenNorth} from './ziyuechen-north.js';
 import {addZiyuechenMiddle} from './ziyuechen-middle.js';
 import {addZiyuechenSouth} from './ziyuechen-south.js';
 import {addZiyuechenFacade,addZiyuechenGate} from './ziyuechen-east.js';
@@ -34,7 +35,7 @@ export function addCivicSite(scene,survey){
  function frameBox(fn,color,u,y,v,w,h,d,a=0){fn(color,u,s.ground(u,v)+y,v,w,h,d,a);}
  s.surface(boundary,survey.kind==='outlets'?'#aaa69c':survey.kind==='residential'?'#a3a297':'#b2b0a5',.16,'pavers');
  const ziyuechen=survey.id==='ziyuechen',facades=[];
- let releaseGate;
+ let releaseGate,updateNorth;
  const paint=survey.kind==='hospital'?'#d2d1c3':survey.kind==='outlets'?'#c5b293':survey.kind==='residential'?'#65564c':'#cecbbb';
  for(const p of survey.buildings){
   if(p.type==='roof')continue;
@@ -141,6 +142,7 @@ export function addCivicSite(scene,survey){
   releaseGate=addZiyuechenGate(s,masses,facades,greenSurfaces);
   addZiyuechenSouth(s,greenSurfaces,detailRecords);
   addZiyuechenMiddle(s,greenSurfaces,detailRecords);
+  updateNorth=addZiyuechenNorth(s,greenSurfaces);
  }else{
   // Photo reference: broad folded canopy bridging two modern commercial wings.
   const [u,v]=survey.gate,face=Math.PI/2,base=s.ground(u,v),w=21;
@@ -184,6 +186,7 @@ export function addCivicSite(scene,survey){
  const outletsDetail=survey.kind==='outlets'?addOutletsDetail(s,masses,safeRing,detailRecords):null;
  s.root.userData.siteDetails=detailRecords;
  const planting=greenSurfaces.finish(),controller=s.finish(),release=controller.dispose;let disposed=false;
+ if(updateNorth){const update=controller.update;controller.update=camera=>{update(camera);updateNorth(camera);};}
  const context=survey.kind==='outlets'?addOutletsContext(scene):null;
  if(context){const night=controller.setNight,update=controller.update;controller.context=context;controller.setNight=v=>{night(v);context.setNight(v);};controller.update=c=>{update(c);context.update(c);};}
  controller.dispose=()=>{if(disposed)return;disposed=true;releaseGate?.();context?.dispose();outletsDetail?.dispose();planting.dispose();release();};controller.record=civicSiteRecords.find(r=>r.id===survey.id);return controller;
