@@ -1,18 +1,18 @@
 import {prepareFlight} from './aircraft.mjs';
 import {vehicleById} from '../dist/fleet.js';
 import {randomInt,randomUUID} from 'node:crypto';
-import {cargo,pickup,stops,stopById,radius} from '../dist/street-games.js';
+import {cargo,pickup,stops,longStops,stopById,radius} from '../dist/street-games.js';
 import {cityExperienceBounds} from '../dist/city-extension.js';
 
 const [west,north,east,south]=cityExperienceBounds;
-export function offer(player){
+export function offer(player,nearby=false){
   // Draw without replacement so a driver sees the whole city before repeats.
-  if(!player.bag?.length){
-    player.bag=stops.map(s=>s.id);
-  }
-  let index=randomInt(player.bag.length);
-  if(player.bag[index]===player.previous)index=(index+1)%player.bag.length;
-  const [to]=player.bag.splice(index,1);
+  const key=nearby?'nearBag':'bag';
+  if(!player[key]?.length)player[key]=(nearby?stops:longStops).map(s=>s.id);
+  const bag=player[key];
+  let index=randomInt(bag.length);
+  if(bag[index]===player.previous)index=(index+1)%bag.length;
+  const [to]=bag.splice(index,1);
   player.previous=to;
   return player.offer={id:randomUUID(),to,cargo:cargo[randomInt(cargo.length)]};
 }
@@ -25,7 +25,7 @@ export function dispatch(player,key,now,blocked){
   if(!player.offer||key!==player.offer.id)return null;
   const order=player.offer;
   const job=stopById.get(order.to);
-  const direction=job.x<pickup.x?-1:1;
+  const direction=job.direction??(job.x<pickup.x?-1:1);
   const t=cruise(player,[pickup.x,0,pickup.z,Math.atan2(-direction,.109*direction)],now,blocked);
   if(!t)return null;
   player.offer=null;

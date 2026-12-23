@@ -13,6 +13,7 @@ import {nearDealer} from './fleet.js';
 import {costume} from './costume.js';
 import {adminEntry} from './admin-entry.js';
 import {streetEnvironment} from './street-environment.js';
+import {createFlightPointer} from './flight-pointer.js';
 
 const el=id=>document.getElementById(id);
 const travel=globalThis.pingyaoTravel;
@@ -235,7 +236,20 @@ function reset(){resetStick();drag=null;keys.clear();}
 pad.onpointerdown=e=>{if(stick!=null)return;stick=e.pointerId;pad.setPointerCapture(stick);moveStick(e);};
 pad.onpointermove=moveStick;
 pad.onlostpointercapture=pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===stick)resetStick();};
+const canLook=()=>!touch&&entered&&connected&&!editing&&!session?.driving&&!document.querySelector('dialog[open]');
+const mouse=createFlightPointer({
+  canvas,isTouch:()=>touch,canStart:canLook,escapeReleases:false,
+  onStart:()=>{drag=null;},onPause:reset,
+  onTurn:(x,y)=>{if(canLook())player.orbitBy(x,y);},
+  onError:()=>notify('当前窗口未允许锁定鼠标，可按住左键拖动转向'),
+});
+// Keyboard shortcuts can open a modal while the pointer is captured.
+const menus=new MutationObserver(()=>{
+  if(document.querySelector('dialog[open]:not(#travel)'))mouse.release();
+});
+for(const dialog of document.querySelectorAll('dialog'))menus.observe(dialog,{attributes:true,attributeFilter:['open']});
 canvas.onpointerdown=e=>{
+  if(entered&&!editing&&!touch)return;
   if(drag)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
 };
@@ -255,6 +269,9 @@ for(const [id,key] of [['ascend','Space'],['descend','KeyQ']]){
   button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>keys.delete(key);
 }
 window.onkeydown=e=>{
+  if(e.code==='Escape'&&['pending','locked'].includes(mouse.mode)){
+    mouse.release();reset();return;
+  }
   if(el('race-sheet').open)return;
   if(el('hud').classList.contains('racing')&&['KeyJ','KeyF','KeyR','KeyV','Escape'].includes(e.code)){
     if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
@@ -275,9 +292,10 @@ window.onkeydown=e=>{
   keys.add(e.code);
 };
 window.onkeyup=e=>keys.delete(e.code);
-window.onblur=reset;
+window.onblur=()=>{mouse.release();reset();};
 let last=0,stamp=0,tipTimer;
 function displayCloset(active){
+  mouse.release();
   reset();
   el('intro').hidden=!active;el('hud').hidden=active;
   el('intro').classList.toggle('editing',active);
@@ -310,6 +328,7 @@ function finishLook(accept){
 el('wear').onclick=()=>finishLook(true);
 el('cancel').onclick=()=>finishLook(false);
 function exit(){
+  mouse.release();
   joining=false;
   travel?.hide();
   connected=false;
@@ -345,7 +364,7 @@ async function request(data){
   }
   el('nickname').value=account.pending||account.nickname||'';
   el('note').textContent=account.pending?'昵称正在审核中，审核后请刷新页面。':
-    account.production?'昵称对其他玩家可见，限 2–10 位汉字、字母或数字。':normalNote;
+    account.production?'昵称对其他玩家可见，限 2–10 个字符，不能与他人重名。':normalNote;
   el('note').className='';
   el('start').textContent='加入街区';
   showAccount(account);
@@ -380,6 +399,7 @@ function restorePose([x,y,z,angle]){
   else player.update(0,keys,camera,min,max);
 }
 function connection(ready){
+  if(!ready&&!joining)mouse.release();
   connected=ready;reset();
   if(joining&&travel?.open){
     travel.stage(ready?'正在绘制街区画面…':'正在连接街区…');
@@ -397,6 +417,8 @@ async function enter(){
   }
   el('start').disabled=el('logout').disabled=true;
   try{
+    // Pointer Lock needs the user's click, before any login or map awaits.
+    if(!touch)mouse.start();
     if(!account.production)await request({action:'guest',code});
     else {
       const nickname=el('nickname').value.trim();
@@ -422,7 +444,8 @@ async function enter(){
     reset();camera.clearViewOffset();resize();spawn();
     entered=true;el('intro').hidden=true;el('hud').hidden=false;connection(false);
     el('online').textContent='正在连接…';
-    el('tip').textContent=touch?'左手移动 · 右手转向 · 点限时送货赚金币':'R 骑车 · V 前往购车 · F 送货 · J 资产';
+    el('tip').textContent=touch?'左手移动 · 右手转向 · 点限时送货赚金币':
+      mouse.mode==='compatible'?'按住左键拖动转向 · F 送货 · J 资产':'点击画面锁定鼠标 · Esc 释放 · F 送货 · J 资产';
     el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
@@ -445,6 +468,7 @@ function frame(now){
   if(document.hidden)return;
   if(!entered)return;
   if(!connected||now-last<14)return;
+  if(session.driving&&mouse.mode!=='idle')mouse.release();
   const elapsed=now-last,dt=Math.min(.12,Math.max(0,elapsed/1000));
   last=now;
   if(editing){session?.step(dt,now);return;}
@@ -475,6 +499,7 @@ function frame(now){
   }
 }
 document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)mouse.release();
   reset();last=performance.now();
   if(document.hidden)session?.pause();else session?.resume();
 });

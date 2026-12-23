@@ -24,7 +24,6 @@
   "dependencies": {
     "pg": "^8.23.1",
     "qrcode": "1.5.4",
-    "sensitive-words-js": "1.0.4",
     "three": "0.180.0",
     "ws": "8.21.1"
   }

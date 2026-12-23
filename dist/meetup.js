@@ -1,3 +1,4 @@
+import {deliveryRoute,drawDeliveryLine} from './delivery-navigation.js';
 import * as T from 'three';
 import {avatars,faces,playerName,shirts,bottoms} from './profiles.js';
 import {reactions,pickup} from './street-games.js';
@@ -13,7 +14,9 @@ function streetMap(canvas,me,peers,pins,focus,goal,drawStreets){
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const dots=[...peers.values()].map(p=>({id:p.id,...p.target}));
   const route=goal?[pickup,goal]:[pickup];
+  const navigation=goal&&deliveryRoute(me,goal,NaN,goal.aircraft);
   const points=[me,...dots,...pins,...route];
+  if(navigation)points.push(...navigation.points);
   let left=me.x,right=me.x,top=me.z,bottom=me.z;
   for(const {x,z} of points){
     left=Math.min(x,left);right=Math.max(x,right);
@@ -21,7 +24,9 @@ function streetMap(canvas,me,peers,pins,focus,goal,drawStreets){
   }
   const s=Math.min(3.6,(w-108)/(right-left||1),(h-100)/(bottom-top||1));
   const X=x=>w/2+(x-(left+right)/2)*s,Y=z=>h/2+(z-(top+bottom)/2)*s;
-  drawStreets(ctx,{x:(left+right)/2,z:(top+bottom)/2},0,s);
+  const line=navigation?.points.map(({x,z})=>[X(x)-w/2,Y(z)-h/2])??[];
+  drawStreets(ctx,{x:(left+right)/2,z:(top+bottom)/2},0,s,line);
+  if(navigation)drawDeliveryLine(ctx,line,navigation.offRoad);
   ctx.font='bold 21px system-ui';ctx.fillStyle='#426052';ctx.fillText('↑ 北',18,35);
   const meters=Math.max(1,Math.round(92/s));
   ctx.fillRect(18,h-21,meters*s,3);ctx.fillText(meters+' m',18,h-32);

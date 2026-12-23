@@ -33,7 +33,7 @@
     <form method="post" id="register-form" aria-labelledby="register-title" hidden>
       <header><h2 id="register-title">创建账号</h2><a href="#/login">返回登录</a></header>
       <label>账号<input id="register-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="3–24 位字母、数字或下划线" required></label>
-      <label>昵称<input id="register-nickname" name="nickname" autocomplete="off" autocapitalize="none" minlength="2" maxlength="10" placeholder="2–10 位汉字、字母或数字" required></label>
+      <label>昵称<input id="register-nickname" name="nickname" autocomplete="off" autocapitalize="none" minlength="2" maxlength="10" placeholder="2–10 个字符" required></label>
       <label>密码<input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="设置 10–128 位密码" required></label>
       <label>确认密码<input id="confirm-password" name="confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="再次输入密码" required></label>
       <label>邀请码<input id="register-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32" required></label>
@@ -51,7 +51,7 @@
     <div class="choice"><span>表情</span><div id="faces"></div></div>
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
     <div id="account" hidden>
-      <label id="name-field">昵称<input id="nickname" maxlength="10" placeholder="2–10 位汉字、字母或数字" autocomplete="off" autocapitalize="none"></label>
+      <label id="name-field">昵称<input id="nickname" maxlength="10" placeholder="2–10 个字符" autocomplete="off" autocapitalize="none"></label>
       <div id="logged" hidden><span id="account-name"></span><button id="admin-entry">管理员申请</button><button id="logout">退出账号</button></div>
     </div>
     <label class="code" id="invite-box" hidden>邀请码 <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32"></label>
@@ -82,10 +82,11 @@
     <output id="race-count" hidden></output>
     <button id="race-stop">退出竞速</button>
   </section>
-  <canvas id="navigation" width="300" height="300" hidden aria-label="配送地图，金色为收货点，白色箭头为车头"></canvas>
+  <canvas id="navigation" width="300" height="300" hidden aria-label="配送导航，蓝线为推荐路线，金色为收货点，白色箭头为车头"></canvas>
   <div id="meter" hidden>
     <div><b id="destination"></b><strong id="remaining"></strong></div>
-    <div id="trip-info"></div>
+    <div id="delivery-cue" hidden></div>
+    <span id="route-left" hidden></span><span id="trip-info"></span>
     <progress id="route-progress" value="0" max="1" aria-label="配送进度"></progress>
   </div>
   <button id="ride">骑电驴</button>
@@ -149,7 +150,7 @@
   <section id="daily"><div><b>今日配送奖</b><span id="daily-count"></span></div><div id="daily-hint"></div></section>
   <p>接单后在景林江米油糕门口装货并开始计时。路线自选，限时内开进收货点 9 米范围即可交货。</p>
   <div id="jobs"></div>
-  <button id="reroll">换一单</button>
+  <div class="order-actions"><button id="delivery-range">切换到附近短单</button><button id="reroll">换一单</button></div>
   <details id="menu-note">
     <summary>油糕馅料与出处</summary>
     <div id="flavours"></div>

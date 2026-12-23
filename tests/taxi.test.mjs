@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from '../server/taxi.mjs';
 import {openStore,catalog} from '../server/store.mjs';
-import {pickup,radius,stops,dailyReward,cargo} from '../dist/street-games.js';
+import {pickup,radius,stops,longStops,dailyReward,cargo} from '../dist/street-games.js';
+import {deliveryRoute} from '../dist/delivery-navigation.js';
 
 import {buildingCheck} from '../server/blocks.mjs';
 function testTrip(to,vehicle='ebike'){
@@ -16,8 +17,9 @@ test('delivery names preserve full sign text and are limited to sourced filling 
 
 test('offers are one-use, random without replacement and always leave the same shop',()=>{
   const player={},seen=new Set();
-  for(let i=0;i<stops.length;i++){
-    const order=offer(player);
+  for(const pool of [longStops,stops])for(let i=0;i<pool.length;i++){
+    const order=pool===stops?offer(player,true):offer(player);
+    assert.ok(pool.some(job=>job.id===order.to));
     assert.ok(cargo.includes(order.cargo));
     assert.equal(dispatch(player,'fake',0),null);
     const trip=dispatch(player,order.id,0);
@@ -25,14 +27,31 @@ test('offers are one-use, random without replacement and always leave the same s
     assert.equal(dispatch(player,order.id,0),null);
     seen.add(trip.job.id);
   }
-  assert.equal(seen.size,stops.length);
+  assert.equal(seen.size,stops.length+longStops.length);
   const old=offer(player);offer(player);
   assert.equal(dispatch(player,old.id,0),null);
 });
 
+test('long orders follow roads and update directions after a missed turn',()=>{
+  assert.ok(longStops.every(job=>job.length>=1000));
+  const goal=longStops.find(job=>job.id==='shun-south');
+  const start=deliveryRoute(pickup,goal,-Math.PI/2);
+  assert.match(start.cue,/右转进入顺城北路/);
+  assert.match(deliveryRoute(pickup,goal,Math.PI/2).cue,/掉头/);
+  const south=deliveryRoute({x:-1492.5,z:449.3},goal);
+  assert.ok(south.remaining<start.remaining);
+  assert.match(south.cue,/环岛/);
+  const missed=deliveryRoute({x:-1959.6,z:144.1},goal);
+  assert.ok(missed.remaining>start.remaining);
+  assert.deepEqual(missed.points.at(-1),{x:goal.x,z:goal.z});
+  const flight=deliveryRoute(pickup,goal,0,true);
+  assert.equal(flight.points.length,2);
+  assert.ok(flight.remaining<start.remaining);
+});
+
 test('all destinations reachable with free steering and building collisions',()=>{
   const blocked=buildingCheck();
-  for(const spec of vehicles)for(const job of stops){
+  for(const spec of vehicles)for(const job of [...stops,...longStops]){
     const t=testTrip(job.id,spec.id);
     if(spec.id==='helicopter'){
       // Take off vertically, turn toward the pin, and fly directly across the roofs.
@@ -41,31 +60,32 @@ test('all destinations reachable with free steering and building collisions',()=
         const bearing=Math.atan2(t.x-job.x,t.z-job.z);
         const delta=Math.atan2(Math.sin(bearing-t.angle),Math.cos(bearing-t.angle));
         const turn=Math.abs(delta)>.03?-Math.sign(delta):0;
-        driveInput(t,[Number(now>4000),turn,Number(now<=4000)],now);
+        const climb=job.nearby?4000:7500;
+        driveInput(t,[Number(now>climb),turn,Number(now<=climb)],now);
         if(advance(t,now,blocked))paid++;
         assert.ok(t.speed<=spec.speed);
       }
-      assert.equal(t.status,'delivered',spec.name+job.name);
+      assert.equal(t.status,'delivered',spec.name+job.name+' at '+[t.x,t.z,t.altitude]);
       assert.equal(paid,1);
       assert.ok(t.altitude>10);
       continue;
     }
-    const turn=['station','mall','yimin'].includes(job.id);
-    let passed=false,settled=0;
+    const route=deliveryRoute(pickup,job,t.angle);
+    assert.equal(Math.round(route.remaining),job.length);
+    assert.ok(!route.cue.includes('掉头'));
+    const points=route.points;
+    let i=1,settled=0;
     for(let now=50;now<=t.deadline+100;now+=50){
-      let steer=0;
-      if(turn){
-        if(t.x>-1536)passed=true;
-        const aim=passed?job:{x:-1523,z:96};
-        const offset=Math.atan2(t.x-aim.x,t.z-aim.z)-t.angle;
-        const delta=Math.atan2(Math.sin(offset),Math.cos(offset));
-        if(Math.abs(delta)>.03)steer=-Math.sign(delta);
-      }
+      while(i<points.length-1&&Math.hypot(t.x-points[i].x,t.z-points[i].z)<12)i++;
+      const aim=points[i];
+      const offset=Math.atan2(t.x-aim.x,t.z-aim.z)-t.angle;
+      const delta=Math.atan2(Math.sin(offset),Math.cos(offset));
+      const steer=Math.abs(delta)>.03?-Math.sign(delta):0;
       driveInput(t,[1,steer],now);
       if(advance(t,now,blocked))settled++;
       assert.ok(t.speed<=spec.speed);
     }
-    assert.equal(t.status,'delivered',spec.name+job.name);
+    assert.equal(t.status,'delivered',spec.name+job.name+' at '+[t.x,t.z]);
     assert.equal(settled,1);
     assert.ok(Math.hypot(t.x-job.x,t.z-job.z)<=radius);
   }

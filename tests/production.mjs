@@ -76,7 +76,7 @@ test('production registration, server-only settlement, purchase, restart and log
   do{
     if(offer)await new Promise(resolve=>setTimeout(resolve,520));
     const allocation=waitFor(socket,m=>m.offer);
-    socket.send('{"orders":true}');
+    socket.send('{"orders":"nearby"}');
     ({offer}=await allocation);job=stopById.get(offer.to);
   }while(job.length>165);
   const driving=waitFor(socket,m=>!!m.trip);
@@ -214,7 +214,7 @@ test('two drivers sharing a destination have private offers, timers, cancellatio
   async function draw(player){
     for(let i=0;i<stopById.size;i++){
       if(i)await new Promise(resolve=>setTimeout(resolve,550));
-      const {offer}=await player.ask({orders:true},m=>m.offer);
+      const {offer}=await player.ask({orders:'nearby'},m=>m.offer);
       if(offer.to===job.id)return offer.id;
     }
     assert.fail('missing destination in personal draw');
@@ -284,7 +284,7 @@ test('only unique accepted nicknames appear in the shared street, never login ha
   t.after(()=>app.close());
   const api=(data,cookie)=>http(app.url,'/api/session',data,cookie?{cookie}:{});
   const creds={action:'register',name:'private_handle',password:'long-test-only',code:'playtest'};
-  for(const nickname of ['', '县委书记','官1方客服','傻逼','ＡＤＭＩＮ','小雨\u200b晴','加微信吧']){
+  for(const nickname of ['', '县委书记','傻逼','王强傻逼','小雨\u200b晴','習近平']){
     assert.equal((await api({...creds,nickname})).status,400,nickname);
   }
   const a=await api({...creds,nickname:'古城春风'});
@@ -292,7 +292,7 @@ test('only unique accepted nicknames appear in the shared street, never login ha
   const cookie=a.cookie.split(';')[0];
   const b={...creds,name:'another_handle'};
   assert.equal((await api({...b,nickname:'古城春风'})).status,409);
-  assert.equal((await api({...b,nickname:'奶蛙'})).status,200);
+  assert.equal((await api({...b,nickname:'王强'})).status,200);
   assert.equal((await api({action:'nickname',nickname:'傻3逼'},cookie)).status,400);
   assert.equal(JSON.parse((await api(null,cookie)).text).nickname,'古城春风');
   const changed=await api({action:'nickname',nickname:'麦芽糖'},cookie);

@@ -224,11 +224,11 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
           const trip=tripState(p.trip);
           p.pose=trip.pose;p.last=now;changed.add(p);updatePlan(ws,p);
           await save(p);reply({...result,trip});
-        }else if(data.orders===true){
+        }else if(data.orders===true||data.orders==='nearby'){
           if(p.trip?.status==='driving')return;
           if(now<(p.listAfter??0)){reply({error:'稍等一下再换单'});return;}
           p.listAfter=now+500;
-          reply({offer:offer(p),wallet:await store.wallet(p.account)});
+          reply({offer:offer(p,data.orders==='nearby'),wallet:await store.wallet(p.account)});
         }else if(typeof data.order==='string'||data.taxi===false){
 
           if(data.order!==undefined){
