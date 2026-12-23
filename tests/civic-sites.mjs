@@ -34,15 +34,16 @@ for(const site of sites){
   for(const t of shops.terraces){const ring=t.ring.map(p=>civicWorld(survey,...p));assert.ok(publicClear.clear(ring)&&!buildings.some(b=>clearancePolygonsOverlap(b,ring)),'balcony crosses a building or public road');}
   for(const stair of shops.stairs)if(stair.from===2)assert.ok(shops.stairs.some(a=>a.building===stair.building&&a.from===1&&a.to===2),'upper stair has no lower connection');
   assert.equal(shops.tenants.find(p=>p.name==='Kirakira Beauty').floor,2);
-  assert.equal(shops.tenants.length,15,'all 15 sourced brands have distinct storefronts');
-  assert.equal(new Set(shops.tenants.map(p=>p.name)).size,15);
-  for(const name of ['NIKE','ADIDAS','MCM','PINKO','LACOSTE','必胜客'])assert.ok(shops.tenants.some(p=>p.name===name&&p.w>5&&p.kind),'brand must have a physical display bay');
+  assert.ok(shops.tenants.length>=70&&shops.stops.length===shops.tenants.length);
+  assert.ok(shops.displays.length>200&&shops.displays.some(d=>d.floor===4));
+  assert.equal(new Set(shops.tenants.map(p=>p.name)).size,shops.tenants.length);
+  for(const name of ['NIKE','ADIDAS','MCM','PINKO','LACOSTE','必胜客','华为','肯德基','GAP','见笑喜剧','李宁 YOUNG'])assert.ok(shops.tenants.some(p=>p.name===name&&p.w>5&&p.kind),'brand must have a physical display bay');
   assert.ok(shops.tenants.every(p=>p.placementEstimated),'do not claim verified unit assignments');
   site.root.updateMatrixWorld(true);
   for(const p of shops.tenants){
    const sign=site.root.getObjectByName('奥莱品牌店招-'+p.name),a=p.face*Math.PI/2,n=new T.Vector3(Math.sin(a),0,Math.cos(a));
    const end=sign.getWorldPosition(new T.Vector3()),start=site.root.localToWorld(sign.position.clone().addScaledVector(n,5));
-   assert.equal(new T.Raycaster(start,end.clone().sub(start).normalize(),0,start.distanceTo(end)+.03).intersectObject(site.root,true)[0]?.object,sign,p.name+' fascia is hidden by a canopy or floor');
+   assert.ok(new T.Raycaster(start,end.clone().sub(start).normalize(),0,start.distanceTo(end)+.03).intersectObject(site.root,true)[0]?.object===sign,p.name+' fascia is hidden by a canopy or floor');
    const b=r.find(b=>b.id===p.building),entryEnd=site.root.localToWorld(new T.Vector3(p.u,b.base+(p.floor-1)*4.15+1.55,p.v)),entryStart=site.root.localToWorld(new T.Vector3(p.u+n.x*2.7,b.base+(p.floor-1)*4.15+1.55,p.v+n.z*2.7));
    assert.equal(new T.Raycaster(entryStart,entryEnd.clone().sub(entryStart).normalize(),0,entryStart.distanceTo(entryEnd)).intersectObject(site.root,true).length,0,p.name+' door approach blocked');
   }

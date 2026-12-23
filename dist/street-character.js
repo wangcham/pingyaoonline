@@ -72,19 +72,35 @@ export function createPavementSampler(scene,terrain) {
         bounds.min.x,bounds.min.z,bounds.max.x,bounds.max.z);
     }
   }
+  const localArea=new T.Box3(),inverse=new T.Matrix4();
   function collect(x,z,base,extent=8){
     radius=extent;
     centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
     carEdges=makeGrid(3);bumperY=base+.78;
     area.min.set(x-radius,base-5,z-radius);area.max.set(x+radius,base+5,z+radius);
     scene.traverseVisible(mesh=>{
-      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
+      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.meadowClumps||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
       mesh.updateWorldMatrix(true,false);
       const isStair=mesh.userData.walkableStairs===true;
       if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
       if(!mesh.boundingSphere)mesh.computeBoundingSphere();
       if(!area.intersectsSphere(sphere.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld)))return;
-      for(let i=0;i<mesh.count;i++){
+      // Reject distant instances in batch space before building a world
+      // matrix or transforming eight corners. Include off-centre geometry,
+      // rotation and non-uniform scale in the conservative projected extents.
+      const g=mesh.geometry;
+      if(!g.boundingBox)g.computeBoundingBox();
+      const {min,max}=g.boundingBox;
+      const ex=Math.max(Math.abs(min.x),Math.abs(max.x));
+      const ey=Math.max(Math.abs(min.y),Math.abs(max.y));
+      const ez=Math.max(Math.abs(min.z),Math.abs(max.z));
+      localArea.copy(area).applyMatrix4(inverse.copy(mesh.matrixWorld).invert());
+      const lo=localArea.min,hi=localArea.max,m=mesh.instanceMatrix.array;
+      for(let i=0,k=0;i<mesh.count;i++,k+=16){
+        const rx=Math.abs(m[k])*ex+Math.abs(m[k+4])*ey+Math.abs(m[k+8])*ez;
+        if(m[k+12]+rx<lo.x||m[k+12]-rx>hi.x)continue;
+        const rz=Math.abs(m[k+2])*ex+Math.abs(m[k+6])*ey+Math.abs(m[k+10])*ez;
+        if(m[k+14]+rz<lo.z||m[k+14]-rz>hi.z)continue;
         mesh.getMatrixAt(i,matrix);
         cacheGeometry(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
       }
@@ -129,6 +145,9 @@ export function createPavementSampler(scene,terrain) {
     return obstacles.at(x,z).some(b=>x>b.min.x-.15&&x<b.max.x+.15&&z>b.min.z-.15&&z<b.max.z+.15&&y>b.min.y-.15&&y<b.max.y+.15);
   };
   sample.invalidate=()=>{centerX=Infinity;centerZ=Infinity;};
+  sample.invalidateRegion=(x,z,size)=>{
+    if(centerX+radius>=x&&centerX-radius<=x+size&&centerZ+radius>=z&&centerZ-radius<=z+size)sample.invalidate();
+  };
   sample.carEdges=(x,z,feetY)=>{
     const base=terrain(x,z,feetY);
     if(!covers(x,z,3.8)||Math.abs(base+.78-bumperY)>.20)collect(x,z,base);
@@ -147,7 +166,7 @@ export function createPavementSampler(scene,terrain) {
 
 export const streetAvatarCatalog=[
   {id:'traveller',name:'原角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
-  {id:'naiwa',name:'奶娃',key:'O',file:'naiwa.glb',followRadius:4.15,followHeight:.87,eyeHeight:1.03},
+  {id:'naiwa',name:'奶蛙',key:'O',file:'naiwa.glb',followRadius:4.15,followHeight:.87,eyeHeight:1.03},
 ];
 
 const embeddedStreetModels={};
@@ -394,7 +413,7 @@ export function createPedestrianView(camera){
   return {refresh,contains};
 }
 
-export function createPedestrianRig(asset,outfit,view){
+export function createPedestrianRig(asset,outfit,view,custom=false){
   if(!asset)return null;
   const root=cloneStreetAvatar(asset.scene);
   root.name='街景路人';
@@ -406,7 +425,7 @@ export function createPedestrianRig(asset,outfit,view){
   const idle=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'idle'));
   const walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'));
   const height=skin.geometry.boundingBox.max.y;
-  skin.geometry=pedestrianGeometry(skin.geometry,outfit);
+  if(!custom)skin.geometry=pedestrianGeometry(skin.geometry,outfit);
   const shadow=createContactShadow(.94,1.04);
   shadow.name='路人接触阴影';
   shadow.position.y=.012;
@@ -430,7 +449,18 @@ export function createPedestrianRig(asset,outfit,view){
     gestures.apply(gesture,progress);
   }
   mixer.update(0);
-  return {root,update,height};
+  // Sample animation clips in room time, including after an off-screen gap.
+  function sampleAt(time,distance,speed,gesture,progress){
+    gestures.restore();
+    idle.time=time%idle.getClip().duration;
+    walk.time=(distance/walkSpeed)%walk.getClip().duration;
+    const weight=T.MathUtils.smoothstep(speed,0,.75);
+    idle.setEffectiveWeight(1-weight);
+    walk.setEffectiveWeight(weight);
+    mixer.update(0);
+    gestures.apply(gesture,progress);
+  }
+  return {root,update,height,sampleAt};
 }
 
 export function createStreetCharacter(scene,ground,asset,blocked,pavement=ground,naiwaAsset=null) {

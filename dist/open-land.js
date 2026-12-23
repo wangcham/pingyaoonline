@@ -1,3 +1,5 @@
+import {plantMeadow} from './meadow.js';
+import {neighbourhoodCorners,drawNeighbourhoodCorner} from './neighbourhood-corners.js';
 import * as T from 'three';
 import {setWindowNight} from './building-lighting.js';
 import {occupiedLand} from './open-land-data.js';
@@ -31,14 +33,16 @@ function landRandom(i,j){
 }
 // Ground remains continuous under the street and across terrain tile seams.
 export function fieldMaterial(){
- if(typeof document==='undefined')return new T.MeshStandardMaterial({color:'#768a5f',vertexColors:true,roughness:1});
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+ mat.userData.meadow=true;mat.userData.weatherPermeable=true;
+ if(typeof document==='undefined'){mat.color.set('#609451');return mat;}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
  const pen=canvas.getContext('2d'),rand=landRandom(6,39);
- pen.fillStyle='#7d8865';pen.fillRect(0,0,1024,1024);
+ pen.fillStyle='#568345';pen.fillRect(0,0,1024,1024);
  for(let y=0;y<1024;y+=128){
   for(let x=0;x<1024;){
    const w=Math.min(1024-x,64*(1+Math.floor(rand()*4)));
-   pen.fillStyle=['#748556','#82935e','#768a5f','#889369','#77855b','#8c986b'][Math.floor(rand()*6)];
+   pen.fillStyle=['#548548','#689553','#5b914e','#74a45d','#578549','#6e9c55'][Math.floor(rand()*6)];
    pen.fillRect(x+1,y+1,w-2,126);
    pen.fillStyle='#34482a22';
    if(rand()<.55)for(let u=4;u<w;u+=4)pen.fillRect(x+u,y+2,1,124);
@@ -52,7 +56,7 @@ export function fieldMaterial(){
  }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
  map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
- return new T.MeshStandardMaterial({map,vertexColors:true,roughness:1});
+ mat.map=map;return mat;
 }
 
 export function landPatch(i,j){
@@ -85,8 +89,9 @@ export function landPatch(i,j){
    clear&&urban&&rand()<.32?'court':'grove';
  return {x,z,kind,urban,clear,rand};
 }
+const corners=new Map(neighbourhoodCorners.map(p=>[p.x+','+p.z,p]));
 function buildLandTile(i,j){
- const root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
+ const clumps=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
  for(let a=0;a<8;a++)for(let b=0;b<8;b++){
   const p=landPatch(i*8+a,j*8+b);if(!p)continue;
   const {x,z,kind,rand,urban,clear}=p;
@@ -97,6 +102,18 @@ function buildLandTile(i,j){
    for(const side of [-1,1])batch.part('foliage',side<0?'#455f3c':rand()<.6?'#637f46':'#7c904c',x+u+side*.54,h*(side<0?.69:.8),z+v,2.7,h*.62,2.9);
   };
   if(kind==='grove'){
+   const corner=corners.get(x+','+z);
+   if(corner){drawNeighbourhoodCorner(batch,corner,tree);continue;}
+   // Use a separate seed so existing courtyards and tree locations stay stable.
+   const weed=landRandom(i*8+a+103,j*8+b-207);
+   for(let k=0;k<16;k++){
+    const u=(weed()-.5)*21,v=(weed()-.5)*21;
+    // The Yiyuan park paths and table tennis courts postdate the occupancy raster.
+    if(x+u>-587&&x+u<-493&&z+v>2528&&z+v<2588)continue;
+    if(!openLandClear(x+u,z+v,1.1))continue;
+    if(k%6===0)batch.part('foliage','#567b42',x+u,.18,z+v,1.5,.82,1.32);
+    for(let n=0;n<4;n++)clumps.push([x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28]);
+   }
    if(urban||rand()<.36)tree(0,0);
    if(clear)for(const u of [-7,7])for(const v of [-6,6])if(rand()<.57)tree(u,v);
    continue;
@@ -146,27 +163,42 @@ function buildLandTile(i,j){
    tree(side*6.3,6);
   }
  }
- batch.finish();return root;
+ batch.finish();plantMeadow(root,clumps);return root;
 }
 // Stream by 192 m block, never allocate an entire county of detailed meshes.
-export function createOpenLand(scene){
+export function createOpenLand(scene,onChange=()=>{}){
  const root=new T.Group(),tiles=new Map();root.name='县城空地补景';scene.add(root);
- let previousNight;
+ let previousNight,prevI,prevJ,prevRadius;
+ const pending=[];
+ function changed(i,j,group){
+  if(group.children[0].children.length)onChange(i*192,j*192,192);
+ }
  return (pos,night)=>{
   if(night!==previousNight){setWindowNight(root,night);previousNight=night;}
-  const i=Math.floor(pos.x/192),j=Math.floor(pos.z/192);
-  const radius=pos.y>1400?0:2;
-  let changed=false;
-  for(const [key,tile] of tiles)if(Math.max(Math.abs(tile.i-i),Math.abs(tile.j-j))>radius+1){
-   const resources=new Set();
-   tile.root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);o.dispose?.();}});
-   resources.forEach(r=>r.dispose());root.remove(tile.root);tiles.delete(key);changed=true;
+  const i=Math.floor(pos.x/192),j=Math.floor(pos.z/192),radius=pos.y>1400?0:2;
+  let removed=false;
+  if(i!==prevI||j!==prevJ||radius!==prevRadius){
+   prevI=i;prevJ=j;prevRadius=radius;
+   for(const [key,tile] of tiles)if(Math.max(Math.abs(tile.i-i),Math.abs(tile.j-j))>radius+1){
+    const resources=new Set();
+    tile.root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);o.dispose?.();}});
+    resources.forEach(r=>r.dispose());root.remove(tile.root);tiles.delete(key);
+    changed(tile.i,tile.j,tile.root);removed=true;
+   }
+   // Queue once per crossing. Prioritize the nearest edge of each block,
+   // including the three adjacent tiles when standing on a corner.
+   pending.length=0;
+   for(let x=i-radius;x<=i+radius;x++)for(let z=j-radius;z<=j+radius;z++){
+    const key=x+','+z;if(tiles.has(key))continue;
+    const dx=Math.max(0,Math.abs(pos.x-x*192-96)-96);
+    const dz=Math.max(0,Math.abs(pos.z-z*192-96)-96);
+    pending.push({x,z,key,d:dx*dx+dz*dz,center:x===i&&z===j});
+   }
+   pending.sort((a,b)=>Number(a.center)-Number(b.center)||b.d-a.d);
   }
-  for(let d=0;d<=radius;d++)for(let x=i-d;x<=i+d;x++)for(let z=j-d;z<=j+d;z++){
-   const key=x+','+z;if(tiles.has(key))continue;
-   const group=buildLandTile(x,z);
-   setWindowNight(group,night);root.add(group);tiles.set(key,{root:group,i:x,j:z});return true;
-  }
-  return changed;
+  if(!pending.length)return removed;
+  const {x,z,key}=pending.pop(),group=buildLandTile(x,z);
+  setWindowNight(group,night);root.add(group);tiles.set(key,{root:group,i:x,j:z});
+  changed(x,z,group);return true;
  };
 }

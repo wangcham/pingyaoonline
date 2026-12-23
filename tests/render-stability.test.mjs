@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stableDepthOptions,stableDetailVisibility,adaptiveRenderScale} from '../dist/render-stability.js';
+import {stableDepthOptions,stableDetailVisibility,adaptiveRenderScale,adaptiveStreetRange} from '../dist/render-stability.js';
 
 test('kilometer-scale detail uses logarithmic depth on normal 24-bit contexts',()=>{
   for(const extension of [null,{}]){
@@ -37,4 +37,30 @@ test('visual-quality mode never undersamples below native pixel density',()=>{
  const changes=[],frame=adaptiveRenderScale(1.8,r=>changes.push(r),{minimumRatio:1});
  for(let i=0;i<300;i++)frame(40);
  assert.equal(changes.at(-1),1);
+});
+
+test('持续慢帧逐渐收近街面远景，保留近景、天气雾和高空视距',()=>{
+ const camera={far:17500,position:{y:2},updateProjectionMatrix(){}},fog={};
+ let scale=1;
+ const update=adaptiveStreetRange(camera,{scale:{setScalar(v){scale=v;}}},fog);
+ for(let i=0;i<23;i++)update(45,.00017);
+ assert.equal(camera.far,17500);
+ update(1200,.00017);
+ for(let i=0;i<80;i++)update(45,.00017);
+ assert.ok(Math.abs(camera.far-1350)<1e-6&&12500*scale<camera.far);
+ assert.ok(fog.density*camera.far>1.85);
+ update(45,.0054);
+ assert.equal(fog.density,.0054);
+ camera.position.y=175;
+ update(40,.00017);
+ assert.equal(camera.far,17500);
+ assert.equal(scale,1);
+ assert.equal(fog.density,.00017);
+ camera.position.y=2;
+ for(let i=0;i<250;i++)update(16,.00017);
+ assert.equal(camera.far,17500);
+ for(let i=0;i<80;i++)update(45,.00017);
+ update(45,.00017,false);
+ assert.equal(camera.far,17500);
+ assert.equal(fog.density,.00017);
 });

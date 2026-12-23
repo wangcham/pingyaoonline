@@ -4,7 +4,7 @@ import {createUrbanBatch} from './urban-batch.js';
 import {createPavingMaterial} from './paving.js';
 
 export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
-  const a=createUrbanBatch(scene,{paving:createPavingMaterial('yard')}),lanternPositions=[];
+  const a=createUrbanBatch(scene,{paving:createPavingMaterial('yard'),chunkSize:320}),lanternPositions=[];
   const bricks=['#b8a68b','#c4b697','#a6ae98','#c7bba3'],roofs=['#64716b','#737a6c','#7c796b'];
   for(const p of plots){
     const wall=bricks[p.variant%bricks.length],tile=roofs[p.variant%roofs.length],wood=['#98563b','#884339','#776044','#a16943'][p.variant%4];

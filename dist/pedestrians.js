@@ -118,7 +118,7 @@ function createSpeechBubble(camera,world){
 }
 
 // Roles belong to the pooled rig so changing streets does not allocate new props.
-function dressResident(w,index){
+export function dressResident(w,index){
   const root=w.root;
   if(index%5===0){
     root.userData.role='散步老人';
@@ -161,7 +161,7 @@ function dressResident(w,index){
   }else root.userData.role='街坊';
 }
 
-export function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,minutes=()=>840}){
+export function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,spacing=9,minutes=()=>840}){
   if(!asset)return {update(){}};
   const view=sharedView??createPedestrianView(camera);
   const routes=pedestrianRoutes(roads,walkways);
@@ -213,10 +213,11 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       if(distance>maximum+offset)continue;
       const nearest=t*line.length;
       for(const side of sides){
-        for(let step=-4;step<=4;step++){
+        const count=Math.ceil(36/spacing);
+        for(let step=-count;step<=count;step++){
           // Stagger residents instead of spawning matched pairs across a lane.
           const jitter=inTown?(Math.random()-.5)*5:step===0?0:Math.random()*3-1.5;
-          const along=T.MathUtils.clamp(nearest+step*9+side*4.5+jitter,1.5,line.length-1.5);
+          const along=T.MathUtils.clamp(nearest+step*spacing+side*spacing/2+jitter,1.5,line.length-1.5);
           const across=side*offset*(inTown?.74+Math.random()*.36:1);
           const x=line.start[0]+along*dx-dz*across,z=line.start[1]+along*dz+dx*across;
           const range=Math.hypot(x-origin.x,z-origin.z);

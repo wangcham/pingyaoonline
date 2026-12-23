@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平遥 online · 联机管理</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ee;color:#153931;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1140px;padding:34px 24px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 30px 'Songti SC',serif;margin:0}i{color:#a74a2b;font-weight:400}
+h2{font-size:16px;margin:0 0 12px}small,footer{color:#63756b;font-size:13px}
+#health{padding:8px 16px;background:#dcf2df;border-radius:18px}
+#health.bad{background:#f9d9cb;color:#982600}
+section{margin:24px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+article{background:white;border:1px solid #dce1d8;padding:20px;border-radius:16px;min-width:0}
+strong{display:block;margin-top:8px;font-size:26px;font-weight:600}
+.grid{display:grid;grid-template-columns:2.1fr 1fr;gap:18px;align-items:start}
+canvas{width:100%;display:block;background:#eaf0e5;border-radius:10px;margin:8px 0 10px}
+aside{display:grid;gap:16px}img{display:block;width:min(100%,210px);margin:auto}
+a{color:#176049;text-underline-offset:4px;word-break:break-all}
+p{line-height:1.65;margin:8px 0}
+#players p,#events p{border-top:1px solid #e9eae5;padding-top:9px}
+#events{max-height:230px;overflow:auto}
+#events p{font-size:14px}
+footer{margin-top:20px}
+@media(max-width:740px){.grid,section{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}main{padding:18px 12px}article{padding:14px}h1{font-size:24px}}
+button{font:inherit;color:#fff;background:#175745;border:0;border-radius:10px;padding:9px 13px;cursor:pointer}
+#copy{margin-top:10px;width:100%}
+#share{box-sizing:border-box;width:100%;font:inherit}
+#players{max-height:400px;overflow:auto}
+#map-tools{display:flex;gap:8px;align-items:center}
+#map-tools label{font-size:14px;color:#175745}
+#cast{border-radius:12px;padding:12px;background:#f5f2e7;line-height:1.8;margin:12px 0}
+#cast b{color:#875428}
+</style></head>
+<body><main>
+<header><h1>平遥 <i>online</i>　联机管理</h1><span id="health" role="status">连接中</span></header>
+<section>
+<article><small>当前在线</small><strong id="count">—</strong><small id="peak"></small></article>
+<article><small>本次累计连接</small><strong id="connections">—</strong></article>
+<article><small>收到的位置更新</small><strong id="updates">—</strong></article>
+<article><small>运行时长</small><strong id="uptime">—</strong></article>
+</section>
+<div class="grid">
+<article>
+<div class="row"><h2>玩家位置</h2><div id="map-tools"><small id="distance"></small><label><input type="checkbox" id="show-residents">显示路人</label></div></div>
+<canvas width="1200" height="680" id="map" aria-label="玩家在游戏街道上的实时位置"></canvas>
+<div class="row"><small>上北下南 · 坐标单位为米</small><small id="span"></small></div>
+<div id="cast"><b id="shared"></b><br><small id="districts"></small><br><small>按玩家所在区域的路人名单估算，实际可见人数取决于视角、遮挡和街区加载进度。</small></div>
+<div id="players"></div>
+</article>
+<aside>
+<article><h2>多人加入同一街区</h2><p id="code"></p><div id="invite">当前仅本机可用</div><button id="copy" hidden>复制多人邀请链接</button><input id="share" readonly hidden aria-label="邀请链接"><p><a id="play" href="/" target="_blank" rel="noopener">在电脑上进入游戏 ↗</a></p></article>
+<article><h2>下西关街 · 营运</h2><p id="running"></p></article>
+<article><h2>最近上下线</h2><div id="events">等待玩家加入</div></article>
+</aside>
+</div>
+<footer>仅本机可见 · 每秒刷新 · 只显示游戏坐标。记录保存在内存中，服务重启后清空。</footer>
+</main>
+<script type="module">
+import {citySurfaceRoads} from '/city-extension.js';
+import {shirts,bottoms,avatars,genders,faces,playerName} from '/profiles.js';
+
+import {home} from '/tile-grid.js';
+const el=id=>document.getElementById(id),ctx=el('map').getContext('2d');
+const colors=['','#0d705e','#c55225','#5546a0','#8b4365','#2566a3'];
+const clock=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+function plot(rows,crowd){
+ const show=el('show-residents').checked;
+ const xs=rows.map(p=>p.pose[0]),zs=rows.map(p=>p.pose[2]);
+ const a=rows.length?[Math.min(...xs),Math.min(...zs)]:home,b=rows.length?[Math.max(...xs),Math.max(...zs)]:home;
+ const gap=Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const width=Math.max(show?155:24,gap*2.5),s=1200/width;
+ const x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;
+ const x=u=>600+(u-x0)*s,y=v=>340+(v-z0)*s;
+ ctx.clearRect(0,0,1200,680);
+ el('span').textContent='图宽 '+Math.round(width)+' 米';
+ el('distance').textContent=rows.length>1?(rows.length===2?'相距 ':'分布范围 ')+gap.toFixed(1)+' 米':'';
+ ctx.strokeStyle='#d9e4d4';ctx.lineWidth=1;
+ for(let i=0;i<1200;i+=60){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,680);ctx.moveTo(0,i);ctx.lineTo(1200,i);ctx.stroke();}
+ ctx.lineCap='round';
+ let nearest=Infinity,street='';
+ for(const [type,w,name,points] of citySurfaceRoads){
+   for(let i=1;i<points.length;i++){
+     const [u,v]=points[i-1],[r,t]=points[i];
+     if(Math.min(u,r)>x0+width||Math.max(u,r)<x0-width||Math.min(v,t)>z0+width||Math.max(v,t)<z0-width)continue;
+     ctx.beginPath();ctx.moveTo(x(u),y(v));ctx.lineTo(x(r),y(t));ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,s*w);ctx.stroke();
+     const f=Math.max(0,Math.min(1,((x0-u)*(r-u)+(z0-v)*(t-v))/((r-u)**2+(t-v)**2||1)));
+     const d=Math.hypot(x0-u-f*(r-u),z0-v-f*(t-v));
+     if(name&&d<nearest){nearest=d;street=name;}
+   }
+ }
+ ctx.fillStyle='#476559';ctx.font='26px system-ui';ctx.textAlign='left';ctx.fillText(nearest<60?street:'平遥',26,48);
+ ctx.fillText('↑ 北',1100,48);
+ if(show){
+  for(const npc of crowd.residents){
+   ctx.beginPath();ctx.arc(x(npc.x),y(npc.z),npc.players>1?7:5,0,2*Math.PI);
+   ctx.fillStyle=npc.players>1?'#bf6521':'#8e9e84';ctx.fill();
+  }
+ }
+ for(const {id,pose:[u,,v,angle]} of rows){
+   ctx.save();ctx.translate(x(u),y(v));if(show)ctx.scale(.3,.3);ctx.fillStyle=colors[1+(id-1)%(colors.length-1)];ctx.strokeStyle='white';ctx.lineWidth=5;
+   ctx.save();ctx.rotate(-angle);ctx.beginPath();ctx.moveTo(-12,24);ctx.lineTo(0,47);ctx.lineTo(12,24);ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font='bold 27px system-ui';ctx.textAlign='center';ctx.fillText(String(id).padStart(2,'0'),0,10);ctx.restore();
+ }
+}
+let invite;
+function render({players,peak,crowd,games,events,connections,updates,uptime,phone,now,invite:code,rejected}){
+ el('health').className='';el('health').textContent='● 服务在线　'+new Date(now).toLocaleTimeString();
+ el('count').textContent=players.length+' 人';
+ el('connections').textContent=connections;el('updates').textContent=updates;el('uptime').textContent=clock(uptime);
+ el('peak').textContent='本次峰值 '+peak+' 人';
+ el('shared').textContent='附近路人 '+crowd.residents.length+' 名 · 多人共享 '+crowd.shared+' 名';
+ el('districts').textContent='活跃区域 '+crowd.cells+' 个 · 橙点为共享路人，灰点为单人附近路人';
+ plot(players,crowd);
+ el('running').textContent=players.filter(p=>p.driving).length+' 人在车内 · '+games.pins.length+' 个集合点';
+ el('players').replaceChildren(...players.map(({id,outfit,face,bottom=0,kind=0,gender=0,pose,joined,last,driving})=>{
+  const p=document.createElement('p');p.style.color=colors[1+(id-1)%(colors.length-1)];
+
+  p.textContent=playerName(id)+(driving?' [开车] ':' ')+faces[face][1]+' '+avatars[kind]+' · '+(gender?genders[gender]:'未选性别')+' · '+shirts[outfit][0]+' / '+bottoms[bottom][0]+'　X '+pose[0].toFixed(1)+'　Z '+pose[2].toFixed(1)+'　在线 '+clock(Math.floor((now-joined)/1000))+'　'+((now-last)/1000).toFixed(1)+' 秒前更新';return p;
+ }));
+ if(!players.length)el('players').textContent='暂无玩家，地图显示二中门前。';
+ el('events').replaceChildren(...events.map(({id,online,at})=>{
+  const p=document.createElement('p');p.textContent=new Date(at).toLocaleTimeString()+'　'+playerName(id)+(online?' 上线':' 离开');return p;
+ }));
+ if(!events.length)el('events').textContent='等待玩家加入';
+ el('code').textContent='邀请码 '+code+' · 验证失败 '+rejected+' 次';
+ el('play').href='/#'+code;
+ if(invite!==phone&&phone){
+   invite=phone;
+   el('copy').hidden=false;
+   el('copy').onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(phone);
+     el('copy').textContent='邀请链接已复制';
+     setTimeout(()=>el('copy').textContent='复制多人邀请链接',2000);
+    }catch{
+     const field=el('share');field.hidden=false;field.value=phone;field.select();
+    }
+   };
+   const img=new Image();img.src='/qr';img.alt='手机游戏入口二维码';
+   const link=document.createElement('a');link.href=phone;link.textContent=phone.split("#")[0];
+   el('invite').replaceChildren(img,'所有人连接同一 Wi-Fi，扫同一个码或打开邀请链接，选「加入街区」。链接含邀请码，仅分享给受邀玩家。',document.createElement('br'),link);
+ }
+}
+async function refresh(){
+ try{
+   const response=await fetch('/status',{signal:AbortSignal.timeout(3500)});
+   if(!response.ok)throw new Error();
+   render(await response.json());
+ }catch{el('health').className='bad';el('health').textContent='连接中断 · 数据已暂停';}
+ setTimeout(refresh,1000);
+}
+refresh();
+</script>
+</body></html>

@@ -61,7 +61,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
   stemGeometry.setAttribute('color',new T.Float32BufferAttribute(barkColors,3));
   const geometries=[stemGeometry,leafCluster(63391),leafCluster(9127)],items=[[],[],[]];
   const up=new T.Vector3(0,1,0),transform=new T.Object3D();
-  const treePositions=[];
+  const treePositions=[],shrubPositions=[];
   let shrubCount=0,owner=null;
   function branch(from,to,radius) {
     const a=new T.Vector3(...from),b=new T.Vector3(...to),direction=b.clone().sub(a);
@@ -116,6 +116,7 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       branch([x,y,z],[px,y+height*.7,pz],.015);
       leaves(px,y+height*.63,pz,Math.max(height*.84,width*.60),i,.75);
     }
+    shrubPositions.push({x,y,z,width,height});
     shrubCount++;
   }
   return {tree,shrub,finish(){
@@ -133,11 +134,12 @@ export function createTreeBatch(scene,{ground=()=>0,leafDensity=48,park=false,ch
       mesh.castShadow=true;mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
       }
     });
-    root.userData={treeCount:treePositions.length,shrubCount,treePositions};scene.add(root);return root;
+    root.userData={treeCount:treePositions.length,shrubCount,treePositions,shrubPositions};scene.add(root);return root;
   }};
 }
 
 export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize,seedAt=(_p,i)=>i,{enter=185,leave=240,anchored=false}={}){
+  nearTrees.userData.managedTrees=true;
   const distant=createUrbanBatch(scene,{ground,chunkSize:anchored?0:chunkSize});
   for(const [i,p] of planting.entries()){
     const seed=seedAt(p,i);
@@ -205,6 +207,49 @@ export function createTreeDistanceLOD(scene,nearTrees,planting,ground,chunkSize,
       chunk.far.forEach(mesh=>mesh.visible=!near);
     }
     if(changed)for(const update of pack)update();
+    return changed;
+  };
+}
+
+// Static school grounds and parks without their own distance controller.
+// Use local coordinates so rotated campuses and raised planters stay aligned.
+export function createStaticTreeLOD(scene){
+  const sites=[];
+  scene.traverse(group=>{
+    const {treePositions,shrubPositions,managedTrees}=group.userData;
+    if(!shrubPositions||managedTrees||treePositions.length+shrubPositions.length<6)return;
+    sites.push(group);
+  });
+  const point=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity);
+  const levels=sites.map(group=>{
+    group.updateWorldMatrix(true,false);
+    const bounds=new T.Box3(),near=group.children.slice(),batch=createUrbanBatch(group);
+    for(const [i,p] of group.userData.treePositions.entries()){
+      const {x,y,z,height:h,crown:w}=p;
+      bounds.expandByPoint(point.set(x,y,z)).expandByPoint(point.set(x,y+h,z));
+      batch.part('stem','#71604c',x,y+h*.36,z,.34,h*.72,.34);
+      batch.part('foliage','#526c40',x,y+h*.69,z,w*.92,h*.43,w*.86,i);
+      batch.part('foliage','#69824b',x,y+h*.84,z,w*.68,h*.34,w*.69,i+1);
+    }
+    for(const {x,y,z,width,height} of group.userData.shrubPositions){
+      bounds.expandByPoint(point.set(x,y,z));
+      batch.part('foliage','#587342',x,y+height*.6,z,width,height*.87,width);
+    }
+    bounds.applyMatrix4(group.matrixWorld);
+    const far=batch.finish();far.name='园区远景树冠';far.visible=false;
+    return {near,far,bounds};
+  });
+  return position=>{
+    if(last.distanceToSquared(position)<16)return false;
+    last.copy(position);
+    let changed=false;
+    for(const {near,far,bounds} of levels){
+      const detailed=stableDetailVisibility(!far.visible,bounds.distanceToPoint(position),245,310);
+      if(detailed!==far.visible)continue;
+      far.visible=!detailed;
+      for(const m of near)m.visible=detailed;
+      changed=true;
+    }
     return changed;
   };
 }

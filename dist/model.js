@@ -1,3 +1,4 @@
+import {addArterials} from './arterials.js';
 import {addFrontagePaving} from './frontage-paving.js';
 import {addPairedBoulevard} from './shuanglin-boulevard.js';
 import {addShunchengVerges} from './shuncheng-verges.js';
@@ -229,6 +230,8 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
       const publicRun=huijiRoadRun(road,line);
       if (!detailed&&publicRun&&tags.id!==240628385) for(const retained of liugenRoadRuns(tags.id,publicRun))for(const [a,b] of visibleGateRoadRuns(retained,width,moatBridgeSurface)){
         roadRuns.push(...wenjingLanePaint(tags.id,{a,b,width:pavedWidth,surface,tagged:!!tags.surface,layer:Number(tags.layer)||0,
+          road:{name,lanes:tags.lanes,oneway:tags.oneway==='-1'?-1:['yes','true','1'].includes(tags.oneway)?1:0,
+            major:!inside&&['trunk','primary','secondary','tertiary'].includes(type)&&!['circular','roundabout'].includes(tags.junction)&&tags.lane_markings!=='no'},
           walk:['footway','pedestrian','steps','path','cycleway'].includes(type),markings:cityRoadMarkings(type,pavedWidth,inside,tags),
           chainage:lineStart+Math.hypot(a[0]-line.start[0],a[1]-line.start[1]),gaps:markingGaps[index]}));
       }
@@ -242,7 +245,8 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     }
   }
   roadRuns.push(...wenjingMedianInfill(),...wenjingRoadsideInfill(),...pingyaoInterchangeRoadRuns());
-  buildCityRoadSurfaces(scene,tollPlazaRoadRuns(roadRuns),{ground:westGroundHeight,materialFor:createStreetSurfaceMaterial});
+  const publicRuns=tollPlazaRoadRuns(roadRuns),arterials=addArterials(scene,publicRuns);
+  buildCityRoadSurfaces(scene,publicRuns,{ground:westGroundHeight,materialFor:createStreetSurfaceMaterial});
   addWenjingMedian(scene);
   const wenjingRoadside=addWenjingRoadsides(scene);
   addWenjingFields(scene,wenjingFrontPoint);
@@ -483,5 +487,5 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   addShunchengLife(scene,shunchengEdges);
   addShunchengVerges(scene,[...shunchengEdges,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
     ...schoolSites.map(p=>p.boundary),...mapData.buildings.map(b=>b[2])]);
-  return {ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
+  return {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }

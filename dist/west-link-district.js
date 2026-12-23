@@ -1,3 +1,4 @@
+import {plantMeadow} from './meadow.js';
 import {licunSurveyedVerge} from './licun-layout.js';
 import {addYonganHostRecess,yonganHostWindowHidden} from './yongan-corner-shops.js';
 import {campusResidentialFaceReserved} from './campus-neighbourhood-reservations.js';
@@ -50,6 +51,28 @@ export function addSurveyShedRoof(batch,p,eave,withDetails=false){
     batch.box('#78868b',p.x+offset*Math.sin(angle),eave+.035,p.z+offset*Math.cos(angle),length,.12,.12,angle);
   }
 }
+// Shared by progressive districts and the mobile tile exporter.
+export function plantVacantParcel(root,batch,area,westLinkRoadClear,inRoof,isWestSiteParcel){
+  const xs=area.ring.map(p=>p[0]),zs=area.ring.map(p=>p[1]);
+  // The city occupancy mask treats the parcel itself as occupied.
+  // Clip plants against the actual polygon and the local road/roof grids.
+  const clumps=[],xMax=Math.max(...xs),zMax=Math.max(...zs);
+  let seed=Math.round(xs[0]*541+zs[0]*137);
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let u=Math.min(...xs);u<xMax;u+=4)for(let v=Math.min(...zs);v<zMax;v+=4){
+    const x=u+rand()*4,z=v+rand()*4;
+    if(!pointInRing(x,z,area.ring)||!westLinkRoadClear(x,z,1.7)||inRoof(x,z,1.7)||isWestSiteParcel(x,z,1.7))continue;
+    const y=westGroundHeight(x,z);
+    if(rand()<.06)batch.part('foliage','#52773c',x,y+.38,z,1.8,1.11,1.52);
+    for(let n=0;n<4;n++){
+      const px=x+rand()*2-1,pz=z+rand()*2-1;
+      if(pointInRing(px,pz,area.ring))clumps.push([px,y+.04,pz,.72+rand()*.55,.24+rand()*.54,rand()*6.28]);
+    }
+  }
+  plantMeadow(root,clumps);
+  (root.userData.meadows??=[]).push({id:area.id,clumps:clumps.length});
+}
+
 // The same geometry path can be consumed synchronously by local districts or
 // cooperatively by the regional loader. No reduced-detail replacement code.
 export function* createSurveyDistrictSteps(scene,config){
@@ -164,8 +187,11 @@ export function* createSurveyDistrictSteps(scene,config){
     if(++completedRoofs%8===0)yield;
   }
   for(const area of westLinkOpenGround){
-    surfaces.polygon(area.ring,area.color,.045,area.kind==='paving'?'paving':area.kind==='field'&&config.fieldTextureOnly?'field':'ground');
+    const vacant=area.kind==='soil',field=area.kind==='field';
+    surfaces.polygon(area.ring,vacant?'#60924b':field?'#719452':area.color,.045,
+     vacant?'grass':area.kind==='paving'?'paving':field&&config.fieldTextureOnly?'field':'ground');
     const xs=area.ring.map(p=>p[0]),zs=area.ring.map(p=>p[1]);
+    if(vacant)plantVacantParcel(root,batch,area,westLinkRoadClear,inRoof,isWestSiteParcel);
     if(area.kind==='field'&&!config.fieldTextureOnly){
       // Thin field furrows, clipped to the observed field polygon; not houses.
       for(let x=Math.min(...xs)+4;x<Math.max(...xs);x+=12)for(let z=Math.min(...zs);z<Math.max(...zs);z+=5){
@@ -272,6 +298,6 @@ export function* createSurveyDistrictSteps(scene,config){
   }
   const lampMaterial=new T.MeshStandardMaterial({color:'#e4dfbf',emissive:'#f7dba1',emissiveIntensity:0,roughness:.45});
   if(lampHeads.length){const heads=new T.InstancedMesh(new T.BoxGeometry(1,1,1),lampMaterial,lampHeads.length);lampHeads.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.rotation.set(0,p.angle,0);transform.scale.set(.35,.16,.9);transform.updateMatrix();heads.setMatrixAt(i,transform.matrix);});heads.computeBoundingSphere();root.add(heads);}
-  root.userData={heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:visiblePlanting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting:visiblePlanting,courtyardRecords,lampCount:lampHeads.length};
+  root.userData={...root.userData,heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:visiblePlanting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting:visiblePlanting,courtyardRecords,lampCount:lampHeads.length};
   return {root,treeRoot,setNight(value){setWindowNight(root,value);lampMaterial.emissiveIntensity=value?1.8:0;}};
 }

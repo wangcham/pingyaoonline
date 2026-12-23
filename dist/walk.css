@@ -1,0 +1,300 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(#a8d5e2,#f8e4b5);color:#153931;font:15px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+body,#world,#intro,#hud{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,a{cursor:pointer;color:inherit;font:inherit;border:0;background:none;text-decoration:none;touch-action:none;pointer-events:auto}
+button:disabled{opacity:.7}
+#intro{display:flex;align-items:flex-end;background:linear-gradient(transparent 20%,#142b2580);padding:0 18px max(6vh,env(safe-area-inset-bottom));justify-content:center}
+[hidden]{display:none!important}
+.paper{background:#fff9ebf5;padding:25px 24px 17px;width:min(100%,370px);border-radius:20px;box-shadow:0 10px 35px #12261d33;border:1px solid #fff}
+small{font-size:12px;letter-spacing:.1em}
+h1{font:700 42px/1.2 'Songti SC',serif;margin:10px 0}
+i{font:italic 30px Georgia;color:#ad4827}
+p{margin:0 0 20px;font-size:14px}
+#start{width:100%;height:50px;border-radius:12px;color:white;background:#175445;font-weight:bold;letter-spacing:.12em}
+.options{display:flex;justify-content:space-between;align-items:center;height:50px;font-size:14px}
+#note{color:#665f50;border-top:1px solid #d8d5c5;padding-top:12px;font-size:12px}
+#hud{pointer-events:none;color:white;text-shadow:0 1px 3px #1236;--top:max(14px,env(safe-area-inset-top));--left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right));--bottom:max(26px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:start;margin:var(--top) var(--right) 0 var(--left)}
+#hud button,.panel,#toast,#tip{border:1px solid #ffffff47;background:#112f2bd9;border-radius:18px;padding:10px 14px;text-align:center}
+#hud button{min-height:44px}
+.panel{max-width:50%;padding:8px 15px}
+.panel small{display:block;color:#c8f6dd;font-size:11px;margin-top:2px}
+#friends,#toast,#tip{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px}
+#friends{top:calc(var(--top) + 68px);color:#d7ffaf}
+#toast{top:42%}
+#tip{bottom:var(--bottom)}
+#pad,#hud #jump{position:absolute;pointer-events:auto;background:#16382e69;border:2px solid #fffd;border-radius:50%;touch-action:none;bottom:calc(var(--bottom) + 18px);box-shadow:0 2px 14px #1224}
+#pad{left:var(--left);width:124px;height:124px;display:grid;place-items:center}
+#pad div{background:#fffc;border-radius:50%;width:52px;height:52px;box-shadow:0 2px 10px #1113}
+#hud #jump{right:var(--right);width:70px;height:70px;bottom:calc(var(--bottom) + 34px);font-size:22px}
+@media(pointer:fine){#pad,#jump{display:none}}
+@media(pointer:coarse){#tip{bottom:calc(var(--bottom) + 156px)}}
+@media(max-height:480px){#intro{justify-content:flex-start;padding:12px max(24px,env(safe-area-inset-left))}.paper{padding:14px 20px;width:320px}h1{font-size:34px;margin:5px 0}p{margin-bottom:10px}.options{height:42px}#tip{bottom:12px}}
+
+#friends{display:flex;gap:6px}
+#intro{padding-bottom:max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,#142b2580)}
+.paper{padding:16px 20px 12px;max-height:100%;overflow:auto;touch-action:pan-y}
+h1{font-size:34px;margin:4px 0 8px}
+.choice,.code{display:flex;align-items:center;font-size:14px;gap:12px}
+.choice>div{display:flex;justify-content:space-between;flex:1}
+.choice button{height:44px;flex:1;display:grid;place-items:center;font-size:24px;padding:0}
+.choice b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #132a261a}
+.choice [aria-pressed=true] b{outline:2px solid #164d40;outline-offset:2px}
+#shirts [aria-pressed=true] b:after,#bottoms [aria-pressed=true] b:after{content:'✓';color:#fff;text-shadow:0 1px 3px #000;font-weight:600;font-size:16px}
+#faces b{border:none;width:36px;height:34px}
+.code{justify-content:space-between;margin:9px 0 12px}
+input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#fffefb;width:70%;font-size:16px;touch-action:auto}
+#note{min-height:28px;padding-top:8px;font-size:11px}
+#note.error{color:#ae391d}
+.options{height:44px}
+@media(min-width:760px),(orientation:landscape){
+ #intro{justify-content:flex-start;align-items:center;padding:12px max(4vw,env(safe-area-inset-left));background:linear-gradient(90deg,#19353150,transparent)}
+ .paper{width:min(43vw,360px)}
+}
+@media(max-height:700px){
+ .paper{padding:10px 16px}h1{font-size:26px;margin:0}i{font-size:23px}.paper small{display:none}
+ .choice button{height:39px}.code{margin:5px 0}#start{height:42px}.options{height:38px}
+}
+@media(max-height:365px){#note{display:none}#note.error{display:block}.paper h1{display:none}}
+
+@media(orientation:landscape) and (max-height:500px){
+ .panel{position:absolute;left:50%;transform:translateX(-50%);padding:5px 12px}
+ #friends{top:calc(var(--top) + 50px);left:auto;right:var(--right);transform:none;flex-direction:column;align-items:flex-end;gap:3px}
+ #friends button{padding:6px 10px;min-height:36px}
+ #hud #jump{bottom:var(--bottom)}
+}
+
+#intro{pointer-events:none}
+#intro .paper{pointer-events:auto}
+#zoom{position:absolute;right:max(env(safe-area-inset-right),14px);top:max(env(safe-area-inset-top),14px);color:white;background:#102f2bc9;padding:10px 16px;border-radius:24px;border:1px solid #ffffff5c}
+#avatars{display:flex;background:#15393110;border-radius:13px;padding:3px;margin:4px 0 7px;gap:3px}
+#avatars button{font-size:14px;border-radius:10px;flex:1;height:35px}
+#avatars [aria-pressed=true]{background:#165344;color:white}
+.look{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:4px;color:#655b48;border-bottom:1px solid #d8d5c5}
+#shuffle{color:#ac4826;font-weight:600;min-height:34px;white-space:nowrap;padding:2px}
+#shirts b,#bottoms b{position:relative;overflow:hidden}
+.choice [aria-pressed=true] b:after{position:absolute;inset:0;display:grid;place-items:center}
+.choice button:hover b{box-shadow:0 0 0 2px #164d402b}
+#intro .paper{width:min(100%,380px)}
+@media (min-width:760px),(orientation:landscape){
+ #intro .paper{width:min(48vw,380px);min-width:min(288px,55vw)}
+}
+@media (max-height:795px){
+ #intro .paper{padding:10px 16px}h1{font-size:26px;margin:0}i{font-size:23px}.paper small{display:none}
+ .choice button{height:39px}.code{margin:5px 0}#start{height:42px}.options{height:38px}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #intro{padding-top:4px;padding-bottom:4px}#intro .paper{padding:7px 14px}
+ .paper h1,#note:not(.error){display:none}
+ #avatars{margin:0 0 1px}#avatars button,.options,#shuffle{height:30px;min-height:30px}
+ .choice button{height:38px}.choice b{width:27px;height:27px}
+ #faces b{height:29px;width:32px}.code input{padding:5px 8px}
+}
+@media (max-width:360px){
+ #intro{padding-inline:8px}.choice{gap:7px}.choice b{width:26px;height:26px}
+}
+
+#closet{position:absolute;top:calc(var(--top) + 52px);left:var(--left)}
+#edit-actions{display:flex;gap:8px;margin-top:10px}
+#edit-actions button{border-radius:11px;padding:12px 18px;background:#15393112}
+#edit-actions #wear{background:#175445;color:white;flex:1}
+#intro.editing :is(.code,#start,.options){display:none}
+@media(max-width:420px) and (orientation:portrait){
+ #friends{top:calc(var(--top) + 64px);left:auto;right:var(--right);transform:none}
+ #friends button,#hud #closet{font-size:12px;padding-inline:9px}
+}
+@media(max-width:350px){#hud{--left:8px;--right:8px}#friends{top:calc(var(--top) + 106px)}}
+#genders{gap:6px;padding-block:3px}
+#genders button{font-size:14px;background:#1539310a;border-radius:9px;height:33px;border:1px solid #15393121}
+#genders [aria-pressed=true]{background:#d6ecdf;border-color:#175445;color:#154436;font-weight:650}
+#shirts b,#bottoms b{width:clamp(22px,6.7vw,28px);height:auto;aspect-ratio:1}
+.choice b.native{font-size:12px;background:#f6e9cf}
+.choice b.bow{font-size:18px;color:#672340}
+.choice [aria-pressed=true] :is(.native,.bow){font-size:0}
+#restore{font-weight:600;white-space:nowrap;padding:3px;min-height:30px}
+#intro.editing #restore{display:none}
+#look{flex:1}
+@media(max-width:365px),(max-height:470px) and (orientation:landscape){
+ .look{font-size:11px}#genders button{height:29px}
+ .choice{gap:6px}#shirts b,#bottoms b{width:22px}
+}
+.paper button,.paper a{touch-action:pan-y}
+@media(max-height:619px) and (orientation:portrait){
+ #intro .paper{max-height:calc(100% - 126px);padding-block:6px}
+ .paper h1{display:none}
+}
+@media(max-height:365px) and (orientation:landscape){
+ #intro .paper{padding-block:4px}
+ #avatars button,.options,#shuffle{height:27px;min-height:27px}
+ .choice button{height:33px}
+ #start{height:36px}
+}
+
+/* The street sheet only opens during an online session. */
+#hud #together{position:absolute;left:var(--left);top:calc(var(--top) + 104px);background:#ffe6af;color:#473019;font-weight:650}
+#hud #guide{position:absolute;top:calc(var(--top) + 110px);left:50%;transform:translateX(-50%);max-width:calc(100% - 166px);font-size:12px;padding:8px 10px;background:#70401df0;color:#fff3c9}
+#signals span{position:absolute;font-size:28px;background:#fff8e7;border-radius:24px 24px 24px 5px;padding:4px 9px;box-shadow:0 3px 14px #15393133;text-shadow:none;transform:translate(-50%,-100%);animation:greet 2.6s ease-out both}
+@keyframes greet{0%{opacity:0;margin-top:10px}12%,80%{opacity:1}100%{opacity:0;margin-top:-20px}}
+#meet{width:min(92vw,394px);max-height:88dvh;box-sizing:border-box;border:0;border-radius:20px;padding:0 16px 16px;color:#153931;background:#fffaee;box-shadow:0 16px 66px #0f272a55;touch-action:pan-y;overscroll-behavior:contain;font-size:14px}
+#meet::backdrop{background:#081e2290}
+#meet header{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fffaee;z-index:1;padding:10px 0}
+#meet h2{margin:0;font:700 23px 'Songti SC',serif}
+#meet h3{font-size:15px;margin:15px 0 6px}
+#meet small,#headcount{font-size:12px;letter-spacing:normal;font-weight:400;color:#657568}
+#meet button{touch-action:pan-y;min-height:40px;border-radius:11px}
+#dismiss{margin-left:auto;width:40px;background:#eeeade;font-size:23px}
+#street-map{display:block;width:100%;height:auto;border-radius:13px;background:#e3ebdc;touch-action:pan-y}
+#legend,#signals-menu{display:flex;justify-content:space-between;gap:5px}
+#legend{padding:7px 2px 12px;font-size:12px;color:#135849}
+#legend span:nth-child(2){color:#425aa4}
+#legend span:nth-child(3){color:#ac4724}
+#legend span:last-child{color:#956217}
+#signals-menu button{flex:1;background:#f4eddd;padding:6px 1px;font-size:12px}
+#signals-menu b{display:block;font-size:21px;margin-bottom:2px}
+#meet #rally{width:100%;margin-top:8px;font-weight:600;background:#185441;color:white}
+#company,#pins{font-size:13px;line-height:1.6;color:#657568}
+#company{max-height:146px;overflow-y:auto;touch-action:pan-y}
+#company button,#pins button{display:flex;align-items:center;justify-content:space-between;width:100%;border-bottom:1px solid #e2dece;color:#25473d;padding:6px 4px;gap:5px}
+#company button span{text-align:left}
+#company button b,#pins button b{white-space:nowrap}
+#company button small{display:block;font-size:11px}
+#meet #pins button{color:#a53f16}
+@media(max-width:420px){#hud #together{font-size:12px;padding-inline:9px}}
+@media(max-width:350px){#hud #guide{top:calc(var(--top) + 154px);max-width:90%}}
+@media(orientation:landscape) and (max-height:500px){
+ #hud #guide{top:calc(var(--top) + 54px);max-width:38%}
+ #hud #closet,#hud #together{padding:6px 10px;min-height:36px}
+ #hud #together{top:calc(var(--top) + 50px);left:calc(var(--left) + 60px)}
+}
+
+#intro.editing #account{display:none}
+#intro:has(#login-form:not([hidden])) .paper{max-height:calc(100% - 112px)}
+@media(orientation:landscape){#intro:has(#login-form:not([hidden])) .paper{max-height:100%}}
+#account label,#logged{display:flex;align-items:center;justify-content:space-between;margin-block:6px;font-size:14px}
+#account button{color:#9c3a1d;font-weight:650;min-height:36px}
+#register{width:100%}
+#note{margin-top:7px}
+#business{position:absolute;top:calc(var(--top) + 56px);right:var(--right);display:grid;gap:6px}
+#hud #business button{padding:8px 12px;font-size:14px;font-weight:650;min-width:94px}
+#hud #wallet{background:#ffe6af;color:#493111;font-variant-numeric:tabular-nums}
+#hud #taxi{background:#a14120;color:white}
+#meter{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));border-radius:18px;background:#102f2bef;color:#ffedbe;font:600 14px system-ui;padding:9px 12px;white-space:nowrap}
+#hud #friends{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 223px);top:calc(var(--top) + 60px);flex-direction:column;align-items:center;gap:3px}
+#hud #friends button{font-size:12px;white-space:normal;min-height:34px;padding:6px 10px;width:max-content;max-width:100%}
+#hud #guide{top:calc(var(--top) + 160px)}
+#toast{max-width:94%;white-space:normal;width:max-content}
+#market,#reconnect{width:min(94vw,440px);max-height:88dvh;border:none;border-radius:20px;color:#163c32;background:#fffaf0;padding:0 18px 20px;touch-action:pan-y;overscroll-behavior:contain}
+#market::backdrop,#reconnect::backdrop{background:#0b2222a6}
+#market header,#market .balance,#stock>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#market header{position:sticky;top:0;background:#fffaf0;padding:12px 0;z-index:1}
+#market h2{font:700 24px 'Songti SC',serif;margin:0}
+#market button,#quit{min-height:40px;background:#175445;border-radius:11px;color:white;touch-action:pan-y;padding:6px 12px;font-size:14px}
+#market #market-close{background:#eeeade;color:inherit;font-size:21px;width:40px}
+#market .balance{background:#15473c;color:#ffdf99;border-radius:14px;padding:14px 18px;font-size:13px}
+#market strong{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+#market p{color:#606758;font-size:13px;line-height:1.6;margin:12px 0}
+#tabs{display:flex;gap:3px;background:#efeada;padding:3px;border-radius:13px}
+#tabs button{flex:1;padding:3px;color:#465748;background:none}
+#tabs [aria-pressed=true]{background:#fffdf8;color:#174839;box-shadow:0 1px 5px #17271616;font-weight:650}
+#stock{font-size:14px}
+#stock>div{border-bottom:1px solid #e3dfd1;padding:10px 0}
+#stock small{display:block;font-weight:400;color:#766648;letter-spacing:normal;margin-top:4px}
+#stock button{min-width:84px;white-space:nowrap}
+#stock button:disabled{background:#efe9da;color:#6b5a3a;opacity:1}
+#result{display:block;color:#a33d1e;font-size:13px;margin:10px 0}
+#reconnect{text-align:center;padding:24px;width:min(90vw,310px)}
+@media(orientation:landscape) and (max-height:500px){
+ #hud #business button{padding:5px 9px;min-height:36px}
+ #hud #friends{top:calc(var(--top) + 42px);max-width:calc(100% - 320px)}
+ #hud #guide{top:calc(var(--top) + 122px)}
+}
+
+#orders{width:min(94vw,440px);max-height:90dvh;border:0;padding:0 16px 17px;border-radius:20px;touch-action:pan-y;overscroll-behavior:contain;background:#fffaf0;color:#163c32}
+#orders::backdrop{background:#0b2222a6}
+#orders header,#daily>div:first-child,#meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#orders header{position:sticky;top:0;background:#fffaf0;padding:12px 0;z-index:1}
+#orders h2{margin:0;font:700 24px 'Songti SC',serif}
+#orders-close{width:40px;height:40px;border-radius:12px;background:#eeeade;font-size:22px}
+#daily{padding:13px 16px;background:#15473c;border-radius:14px;color:#fff0c6}
+#daily-count{font-size:18px;font-weight:700}
+#daily-hint{margin-top:4px;font-size:13px;color:#ffe1a6}
+#orders p{margin:10px 2px;color:#606758;font-size:13px;line-height:1.55}
+#jobs{display:grid;gap:8px}
+#jobs button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:5px;border:1px solid #e6dcc5;border-radius:14px;background:#fffef8;padding:12px;touch-action:pan-y;font-size:15px}
+#jobs button:hover,#jobs button:focus-visible{background:#fff1d2;border-color:#ac6930}
+#jobs span{grid-column:1/-1;font-size:14px}
+#jobs strong,#jobs em{justify-self:end;font-weight:650;color:#ae4622}
+#jobs em{font-size:14px;font-style:normal}
+#jobs small{color:#766648;letter-spacing:normal}
+#hud #meter{min-width:min(290px,90vw);padding:10px 14px;max-width:95vw;font-size:14px}
+#remaining{color:#ffda80;font-variant-numeric:tabular-nums}
+#trip-info{font-weight:400;color:#fff;font-size:12px;margin:4px 0 6px}
+#route-progress{display:block;width:100%;height:5px;accent-color:#ffcf67;border:0;background:#456158;border-radius:9px;overflow:hidden}
+#route-progress::-webkit-progress-bar{background:#456158}
+#route-progress::-webkit-progress-value{background:#ffcf67}
+#hud #meter.urgent{background:#792e19ed}
+#stock button{padding-inline:9px;font-size:13px}
+#market .balance{flex-wrap:wrap;gap:4px}
+#market strong{font-size:26px}
+@media(pointer:coarse) and (orientation:portrait){
+ #hud #meter{bottom:calc(var(--bottom) + 155px)}
+}
+@media(max-width:380px){
+ #hud #business button{font-size:12px;padding-inline:7px}
+ #stock small{font-size:11px}
+}
+
+#reroll{width:100%;background:#efe9da;color:#17483b;font-weight:650;margin-top:10px;padding:12px;border-radius:12px}
+#jobs button{padding:16px 12px;gap:10px}
+#jobs button em{color:white;background:#a14120;padding:8px 9px;border-radius:9px;font-size:13px}
+#jobs small{align-self:center;line-height:1.6}
+#navigation{width:clamp(105px,17vw,160px);height:auto;position:absolute;left:var(--left);top:calc(var(--top) + 160px);border-radius:50%;border:2px solid #f5f4d6;box-shadow:0 3px 15px #142e274d}
+#meter{font-size:13px}
+@media(max-height:540px) and (orientation:landscape){
+ #navigation{left:auto;right:var(--right);top:auto;bottom:var(--bottom);width:104px}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #navigation{width:88px}
+ #hud #meter{bottom:12px;right:8px;left:auto;transform:none;min-width:0;max-width:58%;white-space:normal;font-size:12px}
+}
+
+#menu-note{font-size:13px;line-height:1.65;margin-top:12px;color:#54685e}
+#menu-note summary{font-weight:650;cursor:pointer;touch-action:pan-y}
+#flavours div{margin-top:8px}
+#flavours b{display:block;color:#204c3e}
+#jobs button b{overflow-wrap:anywhere}
+#trip-info{white-space:normal}
+
+#hud #ride{position:absolute;left:var(--left);top:calc(var(--top) + 156px);background:#175445;font-weight:650;font-size:14px;padding-inline:10px}
+#hud #visit{background:#184539}
+#dealer{width:min(94vw,406px);max-height:90dvh;padding:18px;border-radius:20px;border:0;background:#fffaf0;color:#163c32;touch-action:pan-y;overscroll-behavior:contain}
+#dealer::backdrop{background:#081e228a}
+#dealer header,#vehicles>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dealer h2{font:700 26px 'Songti SC',serif;margin:3px 0 0}
+#dealer small{color:#726951;letter-spacing:normal;font-weight:400}
+#dealer button{min-height:42px;background:#175445;border-radius:11px;color:white;touch-action:pan-y;padding:7px 12px;font-size:14px}
+#dealer #dealer-close{background:#edeade;color:#23493b;font-size:20px;min-width:42px}
+#garage-balance{background:#15473c;color:#ffdf99;margin-top:15px;padding:14px;border-radius:12px;font-weight:650}
+#vehicles>div{padding:14px 0;border-bottom:1px solid #e3dfd1}
+#vehicles small{display:block;margin-top:5px}
+#vehicles button:disabled{background:#efe9da;color:#685431;opacity:1}
+#vehicle-result{display:block;font-size:13px;color:#a14120;margin:10px 0}
+#dealer #go-ride{width:100%;background:#a14120;font-weight:650}
+@media(orientation:landscape) and (max-height:500px){
+ #hud #ride{top:calc(var(--top) + 94px);min-height:36px}
+}
+
+#flight{position:absolute;display:grid;right:var(--right);bottom:calc(var(--bottom) + 16px);gap:6px}
+#hud #flight button{background:#17483bea;min-height:45px;padding:6px 12px;font-size:14px;touch-action:none;user-select:none}
+#hud #flight #flight-view{background:#112f2bd9;min-height:34px;font-size:12px}
+#hud #flight button:active{background:#a14120}
+@media(orientation:landscape) and (max-height:540px){
+ #hud:has(#flight:not([hidden])) #navigation{right:auto;left:var(--left);bottom:calc(var(--bottom) + 136px);width:76px}
+ #hud #flight{grid-template-columns:repeat(2,1fr);bottom:var(--bottom)}
+ #hud #flight #flight-view{grid-column:1/-1}
+ #hud:has(#flight:not([hidden])) #meter{min-width:0;width:43%;font-size:12px}
+}
+@media(orientation:portrait) and (max-height:600px){
+ #hud:has(#flight:not([hidden])) #meter{bottom:calc(var(--bottom) + 164px);max-width:68%}
+}

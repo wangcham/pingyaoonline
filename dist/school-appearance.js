@@ -46,6 +46,8 @@ export function createSchoolFacades(s,survey){
     panel(style.wall,style.color,0,b.h/2,span,b.h);
     panel('stone',vocational?'#b7b9b2':p.neighbour?'#77796f':'#655f56',0,.45,span,.9,.035);
    }
+   if(face===0&&survey.id==='gutao-second'&&p.name==='南教学主楼')
+    panel('stone','#f1ece1',0,b.h-storey/2,span,storey,.036);
    if(face===0&&['拱廊教学楼','校徽楼'].includes(p.name))continue;
    const bay=span/Math.max(1,Math.round(span/(p.type==='shed'?4.8:sparse?5.5:p.neighbour?3.8:4.1)));
    for(let level=0;level<b.levels;level++){

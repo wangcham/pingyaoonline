@@ -161,8 +161,10 @@ export function addSchoolSite(scene,survey){
  }
  details.gates.push({position:[gu,gv],clearWidth:11,facing:a});
  const groundDetails=addSchoolGroundDetails(s,survey,details,surfaces);
- if(survey.id==='gutao-second')addGutaoSecondDetails(s,survey,details,surfaces);
+ const updateSignals=survey.id==='gutao-second'?addGutaoSecondDetails(s,survey,details,surfaces):null;
  if(survey.id==='ninggu'||survey.id==='yuebi')addTownSchoolStreets(s,survey,surfaces);
  const refined=refinement.finish();
- s.root.userData.schoolDetails=details;const facadeController=facades.finish(),ground=surfaces.finish(),controller=s.finish(),dispose=controller.dispose;let released=false;const setNight=controller.setNight;controller.setNight=value=>{setNight(value);groundDetails.setNight(value);refined.setNight(value);};controller.dispose=()=>{if(released)return;released=true;groundDetails.dispose();facadeController.dispose();ground.dispose();dispose();};const update=controller.update;controller.update=camera=>{update(camera);refined.update(camera);};controller.record=schoolSiteRecords.find(r=>r.id===survey.id);return controller;
+ s.root.userData.schoolDetails=details;const facadeController=facades.finish(),ground=surfaces.finish(),controller=s.finish(),dispose=controller.dispose;let released=false;const setNight=controller.setNight;controller.setNight=value=>{setNight(value);groundDetails.setNight(value);refined.setNight(value);};controller.dispose=()=>{if(released)return;released=true;groundDetails.dispose();facadeController.dispose();ground.dispose();dispose();};const update=controller.update;controller.update=(camera,now=performance.now())=>{
+  update(camera);refined.update(camera);updateSignals?.(now/1000);
+ };controller.record=schoolSiteRecords.find(r=>r.id===survey.id);return controller;
 }

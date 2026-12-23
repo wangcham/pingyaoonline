@@ -68,6 +68,7 @@ for name in ['gucheng-station-sign.js', 'gucheng-station-cladding.js', 'gucheng-
 modules.insert(modules.index('school-sites.js'), 'gutao-shopfronts.js')
 modules.insert(modules.index('street-detail.js'), 'second-school.js')
 modules[modules.index('tiansen.js'):modules.index('tiansen.js')]=['street-scooters.js','tiansen-street-details.js','tiansen-corner.js','tiansen-east.js','xinhua-front.js','tiansen-street-life.js']
+modules[:0]=['meadow.js','signal-cycle.js','signal-lamps.js']
 modules.insert(modules.index('civic-sites.js'), 'outlets-detail.js')
 modules.insert(modules.index('civic-sites.js'), 'outlets-context.js')
 modules.insert(modules.index('city.js'), 'fullscreen.js')
@@ -158,7 +159,7 @@ modules[modules.index('school-sites.js'):modules.index('school-sites.js')] = [
 ]
 modules.insert(modules.index('paving.js') + 1, 'street-surfaces.js')
 modules[modules.index('model.js'):modules.index('model.js')] = [
-    'road-evidence-data.js', 'road-evidence.js', 'street-survey.js', 'road-surfaces.js',
+    'road-evidence-data.js', 'road-evidence.js', 'street-survey.js', 'road-surfaces.js', 'arterials.js',
     'atlas-footprints-data.js', 'atlas-footprints.js', 'tagged-road-edges.js', 'rail-crossings.js', 'north-gate-hotel.js',
 ]
 modules.insert(modules.index('landmarks/architecture.js'),'landmarks/ChenghuangMountainGate.js')
@@ -235,7 +236,7 @@ modules[modules.index('model.js'):modules.index('model.js')] = [
     'shuncheng-addresses.js', 'shuncheng-layout.js', 'shuncheng-guide.js',
 ]
 modules.insert(modules.index('city.js'),'school-interiors.js')
-modules[modules.index('moat-terrain.js'):modules.index('moat-terrain.js')]=['open-land-data.js','open-land.js']
+modules[modules.index('moat-terrain.js'):modules.index('moat-terrain.js')]=['open-land-data.js','neighbourhood-corners.js','open-land.js']
 modules[modules.index('city.js'):modules.index('city.js')]=['pingyao-mornings.js','yingxun-show.js','community-courts.js','yiyuan-rally.js','liugen-hop.js','town-trails.js','yingxun-audience.js']
 modules.insert(modules.index('gutao-shopfronts.js'),'liuxi-fronts.js')
 modules.insert(modules.index('liuxi-fronts.js'),'liuxi-clinic.js')

@@ -276,8 +276,8 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
  const key=(code,type='keydown')=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code}));
  let t=performance.now()+900;
  const tick=()=>testRenderer.frame(t+=100);
- assert.equal(ids.get('campus-links').children.length,3);
- for(const [school,room] of [['平遥中学','藏书馆'],['平遥二中','普通教室'],['平遥现代工程技术学校','推光漆艺工坊']]){
+ assert.equal(ids.get('campus-links').children.length,4);
+ for(const [school,room] of [['平遥中学','藏书馆'],['平遥二中','普通教室'],['平遥现代工程技术学校','推光漆艺工坊'],['古陶二中','几何教室']]){
    openStreetDirectory();streetQuery.value=school+'内部';streetQuery.dispatchEvent(new Event('input'));
    const link=ids.get('street-results').children.find(row=>row.children[0].textContent===school+' · 校内参观');
    assert.ok(link,school+' interior is searchable');
@@ -295,11 +295,11 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
    ids.get('school-map-toggle').click();tick();assert.equal(ids.get('school-map').hidden,false);
    key('KeyW');for(let i=0;i<26;i++)tick();key('KeyW','keyup');
    assert.equal(ids.get('school-room').textContent,school+' · '+room);
-   assert.match(ids.get('school-route').textContent,/赠书|波形|描金/);
+   assert.match(ids.get('school-route').textContent,/赠书|波形|描金|勾股定理/);
    assert.equal(testRenderer.scene.getObjectByName('雨天撑伞'),undefined);
    const walk=(code,n)=>{key(code);for(let i=0;i<n;i++)tick();key(code,'keyup');};
    const action=ids.get('school-interact');
-   const central=room==='普通教室';
+   const central=room==='普通教室'||room==='几何教室';
    if(!central){
      if(room==='推光漆艺工坊'){
        assert.match(action.textContent,/赏漆盘/);
@@ -358,7 +358,7 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
    walk('KeyS',32);walk('KeyD',45);
    assert.match(ids.get('school-room').textContent,/二层连廊/);
    walk('KeyW',35);
-   assert.match(ids.get('school-room').textContent,/二层 · (古籍室|会议室|客房实训室)/);
+   assert.match(ids.get('school-room').textContent,/二层 · (古籍室|会议室|客房实训室|美术教室)/);
    if(room==='普通教室'){
      assert.match(action.textContent,/放下幕布/);
      key('KeyE');for(let k=0;k<8;k++)tick();
@@ -399,12 +399,12 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
    assert.ok(outside.distanceTo(worldEye.position)<.001);
    assert.ok(ids.get('school-map').hidden&&ids.get('school-map-toggle').hidden);
    assert.match(ids.get('school-action').textContent,/进入教学楼/);
-   const arrow=worldScene.getObjectByName('三校参观 · 入楼箭头');
+   const arrow=worldScene.getObjectByName('校园参观 · 入楼箭头');
    assert.ok(arrow.visible&&!arrow.material.depthWrite);
    walk('KeyW',13);tick();
    assert.ok(doc.body.flags.has('in-school'),'ground-level walk enters '+school);
    key('KeyB');tick();assert.ok(!doc.body.flags.has('in-school'));
-   ids.get('campus-links').children[['平遥中学','平遥二中','平遥现代工程技术学校'].indexOf(school)].click();tick();
+   ids.get('campus-links').children[['平遥中学','平遥二中','平遥现代工程技术学校','古陶二中'].indexOf(school)].click();tick();
    const avatar=worldScene.getObjectByName('街景玩家角色');
    key('KeyP');tick();assert.ok(avatar.visible);
    const before=avatar.position.clone();
@@ -438,7 +438,7 @@ assert.ok(testRenderer.scene.getObjectByName('山西省平遥中学'));
  const stopped=inside.position.clone();tick();assert.ok(inside.position.equals(stopped));
  ids.get('school-action').click();tick();coarsePointer.matches=false;
  assert.equal(testRenderer.camera,worldEye);assert.equal(doc.pointerLockElement,null);
- console.log('Campus search, gate transfer, three marker crossings with and without avatar, indoor walks, two-finger touch and return passed.');
+ console.log('Campus search, gate transfer, four marker crossings with and without avatar, indoor walks, two-finger touch and return passed.');
 }
 function checkSecondSchoolGate(scene,camera){
  const campus=scene.getObjectByName('平遥二中');

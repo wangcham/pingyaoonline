@@ -1,0 +1,196 @@
+import {vehicles,dealership,nearDealer} from '../dist/fleet.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advance,cruise,dispatch,offer,driveInput,tripState} from '../server/taxi.mjs';
+import {openStore,catalog} from '../server/store.mjs';
+import {pickup,radius,stops,dailyReward,cargo} from '../dist/street-games.js';
+
+import {buildingCheck} from '../server/blocks.mjs';
+function testTrip(to,vehicle='ebike'){
+  return dispatch({vehicle,offer:{to,id:'test'}},'test',0,buildingCheck());
+}
+test('delivery names preserve full sign text and are limited to sourced filling labels',()=>{
+  assert.deepEqual(cargo,['黄米枣泥豆沙馅','白糖芝麻花生馅','长山药馅','枣泥馅','豆沙馅','绿豆馅','红豆馅']);
+});
+
+test('offers are one-use, random without replacement and always leave the same shop',()=>{
+  const player={},seen=new Set();
+  for(let i=0;i<stops.length;i++){
+    const order=offer(player);
+    assert.ok(cargo.includes(order.cargo));
+    assert.equal(dispatch(player,'fake',0),null);
+    const trip=dispatch(player,order.id,0);
+    assert.deepEqual([trip.x,trip.z],[pickup.x,pickup.z]);
+    assert.equal(dispatch(player,order.id,0),null);
+    seen.add(trip.job.id);
+  }
+  assert.equal(seen.size,stops.length);
+  const old=offer(player);offer(player);
+  assert.equal(dispatch(player,old.id,0),null);
+});
+
+test('all destinations reachable with free steering and building collisions',()=>{
+  const blocked=buildingCheck();
+  for(const spec of vehicles)for(const job of stops){
+    const t=testTrip(job.id,spec.id);
+    if(spec.id==='helicopter'){
+      // Take off vertically, turn toward the pin, and fly directly across the roofs.
+      let paid=0;
+      for(let now=50;now<=t.deadline+100;now+=50){
+        const bearing=Math.atan2(t.x-job.x,t.z-job.z);
+        const delta=Math.atan2(Math.sin(bearing-t.angle),Math.cos(bearing-t.angle));
+        const turn=Math.abs(delta)>.03?-Math.sign(delta):0;
+        driveInput(t,[Number(now>4000),turn,Number(now<=4000)],now);
+        if(advance(t,now,blocked))paid++;
+        assert.ok(t.speed<=spec.speed);
+      }
+      assert.equal(t.status,'delivered',spec.name+job.name);
+      assert.equal(paid,1);
+      assert.ok(t.altitude>10);
+      continue;
+    }
+    const turn=['station','mall','yimin'].includes(job.id);
+    let passed=false,settled=0;
+    for(let now=50;now<=t.deadline+100;now+=50){
+      let steer=0;
+      if(turn){
+        if(t.x>-1536)passed=true;
+        const aim=passed?job:{x:-1523,z:96};
+        const offset=Math.atan2(t.x-aim.x,t.z-aim.z)-t.angle;
+        const delta=Math.atan2(Math.sin(offset),Math.cos(offset));
+        if(Math.abs(delta)>.03)steer=-Math.sign(delta);
+      }
+      driveInput(t,[1,steer],now);
+      if(advance(t,now,blocked))settled++;
+      assert.ok(t.speed<=spec.speed);
+    }
+    assert.equal(t.status,'delivered',spec.name+job.name);
+    assert.equal(settled,1);
+    assert.ok(Math.hypot(t.x-job.x,t.z-job.z)<=radius);
+  }
+});
+
+test('reverse, deviation, and arrival from arbitrary bearings work without route checkpoints',()=>{
+  const t=testTrip('books');
+  for(let n=50;n<=1200;n+=50){
+    driveInput(t,[-1,1],n);advance(t,n);
+  }
+  assert.ok(t.x<pickup.x&&t.z>pickup.z&&t.speed<0);
+  for(const angle of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    const t=testTrip('mall');
+    t.x=t.job.x+(radius+.1)*Math.sin(angle);
+    t.z=t.job.z+(radius+.1)*Math.cos(angle);
+    t.angle=angle;t.speed=5;
+    assert.equal(advance(t,50),true);
+  }
+});
+
+test('deadline is inclusive, stale input brakes and a timed out order never pays',()=>{
+  const trip=testTrip('books');
+  driveInput(trip,[1,0],0);
+  for(let t=50;t<3000;t+=50)advance(trip,t);
+  assert.equal(trip.speed,0);
+  assert.ok(Math.hypot(trip.x-pickup.x,trip.z-pickup.z)<2);
+  trip.x=trip.job.x-radius-.02;trip.z=trip.job.z;trip.speed=4;trip.lastTick=trip.deadline-50;
+  const exact={...trip};
+  assert.equal(advance(exact,exact.deadline),true);
+  assert.equal(advance(trip,trip.deadline+1),false);
+  assert.equal(tripState(trip).status,'expired');
+  assert.equal(tripState(trip).seconds,0);
+  driveInput(trip,[1,0],trip.deadline+2);
+  assert.equal(advance(trip,trip.deadline+50),false);
+});
+
+test('four distinct daily destinations, one reward per Shanghai date and account',t=>{
+  const db=openStore(':memory:');t.after(()=>db.close());
+  const a=db.issue().id,b=db.issue().id;
+  let now=Date.parse('2026-12-23T15:59:59Z');
+  t.mock.method(Date,'now',()=>now);
+  assert.throws(()=>db.settleTrip(a,'fake'));
+  assert.equal(db.wallet(a).coins,0);
+  for(const id of ['books','books','bike','electric'])assert.equal(db.settleTrip(a,id).receipt.daily,0);
+  const last=db.settleTrip(a,'food');
+  assert.equal(last.receipt.daily,dailyReward);
+  assert.equal(last.wallet.coins,157000);
+  assert.equal(db.settleTrip(a,'food').receipt.daily,0);
+  assert.deepEqual(db.wallet(b).routes,[]);
+  now+=1000;
+  assert.deepEqual(db.wallet(a).routes,[]);
+  for(const job of stops.slice(0,3))db.settleTrip(a,job.id);
+  assert.equal(db.settleTrip(a,'food').receipt.daily,dailyReward);
+});
+
+test('prices, account isolation, one-time purchases and additive freight income',t=>{
+  const db=openStore(':memory:');t.after(()=>db.close());
+  const a=db.issue().id,b=db.issue().id;
+  assert.equal(db.wallet(a).coins,0);
+  assert.equal(db.purchase(a,'second').error,'金币不足');
+  assert.equal(db.purchase(a,'__proto__').error,'资产不存在');
+  for(let i=0;i<6;i++)db.settleTrip(a,'yimin');
+  assert.equal(db.purchase(a,'second').error,'金币不足');
+  db.settleTrip(a,'yimin');
+  const sale=db.purchase(a,'second');
+  assert.equal(sale.wallet.coins,48000);
+  assert.equal(sale.wallet.bonus,1700);
+  assert.equal(db.purchase(a,'second').error,'你已拥有这项资产');
+  for(let i=0;i<6;i++)db.settleTrip(a,'yimin');
+  assert.equal(db.purchase(a,'cake').wallet.coins,102200);
+  const next=db.settleTrip(a,'books');
+  assert.equal(next.receipt.delta,21900);
+  assert.equal(next.wallet.ledger.length,10);
+  assert.equal(db.wallet(b).coins,0);
+  assert.equal(catalog.filter(a=>a.kind==='学校').length,10);
+  assert.ok(catalog.every(a=>a.price>=580000&&a.price<=980000));
+  assert.equal(new Set(catalog.map(a=>a.id)).size,catalog.length);
+});
+
+test('school forecourt, starter vehicle, selection and purchases use the server wallet',t=>{
+  const db=openStore(':memory:');t.after(()=>db.close());
+  const a=db.issue().id,b=db.issue().id;
+  const {x,z}=dealership;
+  assert.ok(nearDealer([x,0,z]));
+  const blocked=buildingCheck(),a0=dealership.angle;
+  assert.equal(blocked(x,z),false);
+  for(let i=0;i<=20;i++)assert.equal(blocked(x-i*Math.sin(a0),z-i*Math.cos(a0)),false);
+  assert.ok(blocked(x+6*Math.cos(a0)-17*Math.sin(a0),z-6*Math.sin(a0)-17*Math.cos(a0)));
+  assert.equal(nearDealer([pickup.x,0,pickup.z]),false);
+  assert.deepEqual(db.wallet(a).vehicles,['ebike']);
+  assert.equal(db.wallet(a).active,'ebike');
+  assert.equal(db.vehicle(a,'trike',true).error,'金币不足');
+  assert.equal(db.vehicle(a,'sedan',false).error,'请先购买载具');
+  assert.equal(db.vehicle(a,'fake',true).error,'没有这款车');
+  for(let i=0;i<15;i++)db.settleTrip(a,'yimin');
+  const trike=db.vehicle(a,'trike',true);
+  assert.equal(trike.wallet.active,'trike');
+  assert.equal(trike.receipt.delta,-580000);
+  assert.ok(db.vehicle(a,'trike',true).error);
+  assert.equal(db.vehicle(a,'sedan',true).wallet.coins,100000);
+  assert.equal(db.vehicle(a,'ebike',false).wallet.active,'ebike');
+  assert.equal(db.vehicle(a,'trike',false).wallet.coins,100000);
+  assert.equal(db.wallet(a).assets.length,0);
+  assert.deepEqual(db.wallet(b).vehicles,['ebike']);
+});
+
+test('school helipad supports lift, hover and landing, with limits and independent controls',()=>{
+  const {x,z,angle}=dealership,blocked=buildingCheck();
+  const pose=[x,0,z,angle],pilot={vehicle:'helicopter'};
+  assert.equal(cruise(pilot,pose,0,()=>true),null);
+  const a=cruise(pilot,pose,0,blocked),b=cruise(pilot,pose,0,blocked);
+  const start=tripState(a);
+  assert.equal(start.airborne,false);
+  assert.equal(driveInput(a,[0,0,2],0),false);
+  for(let time=50;time<=7500;time+=50){
+    driveInput(a,[0,0,1],time);
+    advance(a,time,blocked);
+    advance(b,time,blocked);
+  }
+  assert.deepEqual(tripState(b),start);
+  const raised=tripState(a);
+  assert.ok(raised.airborne&&raised.altitude>28&&raised.pose[1]<=30);
+  for(let time=7550;time<=9950;time+=50)advance(a,time,blocked);
+  assert.equal(tripState(a).pose[1],raised.pose[1]);
+  for(let time=10000;time<=19000;time+=50){
+    driveInput(a,[0,0,-1],time);advance(a,time,blocked);
+  }
+  assert.deepEqual(tripState(a),start);
+});

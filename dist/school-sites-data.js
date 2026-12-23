@@ -154,6 +154,8 @@ for(const s of schoolSites.filter(site=>['gutao-second','ninggu','yuebi'].includ
   const overview=schoolSiteStops.find(stop=>stop.name===s.name+' · 校园与周边全景');
   overview.eye=cameraPoint([141,201,268]);overview.target=cameraPoint([0,0,-26]);
   add('北侧街坊与林地',[132,68,-60],[13,2,-142],'北侧 周边 田地 街坊');
+  add('校名墙',[gu-24,2.2,gv+12],[gu-13,4,gv-3],'校名墙 南门石球');
+  add('校门过街',[gu+19,3.2,gv+3.56],[gu,2.55,gv+5.9],'过街 红绿灯 人行横道');
   add('钟楼与教学楼',[-10,2.5,101],[-14.4,9,78],'钟楼 教学楼 校园');
   add('东侧运动场',[gu+40,13,gv-130],[gu+87,1,gv-165],'操场 运动场 跑道 看台');
   schoolSiteStops.push({name:'古陶二中 · 校门街景',keywords:'古陶二中周边 古陶二中街景 等候廊 惠济路 通城街',address:s.address,eye:[1338.39,2.05,-1048.45],target:[1365,2,-1060]});

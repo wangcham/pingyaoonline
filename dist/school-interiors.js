@@ -8,6 +8,8 @@ import {secondSchoolGateStop} from './second-school.js';
 export function schoolVisits(){
   const vocational=schoolSites.find(s=>s.id==='vocational');
   const wing=vocational.buildings.find(b=>b.name==='北西楼');
+  const gutao=schoolSites.find(s=>s.id==='gutao-second');
+  const main=gutao.buildings.find(b=>b.name==='南教学主楼');
   const profiles=[
     ['平遥中学','平中 一中',schoolToWorld(178,452),schoolToWorld(178,431),[schoolStops[0],schoolStops[3]],
       '#794339','#bba58c',['校史展厅','藏书馆','艺术教育馆'],'超山书院','古籍室'],
@@ -16,11 +18,14 @@ export function schoolVisits(){
     [vocational.name,'平遥县职业技术学校 平遥职业技术学校 平遥县带职业技术学校 职中 职业中学',
       schoolWorld(vocational,wing.u,wing.v+wing.d/2+8),[wing.x,wing.z],
       [schoolSiteStops.find(stop=>stop.id==='school-vocational-gate')],
-      '#733521','#a5aba5',['文旅实训室','推光漆艺工坊','漆器展厅'],'舞蹈练功房','客房实训室']
+      '#733521','#a5aba5',['文旅实训室','推光漆艺工坊','漆器展厅'],'舞蹈练功房','客房实训室'],
+    [gutao.name,gutao.mapName,schoolWorld(gutao,main.u,main.v+main.d/2+10),[main.x,main.z],
+      [schoolSiteStops.find(stop=>stop.id==='school-gutao-second-gate')],
+      '#91472e','#b6c6ad',['地理教室','几何教室','计算机教室'],'图书阅览室','美术教室']
   ];
   return profiles.map(([school,aliases,[x,z],[tx,tz],gates,trim,dado,rooms,upper,annex])=>({
     name:school+' · 校内参观',school,trim,dado,rooms,gates,upper,annex,
-    keywords:[school,...aliases.split(' ')].flatMap(n=>[n+'内部',n+'室内',n+'校内',n+'教学楼']).concat(rooms,upper,annex,'校园漫游 三校参观').join(' '),
+    keywords:[school,...aliases.split(' ')].flatMap(n=>[n+'内部',n+'室内',n+'校内',n+'教学楼']).concat(rooms,upper,annex,'校园漫游 校园参观').join(' '),
     entry:schoolApproach(x,z,tx,tz),
     address:'沿金色箭头前进或按 B 入内 · '+rooms.join(' / ')+' · 布局示意',
     eye:[x,1.68,z],target:[tx,3,tz]
@@ -65,7 +70,7 @@ export function createSchoolThreshold(){
   const marker=new T.Mesh(geom,new T.MeshBasicMaterial({
     vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.94,depthWrite:false,toneMapped:false
   }));
-  marker.name='三校参观 · 入楼箭头';marker.visible=false;
+  marker.name='校园参观 · 入楼箭头';marker.visible=false;
   return marker;
 }
 
@@ -137,7 +142,7 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
     const top=night?'#202c48':storm?'#475562':snow?'#adbcca':rain?'#8193a3':fog?'#c0c6c8':'#99cfee';
     sky.addColorStop(0,top);sky.addColorStop(1,night?'#505a74':storm?'#8d999a':cloudy?'#e6edf0':'#fffbda');
     c.fillStyle=sky;c.fillRect(0,0,w,h);
-    const face=stop.school==='平遥二中'?'#a34432':stop.upper==='超山书院'?'#ba7660':'#bcad94';
+    const face=stop.school==='古陶二中'?'#bf885e':stop.school==='平遥二中'?'#a34432':stop.upper==='超山书院'?'#ba7660':'#bcad94';
     const roof=h*(.48+.055*Math.sin(glazing.length*2.14));
     const goldLight=night&&stop.upper==='超山书院';
     c.fillStyle=night?'#363644':face;c.fillRect(0,roof,w,h-roof);
@@ -379,6 +384,47 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
       function label(text,x,y,size,color){
         c.fillStyle=color;c.font=size+'px "STKaiti","KaiTi","Songti SC",serif';
         c.fillText(text,x,y);
+      }
+      if(kind==='geometry'||kind==='contours'||kind==='painting'){
+        const chalk='#f3efdb',yellow='#ffdc80',blue='#a4dde8';
+        c.fillStyle='#183f36';c.fillRect(0,0,w,h);
+        c.textAlign='left';c.textBaseline='middle';
+        const line=(points,tone=chalk,width=3)=>{
+          c.beginPath();c.moveTo(...points[0]);
+          for(const p of points.slice(1))c.lineTo(...p);
+          c.strokeStyle=tone;c.lineWidth=width;c.stroke();
+        };
+        const heading=(title,detail)=>{
+          label(title,44,52,34,yellow);label(detail,44,113,26,chalk);
+          for(let i=0;i<3;i++){c.fillStyle=i===n?yellow:'#6e9484';c.fillRect(45+i*47,162,39,4);}
+        };
+        if(kind==='geometry'){
+          heading(['直角三角形','勾股定理','验证边长'][n],['两条直角边分别为 3 和 4','a² + b² = c²','3² + 4² = 25，斜边长 5'][n]);
+          line([[465,24],[465,168],[657,168],[465,24]]);
+          line([[465,146],[487,146],[487,168]],blue);
+          line([[465,24],[657,168]],yellow,4);
+          label(n===1?'a':'3',431,94,26,blue);label(n===1?'b':'4',554,190,26,blue);
+          label(['?','c','5'][n],581,81,29,yellow);
+        }else if(kind==='contours'){
+          heading(['等高线','判断坡度','辨认山顶'][n],['同一条线上各点海拔相同','等高线越密，坡度越陡','闭合曲线向内数值增大'][n]);
+          for(let i=0;i<4;i++){
+            c.beginPath();c.ellipse(549+i*12,106,141-i*31,85-i*18,-.13,0,2*Math.PI);
+            c.strokeStyle=i===n?yellow:blue;c.lineWidth=3;c.stroke();
+            label((i+1)*100+' m',410+i*43,119-i*4,14,chalk);
+          }
+          if(n===1)label('陡',700,93,23,yellow);
+          if(n===2)label('▲',579,98,18,yellow);
+        }else{
+          heading(['远山铺底','叠加中景','近景点墨'][n],['淡色起稿，留出天空','山脊交错，拉开层次','前深后浅，虚实相映'][n]);
+          c.fillStyle='#f7e6bf';c.fillRect(379,17,361,174);
+          c.fillStyle='#cc5939';c.beginPath();c.arc(638,59,22,0,Math.PI*2);c.fill();
+          for(let j=0;j<=n;j++){
+            c.fillStyle=['#a3b8a7','#668b7b','#2e5b55'][j];c.beginPath();c.moveTo(379,191);
+            for(let x=0;x<=360;x+=4)c.lineTo(379+x,95+j*36+Math.sin(x*.029+j*2)*19+Math.sin(x*.1)*4);
+            c.lineTo(739,191);c.closePath();c.fill();
+          }
+        }
+        return;
       }
       if(kind==='history'){
         c.fillStyle='#742f26';c.fillRect(0,0,w,h);
@@ -1321,7 +1367,15 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
       }
       return;
     }
-    if(room==='普通教室'){
+    const junior=room==='几何教室'||room==='地理教室';
+    if(junior){
+      const math=room==='几何教室';
+      box(cx,1.91,-7.85,6.28,1.91,.12,'#adac99');
+      lesson(room,math?'勾股定理黑板':'等高线黑板',math?'勾股定理':'读等高线',math?'geometry':'contours',cx,1.91,-7.78,6.12,1.73);
+      box(cx,.96,-7.7,6.3,.05,.29,'#c2b99d');
+      panel(cx,3.16,-7.87,4.1,.44,trim,stop.school+'　·　'+room);
+      for(let i=0;i<6;i++)box(cx+1+i*.16,1.01,-7.63,.12,.03,.04,i%2?plaster:'#f7dd7c');
+    }else if(room==='普通教室'){
       box(cx,1.81,-7.85,5.48,1.57,.12,'#939e9f');
       lesson(room,'三角函数黑板','函数图像','math',cx,1.81,-7.78,5.38,1.46);
       box(cx,1,-7.72,5.5,.047,.26,'#abacaa');
@@ -1337,7 +1391,7 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
       if(room!=='书法教室'&&room!=='推光漆艺工坊')panel(cx,2.1,-7.87,4.69,.82,trim,room);
       for(const a of [-1,1])panel(cx+a*3.28,1.88,-7.87,1.16,1.92,artwork(room==='推光漆艺工坊'?'lacquer':'ink',a+1));
     }
-    const ordinary=room==='普通教室'||room==='计算机教室';
+    const ordinary=junior||room==='普通教室'||room==='计算机教室';
     table(cx,-6.55,1.92,.74,trim);
     box(cx,.39,-6.24,1.84,.72,.05,trim);
     box(cx,.7,-6.21,1.84,.026,.021,brass);
@@ -1355,7 +1409,7 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
           stations.push([x,z]);
         }else{
           box(x,.801,z,.48,.014,.34,'#fff4d6');
-          if(room==='普通教室'){
+          if(junior||room==='普通教室'){
             const n=1+(row*2+j+3*side+3)%5;
             for(let k=0;k<n;k++){
               box(x-.31,.818+k*.043,z-.05,.25,.04,.32,[ink,plaster,trim,oak][k%4]);
@@ -1437,7 +1491,7 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
   // Art is set above the handrail, following the tread profile. The three
   // motifs are interpretive rather than replicas of school installations.
   function stairArt(){
-    const space=stop.school==='平遥中学',sport=stop.school==='平遥二中';
+    const space=stop.school==='平遥中学',sport=stop.upper==='图书阅览室';
     const run=end-start,angle=Math.atan2(rise,run);
     function stripe(h,w,color){
       const mesh=new T.Mesh(new T.BoxGeometry(Math.hypot(run,rise),w,.023),
@@ -2214,7 +2268,7 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
     for(let i=0;i<3;i++){
       const x=34.86+1.14*i;
       box(x,1.95,1.32,1.04,1.52,.063,trim);
-      panel(x,1.95,1.361,.94,1.42,stop.annex==='古籍室'?galleryStudy(i+1):
+      panel(x,1.95,1.361,.94,1.42,['古籍室','美术教室'].includes(stop.annex)?galleryStudy(i+1):
         artwork(stop.annex==='会议室'?'ink':'lacquer',i+1));
     }
     for(const a of [-1,1])box(31.5,.006,3.1+a*1.43,13,.009,.044,trim);
@@ -2235,7 +2289,22 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
     scene.add(lamp,lamp.target);
     if(stop.annex==='古籍室')rareBooks();
     else if(stop.annex==='会议室')meetingRoom();
-    else hotelPractice();
+    else if(stop.annex==='美术教室'){
+      lesson('二层 · '+stop.annex,'山水画示范','山水构图','painting',33,2.05,-7.87,6.4,1.81);
+      panel(33,3.3,-7.87,4.8,.45,trim,'古陶二中　·　山水写生');
+      for(let i=0;i<4;i++)panel(28.13,1.98,-6.6+i*2.09,1.42,1.92,galleryStudy(i), '',plaster,Math.PI/2);
+      for(const x of [30.6,35.4])for(const z of [-5.3,-3.05,-.8]){
+        table(x,z,2.94,1.14,oak);
+        for(const a of [-1,1]){
+          chair(x+a*.75,z+.77);
+          box(x+a*.75,.804,z,.85,.02,.66,'#fff5d7');
+          for(let i=0;i<5;i++)box(x+a*.75+i*.119-.24,.824,z-.43,.1,.04,.1,
+            ['#295767','#3e7858','#d6af66','#a84332','#2c3336'][i]);
+        }
+        box(x,.93,z,.21,.29,.21,'#485c62');
+        for(let i=-2;i<=2;i++)box(x+i*.038,1.18+i*.026,z,.026,.35,.026,i%2?oak:ink);
+      }
+    }else hotelPractice();
     levelBase=0;
   }
   let animateBook,animateScreen,animateBeads,animatePaper,animateStudio,updateMirror,releaseMirror;
@@ -2890,6 +2959,10 @@ export function buildSchoolInterior(stop,night=false,mode='clear',season='summer
 // Small line drawings for the guide. Keep the explanatory text in the HUD,
 // separate from the actual exhibit surfaces.
 const schoolExhibits={
+  '几何教室':['翻看勾股定理，算出三角形的斜边','M3 3V21H21ZM3 16H8V21M7 3L21 17'],
+  '地理教室':['观察等高线，找出较陡的一侧','M2 14Q2 3 14 3T22 15Q20 21 12 21T2 14ZM7 13Q7 6 15 7T17 16Q9 19 7 13Z'],
+  '美术教室':['看看远山、中景和近景怎样叠加','M2 19L9 6 14 15 17 10 22 19ZM16 5A2 2 0 1 1 20 5A2 2 0 1 1 16 5'],
+
   '校史展厅':['翻看三个年份，找找文庙和航天模型','M2 9L12 3 22 9H2M5 9V19M9 9V19M15 9V19M19 9V19M2 20H22'],
   '藏书馆':['看两本赠书的封面和镇尺上的团花','M3 4H18V17H5Q1 17 3 21H20V6M7 5V17M10 8H15'],
   '艺术教育馆':['在五幅画里找一找松鹤和古城雪景','M2 4H22V20H2ZM3 17L9 10 14 15 17 12 21 17M18 8A1.5 1.5 0 1 1 15 8A1.5 1.5 0 1 1 18 8'],

@@ -243,7 +243,7 @@ export function buildCityRoadSurfaces(scene,runs,{ground,materialFor}){
       const start=i*length/steps,end=(i+1)*length/steps;
       const p=point(start,y,-width/2),q=point(start,y,width/2),r=point(end,y,width/2),s=point(end,y,-width/2);
       polygon(surface,[p,q,r,s],run);
-      if(!markings.length)continue;
+      if(!markings.length&&!run.arterial&&!run.crossings)continue;
       // Put the paint directly on the triangles under it, even on cambered or
       // sloping terrain. A second independent height query can bury markings.
       const painted=(along,offset)=>{
@@ -252,11 +252,35 @@ export function buildCityRoadSurfaces(scene,runs,{ground,materialFor}){
         vertex[1]+=.009;
         return vertex;
       };
-      for(const [from,to] of cityRoadPaintIntervals(chainage+start,chainage+end,gaps)){
-        const lo=from-chainage,hi=to-chainage;
-        for(const {kind,offset} of markings){
-          polygon(kind,[painted(lo,offset-.075),painted(lo,offset+.075),painted(hi,offset+.075),painted(hi,offset-.075)],run);
+      function stripe(lo,hi,left,right,kind='lane-paint'){
+        lo=Math.max(start,lo);hi=Math.min(end,hi);
+        if(hi-lo<.001)return;
+        polygon(kind,[painted(lo,left),painted(lo,right),painted(hi,right),painted(hi,left)],run);
+      }
+      if(markings.length)for(const [from,to] of cityRoadPaintIntervals(chainage+start,chainage+end,gaps)){
+        for(const {kind,offset} of markings)stripe(from-chainage,to-chainage,offset-.075,offset+.075,kind);
+      }
+      if(run.arterial){
+        // Continuous edge lines share the actual sheared road triangles.
+        let cursor=start;
+        for(const [a,b] of [...gaps,[chainage+end,chainage+end]]){
+          if(b<=chainage+cursor)continue;
+          for(const side of [-1,1]){
+            const offset=side*(width/2-.28);
+            stripe(cursor,a-chainage,offset-.08,offset+.08);
+          }
+          cursor=Math.max(cursor,b-chainage);
+          if(cursor>=end)break;
         }
+      }
+      for(const {center,dir,incoming,one} of run.crossings??[]){
+        const count=Math.floor((width-.5)/.8),step=(width-.5)/count;
+        for(let k=0;k<count;k++){
+          const t=(k+.5-count/2)*step;
+          stripe(center-1.55,center+1.55,t-.22,t+.22);
+        }
+        const stop=center+dir*2.38;
+        if(incoming)stripe(stop-.18,stop+.18,one||dir>0?-width/2+.27:.1,one||dir<0?width/2-.27:-.1);
       }
     }
   }
@@ -294,7 +318,7 @@ export function buildCityRoadSurfaces(scene,runs,{ground,materialFor}){
     geometry.setIndex(b.indices);
     geometry.computeVertexNormals();
     const paint=key==='center-paint'||key==='lane-paint';
-    if(!materials.has(key))materials.set(key,paint?new T.MeshStandardMaterial({color:key==='center-paint'?'#cdbb91':'#e3e2d9',roughness:.88}):materialFor(key));
+    if(!materials.has(key))materials.set(key,paint?new T.MeshStandardMaterial({color:key==='center-paint'?'#e6b842':'#f6f4e9',roughness:.88}):materialFor(key));
     const material=materials.get(key);
     const mesh=new T.Mesh(geometry,material);
     mesh.name=paint?(key==='center-paint'?'道路中心标线':'单向道路分道线'):material.name||key;

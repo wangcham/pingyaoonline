@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153931">
+<title>平遥 online · 下西关街</title>
+<link rel="preload" href="./avatar/naiwa-mobile.glb" as="fetch" crossorigin>
+<link rel="stylesheet" href="./walk.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","street-avatar-loader":"./vendor/loaders/GLTFLoader.js"}}</script>
+<link rel="modulepreload" href="./vendor/three.core.min.js">
+<link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
+</head>
+<body>
+<main id="world"></main>
+<section id="intro">
+  <div class="paper">
+    <small>下西关街　／　角色搭配</small>
+    <h1>平遥 <i>online</i></h1>
+    <div id="avatars" aria-label="选择角色"></div>
+    <div class="choice"><span>性别</span><div id="genders" role="group" aria-label="角色性别"></div></div>
+    <div class="choice"><span>上衣</span><div id="shirts"></div></div>
+    <div class="choice"><span>下装</span><div id="bottoms"></div></div>
+    <div class="choice"><span>表情</span><div id="faces"></div></div>
+    <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
+    <div id="account" hidden>
+      <form id="login-form" hidden>
+        <label>账号<input id="username" autocomplete="username" autocapitalize="none" maxlength="24" placeholder="3–24 位字母、数字或 _" required></label>
+        <label>密码<input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="至少 10 位" required></label>
+        <button id="register" type="button" value="register">注册并进入</button>
+      </form>
+      <div id="logged" hidden><span id="account-name"></span><button id="logout">退出账号</button></div>
+    </div>
+    <label class="code" id="invite-box" hidden>邀请码 <input id="invite" inputmode="numeric" autocomplete="off" type="password" placeholder="输入六位数字" maxlength="6" pattern="[0-9]{6}"></label>
+    <button id="start" disabled>正在铺设街道…</button>
+    <div id="edit-actions" hidden><button id="cancel">取消</button><button id="wear">穿上这套</button></div>
+    <div id="note">全程联机 · 送货赚金币，收集平遥的店铺和学校。</div>
+  </div>
+  <button id="zoom" type="button">看表情</button>
+</section>
+<section id="hud" hidden>
+  <div class="top"><button id="exit">〈 返回</button><div class="panel"><b id="road">下西关街</b><small id="online" role="status">正在连接</small></div><button id="home">回二中</button></div>
+  <div id="business">
+    <button id="wallet" aria-label="金币与资产"></button>
+    <button id="taxi">限时送货</button>
+    <button id="visit">平中车行</button>
+  </div>
+  <canvas id="navigation" width="300" height="300" hidden aria-label="配送地图，金色为收货点，白色箭头为车头"></canvas>
+  <div id="meter" hidden>
+    <div><b id="destination"></b><strong id="remaining"></strong></div>
+    <div id="trip-info"></div>
+    <progress id="route-progress" value="0" max="1" aria-label="配送进度"></progress>
+  </div>
+  <button id="ride">骑电驴</button>
+  <button id="closet">换装</button>
+  <button id="together" hidden>同行</button>
+  <button id="guide" hidden></button>
+  <div id="signals"></div>
+  <div id="friends"><button id="friend" hidden></button><button id="next" hidden>换一位</button></div>
+  <output id="toast" role="status" hidden></output>
+  <div id="pad" aria-label="移动摇杆"><div></div></div>
+  <div id="flight" hidden>
+    <button id="flight-view" aria-label="切换直升机视角">座舱</button>
+    <button id="ascend">＋ 上升</button>
+    <button id="descend">－ 下降</button>
+  </div>
+  <button id="jump">跳</button>
+  <div id="tip"></div>
+</section>
+<dialog id="meet" aria-labelledby="meet-title">
+  <header><h2 id="meet-title">街上同行</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭同行">×</button></header>
+  <div id="meet-body">
+    <div>
+      <canvas id="street-map" width="680" height="328" aria-label="游戏街道和玩家位置，上北下南"></canvas>
+      <div id="legend"><span>● 自己</span><span>● 同伴</span><span>◆ 集合</span><span>◎ 配送站点</span></div>
+      <div id="signals-menu"></div>
+      <button id="rally">在这里集合 · 30 秒</button>
+      <div id="pins"></div>
+      <h3>在线同伴 <small>点选看向对方</small></h3>
+      <div id="company"></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="dealer" aria-labelledby="dealer-title">
+  <header><div><small>平遥中学 · 东南门</small><h2 id="dealer-title">平中车行</h2></div><button id="dealer-close" aria-label="关闭车行">×</button></header>
+  <div id="garage-balance"></div>
+  <div id="vehicles"></div>
+  <output id="vehicle-result" role="status"></output>
+  <button id="go-ride">出发</button>
+</dialog>
+<dialog id="orders" aria-labelledby="orders-title">
+  <header><h2 id="orders-title">限时送货</h2><button id="orders-close" aria-label="关闭订单">×</button></header>
+  <section id="daily"><div><b>今日配送奖</b><span id="daily-count"></span></div><div id="daily-hint"></div></section>
+  <p>接单后在景林江米油糕门口装货并开始计时。路线自选，限时内开进收货点 9 米范围即可交货。</p>
+  <div id="jobs"></div>
+  <button id="reroll">换一单</button>
+  <details id="menu-note">
+    <summary>油糕馅料与出处</summary>
+    <div id="flavours"></div>
+    <p>订单沿用不同资料中的叫法，部分名称可能指同一种馅。实际供应以门店为准。</p>
+  </details>
+</dialog>
+<dialog id="market" aria-labelledby="market-title">
+  <header><h2 id="market-title">平遥资产</h2><button id="market-close" aria-label="关闭资产">×</button></header>
+  <div class="balance"><div>可用金币<strong id="coins"></strong></div><div id="income"></div></div>
+  <p>准时送货赚取金币。每项虚拟资产限购一次，持有的资产越多，每单运费加成越高。</p>
+  <nav id="tabs" aria-label="资产分类"></nav>
+  <output id="result" role="status"></output>
+  <div id="stock"></div>
+</dialog>
+<dialog id="reconnect"><p>正在连接街区…</p><button id="quit">返回入口</button></dialog>
+<script type="module">
+import('./walk.js').catch(error=>{
+  console.error(error);
+  const button=document.querySelector('#start');
+  button.textContent='加载失败 · 点此重试';button.disabled=false;button.onclick=()=>location.reload();
+  document.querySelector('#note').textContent='请检查网络，使用支持 WebGL 2 的浏览器。';
+});
+</script>
+</body></html>

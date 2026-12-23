@@ -1,3 +1,4 @@
+import {cornerStops} from './neighbourhood-corners.js';
 import {schoolVisits,createSchoolThreshold,schoolActionAt,buildSchoolInterior,createSchoolGuide} from './school-interiors.js';
 import {oldTownFrontages} from './old-town-streets-data.js';
 import {addWalkingStreetGates,walkingGateStops} from './walking-street-gates.js';
@@ -14,6 +15,7 @@ import {isTheaterAnnex,theaterHallBarriers} from './theater-lobby.js';
 import {createTownTrails} from './town-trails.js';
 import {liuxiStops} from './liuxi-fronts.js';
 import {addCommunityCourts,yardStops,villageArchStops} from './community-courts.js';
+import {createStaticTreeLOD} from './vegetation.js';
 import {createOpenLand} from './open-land.js';
 import {createWestMeals,createWestSweeper,mealStops} from './west-meals.js';
 import {createStreetAudio} from './street-audio.js';
@@ -78,7 +80,7 @@ import {createDaySky,sceneClock} from './sky.js';
 import {createCityWeather,sceneWeatherProfiles} from './weather.js';
 import {createCitySeasons} from './seasons.js';
 import {createSpringFestival} from './spring-festival.js';
-import {stableDepthOptions,adaptiveRenderScale} from './render-stability.js';
+import {stableDepthOptions,adaptiveRenderScale,adaptiveStreetRange} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
 import {createFlightPointer} from './flight-pointer.js';
 import {createBikeTraffic} from './bike-traffic.js';
@@ -91,13 +93,15 @@ import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManag
 
 const get = id => document.getElementById(id);
 const world = get('world');
+const touch = matchMedia('(pointer:coarse)');
+const mobileDevice=touch.matches;
 const renderCanvas=document.createElement('canvas');
-const renderContext=renderCanvas.getContext('webgl2',{antialias:true});
-const renderer = new T.WebGLRenderer({canvas:renderCanvas,context:renderContext,antialias:true,...stableDepthOptions(renderContext)});
-const maximumPixelRatio=Math.min(window.devicePixelRatio||1,1.8);
+const renderContext=renderCanvas.getContext('webgl2',{antialias:!mobileDevice});
+const renderer = new T.WebGLRenderer({canvas:renderCanvas,context:renderContext,antialias:!mobileDevice,...stableDepthOptions(renderContext)});
+const maximumPixelRatio=Math.min(window.devicePixelRatio||1,mobileDevice?1.1:1.8);
 renderer.setPixelRatio(maximumPixelRatio);
-const adjustRenderScale=adaptiveRenderScale(maximumPixelRatio,ratio=>{renderer.setPixelRatio(ratio);weather.setQuality(ratio/maximumPixelRatio);},{minimumRatio:1});
-renderer.shadowMap.enabled = true;
+const adjustRenderScale=adaptiveRenderScale(maximumPixelRatio,ratio=>{renderer.setPixelRatio(ratio);weather.setQuality(ratio/maximumPixelRatio);},{minimumRatio:mobileDevice?.65:1});
+renderer.shadowMap.enabled = !mobileDevice;
 renderer.shadowMap.type = T.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -112,8 +116,8 @@ const daySky = createDaySky();
 const sun = new T.DirectionalLight('#fff8ed',3);
 sun.name='场景太阳光';
 sun.position.set(-210,300,170);
-sun.castShadow = true;
-const shadowResolution=Math.min(3072,renderer.capabilities?.maxTextureSize??3072);
+sun.castShadow = !mobileDevice;
+const shadowResolution=Math.min(mobileDevice?1024:3072,renderer.capabilities?.maxTextureSize??3072);
 sun.shadow.mapSize.set(shadowResolution,shadowResolution);
 Object.assign(sun.shadow.camera,{left:-1300,right:1300,top:1300,bottom:-1300,near:1,far:2500});
 sun.shadow.normalBias = .055;
@@ -121,13 +125,19 @@ sun.shadow.bias = -.00002;
 sun.shadow.radius = 1.8;
 const moon=new T.DirectionalLight('#a9c3ef',0);moon.name='场景月光';
 scene.add(sun,sun.target,moon,moon.target,sky,daySky);
-const {ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+// Fetch and decode both characters during the city construction checkpoints.
+const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
+  const asset=await loadStreetModel(model).catch(error=>{console.warn(model.name+'模型载入失败',error);return null;});
+  return [model.id,asset];
+}));
+const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
 const updateShow=createYingxunShow(landmarkManager.entries.get('wall').object);
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
 for(const site of westSites)landmarkManager.registerExternal(site.record,site.root,site.dispose);
+const updateStaticTrees=createStaticTreeLOD(scene);
 const seasons=createCitySeasons(scene,renderer,camera);
 const weather=createCityWeather(scene,renderer,camera);
 const seasonSelect=get('season-select');
@@ -139,6 +149,7 @@ const sunDirection=new T.Vector3();
 const timeInput=get('scene-time'),timeValue=get('scene-time-value');
 scene.background=new T.Color();
 scene.fog=new T.FogExp2('#cae9ff',.00017);
+const adjustStreetRange=adaptiveStreetRange(camera,daySky,scene.fog);
 const beijingClock=get('beijing-clock');
 beijingClock.addEventListener('change',()=>{if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);});
 function selectSceneTime(minutes,synced=false){
@@ -154,7 +165,7 @@ function lighting(clock) {
   const profile=weather.profile,tint=profile.tint?new T.Color(profile.tint):clock.horizon;
   scene.background.copy(clock.horizon).lerp(tint,profile.clouds*.74);
   scene.fog.color.copy(scene.background);
-  scene.fog.density=profile.fog*(clock.night?.65:1);
+
   const uniforms=daySky.material.uniforms;
   uniforms.horizon.value.copy(scene.background);
   uniforms.zenith.value.copy(clock.zenith).lerp(tint,profile.clouds*.68);
@@ -220,7 +231,6 @@ updateRegionalStatus();
 const motionKeys = new Set(['KeyW','KeyA','KeyS','KeyD','Space','KeyQ','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const keys = new Set();
-const touch = matchMedia('(pointer:coarse)');
 let entered=false,flying=false;
 const schoolTours=schoolVisits();
 const schoolThreshold=createSchoolThreshold(),approachFrom=new T.Vector3();
@@ -339,10 +349,7 @@ function renderInterior(dt){
   }
   renderer.render(roomScene,view);
 }
-const streetAssets=Object.fromEntries(await Promise.all(streetAvatarCatalog.map(async model=>{
-  const asset=await loadStreetModel(model).catch(error=>{console.warn(model.name+'模型载入失败',error);return null;});
-  return [model.id,asset];
-})));
+const streetAssets=Object.fromEntries(await assetsReady);
 const shunchengFootprints=createShunchengLayout();
 const characterBuildings=mapData.buildings.filter(b=>!isTheaterAnnex(b)&&
   b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding&&!shunchengFootprints.intersects(b[2]))
@@ -386,7 +393,14 @@ const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,road
 const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestrianView);
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
-const updateLand=createOpenLand(scene);
+let landShadowDirty=false;
+const updateLand=createOpenLand(scene,(x,z,size)=>{
+  characterPavement.invalidateRegion(x,z,size);
+  const pos=camera.position;
+  const distance=Math.max(Math.abs(pos.x-x-size/2),Math.abs(pos.z-z-size/2))-size/2;
+  if(distance<360||pos.y>=150)landShadowDirty=true;
+  if(distance<55)renderer.shadowMap.needsUpdate=true;
+});
 const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPavement,pedestrianView);
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
@@ -1017,7 +1031,11 @@ function canMoveCamera(){return entered&&!streetDialog.open&&!landmarkDialog.ope
 const query = get('street-query');
 const results = get('street-results');
 const normalizeStreet = value => value.toLowerCase().replace(/[\s·×（）()]/g,'');
-const allStreetStops=[junctionReview,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...walkingGateStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...liuxiStops,...schoolTours,...bikeParking.stops];
+const landscapeStops=[
+  {name:'柳根街与永安北路 · 过街口',keywords:'红绿灯 斑马线 主干道',address:'车道线及信号配时为模拟',eye:[-1925,11,1312],target:[-1900,0,1306]},
+  {name:'柳根街南侧 · 草地',keywords:'绿化 杂草 野草 空地',address:'空地植被示意',eye:[-257,3,1270],target:[-201,1,1310],freeCamera:true},
+];
+const allStreetStops=[junctionReview,...landscapeStops,...cityCornerTowerStops,guanyunGateStop,...xiguanShopStops,...schoolSiteStops,...southLandmarkStops,...southCityStops,...westShoppingStops,...streetStops,...civicSiteStops,...westNeighbourStops,...regionalStops,...campusCommerceStops,...campusNeighbourhoodStops,...dismissalStops,...walkingGateStops,...townStops,...mealStops,pancakeStop,lanternShowStop,...yardStops,...villageArchStops,...liuxiStops,...cornerStops,...schoolTours,...bikeParking.stops];
 const shunchengTour=createShunchengTour(allStreetStops);
 const newShunchengStops=shunchengTour.filter(s=>!allStreetStops.includes(s));
 const heritageShortcuts=new Map();
@@ -1037,7 +1055,7 @@ for (const [, , name, points] of citySurfaceRoads) {
   const [x,z] = sample(road,.42), [tx,tz] = sample(road,.65);
   searchableRoads.set(name,{name,keywords:'',address:'道路位置来自地图',eye:[x,7,z],target:[tx,6,tz],length:road.length});
 }
-const streetRecords = [...allStreetStops,...newShunchengStops,...streetReviewStops,...atlasReviewStops,...searchableRoads.values()].map(stop=>({
+const streetRecords = [...allStreetStops,...newShunchengStops,...streetReviewStops,...atlasReviewStops,...westSites.flatMap(site=>site.root.userData.outletsDetails?.stops??[]),...searchableRoads.values()].map(stop=>({
   stop,search:normalizeStreet(stop.name+(stop.keywords??'')+(heritageShortcuts.get(stop)??'')),
 }));
 const tripJump=get('trip-jump');
@@ -1401,6 +1419,7 @@ function updateStreetHUD(now,altitude){
 }
 function withinTownWall(pos){return pointInRing(pos.x,pos.z,mapData.wall);}
 function render(now) {
+  if(document.hidden)return;
   const wallMs=beijingClock.checked?Date.now():null;
   if(wallMs!==null){
     const minutes=pingyaoMinutes(wallMs);
@@ -1474,6 +1493,7 @@ function render(now) {
     }
   }
   if(entered&&now-lastStreetHUD>=70)updateStreetHUD(now,altitude??camera.position.y-landscapeWalkingHeight(camera.position.x,camera.position.z));
+  adjustStreetRange(elapsed,weather.profile.fog*(currentClock.night?.65:1),entered);
   daySky.position.copy(camera.position);
   landmarkUI.update(now);
   if(streetLighting.update(camera,now))renderer.shadowMap.needsUpdate=true;
@@ -1484,6 +1504,7 @@ function render(now) {
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;
+  if(updateStaticTrees(camera.position))renderer.shadowMap.needsUpdate=true;
   for(const street of boulevards)if(street.updateTrees(camera.position))renderer.shadowMap.needsUpdate=true;
   if(wenjingRoadside.updateTrees(camera.position))renderer.shadowMap.needsUpdate=true;
   if(yingxunPark.update(camera,now))renderer.shadowMap.needsUpdate=true;
@@ -1494,13 +1515,19 @@ function render(now) {
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
   walkingGates.update(camera.position,cars,Math.min(.15,Math.max(0,elapsed/1000)),trails.shuttleActive);
   pedestrianView.refresh(cars.driving);
+  arterials.update(now/1000);
   const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasonSelect.value==='winter',weather.profile.wet);
   pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
   updateBikeTraffic(Math.max(0,Math.min(elapsed/1000,.15)),camera.position,Number(timeInput.value),entered,elapsed,junctionSignals);
   updateDepot(camera.position,entered);
   updatePurchases(now);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
-  if(updateLand(camera.position,nightActive)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
+  const streamingLand=updateLand(camera.position,nightActive);
+  // Coalesce background tiles into the next scheduled shadow pass.
+  if(landShadowDirty&&(!streamingLand||renderer.shadowMap.needsUpdate)){
+    renderer.shadowMap.needsUpdate=true;
+    landShadowDirty=false;
+  }
   const projection=updateShow(now,currentClock.minutes,camera.position,wallMs);
   updateAudience(dt,camera.position,currentClock.minutes,projection);
   if(updatePancakes(dt,camera.position,currentClock.minutes,entered)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
@@ -1520,9 +1547,8 @@ function render(now) {
 }
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  for(const asset of Object.values(streetAssets)){
-    if(asset)await renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error));
-  }
+  await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
+    renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error))));
 }
 renderer.setAnimationLoop(render);
 get('start').disabled = false;

@@ -1,0 +1,24 @@
+[Unit]
+Description=Pingyao Online
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/pingyao
+DynamicUser=yes
+StateDirectory=pingyao
+StateDirectoryMode=0700
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/pingyao
+Environment=PUBLIC_ORIGIN=https://play.example.org
+Environment=PORT=4188
+ExecStart=/usr/bin/node server/main.mjs
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

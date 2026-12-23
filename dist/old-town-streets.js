@@ -630,13 +630,22 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
  windows.traverse(o=>{if(o.material)o.material.emissive.set('#ffca7b');});
  const lanternLighting=createLanternLighting(root,lanternPositions);
  report.windowLightPanes=windows.children.reduce((n,m)=>n+m.count,0);report.nearbyLightBudget=4;
+ // Keep a luminous silhouette when the lantern ribs are too small to see.
+ const distantShade=new T.IcosahedronGeometry(.5,0);
  const lanternGroup=lanternBatch.finish();lanternGroup.name='古城发光灯笼';
  for(const mesh of lanternGroup.children){mesh.material.emissive.set('#ff5c27');mesh.material.emissiveIntensity=0;lampMaterials.push(mesh.material);}
  root.userData.streetDetailReport=report;
  const fineMeshes=[];fineRoot.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();fineMeshes.push(o);}});
  const center=new T.Vector3(),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
  return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
-  update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}for(const site of [templeRoot,mijiaRoot,wenmiaoScreen]){const detail=site.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(site.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}}return changed;},
-  dispose(){const geos=new Set(),mats=new Set(),maps=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});Object.values(heritageMaterials).forEach(m=>mats.add(m));for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])maps.add(m[k]);m.dispose();}maps.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());root.removeFromParent();},
+  update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;
+    for(const mesh of lanternGroup.children){
+      const sphere=mesh.boundingSphere;
+      const distance=camera.position.distanceTo(sphere.center)-sphere.radius;
+      const detailed=stableDetailVisibility(mesh.geometry===shade,distance,180,225);
+      mesh.geometry=detailed?shade:distantShade;
+    }
+    for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}for(const site of [templeRoot,mijiaRoot,wenmiaoScreen]){const detail=site.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(site.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}}return changed;},
+  dispose(){const geos=new Set([shade,distantShade]),mats=new Set(),maps=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});Object.values(heritageMaterials).forEach(m=>mats.add(m));for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])maps.add(m[k]);m.dispose();}maps.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());root.removeFromParent();},
  };
 }

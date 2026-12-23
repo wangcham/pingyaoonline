@@ -3,6 +3,9 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {makeNaiWaAnimations} from './naiwa-animation.mjs';
 
+// Keep identical scale, skinning and face targets in the walking client.
+const mobile=process.argv.includes('--mobile');
+
 // A single continuous pear-shaped torso and head, with an animated face drawn
 // on the curved surface. Dimensions are in metres, with the face towards +Z.
 globalThis.FileReader=class {
@@ -53,6 +56,10 @@ function vertex(point,shade,bone,second=bone,weight=0,laughPoint=point){
   skinWeight.push(255-secondWeight,secondWeight,0,0);
 }
 function grid(segments,rows,sample,wrap=true,flip=false){
+  if(mobile){
+    segments=Math.max(8,Math.ceil(segments/2));
+    rows=Math.max(3,Math.ceil(rows/2));
+  }
   const offset=position.length/3;
   const width=wrap?segments:segments+1;
   for(let row=0;row<=rows;row++){
@@ -265,7 +272,10 @@ for(const {side,arm,elbow,wrist,fingers,fingertips,thumb,hip,knee,foot} of limbs
     if(y>.67)return distance;
     return smoothUnion(distance,distanceToDigit(x,y,z,thumbPath),.023);
   }
-  const steps=(a,b,n)=>Array.from({length:n+1},(_,i)=>mix(a,b,i/n));
+  const steps=(a,b,n)=>{
+    if(mobile)n=Math.ceil(n/2);
+    return Array.from({length:n+1},(_,i)=>mix(a,b,i/n));
+  };
   const ys=[...steps(.458,.704,43),...steps(.704,1.285,29).slice(1)];
   netSurface(steps(-.150,.150,47),ys,steps(-.117,.136,41),handDistance,(x,y,z)=>{
     const thenar=Math.exp(-((x*side-.033)**2)/.00050-((y-.615)**2)/.00058);
@@ -393,4 +403,4 @@ const clips=makeNaiWaAnimations({body,torso,head,limbs,mesh});
 const binary=await new GLTFExporter().parseAsync(root,{binary:true,animations:clips});
 const targetDir=new URL('../dist/avatar/',import.meta.url);
 await mkdir(targetDir,{recursive:true});
-await writeFile(new URL('naiwa.glb',targetDir),Buffer.from(binary));
+await writeFile(new URL(mobile?'naiwa-mobile.glb':'naiwa.glb',targetDir),Buffer.from(binary));

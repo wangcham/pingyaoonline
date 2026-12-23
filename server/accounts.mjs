@@ -1,0 +1,79 @@
+import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
+import {promisify} from 'node:util';
+import {lifetime} from './store.mjs';
+
+const derive=promisify(scrypt);
+const salt=()=>randomBytes(16).toString('hex');
+async function passwordKey(password,value){
+  return derive(password,value,64,{N:65536,r:8,p:2,maxmem:96*1024*1024});
+}
+
+export function accounts(store,production,invite){
+  const key=production?'__Host-pingyao':'pingyao-local';
+  const cookie=(token='')=>key+'='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(token?lifetime:0)+(production?'; Secure':'');
+  const identify=req=>{
+    const value=(req.headers.cookie??'').split(/;\s*/).find(pair=>pair.startsWith(key+'='));
+    const user=store.identify(value?.slice(key.length+1));
+    return user&&Boolean(user.name)===production?user:null;
+  };
+  let working=0;
+  const attempts=new Map();
+  function limited(ip){
+    const now=Date.now();
+    if(attempts.size>4096){
+      for(const [k,v] of attempts)if(now>=v.end)attempts.delete(k);
+      if(attempts.size>4096)return true;
+    }
+    if(!attempts.has(ip)||attempts.get(ip).end<=now)attempts.set(ip,{end:now+60000,count:0});
+    return ++attempts.get(ip).count>(production?12:120);
+  }
+  async function handle(req,res,end,origin,ip,disconnect){
+    const respond=(status,data)=>end(status,JSON.stringify(data),'application/json; charset=utf-8');
+    const fail=(status,error)=>respond(status,{error});
+    const info=user=>respond(200,{production,user:user?.name??null,active:!!user});
+    if(req.method==='GET')return info(identify(req));
+    if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return fail(403,'请求来源无效');
+    if(!Number.isInteger(Number(req.headers['content-length']))||Number(req.headers['content-length'])>1024)return fail(413,'请求过长');
+    let data;
+    try{
+      let body='';
+      req.setEncoding('utf8');
+      for await(const chunk of req)body+=chunk;
+      data=JSON.parse(body);
+    }catch{return fail(400,'请求无效');}
+    const {action,name,password,code}=data??{};
+    const current=identify(req);
+    if(action==='logout'){
+      if(current){store.logout(current.id);disconnect(current.id);}
+      res.setHeader('Set-Cookie',cookie());return info(null);
+    }
+    if(limited(ip)||working>=3)return fail(429,'请求过多，请稍后重试');
+    let issued;
+    if(!production){
+      if(action!=='guest'||code!==invite)return fail(403,'请检查本次开服的六位邀请码');
+      if(current)return info(current);
+      issued=store.issue();
+    }else{
+      if(!['login','register'].includes(action)||typeof name!=='string'||!/^[a-z0-9_]{3,24}$/.test(name)||
+        typeof password!=='string'||password.length<10||password.length>128)
+        return fail(400,'账号需 3–24 位小写字母、数字或下划线，密码需 10–128 位');
+      working++;
+      try{
+        const user=store.find(name);
+        const [value,expected]=user?.password.split(':')??[salt(),null];
+        const digest=await passwordKey(password,value);
+        if(action==='login'){
+          if(!expected||!timingSafeEqual(digest,Buffer.from(expected,'hex')))return fail(401,'账号或密码不正确');
+          issued=store.issue(null,null,user.id);
+        }else{
+          issued=store.issue(name,value+':'+digest.toString('hex'));
+          if(!issued)return fail(409,'账号已被使用');
+        }
+      }finally{working--;}
+    }
+    disconnect(issued.id);
+    res.setHeader('Set-Cookie',cookie(issued.token));
+    return info({name:production?name:null});
+  }
+  return {identify,handle};
+}

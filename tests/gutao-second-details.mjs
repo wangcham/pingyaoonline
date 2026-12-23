@@ -13,6 +13,17 @@ const scene=new T.Scene(),controller=addSchoolSite(scene,survey);
 const details=controller.root.userData.schoolDetails,features=details.gutaoSecond;
 assert(features,'school loads its campus and street details');
 const count=kind=>features.filter(item=>item.kind===kind).length;
+assert.equal(count('stone-bollard'),5);
+assert.ok(controller.root.getObjectByName('平遥古陶二中 · 黑石校名墙'));
+assert.ok(controller.root.getObjectByName('野草丛').count>1000);
+const signals=controller.root.getObjectsByProperty('name','三色交通信号');
+assert.deepEqual(signals.map(m=>[m.userData.signalAxis,m.count,m.userData.active]),[[0,6,2],[1,6,0]]);
+const camera=new T.PerspectiveCamera();
+camera.position.set(survey.origin[0],2,survey.origin[1]);
+for(const [second,phase] of [[28,[1,0]],[31,[0,0]],[34,[0,2]],[64,[2,0]]]){
+ controller.update(camera,second*1000);
+ assert.deepEqual(signals.map(m=>m.userData.active),phase);
+}
 assert.equal(count('track-seating'),2);
 assert.equal(count('north-ground'),1);
 assert.ok(count('field-strip')>=50&&count('adjacent-building')>=7);

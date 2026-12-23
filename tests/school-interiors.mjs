@@ -10,7 +10,7 @@ globalThis.document={createElement:()=>{
   return {text,getContext:()=>ctx};
 }};
 const tours=schoolVisits();
-assert.equal(tours.length,3);
+assert.equal(tours.length,4);
 for(const stop of tours){
   const near=({eye:[x,,z]},height=2)=>schoolActionAt(tours,{x,z},height);
   assert.equal(near(stop).inside,true);
@@ -42,6 +42,36 @@ for(const stop of tours){
       hints.add(hint);
     }
     assert.ok(tour.clear(p.x,p.z));
+    if(stop.school==='古陶二中'){
+      assert.deepEqual(stop.rooms,['地理教室','几何教室','计算机教室']);
+      assert.equal(tour.scene.getObjectByName('532 班'),undefined);
+      assert.equal(tour.scene.getObjectByName('信息技术课 · 数据图表').count,18);
+      for(const [x,name,board] of [[-10,'地理教室','等高线黑板'],[0,'几何教室','勾股定理黑板'],
+        [10,'计算机教室'],[23.5,'二层 · 图书阅览室'],[33,'二层 · 美术教室','山水画示范']]){
+        tour.walk(x-p.x,0);tour.walk(0,-6);
+        assert.equal(tour.room,name);
+        assert.ok(Math.abs(p.y-(x>=20?5.41:1.61))<.01);
+        guide.draw(tour.camera);
+        if(board){
+          const map=tour.scene.getObjectByName(board).material.map,start=map.version;
+          assert.match(tour.action,/1\/3/);
+          tour.interact();assert.match(tour.action,/2\/3/);
+          tour.interact();assert.match(tour.action,/3\/3/);
+          tour.interact();assert.match(tour.action,/1\/3/);
+          assert.equal(map.version,start+3);
+        }else if(x===10){
+          tour.interact();assert.match(tour.action,/柱状图/);tour.endInspection();
+        }else{
+          assert.match(tour.action,/立体书/);tour.interact();
+          assert.equal(tour.view.name,'古城立体书特写');tour.endInspection();
+        }
+        tour.walk(0,4.25-p.z);
+      }
+      assert.equal(guide.count,5);
+      tour.walk(-p.x,0);tour.walk(0,3);assert.ok(tour.atExit);
+      tour.dispose();
+      continue;
+    }
     const second=stop.school==='平遥二中';
     const lobby=second?'一层大厅 · 2023 级报到场景':'参观走廊';
     assert.equal(tour.room,lobby);
@@ -600,4 +630,4 @@ click();assert.equal(picks,0);
 indoors=false;click();assert.equal(picks,1);
 console.log('Indoor artwork, lecture boards and exterior picking isolation passed');
 
-assert.equal(icons.size,15);assert.equal(hints.size,15);
+assert.equal(icons.size,18);assert.equal(hints.size,18);

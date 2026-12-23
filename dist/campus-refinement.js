@@ -295,10 +295,17 @@ export function createCampusRefinement(s,survey){
   }else{
    for(const side of [-1,1]){put('#b8b5a6',side*8,1.8,0,1.05,3.6,1.1);put('#dbd6c7',side*8,3.65,0,1.3,.16,1.35);}
    const black=survey.id==='gutao-second';
-   const wall=black?'#343e3d':'#adae99';
+   const wall=black?'#1b2024':'#adae99';
    put(wall,-16,1.6,-.2,13,3.2,.65);
-   for(let y=.25;y<3.2;y+=.32)put('#b0afa3',-16,y,.14,13,.018,.018);
-   sign(survey.name,-16,1.9,.2,11.7,1,wall,black?'#d6b56d':'#cfaa58');
+   if(!black)for(let y=.25;y<3.2;y+=.32)put('#b0afa3',-16,y,.14,13,.018,.018);
+   if(black){
+    const plaque=sign(survey.mapName,-16,1.72,.2,12.5,2.48,wall,'#efd28e');
+    plaque.name=survey.mapName+' · 黑石校名墙';
+    const ctx=plaque.material.map.image.getContext('2d');
+    ctx.fillStyle=wall;ctx.fillRect(0,0,1024,192);
+    ctx.font='bold 116px "STKaiti","KaiTi","Songti SC",serif';ctx.fillStyle='#e9c683';
+    [...survey.mapName].forEach((ch,i)=>ctx.fillText(ch,122+156*i,99));
+   }else sign(survey.name,-16,1.9,.2,11.7,1,wall,'#cfaa58');
    items.features.push({kind:black?'black-name-wall':'school-name-wall'});
   }
  }

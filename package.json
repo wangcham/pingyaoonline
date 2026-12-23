@@ -12,6 +12,15 @@
     "test:weather": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/weather.mjs",
     "test:seasons": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/seasons.mjs",
     "test:standalone": "npm run build && node --no-warnings --experimental-loader ./scripts/three-loader.mjs --experimental-loader ./tests/boot-loader.mjs tests/boot.mjs --standalone",
-    "test:character": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/street-character.mjs"
+    "test:character": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs tests/street-character.mjs",
+    "build:mobile": "node --no-warnings --experimental-loader ./scripts/three-loader.mjs scripts/build-mobile.mjs",
+    "start": "node server/main.mjs",
+    "lan": "node server/main.mjs --lan",
+    "test:live": "node --test tests/live-session.mjs tests/production.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "three": "0.180.0",
+    "ws": "8.21.1"
   }
 }

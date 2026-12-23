@@ -1,3 +1,5 @@
+import {createSignalLamps} from './signal-lamps.js';
+import {plantMeadow} from './meadow.js';
 import {schoolClearance,schoolWorld} from './school-sites-data.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {campusNeighbourhoodData} from './campus-neighbourhood-data.js';
@@ -44,13 +46,31 @@ export function addGutaoSecondDetails(s,survey,details,surfaces){
  // dial visible, recess the backplate, and return the cornice around the ends.
  const top=b.base+b.height,z=b.v+b.d/2;
  const trim=(col,x,y,d,w,h,t)=>s.box(col,b.u+x,top+y,z+d,w,h,t);
- trim(pale,0,.23,.25,b.w+.35,.54,.48);
+ const storey=b.height/b.floors,wing=b.w/2-3.62;
+ // Projecting white top-floor frames and the narrow bands between floors.
+ for(const side of [-1,1]){
+  const mid=side*(3.62+wing/2);
+  for(let floor=1;floor<b.floors;floor++)
+   trim(pale,mid,-storey*floor+.13,.28,wing,.12,.29);
+  trim('#ece8da',mid,.02,.16,wing,1.1,.29);
+  trim(pale,mid,1.35,.44,wing,.16,.25);
+  for(let i=0;i<=7;i++){
+   const x=side*(3.62+wing*i/7);
+   trim('#f2eee1',x,(1.44-storey)/2,.33,.24,storey+1.44,.44);
+   trim(pale,x,1.35,-.19,.22,.16,1.57);
+  }
+ }
+ trim('#413e36',0,-.37,.73,5.7,.68,.11);
+ for(let i=0;i<4;i++)trim('#9a8068',0,-.64+i*.17,.81,5.64,.046,.08);
+ trim('#aeae9e',0,3.23,.39,.08,3.26,.08);
+ for(let i=0;i<9;i++)trim(i%3===0?'#b1211e':'#cc2b24',.11+i*.21,4.24-.038*i,.4+.11*Math.sin(i),.22,1.08,.1);
  trim('#a97a51',0,.73,.54,6.08,1.95,.56);
  trim(bronze,0,1.79,.51,6.73,.19,.84);
  trim(pale,0,1.98,.55,6.94,.2,1.04);
  for(const side of [-1,1]){
   trim(pale,side*(b.w/2+.07),.23,-b.d/2,.25,.54,b.d+.48);
   trim(bronze,side*3.55,-b.height/2+.72,.47,.3,b.height+1.54,.58);
+  trim('#fbf4e3',side*2.51,-b.height/2+2.9,.93,.32,b.height-.9,.31);
   for(let i=0;i<3;i++)trim(gold,side*(1.28+.55*i),.78,.84,.08,1.23,.07);
   for(let i=0;i<3;i++)trim('#d4c8ad',side*2.23,-b.height+2.97,.92+i*.49,.085,.28,.43);
  }
@@ -63,8 +83,25 @@ export function addGutaoSecondDetails(s,survey,details,surfaces){
   trim(bronze,side*2.81,-b.height+.38,1.8,.32,.76,.32);
  }
  const entry=frame(survey.gate).part;
+ for(const x of [-22,-19,-16,-13,-10,10,13]){
+  if(!reserve('stone-bollard',atGate(x,1.36),.78,.78))continue;
+  entry('#afa797',x,.38,1.36,.59,.23,.59);
+  s.part('globe','#d7cbb9',gu+x,s.ground(gu+x,gv+1.36)+.78,gv+1.36,.72,.72,.72);
+ }
  entry('#202b2b',-16,.38,.17,13.25,.43,.4);
  entry('#525951',-16,3.24,-.17,13.24,.13,.91);
+ // Fold both scissor gates back against the posts, outside the 11 m passage.
+ for(const side of [-1,1]){
+  for(let i=0;i<5;i++){
+   const x=gu+side*(5.86+i*.34),y=s.ground(x,gv);
+   for(const tilt of [-.21,.21])
+    s.part('box','#868e91',x,y+1.05,gv+tilt*.23,.065,1.54,.055,0,0,tilt);
+   s.part('globe','#474e4f',x,y+.32,gv,.17,.17,.17);
+   entry('#b5b9b3',x-gu,1.08,.09,.095,.095,.05);
+  }
+  entry('#596261',side*5.66,1.1,0,.18,1.7,.32);
+  entry('#a11e1b',side*5.66,1.77,.17,.13,.19,.03);
+ }
  for(const x of [-8,8]){
   entry(steel,x,1.95,.57,.65,2.81,.09);
   for(const dx of [-.19,0,.19])entry(gold,x+dx,1.95,.63,.035,2.5,.045);
@@ -148,7 +185,30 @@ export function addGutaoSecondDetails(s,survey,details,surfaces){
  paving(-68.15,133.66,-half-.04,-5.1,.225,'#c1baa8');
  paving(-20.65,18.95,half+.04,5.75,.225,'#c1baa8');
  paving(-6.55,6.55,-half-.04,-10.3,.307,'#b6aa95');
- for(let i=-3;i<=3;i++)part('#f2efdf',i*.75,.122,0,.43,.018,road.width-.46);
+ // Keep the crossing and its tactile approaches free of poles.
+ const lamps=[[],[]];
+ for(let i=-3;i<=3;i++)part('#f2efdf',0,.132,i*.74,4.6,.018,.4);
+ for(const side of [-1,1]){
+  part('#faf9e8',side*3.6,.132,-side*half/2,.31,.018,half-.24);
+  for(let x=6;x<120;x+=6){
+   part('#f4c556',side*x,.132,0,2.95,.016,.13);
+   part('#f5f2de',side*x,.132,half-.17,5.93,.016,.1);
+   part('#f5f2de',side*x,.132,-half+.17,5.93,.016,.1);
+  }
+  const x=side*7.1,curb=-side*(half+.55);
+  part(steel,x,2.79,curb,.16,5.04,.16);
+  part('#c9c6b8',x,.62,curb,.32,.8,.32);
+  part('#232c30',x,4.62,curb,.32,1.51,.63);
+  part('#4a5757',x,5.41,curb,.5,.08,.7);
+  for(let i=0;i<3;i++){
+   const [u,v]=point(x+side*.18,curb);
+   lamps[0].push([u,s.ground(u,v)+5.09-i*.47,v,angle+side*Math.PI/2]);
+   const [a,b]=point(x,curb+side*.18);
+   lamps[1].push([a,s.ground(a,b)+3.25-i*.47,b,angle+(side===1?0:Math.PI)]);
+  }
+  part('#232c30',x,2.78,curb,.61,1.51,.32);
+ }
+ const updateSignals=createSignalLamps(s.root,lamps);
  for(const side of [-1,1]){
   const level=side===1?.225:.307;
   part('#e2b95c',0,level+.014,side*(half+.46),5.4,.028,.48);
@@ -219,7 +279,18 @@ export function addGutaoSecondDetails(s,survey,details,surfaces){
   }
  }
  if(scooters.length)addParkedScooters(s.root,scooters,(u,v)=>s.ground(u,v)+.205);
- addGutaoOuterPlots(s,survey,surfaces,reserve);
+ const grasses=[];
+ for(const [i,cell] of details.green.entries()){
+  const u=(cell[0][0]+cell[2][0])/2,v=(cell[0][1]+cell[2][1])/2;
+  if(obstacles.some(r=>clearancePolygonsOverlap(r,cell)))continue;
+  for(let j=0;j<3;j++){
+   const x=u+.54*Math.sin(3*i+j*5),z=v+.52*Math.cos(i+2*j);
+   grasses.push([x,s.ground(x,z)+.3,z,.78,.28+.06*j,i+j]);
+  }
+  if(i%6===0)s.trees.shrub(u,v,1.24,.66,.3);
+ }
+ addGutaoOuterPlots(s,survey,surfaces,reserve,grasses);
+ plantMeadow(s.root,grasses);
  for(let x=-105;x<=125;x+=10){
   const p=point(x,7.45);
   if(Math.abs(x)<8||!reserve('street-tree',p,3.6,3.28,angle))continue;
@@ -233,12 +304,13 @@ export function addGutaoSecondDetails(s,survey,details,surfaces){
   s.trees.tree({x:p[0],z:p[1],height:5.8+(x+105)%3*.45,crown:3.2,base:.36},5000+x);
   for(const dx of [-.75,.75])s.trees.shrub(...point(x+dx,7.45),.76,.49,.36);
  }
+ return updateSignals;
 }
 
 // The aerial view shows orchards, a separate compound across the north lane
 // and low back courts east of the shops. The existing regional model already
 // owns the long central block in the northern compound.
-function addGutaoOuterPlots(s,survey,surfaces,reserve){
+function addGutaoOuterPlots(s,survey,surfaces,reserve,grasses){
  const pad=(u,v,w,d,col,y=.055,kind='ground')=>surfaces.polygon(clearanceRect(u,v,w,d),col,y,kind);
  const box=(col,u,y,v,w,h,d)=>s.box(col,u,s.ground(u,v)+y,v,w,h,d);
  const stats={orchards:0,trees:0,roofs:0};
@@ -252,7 +324,11 @@ function addGutaoOuterPlots(s,survey,surfaces,reserve){
  function parcel(l,t,r,b,seed){
   const w=r-l,d=b-t,u=(l+r)/2,v=(t+b)/2;
   if(!reserve('field-strip',[u,v],w,d))return;
-  pad(u,v,w,d,'#978664',.06,'soil');
+  pad(u,v,w,d,'#75824f',.06,'soil');
+  for(const x of [l+.41,r-.41])for(let z=t+.65;z<b-.5;z+=2.3){
+   const a=x*2.1+z;
+   grasses.push([x,s.ground(x,z)+.09,z,1.08,.55+.21*Math.cos(a),a]);
+  }
   pad(u,v,w-.75,d-1,['#798a4c','#778449','#64804e','#859451','#687c42'][seed%5],.09,'field');
   for(let x=l+1.25;x<r-1;x+=1.52)pad(x,v,.29,d-1.4,'#556e43',.108,'field');
   if(seed%3!==1){
