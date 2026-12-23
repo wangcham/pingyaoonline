@@ -1,7 +1,12 @@
 import * as T from 'three';
+import {distantTile,regions} from './distant-tiles.mjs';
 import {plantVacantParcel} from '../dist/west-link-district.js';
 import {createUrbanBatch} from '../dist/urban-batch.js';
 import {createSurveySurfaces} from '../dist/survey-surfaces.js';
+import {addWestRoadSurface} from '../dist/west-terrain.js';
+import {secondSchoolSurvey} from '../dist/second-school.js';
+import {schoolSites} from '../dist/school-sites-data.js';
+import {thirdSchoolSurvey} from '../dist/west-sites-data.js';
 import {buildCity} from '../dist/model.js';
 import {createLandmarkManager} from '../dist/landmarks/LandmarkManager.js';
 import {collectBuildingRecords} from '../dist/building-heights.js';
@@ -25,7 +30,7 @@ globalThis.document={createElement(){
   return canvas;
 }};
 const scene=new T.Scene();
-const {arterials,regionalCity}=await buildCity(scene);
+const {arterials,regionalCity,school}=await buildCity(scene);
 // Regional proxies have no ground cover until the desktop camera streams
 // the district. Include these parcels in the offline tile capture as well.
 const verges=createUrbanBatch(scene),groundCover=createSurveySurfaces(scene);
@@ -69,6 +74,15 @@ function addPart(mesh,i,kind){
 }
 // Preserve the surveyed road cross sections, markings, plazas and terrain.
 // Split long triangles by their centre. Neighbouring tiles overlap the view.
+// Keep a compact material index beside the unchanged triangle coordinates.
+// Distant regions need no UV buffers or textures.
+function finishKey(material){
+  const kind=material.map?.name?.match(/^校园-(.+)-原创纹理$/)?.[1];
+  if(kind)return 'surface-'+kind;
+  if(material.userData.streetFinish)return material.userData.streetFinish;
+  const scale=material.userData.pavingMetres;
+  if(scale)return scale[0]===2.56?'yard':'street';
+}
 function surface(mesh){
   const g=mesh.geometry,{position:p,color}=g.attributes;
   const vertex=(v,i)=>v.fromBufferAttribute(p,g.index?g.index.getX(i):i).applyMatrix4(mesh.matrixWorld);
@@ -78,6 +92,8 @@ function surface(mesh){
   for(const group of groups){
     const material=group.materialIndex==null?mesh.material:mesh.material[group.materialIndex];
     if(!material?.color||!material.visible)continue;
+    const finish=finishKey(material),uv=g.attributes.uv;
+    const customUV=finish?.startsWith('surface-')&&uv;
     for(let i=group.start;i+2<group.start+group.count;i+=3){
       vertex(a,i);vertex(b,i+1);vertex(c,i+2);
       const x=(a.x+b.x+c.x)/3,z=(a.z+b.z+c.z)/3;
@@ -95,24 +111,56 @@ function surface(mesh){
       else if(Array.isArray(mesh.material)&&material.map)rgb.set([0x545b60,0x817d74,0xc6b79f][group.materialIndex]??0xb2ab95);
       else if(material.map&&rgb.getHex()===0xffffff&&!color)rgb.set(0xb7ae9d);
       if(color&&material.vertexColors)rgb.multiply(centerColor.fromBufferAttribute(color,g.index?g.index.getX(i):i));
-      at(x,z).ground.push(rgb.getHex(),mm(a.x),mm(a.y),mm(a.z),mm(b.x),mm(b.y),mm(b.z),mm(c.x),mm(c.y),mm(c.z));
+      const block=at(x,z);
+      if(finish){
+        const refs=((block.finishes??={})[finish]??=[]);
+        refs.push(block.ground.length/10);
+        if(customUV){
+          const coords=((block.uv??={})[finish]??=[]);
+          for(let k=i;k<i+3;k++){
+            const j=g.index?g.index.getX(k):k;
+            coords.push(mm(uv.getX(j)),mm(uv.getY(j)));
+          }
+        }
+      }
+      block.ground.push(rgb.getHex(),mm(a.x),mm(a.y),mm(a.z),mm(b.x),mm(b.y),mm(b.z),mm(c.x),mm(c.y),mm(c.z));
     }
   }
 }
 const centerColor=new T.Color();
+// These original scene roots are loaded directly by the client. Do not
+// draw a second baked copy. Keep all building records for server collision.
+const nativeRoots=[school.root,...[secondSchoolSurvey,thirdSchoolSurvey,...schoolSites].map(survey=>{
+  const group=scene.children.find(o=>o.userData.survey?.id===survey.id);
+  if(!group)throw Error('缺少原校园 '+survey.name);
+  return group;
+}),scene.getObjectByName('下西关街至景林江米油糕绿化（位置近似）')];
+// Match the road by its original geometry. It is attached directly to the
+// city, including isolated drains, line markings and the textured road bed.
+const roadSample=new T.Group();
+addWestRoadSurface(roadSample);
+const roadStart=scene.children.findIndex(m=>m.geometry?.attributes.position.array.length===roadSample.children[0].geometry.attributes.position.array.length&&
+  m.geometry.attributes.position.array.every((value,i)=>value===roadSample.children[0].geometry.attributes.position.array[i]));
+if(roadStart<0)throw Error('缺少下西关街原路面');
+for(const [i,source] of roadSample.children.entries()){
+  const original=scene.children[roadStart+i],a=original.geometry?.attributes.position.array,b=source.geometry.attributes.position.array;
+  if(a?.length!==b.length||!a.every((v,k)=>v===b[k])||!original.position.equals(source.position))throw Error('下西关街路面不一致');
+  nativeRoots.push(original);
+}
+for(const root of nativeRoots)root.visible=false;
 scene.traverseVisible(mesh=>{
   if(!mesh.isMesh||mesh.material.visible===false)return;
+  if(mesh.name==='校园周边店铺 · 实名门头')return;
   const g=mesh.geometry;
   if(!g.boundingBox)g.computeBoundingBox();
   g.boundingBox.getSize(size);g.boundingBox.getCenter(center);
   const image=mesh.material.map?.image;
   if(g.type==='PlaneGeometry'&&image?.caption&&size.x>.85&&size.y>.26){
-    const school=mesh.name==='平遥二中 · 北门校名石';
     for(let index=0;index<(mesh.isInstancedMesh?mesh.count:1);index++){
       if(mesh.isInstancedMesh){mesh.getMatrixAt(index,matrix);matrix.premultiply(mesh.matrixWorld);}
       else matrix.copy(mesh.matrixWorld);
       const m=matrix.elements;
-      const sign=[school?'平 遥 二 中':image.caption,school?'#733c39':image.paint,school?'#f1d48d':image.ink];
+      const sign=[image.caption,image.paint,image.ink];
       for(let k=0;k<4;k++){
         const point=new T.Vector3().fromBufferAttribute(g.attributes.position,k).applyMatrix4(matrix);
         sign.push(mm(point.x+m[8]*.012),mm(point.y+m[9]*.012),mm(point.z+m[10]*.012));
@@ -131,6 +179,7 @@ scene.traverseVisible(mesh=>{
   unit.makeScale(size.x,size.y,size.z).setPosition(center);
   for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++)addPart(mesh,i,kind>=5?kind+i%3:kind);
 });
+for(const root of nativeRoots)root.visible=true;
 for(const r of collectBuildingRecords(scene)){
   const {x,z,w,d,angle=0,height}=r;
   const ring=r.ring??r.footprint??([x,z,w,d].every(Number.isFinite)?clearanceRect(x,z,w,d,angle):null);
@@ -150,5 +199,14 @@ for(const [key,data] of tiles){
   bytes+=payload.length;
   if(key==='0_0')console.log('Spawn:',payload.length,'bytes',data.parts.length/14,'objects',data.ground.length/10,'triangles',data.signs.length,'signs');
 }
+const far=regions(tiles.keys());
+for(const [key,keys] of far){
+  const blocks=Object.fromEntries(keys.map(k=>[k,distantTile(tiles.get(k))]));
+  const payload=gzipSync(JSON.stringify(blocks),{level:4});
+  writeFileSync(new URL(key+'.gz.tmp',out),payload);
+  renameSync(new URL(key+'.gz.tmp',out),new URL(key+'.gz',out));
+}
+writeFileSync(new URL('far-v3.json',out),JSON.stringify([...far.keys()]));
+console.log(far.size,'distant regions');
 writeFileSync(new URL('index.json',out),JSON.stringify([...tiles.keys()]));
 console.log(tiles.size,'tiles,',Math.round(bytes/1024/1024),'MB');

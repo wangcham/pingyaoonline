@@ -1,4 +1,3 @@
-import {atDealerWall} from '../dist/fleet.js';
 import {gunzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {tileAt,tileKey} from '../dist/tile-grid.js';
@@ -8,7 +7,6 @@ import {pointInRing} from '../dist/geography.js';
 export function buildingCheck(){
   const cache=new Map();
   return (x,z,height=0)=>{
-    if(atDealerWall(x,z,height))return true;
     const key=tileKey(...tileAt(x,z));
     if(!cache.has(key)){
       let walls=[];

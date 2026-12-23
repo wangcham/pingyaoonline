@@ -1,75 +1,42 @@
 import {createHelicopter} from './helicopter.js';
-import {vehicles,vehicleById,dealership} from './fleet.js';
+import {vehicles,vehicleById,nearDealer} from './fleet.js';
 import {createElectricBicycle} from './electric-bicycle.js';
 import * as T from 'three';
 import {createCarModel} from './car-models.js';
 import {citySurfaceRoads} from './city-extension.js';
 import {pickup,stopById,radius,dailyReward,dailyGoal,flavourSources} from './street-games.js';
 
-const models=new Map();
-export function vehicleModel(id){
-  if(!models.has(id)){
+// Keep templates for remote bikes separate from the local bike and its live skeleton.
+const models=new Map(),remoteModels=new Map();
+function vehicleModel(id,modelsForView=models){
+  if(!modelsForView.has(id)){
     const model=id==='helicopter'?createHelicopter():id==='sedan'?createCarModel('sedan'):
       createElectricBicycle({cargo:id==='trike',paint:id==='trike'?0x23658a:0x81c0ac});
     model.setRiderMounted?.(true);
-    models.set(id,model);
+    modelsForView.set(id,model);
   }
-  return models.get(id);
+  return modelsForView.get(id);
 }
 
-function dealerSign(){
-  const root=new T.Group(),box=new T.BoxGeometry(),plane=new T.PlaneGeometry();
-  root.position.set(dealership.x,0,dealership.z);root.rotation.y=dealership.angle;
-  const paints=new Map(),labels=[];
-  function block(x,y,z,w,h,d,color){
-    if(!paints.has(color))paints.set(color,new T.MeshLambertMaterial({color}));
-    const part=new T.Mesh(box,paints.get(color));
-    part.position.set(x,y,z);part.scale.set(w,h,d);root.add(part);
+export const isBike=id=>id==='ebike'||id==='trike';
+export function peerVehicle(id,rider){
+  const root=vehicleModel(id,isBike(id)?remoteModels:models).root.clone();
+  if(!rider)return {root};
+  const fork=root.getObjectByName('ebike-fork');
+  const helmet=root.getObjectByName('ebike-helmet');
+  if(rider.helmetMount){
+    rider.helmetMount.add(helmet);helmet.position.set(0,0,0);
   }
-  function board(x,y,z,w,h,title,bg,ink){
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.round(w*120);canvas.height=Math.round(h*120);
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.font='bold '+Math.floor(.72*canvas.height)+'px serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;
-    ctx.fillText(title,canvas.width/2,canvas.height*.53,canvas.width*.93);
-    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
-    const material=new T.MeshBasicMaterial({map});labels.push(material);
-    const sign=new T.Mesh(plane,material);
-    sign.position.set(x,y,z);sign.scale.set(w,h,1);root.add(sign);
-  }
-  const cream=0xfff3da,jade=0x184b43,wood=0x933e29;
-  block(0,.03,-11,7.8,.08,40,0x686765);
-  for(let i=0;i<7;i++)block(0,.075,7-i*6,.1,.005,2.8,0xffd171);
-  for(const side of [-1,1]){
-    block(side*3.7,.075,-11,.13,.005,40,cream);
-    block(side*6.5,.03,-12,5.2,.08,6,0xd9c5a3);
-  }
-  for(const side of [-1,1]){
-    const x=side*6.5;
-    block(side*18,1.12,-19,20,2.24,.65,cream);
-    block(side*18,2.26,-19,20,.15,.85,0x474c49);
-    block(x,1.8,-17,5,3.6,4,cream);
-    block(x,.41,-14.98,5,.82,.12,wood);
-    block(x,1.88,-14.96,4.45,1.75,.12,0x447179);
-    for(const dx of [-2.22,-.74,.74,2.22])block(x+dx,1.88,-14.85,.12,1.94,.13,jade);
-    block(x,1,-14.83,4.7,.17,.42,cream);
-    block(x,3.68,-17,5.5,.28,5.1,jade);
-    board(x,3.11,-14.84,4.7,.8,side<0?'平 中 车 行':'购 车 · 换 乘','#17483b','#ffdf99');
-    block(4.45*side,2.8,-18.9,.9,5.6,1.05,wood);
-    block(4.45*side,5.7,-18.9,1.25,.24,1.5,jade);
-  }
-  block(0,4.76,-19,9,1.26,1,cream);
-  block(0,5.48,-19,10.6,.2,1.7,jade);
-  board(0,4.76,-18.48,7.8,1.21,'山 西 省 平 遥 中 学','#fff4df','#9a261c');
-  return {root,dispose(){
-    root.removeFromParent();box.dispose();plane.dispose();
-    for(const m of paints.values())m.dispose();
-    for(const m of labels){m.map.dispose();m.dispose();}
+  root.getObjectByName('ebike-rider').removeFromParent();
+  root.add(rider.root);
+  rider.update(fork);
+  const front=root.getObjectByName('ebike-front-wheel'),rear=root.getObjectByName('ebike-rear-wheel');
+  return {root,dispose:rider.dispose,update(dt,speed){
+    front.rotation.x-=speed*dt/.222;rear.rotation.x=front.rotation.x;
   }};
 }
-export function garage({el,scene,camera,player,ground,controls,reset,spawn,notify,send,touch}){
+
+export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,spawn,notify,send,touch}){
   const market=el('market'),result=el('result'),taxi=el('taxi'),meter=el('meter');
   const orders=el('orders'),format=n=>n.toLocaleString('zh-CN');
   let wallet,items,trip,car,offer,tab='学校',confirming,pending,lastInput='',sent=0;
@@ -85,9 +52,8 @@ export function garage({el,scene,camera,player,ground,controls,reset,spawn,notif
     const node=document.createElement(type);node.textContent=value;return node;
   };
   const signed=n=>(n>0?'+':'')+format(n);
-  const dealer=el('dealer'),sign=dealerSign(),vehicleResult=el('vehicle-result');
+  const dealer=el('dealer'),vehicleResult=el('vehicle-result');
   let purchasing=null;
-  scene.add(sign.root);
   function renderVehicles(){
     const current=vehicleById.get(wallet.active);
     el('ride').textContent=wallet.active==='helicopter'?'开直升机':wallet.active==='ebike'?'骑电驴':wallet.active==='trike'?'骑三轮':'开轿车';
@@ -113,7 +79,11 @@ export function garage({el,scene,camera,player,ground,controls,reset,spawn,notif
   }
   el('visit').onclick=()=>{reset();purchasing=null;vehicleResult.textContent='';send({visit:true});};
   el('ride').onclick=()=>{reset();send({ride:true});};
-  el('go-ride').onclick=el('dealer-close').onclick=()=>dealer.close();
+  el('dealer-close').onclick=()=>dealer.close();
+  el('go-ride').onclick=()=>{
+    dealer.close();
+    if(!trip)el('ride').click();
+  };
   dealer.onclose=reset;
   function render(){
     renderVehicles();
@@ -217,10 +187,15 @@ export function garage({el,scene,camera,player,ground,controls,reset,spawn,notif
   const pin=new T.Mesh(new T.ConeGeometry(.48,.85,5),gold);
   pin.rotation.x=Math.PI;pin.position.y=3.4;drop.add(ring,pin);
 
+  let rider;
+  function detachCar(){
+    if(rider){car.setRiderMounted(false);rider.dispose();rider=null;}
+    car?.root.removeFromParent();car=null;
+  }
   function park(){
-    setView(false);flight.hidden=true;offer=null;trip=null;nav.hidden=true;drop.removeFromParent();car?.root.removeFromParent();player.root.visible=true;
+    setView(false);flight.hidden=true;offer=null;trip=null;nav.hidden=true;drop.removeFromParent();detachCar();player.root.visible=true;
     el('visit').hidden=el('ride').hidden=el('closet').hidden=el('jump').hidden=false;meter.hidden=true;
-    el('home').textContent='回二中';taxi.textContent='限时送货';
+    el('dismount').hidden=true;taxi.textContent='限时送货';
   }
   function receive(data){
     if(data.catalog)items=data.catalog;
@@ -266,22 +241,28 @@ export function garage({el,scene,camera,player,ground,controls,reset,spawn,notif
       if(destination){
         drop.position.set(destination.x,ground(destination.x,destination.z)+.12,destination.z);scene.add(drop);
       }else drop.removeFromParent();
-      reset();lastInput='';car?.root.removeFromParent();car=vehicleModel(trip.vehicle);scene.add(car.root);
+      reset();lastInput='';detachCar();car=vehicleModel(trip.vehicle);
+      if(isBike(trip.vehicle)){
+        rider=bikeRider();
+        car.setRiderMounted(true,rider);
+      }
+      scene.add(car.root);
       player.root.visible=false;car.root.position.copy(target);car.root.rotation.y=angle;
       el('ride').hidden=el('closet').hidden=el('jump').hidden=el('tip').hidden=true;
       flight.hidden=!aircraft;
-      el('home').textContent=aircraft?(roaming?'离机':'回二中'):'下车';meter.hidden=false;
+      meter.hidden=false;
       if(aircraft&&!data.shop)notify(touch?'按住＋上升，摇杆控制方向，－下降':'空格上升 · Q 下降 · WASD 飞行 · C 切换视角');
       else if(!data.shop)notify(touch?'上推加速，下拉倒车，左右转向':'W 加速 · S 刹车 / 倒车 · A / D 转向');
     }
-    el('visit').hidden=trip.status==='driving';
+    el('dismount').textContent=aircraft?'离机':'下车';
+    el('dismount').hidden=el('visit').hidden=trip.status==='driving';
     el('route-progress').hidden=roaming;
     const height=aircraft?(trip.airborne?'高度 '+Math.round(trip.altitude)+' 米':touch?'按住＋起飞':'空格起飞 · Q 下降'):'';
     if(roaming){
       taxi.textContent='限时送货';meter.classList.remove('urgent');
       el('destination').textContent=vehicleById.get(trip.vehicle).name;
       el('remaining').textContent=Math.round(Math.abs(trip.speed)*3.6)+' km/h';
-      el('trip-info').textContent=aircraft?height+(touch?'':' · C 切换视角'):Math.hypot(x-dealership.x,z-dealership.z)<18?'平遥中学东南门 · 平中车行':'自由驾驶';
+      el('trip-info').textContent=aircraft?height+(touch?'':' · C 切换视角'):nearDealer(trip.pose)?'平遥中学 · 东南门':'自由驾驶';
       return;
     }
     const active=trip.status==='driving',late=trip.status==='expired';
@@ -336,7 +317,7 @@ export function garage({el,scene,camera,player,ground,controls,reset,spawn,notif
     camera.lookAt(p.x-4*x,p.y+.75,p.z-4*z);
   }
   function dispose(){
-    sign.dispose();view.onclick=null;
+    view.onclick=null;
     dealer.onclose=null;el('vehicles').replaceChildren();
     ring.geometry.dispose();pin.geometry.dispose();gold.dispose();
     for(const id of ['wallet','taxi','market-close','orders-close','reroll','visit','ride','dealer-close','go-ride'])el(id).onclick=null;

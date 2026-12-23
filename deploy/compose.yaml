@@ -1,0 +1,33 @@
+name: pingyao-online
+services:
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE: ${SITE:-localhost:18443}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTPS_PORT:-18443}:${HTTPS_PORT:-18443}"
+    volumes:
+      - ./Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    restart: unless-stopped
+  game:
+    image: ${GAME_IMAGE:-wangcham/pingyao-online:1.1.0-rc3}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    network_mode: service:proxy
+    environment:
+      NICKNAME_REVIEW: ${NICKNAME_REVIEW:-local}
+      INVITE_CODE: ${INVITE_CODE:?Set INVITE_CODE in deploy/.env}
+      PUBLIC_ORIGIN: https://${SITE:-localhost:18443}
+    volumes:
+      - players:/var/lib/pingyao
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  players:
+  certificates:
+  config:

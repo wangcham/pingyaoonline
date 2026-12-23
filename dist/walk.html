@@ -14,7 +14,30 @@
 <body>
 <main id="world"></main>
 <section id="intro">
-  <div class="paper">
+  <div id="loading" class="paper" role="status">正在连接平遥…</div>
+  <section id="auth" class="paper" hidden>
+    <h1>平遥 <i>online</i></h1>
+    <form method="post" id="login-form" aria-labelledby="login-title" hidden>
+      <h2 id="login-title">账号登录</h2>
+      <label>账号<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="输入账号" required></label>
+      <label>密码<input id="password" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="输入密码" required></label>
+      <label>邀请码<input id="login-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32" required></label>
+      <div class="auth-error" role="alert"></div>
+      <button id="login" type="submit">登录</button>
+      <p>还没有账号？<a href="#/register">去注册</a></p>
+    </form>
+    <form method="post" id="register-form" aria-labelledby="register-title" hidden>
+      <header><h2 id="register-title">创建账号</h2><a href="#/login">返回登录</a></header>
+      <label>账号<input id="register-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="3–24 位字母、数字或下划线" required></label>
+      <label>昵称<input id="register-nickname" name="nickname" autocomplete="off" autocapitalize="none" minlength="2" maxlength="10" placeholder="2–10 位汉字、字母或数字" required></label>
+      <label>密码<input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="设置 10–128 位密码" required></label>
+      <label>确认密码<input id="confirm-password" name="confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="再次输入密码" required></label>
+      <label>邀请码<input id="register-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32" required></label>
+      <div class="auth-error" role="alert"></div>
+      <button id="register" type="submit">注册</button>
+    </form>
+  </section>
+  <div class="paper" id="wardrobe" hidden>
     <small>下西关街　／　角色搭配</small>
     <h1>平遥 <i>online</i></h1>
     <div id="avatars" aria-label="选择角色"></div>
@@ -24,26 +47,23 @@
     <div class="choice"><span>表情</span><div id="faces"></div></div>
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
     <div id="account" hidden>
-      <form id="login-form" hidden>
-        <label>账号<input id="username" autocomplete="username" autocapitalize="none" maxlength="24" placeholder="3–24 位字母、数字或 _" required></label>
-        <label>密码<input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="至少 10 位" required></label>
-        <button id="register" type="button" value="register">注册并进入</button>
-      </form>
+      <label id="name-field">昵称<input id="nickname" maxlength="10" placeholder="2–10 位汉字、字母或数字" autocomplete="off" autocapitalize="none"></label>
       <div id="logged" hidden><span id="account-name"></span><button id="logout">退出账号</button></div>
     </div>
-    <label class="code" id="invite-box" hidden>邀请码 <input id="invite" inputmode="numeric" autocomplete="off" type="password" placeholder="输入六位数字" maxlength="6" pattern="[0-9]{6}"></label>
+    <label class="code" id="invite-box" hidden>邀请码 <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32"></label>
+    <label id="quality">画质<select id="quality-mode"><option value="balanced">均衡</option><option value="original">原版</option></select><span id="quality-hint">近景精细，远景分区加载</span></label>
     <button id="start" disabled>正在铺设街道…</button>
     <div id="edit-actions" hidden><button id="cancel">取消</button><button id="wear">穿上这套</button></div>
-    <div id="note">全程联机 · 送货赚金币，收集平遥的店铺和学校。</div>
+    <div id="note" role="status">全程联机 · 送货赚金币，收集平遥的店铺和学校。</div>
   </div>
-  <button id="zoom" type="button">看表情</button>
+  <button id="zoom" type="button" hidden>看表情</button>
 </section>
 <section id="hud" hidden>
-  <div class="top"><button id="exit">〈 返回</button><div class="panel"><b id="road">下西关街</b><small id="online" role="status">正在连接</small></div><button id="home">回二中</button></div>
+  <div class="top"><button id="exit">〈 返回</button><div class="panel"><b id="road">下西关街</b><small id="online" role="status">正在连接</small></div><button id="dismount" hidden>下车</button></div>
   <div id="business">
     <button id="wallet" aria-label="金币与资产"></button>
     <button id="taxi">限时送货</button>
-    <button id="visit">平中车行</button>
+    <button id="visit" title="前往平遥中学东南门">前往购车</button>
   </div>
   <canvas id="navigation" width="300" height="300" hidden aria-label="配送地图，金色为收货点，白色箭头为车头"></canvas>
   <div id="meter" hidden>
@@ -82,7 +102,7 @@
   </div>
 </dialog>
 <dialog id="dealer" aria-labelledby="dealer-title">
-  <header><div><small>平遥中学 · 东南门</small><h2 id="dealer-title">平中车行</h2></div><button id="dealer-close" aria-label="关闭车行">×</button></header>
+  <header><div><small>平遥中学 · 东南门</small><h2 id="dealer-title">购车与换乘</h2></div><button id="dealer-close" aria-label="关闭购车窗口">×</button></header>
   <div id="garage-balance"></div>
   <div id="vehicles"></div>
   <output id="vehicle-result" role="status"></output>
@@ -112,6 +132,9 @@
 <script type="module">
 import('./walk.js').catch(error=>{
   console.error(error);
+  document.querySelector('#loading').hidden=true;
+  document.querySelector('#auth').hidden=true;
+  document.querySelector('#wardrobe').hidden=false;
   const button=document.querySelector('#start');
   button.textContent='加载失败 · 点此重试';button.disabled=false;button.onclick=()=>location.reload();
   document.querySelector('#note').textContent='请检查网络，使用支持 WebGL 2 的浏览器。';

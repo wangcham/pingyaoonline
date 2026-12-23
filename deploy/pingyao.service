@@ -8,6 +8,7 @@ DynamicUser=yes
 StateDirectory=pingyao
 StateDirectoryMode=0700
 Environment=NODE_ENV=production
+EnvironmentFile=/etc/pingyao.env
 Environment=DATA_DIR=/var/lib/pingyao
 Environment=PUBLIC_ORIGIN=https://play.example.org
 Environment=PORT=4188

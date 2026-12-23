@@ -3,37 +3,48 @@ import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
 import {segments,projectOnSegment,makeGrid} from './geography.js';
 import {createStreetPlayer,loadStreetAvatar,loadStreetModel} from './street-character.js';
 import {createSharedCrowd} from './shared-crowd.js';
-import {adaptiveRenderScale} from './render-stability.js';
+import {adaptiveRenderScale,stableDepthOptions} from './render-stability.js';
+import {streetRange,flightRange} from './tile-grid.js';
 import {streamCity} from './mobile-tiles.js';
 import {avatars,genders,original,shirts,bottoms,faces,spawnPoint,validProfile} from './profiles.js';
+import {createDaySky} from './sky.js';
+import {streetAuth} from './street-auth.js';
+import {nearDealer} from './fleet.js';
 import {costume} from './costume.js';
 
 const el=id=>document.getElementById(id);
-const world=el('world'),scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.13,74);
+const world=el('world'),scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.18,streetRange+40);
 const touch=matchMedia('(pointer:coarse)').matches;
-const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
+const surface=document.createElement('canvas');
+const context=surface.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
+const renderer=new T.WebGLRenderer({canvas:surface,context,antialias:true,...stableDepthOptions(context)});
 world.append(renderer.domElement);
-const ratio=Math.min(devicePixelRatio,touch?1.15:1.4);
+const ratio=Math.max(1,Math.min(devicePixelRatio||1,touch?1.6:2));
 renderer.setPixelRatio(ratio);
-let far=70,slow=0,fast=0;
-const adjust=adaptiveRenderScale(ratio,r=>renderer.setPixelRatio(r),{minimumRatio:.65});
-function quality(ms){
-  if(ms>1000)return;
-  adjust(ms);
-  slow=ms>38?slow+1:0;fast=ms<24?fast+1:0;
-  const next=slow>=6?Math.max(38,far-6):fast>=100?Math.min(70,far+4):far;
-  if(next===far)return;
-  slow=fast=0;far=next;
-  camera.far=far+4;camera.updateProjectionMatrix();
-  scene.fog.near=far*.45;scene.fog.far=far;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false;
+const adjust=adaptiveRenderScale(ratio,r=>renderer.setPixelRatio(r),{minimumRatio:Math.min(ratio,1.25)});
+const light=new T.DirectionalLight(0xfff4de,3);
+light.position.set(-3,8,5);
+const previewCity=new T.Group();
+previewCity.add(light,new T.HemisphereLight(0xd9ebff,0x77715f,1.9));
+const sky=createDaySky();
+sky.material.uniforms.solarDirection.value.copy(light.position).normalize();
+previewCity.add(sky);
+scene.add(previewCity);
+function updateSky(){
+  sky.position.copy(camera.position);
+  sky.scale.setScalar(camera.far/17500);
 }
-const light=new T.DirectionalLight(0xfff0cc,2);
-light.position.set(-6,10,-4);
-scene.add(light,new T.HemisphereLight(0xfffaff,0xffe0bd,1.84));
-scene.fog=new T.Fog(0xd0e5eb,32,70);
+scene.fog=new T.Fog(0xd0e5eb,streetRange*.32,streetRange);
 scene.background=new T.Color(0xd0e5eb);
-const base=new T.Mesh(new T.PlaneGeometry(30000,24000),new T.MeshLambertMaterial({color:0x609451}));
-base.rotation.x=-Math.PI/2;base.position.y=-.04;scene.add(base);
+// The fallback underlay spans the whole world. It must never win a depth
+// comparison with an authored road or courtyard at grazing camera angles.
+const base=new T.Mesh(new T.PlaneGeometry(30000,24000),new T.MeshLambertMaterial({
+  color:0x609451,depthTest:false,depthWrite:false
+}));
+base.renderOrder=-90;
+base.rotation.x=-Math.PI/2;base.position.y=-.04;previewCity.add(base);
 function resize(){
   const w=world.clientWidth,h=Math.max(1,world.clientHeight);
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?68:55;camera.updateProjectionMatrix();
@@ -45,9 +56,30 @@ function notify(message){
   el('toast').textContent=message;el('toast').hidden=!message;
   toastTimer=setTimeout(()=>el('toast').hidden=true,3000);
 }
-const city=streamCity(scene,message=>{if(message)notify(message);});
-const [asset,naiwa]=await Promise.all([loadStreetAvatar(),loadStreetModel({file:'naiwa-mobile.glb'}),city.load(0,0)]);
-const {ground,blocked,pavement}=city;
+const balanced=streamCity(previewCity,message=>{if(message)notify(message);});
+const [asset,naiwa]=await Promise.all([loadStreetAvatar(),loadStreetModel({file:'naiwa-mobile.glb'}),balanced.load(0,0)]);
+let city=balanced,originalMap;
+async function prepareMap(){
+  const detailed=el('quality-mode').value==='original';
+  if(detailed&&!originalMap){
+    el('start').textContent='正在加载原版地图…';
+    el('note').textContent='首次加载需要一些时间，完成后会自动进入街区。';
+    const {originalCity}=await import('./original-city.js');
+    originalMap=await originalCity({renderer,camera,touch,onProgress:label=>el('note').textContent=label});
+    scene.add(originalMap.root);
+  }
+  city=detailed?originalMap:balanced;
+  previewCity.visible=!detailed;
+  if(originalMap)originalMap.root.visible=detailed;
+  renderer.shadowMap.enabled=!touch&&detailed;
+  renderer.shadowMap.needsUpdate=true;
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  scene.background.set(detailed?originalMap.horizon:0xcae9ff);
+  scene.fog.color.copy(scene.background);
+}
+const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
+const pavement=(...args)=>city.pavement(...args);
+for(const key of ['blocked','occluded','stepHeight'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
 const player=createStreetPlayer(scene,ground,{traveller:asset,naiwa},blocked,pavement);
 player.setAvatar('naiwa');
 const [west,north,east,south]=cityExperienceBounds;
@@ -55,7 +87,7 @@ const min=new T.Vector3(west,0,north),max=new T.Vector3(east,0,south);
 const keys=new Set(),stickKeys=new Set(),controls={has:k=>keys.has(k)||stickKeys.has(k)};
 let connected=false,entered=false,session=null,slot=1,editing=null;
 function spawn(){
-  city.revealHome();
+  city.revealHome?.();
   const [x,z]=spawnPoint(slot);
   player.root.visible=true;
   if(!player.teleport([x,0,z],[x+6,0,z+3],true))throw new Error('出生点不可用');
@@ -65,7 +97,7 @@ spawn();
 let outfit=original,face=0,bottom=original,kind=1,gender=0,zoomed=false,spin=0,chosenAsset=naiwa;
 const invite=el('invite');
 const fromLink=location.hash.slice(1);
-if(/^\d{6}$/.test(fromLink))invite.value=fromLink;
+if(/^[a-zA-Z0-9_-]{4,32}$/.test(fromLink))invite.value=fromLink;
 const normalNote=el('note').textContent;
 const storageKey='pingyao.walk.look.v1';
 const currentLook=()=>[outfit,face,bottom,kind,gender];
@@ -84,7 +116,7 @@ function saveLook(){
 }
 const studio=new T.Scene();
 studio.background=new T.Color(0xd2e4dc);
-studio.add(light.clone(),new T.HemisphereLight(0xfffaff,0xffe0bd,1.84));
+studio.add(light.clone(),new T.HemisphereLight(0xd9ebff,0x77715f,1.9));
 function showLook(){
   costume(chosenAsset,player.root,outfit,face,bottom,kind);
   for(const [id,selected] of Object.entries({avatars:kind,genders:gender,shirts:outfit,bottoms:bottom,faces:face})){
@@ -137,7 +169,7 @@ el('shuffle').onclick=()=>{
 el('zoom').onclick=()=>{zoomed=!zoomed;spin=0;showLook();};
 function preview(){
   const {x,y,z}=player.root.position,r=player.root.rotation.y+spin;
-  const w=world.clientWidth,h=world.clientHeight,box=el('intro').firstElementChild.getBoundingClientRect();
+  const w=world.clientWidth,h=Math.max(1,world.clientHeight),box=el('intro').querySelector('.paper:not([hidden])').getBoundingClientRect();
   const wide=matchMedia('(min-width:760px),(orientation:landscape)').matches;
   const areaHeight=wide?h:Math.max(1,box.top),areaWidth=wide?w-box.right:w;
   const height=zoomed?.82:2.08;
@@ -150,7 +182,11 @@ function preview(){
   if(editing){
     studio.add(player.root);
     try{renderer.render(studio,camera);}finally{scene.add(player.root);}
-  }else renderer.render(scene,camera);
+  }else{
+    if(city===originalMap)city.update(player.root.position,performance.now());
+    else {updateSky();city.preview(player.root.position,performance.now(),streetRange,camera);}
+    renderer.render(scene,camera);
+  }
 }
 try{offerSavedLook(JSON.parse(localStorage.getItem(storageKey)));}catch{}
 showLook();
@@ -160,6 +196,7 @@ for(const [,,name,points] of citySurfaceRoads)if(name)for(const line of segments
   roads.add({line,name},Math.min(x,a)-45,Math.min(z,b)-45,Math.max(x,a)+45,Math.max(z,b)+45);
 }
 function streetAt({x,z}){
+  if(nearDealer([x,0,z]))return '平遥中学 · 东南门';
   let distance=45,label='平遥街巷';
   for(const item of roads.at(x,z)){
     const d=projectOnSegment([x,z],item.line).distance;
@@ -266,72 +303,107 @@ function exit(){
 }
 el('exit').onclick=exit;
 el('quit').onclick=exit;
-el('home').onclick=()=>{
-  if(session?.driving)return session.park();
-  reset();spawn();notify('已回到平遥二中');
-};
+el('dismount').onclick=()=>{if(session?.driving)session.park();};
 let account;
+const showAccount=streetAuth(el,request,preview);
 async function request(data){
   const response=await fetch('/api/session',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'访问失败');
   account=result;
-  el('account').hidden=!account.production;
-  el('invite-box').hidden=account.production;
-  el('login-form').hidden=!!account.user;
+  el('account').hidden=!account.user;
   el('logged').hidden=!account.user;
+  el('invite-box').hidden=account.production||!account.inviteRequired;
   el('account-name').textContent=account.user||'';
-  el('start').textContent=account.production&&!account.user?'登录并进入':'加入街区';
-  if(account.user)el('password').value='';
-  if(!entered)preview();
+  el('nickname').value=account.pending||account.nickname||'';
+  el('note').textContent=account.pending?'昵称正在审核中，审核后请刷新页面。':
+    account.production?'昵称对其他玩家可见，限 2–10 位汉字、字母或数字。':normalNote;
+  el('note').className='';
+  el('start').textContent='加入街区';
+  showAccount(account);
+  if(!entered&&el('auth').hidden)preview();
 }
 function denied(message,refresh=false){
-  exit();el('note').className='error';el('note').textContent=message;
-  if(refresh)request().catch(()=>location.reload());
+  exit();
+  function showError(){
+    if(!el('auth').hidden){
+      el('auth').querySelector('form:not([hidden]) .auth-error').textContent=message;
+    }else{
+      el('note').className='error';el('note').textContent=message;
+    }
+  }
+  if(refresh)request().then(showError).catch(()=>location.reload());
+  else showError();
 }
 function connection(ready){
   connected=ready;reset();
   if(ready||!entered)el('reconnect').close();
   else if(!el('reconnect').open)el('reconnect').showModal();
 }
-async function enter(action){
-  if(entered||el('start').disabled)return;
-  const code=account.production?'':invite.value;
-  el('start').disabled=el('register').disabled=true;
+async function enter(){
+  if(entered||(account.production&&!account.user)||el('start').disabled)return;
+  const code=invite.value.trim();
+  if(account.inviteRequired&&!account.user&&!code){
+    el('note').className='error';el('note').textContent='请先输入邀请码';invite.focus();return;
+  }
+  el('start').disabled=el('logout').disabled=true;
   try{
     if(!account.production)await request({action:'guest',code});
-    else if(!account.user)await request({action,name:el('username').value.trim().toLowerCase(),password:el('password').value});
-    const profile=[code,...currentLook()];
+    else {
+      const nickname=el('nickname').value.trim();
+      if(nickname!==(account.pending||account.nickname)){
+        await request({action:'nickname',nickname});
+      }
+      if(!account.nickname){
+        if(account.pending)throw Error('昵称正在审核中，审核后请刷新页面。');
+        el('nickname').focus();throw Error('请先设置你的昵称，再加入街区。');
+      }
+    }
+    el('quality-mode').disabled=true;
+    el('note').className='';
+    await prepareMap();
+    el('start').textContent='正在连接街区…';
+    const profile=[account.production?'':code,...currentLook()];
     const module=await import('./online.js');
     reset();camera.clearViewOffset();resize();spawn();
     entered=true;el('intro').hidden=true;el('hud').hidden=false;connection(false);
     el('online').textContent='正在连接…';
-    el('tip').textContent=touch?'左手移动 · 右手转向 · 点限时送货赚金币':'R 骑车 · V 平中车行 · F 送货 · J 资产';
+    el('tip').textContent=touch?'左手移动 · 右手转向 · 点限时送货赚金币':'R 骑车 · V 前往购车 · F 送货 · J 资产';
     el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
       controls,spawn,touch,connected:connection,
       onSlot:spawnSlot=>{if(!editing)saveLook();slot=spawnSlot;reset();spawn();if(editing)preview();}});
   }catch(error){denied(error.message||'加载街区失败，请检查连接后再试。');}
-  finally{el('start').disabled=el('register').disabled=false;}
+  finally{
+    el('quality-mode').disabled=el('start').disabled=el('logout').disabled=false;
+    el('start').textContent='加入街区';
+  }
 }
 function frame(now){
   if(document.hidden)return;
-  if(!entered||!connected||now-last<14)return;
+  if(!entered)return;
+  if(!connected||now-last<14)return;
   const elapsed=now-last,dt=Math.min(.12,Math.max(0,elapsed/1000));
   last=now;
   if(editing){session?.step(dt,now);return;}
-  quality(elapsed);
+  adjust(elapsed);
   if(!session.driving)player.update(dt,controls,camera,min,max);
-  const flying=!el('flight').hidden;
-  const range=flying?Math.max(75,far):far;
-  if(camera.far!==range+4){
-    camera.far=range+4;camera.updateProjectionMatrix();
-    scene.fog.near=range*.45;scene.fog.far=range;
-  }
-  city.update(player.root.position,now,range);
   session?.step(dt,now);
-  if(now-stamp>400){stamp=now;el('road').textContent=streetAt(player.root.position);}
+  const flying=!el('flight').hidden;
+  const range=flying?flightRange:streetRange;
+  if(camera.far!==range+40){
+    camera.far=range+40;camera.updateProjectionMatrix();
+    scene.fog.near=range*.32;scene.fog.far=range;
+  }
+  if(city===balanced)updateSky();
+  city.update(player.root.position,now,range,camera);
+  if(now-stamp>400){
+    stamp=now;
+    const {x,z}=player.root.position;
+    el('road').textContent=streetAt(player.root.position);
+    el('visit').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
+  }
   crowd.update(player.root.position,session?.streetTime()??now/1000);
   renderer.render(scene,camera);
 }
@@ -347,10 +419,21 @@ canvas.addEventListener('webglcontextrestored',()=>{resize();if(!entered||editin
 renderer.setAnimationLoop(frame);
 window.addEventListener('resize',()=>{if(!entered||editing)preview();});
 await request();
+el('nickname').oninput=()=>{
+  if(account.user)el('start').textContent=el('nickname').value.trim()===account.nickname?'加入街区':'保存昵称并进入';
+};
 el('start').disabled=false;
-el('start').onclick=()=>enter('login');
-el('register').onclick=()=>{if(el('login-form').reportValidity())enter('register');};
-el('login-form').onsubmit=e=>{e.preventDefault();enter('login');};
-el('password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();enter('login');}};
-el('logout').onclick=()=>request({action:'logout'}).catch(error=>denied(error.message));
+el('start').onclick=enter;
+el('quality-mode').onchange=()=>{
+  const full=el('quality-mode').value==='original';
+  el('quality-hint').textContent=full?'加载整座城市，内存占用高':'近景精细，远景分区加载';
+  if(full&&!originalMap)import('./original-city.js').catch(()=>{ /* retry on entry */ });
+};
+invite.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();enter();}};
+el('logout').onclick=async()=>{
+  el('start').disabled=el('logout').disabled=true;
+  try{await request({action:'logout'});}
+  catch(error){denied(error.message);}
+  finally{el('start').disabled=el('logout').disabled=false;}
+};
 performance.mark('walk-ready');

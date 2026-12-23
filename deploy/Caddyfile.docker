@@ -1,0 +1,11 @@
+{
+    auto_https disable_redirects
+}
+
+https://{$SITE} {
+    reverse_proxy 127.0.0.1:4188 {
+        header_up Host {hostport}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

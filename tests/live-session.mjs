@@ -207,3 +207,16 @@ test('the server replaces the street plan on crossing and on returning home',asy
   assert.notEqual(plans[0].x,plans[1].x);
   assert.deepEqual(plans[0],plans[2]);
 });
+
+test('fixed alphabetic LAN invite and precomputed distant streets',async t=>{
+  const app=await start({port:0,inviteCode:'localtest'});
+  t.after(()=>app.close());
+  const info=await fetch(app.url+'/status').then(r=>r.json());
+  assert.equal(info.invite,'localtest');
+  assert.ok(await guest(app.url,info.invite));
+  const far=await fetch(app.url+'/tiles/far_1_0').then(r=>r.json());
+  assert.ok(far['3_0'].parts.length>0);
+  assert.ok(far['3_0'].ground.length>0);
+  assert.ok(!('walls' in far['3_0']));
+  assert.deepEqual(await fetch(app.url+'/tiles/far_999_999').then(r=>r.json()),{});
+});

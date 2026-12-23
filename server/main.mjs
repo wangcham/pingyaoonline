@@ -17,10 +17,11 @@ const files=new URL('dist/',root);
 const types={html:'text/html',css:'text/css',js:'text/javascript',glb:'model/gltf-binary',png:'image/png',jpg:'image/jpeg'};
 const local=ip=>ip==='127.0.0.1';
 const privateIP=ip=>/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
-export async function start({lan=false,port=4188,origin='',database=':memory:'}={}){
+export async function start({lan=false,port=4188,origin='',inviteCode='',manualReview=false,database=':memory:'}={}){
   const production=!!origin;
   if(production&&(lan||!origin.startsWith('https://')||new URL(origin).origin!==origin))
     throw Error('PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash');
+  if(inviteCode&&!/^[a-zA-Z0-9_-]{4,32}$/.test(inviteCode))throw Error('Invalid INVITE_CODE');
   const publicHost=production?new URL(origin).host:null;
   const site=req=>origin||'http://'+req.headers.host;
   const clientIP=req=>production?req.headers['x-forwarded-for']:req.socket.remoteAddress;
@@ -34,6 +35,7 @@ export async function start({lan=false,port=4188,origin='',database=':memory:'}=
     }
   }
   const manifest=new Set(JSON.parse(await readFile(new URL('index.json',cache),'utf8')));
+  const regions=new Set(JSON.parse(await readFile(new URL('far-v3.json',cache),'utf8')));
   const compressed=new Map();
   const allowed=req=>{
     const ip=req.socket.remoteAddress;
@@ -42,9 +44,9 @@ export async function start({lan=false,port=4188,origin='',database=':memory:'}=
     return hosts.some(h=>req.headers.host===h+':'+port)&&
       (local(ip)||(lan&&privateIP(ip)&&networks.check(ip)));
   };
-  const store=openStore(database);
-  const invite=production?'':String(randomInt(100000,1000000));
-  const auth=accounts(store,production,invite);
+  const store=openStore(database,production?inviteCode:'');
+  const invite=production?'':inviteCode||String(randomInt(100000,1000000));
+  const auth=accounts(store,production,inviteCode||invite,manualReview);
   let phone,qr;
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -67,9 +69,10 @@ export async function start({lan=false,port=4188,origin='',database=':memory:'}=
         if(path==='/qr')return qr?end(200,qr,'image/png'):end(404);
         return end(200,await readFile(new URL('admin.html',import.meta.url)),'text/html; charset=utf-8');
       }
-      const tile=path.match(/^\/tiles\/(-?\d+_-?\d+)$/)?.[1];
+      const tile=path.match(/^\/tiles\/((?:far_)?-?\d+_-?\d+)$/)?.[1];
       if(tile){
-        if(!manifest.has(tile))return end(200,'{"parts":[],"ground":[],"walls":[]}','application/json');
+        if(tile.startsWith('far_')&&!regions.has(tile))return end(200,'{}','application/json');
+        if(!regions.has(tile)&&!manifest.has(tile))return end(200,'{"parts":[],"ground":[],"walls":[]}','application/json');
         const data=await readFile(new URL(tile+'.gz',cache));
         res.setHeader('Content-Encoding','gzip');
         res.setHeader('Cache-Control','private, max-age=3600');
@@ -110,15 +113,21 @@ export async function start({lan=false,port=4188,origin='',database=':memory:'}=
   return {url:'http://127.0.0.1:'+port,phone,close(){room.stop();server.close(()=>store.close());server.closeAllConnections();}};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  try{await stat(new URL('index.json',cache));}catch{
+  try{await stat(new URL('index.json',cache));await stat(new URL('far-v3.json',cache));}catch{
     execFileSync(process.execPath,['--no-warnings','--experimental-loader','./scripts/three-loader.mjs','scripts/build-mobile.mjs'],{cwd:fileURLToPath(root),stdio:'inherit'});
   }
+  if(!process.env.INVITE_CODE){
+    try{process.loadEnvFile(fileURLToPath(new URL('deploy/.env',root)));}
+    catch(error){if(error.code!=='ENOENT')throw error;}
+  }
   const origin=process.env.PUBLIC_ORIGIN??'';
+  const inviteCode=process.env.INVITE_CODE??'';
+  if(origin&&!inviteCode)throw Error('Set INVITE_CODE before starting the public server');
   if(process.env.NODE_ENV==='production'&&!origin)throw Error('Production requires PUBLIC_ORIGIN');
   process.umask(0o077);
   const dir=process.env.DATA_DIR||fileURLToPath(new URL('.game-data/',root));
   await mkdir(dir,{recursive:true,mode:0o700});
-  const app=await start({origin,database:dir+(origin?'/players.sqlite':'/local.sqlite'),
+  const app=await start({origin,inviteCode,manualReview:process.env.NICKNAME_REVIEW==='manual',database:dir+(origin?'/players.sqlite':'/local.sqlite'),
     lan:process.argv.includes('--lan'),port:Number(process.env.PORT??4188)});
   if(app.phone){
     const image=await QRCode.toBuffer(app.phone,{width:320,margin:4});

@@ -25,7 +25,9 @@ const businessDay=()=>Math.floor((Date.now()+8*3600000)/86400000);
 export const lifetime=30*86400;
 const hash=token=>createHash('sha256').update(token).digest('hex');
 
-export function openStore(path){
+export function openStore(path,inviteCode=''){
+  // A change of invitation invalidates old sessions without touching player progress.
+  const sessionKey=token=>hash(inviteCode?inviteCode+':'+token:token);
   const db=new DatabaseSync(path);
   db.exec(`
     PRAGMA busy_timeout=3000;
@@ -36,6 +38,10 @@ export function openStore(path){
       id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT,
       coins INTEGER NOT NULL DEFAULT 0 CHECK(coins>=0),
       session TEXT UNIQUE, expires INTEGER
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS nicknames(
+      player INTEGER PRIMARY KEY REFERENCES players(id),
+      approved TEXT COLLATE NOCASE UNIQUE, pending TEXT
     ) STRICT;
     CREATE TABLE IF NOT EXISTS assets(
       player INTEGER REFERENCES players(id), asset TEXT NOT NULL,
@@ -64,6 +70,15 @@ export function openStore(path){
   const find=sql('SELECT id,password FROM players WHERE name=?');
   const setSession=sql('UPDATE players SET session=?,expires=? WHERE id=?');
   const session=sql('SELECT id,name,expires FROM players WHERE session=? AND expires>unixepoch()');
+  const names=sql('SELECT approved,pending FROM nicknames WHERE player=?');
+  const taken=sql('SELECT player FROM nicknames WHERE approved=? AND player<>?');
+  const saveName=sql('INSERT INTO nicknames(player,approved,pending) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET approved=excluded.approved,pending=excluded.pending');
+  function rename(id,plan){
+    const approved='approved' in plan?plan.approved:names.get(id)?.approved??null;
+    if(approved&&taken.get(approved,id))return false;
+    saveName.run(id,approved,plan.pending);
+    return true;
+  }
   const owned=sql('SELECT asset FROM assets WHERE player=?');
   const buy=sql('INSERT INTO assets(player,asset) VALUES(?,?)');
   const fleet=sql('SELECT vehicle FROM garage WHERE player=?');
@@ -99,16 +114,20 @@ export function openStore(path){
   }
   return {
     find:name=>find.get(name),
-    issue(name=null,password=null,existing=null){
+    nickname:id=>names.get(id),
+    rename:(id,plan)=>transaction(()=>rename(id,plan)),
+    issue(name=null,password=null,existing=null,plan=null){
       return transaction(()=>{
+        if(plan?.approved&&taken.get(plan.approved,0))return {conflict:true};
         const id=existing??create.get(name,password)?.id;
         if(!id)return null;
+        if(plan)rename(id,plan);
         const token=randomBytes(32).toString('hex');
-        setSession.run(hash(token),Math.floor(Date.now()/1000)+lifetime,id);
+        setSession.run(sessionKey(token),Math.floor(Date.now()/1000)+lifetime,id);
         return {id,token};
       });
     },
-    identify:token=>token?session.get(hash(token)):undefined,
+    identify:token=>token?session.get(sessionKey(token)):undefined,
     logout:id=>setSession.run(null,null,id),
     wallet,
     purchase(id,key){

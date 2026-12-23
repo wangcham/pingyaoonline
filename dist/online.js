@@ -1,4 +1,5 @@
-import {garage,vehicleModel} from './garage.js';
+import {createSeatedAvatar} from './seated-avatar.js';
+import {garage,isBike,peerVehicle} from './garage.js';
 import {roomTime} from './room-time.js';
 import {createMeetup} from './meetup.js';
 import * as T from 'three';
@@ -6,13 +7,13 @@ import {createPedestrianRig} from './street-character.js';
 import {costume} from './costume.js';
 import {playerName,faces,genders} from './profiles.js';
 
-function playerTag(id,face,gender){
+function playerTag(name,face,gender){
   const canvas=document.createElement('canvas');
   canvas.width=300;canvas.height=76;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#124839';ctx.beginPath();ctx.roundRect(6,4,288,68,34);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='bold 33px system-ui';ctx.textAlign='center';
-  ctx.fillText(faces[face][1]+' '+playerName(id)+(gender?' · '+genders[gender]:''),150,49,271);
+  ctx.fillText(faces[face][1]+' '+name+(gender?' · '+genders[gender]:''),150,49,271);
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
   const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false,fog:false}));
   sprite.position.y=2.04;
@@ -24,6 +25,7 @@ function release(peer){
   rig.root.removeFromParent();
   peer.tag.material.map.dispose();peer.tag.material.dispose();
   peer.tag.removeFromParent();
+  rig.dispose?.();
   if(!peer.driving)rig.root.traverse(m=>{
     if(m.isSkinnedMesh&&!m.parent.isSkinnedMesh){m.skeleton.dispose();m.material.dispose();}
     if(m.name==='路人接触阴影'){m.geometry.dispose();m.material.dispose();}
@@ -36,11 +38,14 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
   let ws,slot,selected,retry,paused=false,closed=false,lastSent=-Infinity,lastPose='',lastLabel=-Infinity;
   const clock=roomTime();
   const send=data=>{if(ws?.readyState===WebSocket.OPEN&&slot)ws.send(JSON.stringify(data));};
-  const business=garage({el,scene,player,ground,camera,controls,reset,spawn,touch,notify,send});
+  const bikeRider=()=>createSeatedAvatar(player.isNaiwa?naiwa:asset,player.avatarId,player.ridingSkin());
+  const business=garage({el,scene,player,bikeRider,ground,camera,controls,reset,spawn,touch,notify,send});
   let lastReply=0,attempt=0;
+  let ownName='';
+  const displayName=id=>(id===slot?ownName:peers.get(id)?.nickname)||playerName(id);
   const status=text=>el('online').textContent=text;
   const refresh=()=>{
-    status(playerName(slot)+' · '+(peers.size+1)+' 人在线');
+    status(displayName(slot)+' · '+(peers.size+1)+' 人在线');
     friend.hidden=!peers.size;
     if(!peers.has(selected))selected=peers.keys().next().value;
     lastLabel=-Infinity;
@@ -53,7 +58,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     const d=player.root.position.distanceTo(peer.target);
     if(d<7)player.orbitBy(Math.min(.9,1.3/Math.max(.5,d))/.003,0);
   }
-  const meetup=createMeetup({el,player,scene,ground,camera,peers,reset,notify,
+  const meetup=createMeetup({el,player,scene,ground,camera,peers,reset,notify,displayName,
     goal:()=>business.goal,clock:()=>clock.at(performance.now()),
     focus(id){selected=id;lastLabel=-Infinity;point();},
     send
@@ -69,9 +74,9 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     for(const peer of peers.values())release(peer);
     business.clear();connected(false);meetup.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
   }
-  function add([id,outfit,face,x,y,z,angle,bottom=0,kind=0,gender=0,driving=false]){
-    if(id===slot)return;
-    const peer={id,outfit,face,bottom,kind,gender,target:new T.Vector3(x,y,z),angle,asset:kind?naiwa:asset};
+  function add([id,outfit,face,x,y,z,angle,bottom=0,kind=0,gender=0,driving=false,nickname='']){
+    if(id===slot){ownName=nickname;return;}
+    const peer={id,nickname,outfit,face,bottom,kind,gender,target:new T.Vector3(x,y,z),angle,asset:kind?naiwa:asset};
     if(driving&&driving!=='helicopter')peer.target.y=ground(x,z);
     peer.driving=driving;peers.set(id,peer);
   }
@@ -97,15 +102,15 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
       const [id,outfit,face,bottom,kind,gender]=data.look,peer=peers.get(id);
       if(!peer)return;
       release(peer);
-      add([id,outfit,face,...peer.target.toArray(),peer.angle,bottom,kind,gender,peer.driving]);
+      add([id,outfit,face,...peer.target.toArray(),peer.angle,bottom,kind,gender,peer.driving,peer.nickname]);
       return;
     }
     if(data.joined){
-      add(data.joined);notify(playerName(data.joined[0])+' 已上线');refresh();return;
+      add(data.joined);notify(displayName(data.joined[0])+' 已上线');refresh();return;
     }
     if(data.left){
       const peer=peers.get(data.left);
-      if(peer){release(peer);peers.delete(data.left);meetup.leave(data.left);notify(playerName(data.left)+' 已离开');refresh();}
+      if(peer){release(peer);peers.delete(data.left);meetup.leave(data.left);notify((peer.nickname||playerName(data.left))+' 已离开');refresh();}
       return;
     }
     for(const [id,x,y,z,angle,driving] of data.moves){
@@ -140,6 +145,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
         if(closed||paused||ws)return;
       }
       if(event.code===4001)return denied('账号已在其他窗口使用或登录过期，请重新进入。',true);
+      if(event.code===4004)return denied('请先设置通过审核的昵称。',true);
       if(event.code===4013)return denied('街区已满，请稍后再试。');
       if([4003,4029,1008].includes(event.code)){
         denied(event.code===4029?'验证次数过多，请稍后再试':event.code===4003?'邀请码无效，请重新扫码或输入六位数字':'角色状态异常，请重新进入');
@@ -168,7 +174,14 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
         // Spread expensive clones across frames on a busy street.
         if(created>=3)continue;
         created++;
-        peer.rig=peer.driving?{root:vehicleModel(peer.driving).root.clone()}:createPedestrianRig(peer.asset,outfit,undefined,true);
+        if(peer.driving){
+          let rider;
+          if(isBike(peer.driving)){
+            rider=createSeatedAvatar(peer.asset,peer.kind?'naiwa':'traveller');
+            costume(peer.asset,rider.root,outfit,face,peer.bottom,peer.kind);
+          }
+          peer.rig=peerVehicle(peer.driving,rider);
+        }else peer.rig=createPedestrianRig(peer.asset,outfit,undefined,true);
         const root=peer.rig.root;
         if(peer.driving==='helicopter'){
           const rotor=root.getObjectByName('helicopter-main-rotor'),tail=root.getObjectByName('helicopter-tail-rotor');
@@ -177,8 +190,9 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
           root.rotation.x=root.rotation.z=0;
         }
         if(!peer.driving)costume(peer.asset,root,outfit,face,peer.bottom,peer.kind);
-        peer.tag=playerTag(id,face,gender);
+        peer.tag=playerTag(displayName(id),face,gender);
         if(peer.driving==='helicopter')peer.tag.position.y=3.9;
+        else if(isBike(peer.driving))peer.tag.position.y=2.34;
         root.add(peer.tag);scene.add(root);
         root.position.copy(target);root.rotation.y=angle;
       }
@@ -203,7 +217,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     if(peers.size&&now-lastLabel>180){
       lastLabel=now;
       const d=p.distanceTo(peers.get(selected).target);
-      friend.textContent=playerName(selected)+' · '+(d<1?'身旁':Math.round(d)+' 米')+'　看向同伴';
+      friend.textContent=displayName(selected)+' · '+(d<1?'身旁':Math.round(d)+' 米')+'　看向同伴';
       next.hidden=peers.size<2;
     }
   }

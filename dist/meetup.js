@@ -84,7 +84,7 @@ function streetMap(canvas,me,peers,pins,focus,goal){
   };
 }
 
-export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,notify,send,clock,goal}){
+export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,notify,displayName=playerName,send,clock,goal}){
   const sheet=el('meet'),me=player.root.position,guide=el('guide');
   const signals=new Map(),projection=new T.Vector3();
   let games=empty(),myId,following,refreshed=-Infinity,lastGuide='';
@@ -97,7 +97,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
     signals.get(id)?.node.remove();
     const node=element('span',emoji);node.setAttribute('aria-label',label);
     el('signals').append(node);signals.set(id,{node,end:performance.now()+2600});
-    if(id!==myId)notify(playerName(id)+'  '+emoji+' '+label);
+    if(id!==myId)notify(displayName(id)+'  '+emoji+' '+label);
   }
   function updateSignals(now){
     for(const [id,{node,end}] of signals){
@@ -127,7 +127,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
         row.append(element('span',''),element('b',''));list.append(row);
         row.onclick=()=>showPeer(p.id);
       }
-      const title=faces[p.face][1]+' '+playerName(p.id)+' · '+avatars[p.kind]+(p.driving?' · 开车中':'');
+      const title=faces[p.face][1]+' '+displayName(p.id)+' · '+avatars[p.kind]+(p.driving?' · 开车中':'');
       const outfit=shirts[p.outfit][0]+' / '+bottoms[p.bottom][0];
       if(row.firstChild.textContent!==title+outfit)row.firstChild.replaceChildren(title,element('small',outfit));
       const label=distance(me,p.target)+' 米 ›';
@@ -141,7 +141,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
         b=element('button','');b.dataset.id=p.id;pinList.prepend(b);
         b.onclick=()=>{following=p.id;turn(pins().find(q=>q.id===p.id)??p);};
       }
-      b.replaceChildren('◆ '+(p.id===myId?'我的':playerName(p.id))+'集合点 · '+Math.ceil((p.until-clock())/1000)+' 秒',element('b',distance(me,p)+' 米 ›'));
+      b.replaceChildren('◆ '+(p.id===myId?'我的':displayName(p.id))+'集合点 · '+Math.ceil((p.until-clock())/1000)+' 秒',element('b',distance(me,p)+' 米 ›'));
     }
   }
   function receive(data){
@@ -152,7 +152,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
     games=data.games;
     const [type,id,value]=data.event??[],self=id===myId;
     if(type==='rally'){
-      following=id;notify(self?'已标记集合点 · 保留 30 秒':playerName(id)+' 邀你集合，点距离看方向');
+      following=id;notify(self?'已标记集合点 · 保留 30 秒':displayName(id)+' 邀你集合，点距离看方向');
     }
     refreshed=-Infinity;
   }

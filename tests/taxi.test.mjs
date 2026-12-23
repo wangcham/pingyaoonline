@@ -1,3 +1,4 @@
+import {schoolToWorld,schoolBuildings} from '../dist/pingyao-school-data.js';
 import {vehicles,dealership,nearDealer} from '../dist/fleet.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -152,7 +153,11 @@ test('school forecourt, starter vehicle, selection and purchases use the server 
   const blocked=buildingCheck(),a0=dealership.angle;
   assert.equal(blocked(x,z),false);
   for(let i=0;i<=20;i++)assert.equal(blocked(x-i*Math.sin(a0),z-i*Math.cos(a0)),false);
-  assert.ok(blocked(x+6*Math.cos(a0)-17*Math.sin(a0),z-6*Math.sin(a0)-17*Math.cos(a0)));
+  // Purchasing a vehicle must never add walls or a false gate to either side.
+  for(const side of [-6,6])assert.equal(blocked(x+side*Math.cos(a0)-17*Math.sin(a0),z-side*Math.sin(a0)-17*Math.cos(a0)),false);
+  assert.equal(blocked(x-19*Math.sin(a0),z-19*Math.cos(a0),5),false);
+  const {u,v}=schoolBuildings[0];
+  assert.equal(blocked(...schoolToWorld(u,v)),true);
   assert.equal(nearDealer([pickup.x,0,pickup.z]),false);
   assert.deepEqual(db.wallet(a).vehicles,['ebike']);
   assert.equal(db.wallet(a).active,'ebike');

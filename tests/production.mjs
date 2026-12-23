@@ -55,7 +55,7 @@ test('production registration, server-only settlement, purchase, restart and log
   assert.equal((await http(app.url,'/healthz',null,{'x-forwarded-proto':'http'})).status,403);
   assert.equal((await api(login,{origin:'https://wrong.example.org'})).status,403);
   assert.equal((await api({action:'guest'})).status,400);
-  const registration=await api({...credentials,action:'register'});
+  const registration=await api({...credentials,nickname:'古城小麦',action:'register'});
   assert.equal(registration.status,200);
   assert.match(registration.cookie,/HttpOnly.*Secure/);
   const cookie=registration.cookie.split(';')[0];
@@ -135,7 +135,7 @@ test('production registration, server-only settlement, purchase, restart and log
   const duplicate=waitFor(socket,m=>m.error);
   socket.send('{"buy":"cake"}');assert.equal((await duplicate).wallet.coins,coins);
   // Observe altitude from a second account without sharing the pilot's wallet or order.
-  const watcher=await api({action:'register',name:'observer',password:'observer-only-local'});
+  const watcher=await api({action:'register',nickname:'晚风吹过',name:'observer',password:'observer-only-local'});
   const observer=await connect(watcher.cookie.split(';')[0]);
   t.after(()=>observer.terminate());
   const watching=waitFor(observer,m=>m.id);joinStreet(observer);
@@ -166,6 +166,11 @@ test('production registration, server-only settlement, purchase, restart and log
   try{await landed;}finally{clearInterval(descent);}
   const park=waitFor(socket,m=>m.dismount);
   socket.send('{"taxi":false}');await park;
+  const onFoot=waitFor(socket,m=>m.shop);
+  socket.send('{"visit":true}');
+  const selection=await onFoot;
+  assert.equal(selection.wallet.active,'helicopter');
+  assert.equal(selection.trip,undefined,'viewing vehicles on foot must not start a trip');
   const draw=waitFor(socket,m=>m.offer);
   socket.send('{"orders":true}');
   const takeoff=waitFor(socket,m=>m.trip?.order);
@@ -187,7 +192,7 @@ test('two drivers sharing a destination have private offers, timers, cancellatio
   });
   async function joinPlayer(name,cookie){
     if(!cookie){
-      const account=await http(app.url,'/api/session',{action:'register',name,password:'local-test-only'});
+      const account=await http(app.url,'/api/session',{action:'register',nickname:name.endsWith('alpha')?'西街小雨':'东街小雨',name,password:'local-test-only'});
       assert.equal(account.status,200);
       cookie=account.cookie.split(';')[0];
     }
@@ -248,4 +253,56 @@ test('two drivers sharing a destination have private offers, timers, cancellatio
   }
   assert.ok(b.packets.every(p=>p.offer?.id!==first&&(!('trip' in p)||p.trip?.order.id===second)));
   assert.equal(b.packets.filter(p=>p.receipt).length,1);
+});
+
+test('private playtest checks invitations on registration and login, including after a code change',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'pingyao-private-'));
+  const config={port:0,origin,database:join(dir,'private.sqlite'),inviteCode:'trial_8'};
+  let app=await start(config);
+  t.after(async()=>{app.close();await rm(dir,{recursive:true,force:true});});
+  const api=(body,headers)=>http(app.url,'/api/session',body,headers);
+  const creds={name:'invited',nickname:'秋天小麦',password:'only-for-testing',action:'register'};
+  const info=await api();
+  assert.equal(JSON.parse(info.text).inviteRequired,true);
+  assert.ok(!info.text.includes(config.inviteCode));
+  for(const code of [undefined,'','TRIAL_8','other'])assert.equal((await api({...creds,code})).status,403);
+  const registered=await api({...creds,code:config.inviteCode});
+  assert.equal(registered.status,200);
+  const cookie=registered.cookie.split(';')[0];
+  assert.equal(JSON.parse((await api(null,{cookie})).text).active,true);
+  app.close();
+  app=await start({...config,inviteCode:'next_9'});
+  assert.equal(JSON.parse((await api(null,{cookie})).text).active,false);
+  const login={...creds,action:'login'};
+  assert.equal((await api(login)).status,403);
+  assert.equal((await api({...login,code:config.inviteCode})).status,403);
+  assert.equal((await api({...login,code:'next_9'})).status,200);
+});
+
+test('only unique accepted nicknames appear in the shared street, never login handles',async t=>{
+  const app=await start({port:0,origin,inviteCode:'playtest'});
+  t.after(()=>app.close());
+  const api=(data,cookie)=>http(app.url,'/api/session',data,cookie?{cookie}:{});
+  const creds={action:'register',name:'private_handle',password:'long-test-only',code:'playtest'};
+  for(const nickname of ['', '县委书记','官1方客服','傻逼','ＡＤＭＩＮ','小雨\u200b晴','加微信吧']){
+    assert.equal((await api({...creds,nickname})).status,400,nickname);
+  }
+  const a=await api({...creds,nickname:'古城春风'});
+  assert.equal(a.status,200);
+  const cookie=a.cookie.split(';')[0];
+  const b={...creds,name:'another_handle'};
+  assert.equal((await api({...b,nickname:'古城春风'})).status,409);
+  assert.equal((await api({...b,nickname:'奶蛙'})).status,200);
+  assert.equal((await api({action:'nickname',nickname:'傻3逼'},cookie)).status,400);
+  assert.equal(JSON.parse((await api(null,cookie)).text).nickname,'古城春风');
+  const changed=await api({action:'nickname',nickname:'麦芽糖'},cookie);
+  assert.equal(JSON.parse(changed.text).nickname,'麦芽糖');
+  const ws=new WebSocket(app.url+'/live',{headers:{...headers,cookie}});
+  t.after(()=>ws.terminate());
+  await once(ws,'open');
+  const joined=waitFor(ws,m=>m.id);
+  ws.send(JSON.stringify(['',1,0,2,0,0]));
+  const roster=(await joined).players;
+  assert.equal(roster[0][11],'麦芽糖');
+  assert.ok(!JSON.stringify(roster).includes(creds.name));
 });

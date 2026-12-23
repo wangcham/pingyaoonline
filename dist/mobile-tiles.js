@@ -1,8 +1,9 @@
-import {atDealerWall} from './fleet.js';
+import {nearbyScenes} from './nearby-scenes.js';
+import {applyFinishes} from './tile-finishes.js';
 import {meadowGeometry} from './meadow.js';
 import {arterialPhase,signalColors} from './signal-cycle.js';
 import * as T from 'three';
-import {tileAt,tileSize,tileKey,home} from './tile-grid.js';
+import {tileAt,tileSize,tileKey,home,regionAt,regionKey,regionSize,streetRange} from './tile-grid.js';
 import {createAvatarClearance} from './street-character.js';
 import {westGroundHeight,westRoadSurfaceHeight} from './west-terrain.js';
 
@@ -37,13 +38,13 @@ function signsMesh(signs){
   mesh.userData.detail=true;
   return mesh;
 }
-function buildTile({ground,parts,walls,signs=[]}){
+function buildTile({ground,parts,walls,signs=[],finishes,uv},distant=false){
   const group=new T.Group(),batches=new Map();
   for(let i=0;i<signs.length;i+=64)group.add(signsMesh(signs.slice(i,i+64)));
   for(let i=0;i<parts.length;i+=14){
     let length=0;
     for(let k=i+2;k<i+11;k++)length=Math.max(length,Math.abs(parts[k]));
-    const large=length>2350;
+    const large=distant||length>2350;
     const key=parts[i]+(large||parts[i]>=5?0:16);
     if(!batches.has(key))batches.set(key,[]);
     batches.get(key).push(i);
@@ -58,6 +59,7 @@ function buildTile({ground,parts,walls,signs=[]}){
       mesh.setMatrixAt(j,matrix);
       if(kind<5)mesh.setColorAt(j,color.setHex(parts[i+1]));
     });
+    mesh.castShadow=mesh.receiveShadow=!distant&&kind<4;
     mesh.computeBoundingSphere();
     group.add(mesh);
   }
@@ -74,79 +76,137 @@ function buildTile({ground,parts,walls,signs=[]}){
     geo.setAttribute('position',new T.BufferAttribute(positions,3));
     geo.setAttribute('color',new T.BufferAttribute(colors,3,true));
     geo.computeVertexNormals();
-    group.add(new T.Mesh(geo,paving));
+    const surface=new T.Mesh(geo,applyFinishes(geo,paving,finishes,uv));
+    surface.receiveShadow=!distant;group.add(surface);
   }
-  return {group,blocked:createAvatarClearance(walls,westGroundHeight),dispose(){
+  return {group,blocked:distant?null:createAvatarClearance(walls,westGroundHeight),dispose(){
     group.removeFromParent();
     for(const child of group.children){
       if(child.isInstancedMesh)child.dispose();
       else child.geometry.dispose();
-      if(child.material.map){child.material.map.dispose();child.material.dispose();}
+      if(child.userData.detail&&child.material.map){child.material.map.dispose();child.material.dispose();}
     }
   }};
 }
 
+// A region is streamed once. Build its individual blocks incrementally so
+// that rotation and travel do not require rebuilding the entire view.
+function distance(i,j,x,z,size=tileSize){
+  return Math.hypot(Math.max(0,Math.abs(home[0]+i*size-x)-size/2),
+    Math.max(0,Math.abs(home[1]+j*size-z)-size/2));
+}
+const regionWidth=regionSize*tileSize;
+const nearRadius=95,preload=125,retain=160;
 export function streamCity(scene,warning){
-  const tiles=new Map(),pending=new Set(),retry=new Map();
-  let queue=[],lastX=Infinity,lastZ=Infinity;
+  const tiles=new Map(),regions=new Map(),pending=new Set(),retry=new Map();
+  const distant=new Map(),building=new Map();
+  let queue=[],lastX=Infinity,lastZ=Infinity,range=streetRange;
   const keyAt=(x,z)=>tileKey(...tileAt(x,z));
   function blocked(x,y,z){
     const tile=tiles.get(keyAt(x,z));
-    return !tile||atDealerWall(x,z)||tile.blocked(x,y,z);
+    return !tile||tile.blocked(x,y,z);
   }
-  async function load(i,j){
-    const key=tileKey(i,j);
+  function visibility(key,d){
+    const near=tiles.get(key),far=distant.get(key);
+    if(near){
+      near.group.visible=d<nearRadius||(!far&&d<retain);
+      for(const child of near.group.children)if(child.userData.detail)child.visible=d<55;
+    }
+    if(far)far.group.visible=d<range+32&&!near?.group.visible;
+  }
+  function enqueueRegion(key,i,j,blocks){
+    const keys=Object.keys(blocks);
+    regions.set(key,{i,j,keys});
+    for(const k of keys){
+      const [a,b]=k.split('_').map(Number);
+      building.set(k,{i:a,j:b,data:blocks[k]});
+    }
+  }
+  async function load(i,j,far=false){
+    const key=far?regionKey(i,j):tileKey(i,j);
     pending.add(key);
     try{
-      const response=await fetch('/tiles/'+key);
+      const response=await fetch('/tiles/'+key+'?v=3');
       if(!response.ok)throw new Error('街区加载失败');
       const data=await response.json();
-      if(Number.isFinite(lastX)&&distance(i,j,lastX,lastZ)>110)return;
-      const tile=buildTile(data);
-      tiles.set(key,{...tile,i,j});
-      if(Number.isFinite(lastX))visibility(tile,distance(i,j,lastX,lastZ));
-      scene.add(tile.group);
+      if(far){
+        if(distance(i,j,lastX,lastZ,regionWidth)>range+tileSize)return;
+        enqueueRegion(key,i,j,data);
+      }else{
+        const d=distance(i,j,lastX,lastZ);
+        if(key!=='0_0'&&d>retain)return;
+        const tile=buildTile(data);
+        tiles.set(key,{...tile,i,j});scene.add(tile.group);
+        visibility(key,key==='0_0'&&!Number.isFinite(d)?0:d);
+      }
       retry.delete(key);
       if(!retry.size)warning('');
     }finally{pending.delete(key);}
   }
-  function distance(i,j,x,z){
-    return Math.hypot(Math.max(0,Math.abs(home[0]+i*tileSize-x)-tileSize/2),
-      Math.max(0,Math.abs(home[1]+j*tileSize-z)-tileSize/2));
+  function refine(){
+    const start=performance.now();
+    for(let n=0;n<6&&building.size;n++){
+      let best=Infinity,key;
+      for(const [k,{i,j}] of building){
+        const d=distance(i,j,lastX,lastZ);
+        if(d<best){best=d;key=k;}
+      }
+      if(best>range+48)break;
+      const block=building.get(key);
+      building.delete(key);
+      const tile=buildTile(block.data,true);
+      tile.group.name='远景 '+key;
+      distant.set(key,tile);scene.add(tile.group);visibility(key,best);
+      if(performance.now()-start>3)break;
+    }
   }
-  function visibility(tile,d){
-    tile.group.visible=d<range;
-    for(const child of tile.group.children)if(child.userData.detail)child.visible=d<range*.48;
-  }
-  let range=70;
-  function update({x,z},now,far){
+  function update(position,now,far,camera){
+    const {x,z}=position;
+    nearby.update(position,now,far,camera);
     lampMaterials.forEach((m,i)=>m.color.setHex(arterialPhase(now/1000,Math.floor(i/3))===i%3?signalColors[i%3]:signalColors[3]));
-    if(Math.abs(range-far)>2){lastX=Infinity;range=far;}
-    if(Math.hypot(x-lastX,z-lastZ)>3||[...retry.values()].some(t=>t<=now)){
-      lastX=x;lastZ=z;
+    if(range!==far||Math.hypot(x-lastX,z-lastZ)>4||[...retry.values()].some(t=>t<=now)){
+      lastX=x;lastZ=z;range=far;
       for(const [key,t] of retry)if(t<=now)retry.delete(key);
+      for(const [key,region] of regions){
+        if(distance(region.i,region.j,x,z,regionWidth)<=range+tileSize)continue;
+        for(const k of region.keys){
+          building.delete(k);distant.get(k)?.dispose();distant.delete(k);
+        }
+        regions.delete(key);
+      }
       for(const [key,tile] of tiles){
         const d=distance(tile.i,tile.j,x,z);
-        // Keep just the starting block hidden for instant returns and reconnects.
-        if(d>110&&key!=='0_0'){tile.dispose();tiles.delete(key);continue;}
-        visibility(tile,d);
+        if(d>retain&&key!=='0_0'){tile.dispose();tiles.delete(key);continue;}
+        visibility(key,d);
+      }
+      for(const key of distant.keys()){
+        const [i,j]=key.split('_').map(Number);
+        visibility(key,distance(i,j,x,z));
       }
       const [a,b]=tileAt(x,z);queue=[];
-      for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
-        const key=tileKey(i,j),d=distance(i,j,x,z);
-        if(d<=Math.max(59,range)&&!tiles.has(key)&&!pending.has(key)&&!retry.has(key))queue.push({i,j,d,key});
+      function collect(cx,cz,radius,size,far,loaded){
+        const span=Math.ceil(radius/size);
+        for(let i=cx-span;i<=cx+span;i++)for(let j=cz-span;j<=cz+span;j++){
+          const key=far?regionKey(i,j):tileKey(i,j),d=distance(i,j,x,z,size);
+          if(d<=radius&&!loaded.has(key)&&!pending.has(key)&&!retry.has(key))
+            queue.push({i,j,d:d+(far?30:0),key,far});
+        }
       }
+      collect(a,b,preload,tileSize,false,tiles);
+      collect(regionAt(a),regionAt(b),range+48,regionWidth,true,regions);
       queue.sort((u,v)=>u.d-v.d);
     }
-    if(!pending.size&&queue.length){
-      const {i,j,key}=queue.shift();
-      load(i,j).catch(()=>{retry.set(key,performance.now()+3000);warning('正在重连街区…');});
+    while(pending.size<4&&queue.length){
+      const {i,j,key,far}=queue.shift();
+      load(i,j,far).catch(()=>{retry.set(key,performance.now()+3000);warning('正在重连街区…');});
     }
+    refine();
   }
   const ground=(x,z)=>x>-2160&&x< -1180&&z>40&&z<215?westRoadSurfaceHeight(x,z):westGroundHeight(x,z)+.08;
-  const pavement=Object.assign(ground,{prepare(){},covers:()=>true,blocked:()=>false});
+  const nearby=nearbyScenes(scene,ground);
+  const {pavement}=nearby;
   function revealHome(){
-    visibility(tiles.get('0_0'),0);lastX=lastZ=Infinity;queue=[];
+    lastX=lastZ=Infinity;queue=[];visibility('0_0',0);
   }
-  return {load,revealHome,blocked,update,ground,pavement};
+  return {load,revealHome,blocked,update,ground,pavement,preview:nearby.update};
 }

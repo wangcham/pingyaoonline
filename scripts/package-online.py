@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import re
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parents[1]
 cache = root / '.mobile-cache'
@@ -24,8 +24,9 @@ files = [root / name for name in [
     'dist/avatar/figure.glb', 'dist/avatar/naiwa-mobile.glb',
     'dist/vendor/THREE-LICENSE.txt', 'server/admin.html',
     'deploy/Caddyfile', 'deploy/pingyao.service', 'deploy/README.md',
-    'tests/live-session.mjs', 'tests/production.mjs', 'tests/street-games.test.mjs',
-    'tests/taxi.test.mjs', '.mobile-cache/index.json'
+    'deploy/Dockerfile', 'deploy/compose.yaml', 'deploy/Caddyfile.docker',
+    'tests/nicknames.test.mjs', 'tests/live-session.mjs', 'tests/production.mjs', 'tests/street-games.test.mjs',
+    'tests/taxi.test.mjs', 'tests/online-map.test.mjs', '.mobile-cache/index.json', '.mobile-cache/far-v3.json'
 ]]
 files.extend((root/'server').glob('*.mjs'))
 for name in ['walk', 'online', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
@@ -38,10 +39,16 @@ tiles = json.loads((cache/'index.json').read_text())
 for tile in tiles:
     assert re.fullmatch(r'-?\d+_-?\d+',tile)
     files.append(cache/(tile+'.gz'))
+for region in json.loads((cache/'far-v3.json').read_text()):
+    assert re.fullmatch(r'far_-?\d+_-?\d+',region)
+    files.append(cache/(region+'.gz'))
 package = json.loads((root/'package.json').read_text())
 package['scripts'] = {k:v for k,v in package['scripts'].items() if k in ('start','lan','test','test:live')}
 with ZipFile(out.with_suffix('.tmp'), 'w', compression=ZIP_DEFLATED) as archive:
-    archive.writestr('package.json',json.dumps(package,indent=2)+'\n')
+    # zipfile's default 0600 prevents a separate service user reading the manifest.
+    manifest = ZipInfo.from_file(root/'package.json', 'package.json')
+    manifest.external_attr = 0o100644 << 16
+    archive.writestr(manifest,json.dumps(package,indent=2)+'\n',compress_type=ZIP_DEFLATED)
     for file in sorted(files):
         assert not file.is_symlink()
         archive.write(file,file.relative_to(root))

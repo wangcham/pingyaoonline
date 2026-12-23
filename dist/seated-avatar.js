@@ -6,8 +6,15 @@ import {cloneStreetAvatar} from './street-character.js';
 export function createSeatedAvatar(asset,id,walkingSkin){
   const root=cloneStreetAvatar(asset.scene),bone=name=>root.getObjectByName(name);
   const skin=root.getObjectByProperty('isSkinnedMesh',true);
-  skin.geometry=walkingSkin.geometry;
-  skin.material=walkingSkin.material;
+  if(walkingSkin){
+    skin.geometry=walkingSkin.geometry;
+    skin.material=walkingSkin.material;
+    const skirt=walkingSkin.getObjectByName('百褶裙');
+    if(skirt?.visible){
+      const copy=new T.SkinnedMesh(skirt.geometry,skin.material);
+      copy.name=skirt.name;copy.bind(skin.skeleton,skin.bindMatrix);skin.add(copy);
+    }
+  }
   root.name='骑行角色 · '+id;
   root.userData.avatarId=id;
   root.rotation.y=Math.PI;
@@ -78,5 +85,11 @@ export function createSeatedAvatar(asset,id,walkingSkin){
       foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert();
     }
   }
-  return {root,update,helmetMount};
+  function dispose(){
+    skin.skeleton.dispose();
+    const rest=limbs[0].rest;
+    if(rest){rest.geometry.dispose();rest.material.dispose();}
+    if(!walkingSkin)skin.material.dispose();
+  }
+  return {root,update,helmetMount,dispose};
 }

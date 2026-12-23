@@ -1,5 +1,6 @@
 import {randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
+import {reviewNickname} from './nicknames.mjs';
 import {lifetime} from './store.mjs';
 
 const derive=promisify(scrypt);
@@ -8,7 +9,7 @@ async function passwordKey(password,value){
   return derive(password,value,64,{N:65536,r:8,p:2,maxmem:96*1024*1024});
 }
 
-export function accounts(store,production,invite){
+export function accounts(store,production,invite,manualReview){
   const key=production?'__Host-pingyao':'pingyao-local';
   const cookie=(token='')=>key+'='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(token?lifetime:0)+(production?'; Secure':'');
   const identify=req=>{
@@ -30,7 +31,11 @@ export function accounts(store,production,invite){
   async function handle(req,res,end,origin,ip,disconnect){
     const respond=(status,data)=>end(status,JSON.stringify(data),'application/json; charset=utf-8');
     const fail=(status,error)=>respond(status,{error});
-    const info=user=>respond(200,{production,user:user?.name??null,active:!!user});
+    const info=user=>{
+      const names=user&&store.nickname(user.id);
+      return respond(200,{production,inviteRequired:!!invite,user:user?.name??null,active:!!user,
+        nickname:names?.approved??'',pending:names?.pending??'',manualReview});
+    };
     if(req.method==='GET')return info(identify(req));
     if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return fail(403,'请求来源无效');
     if(!Number.isInteger(Number(req.headers['content-length']))||Number(req.headers['content-length'])>1024)return fail(413,'请求过长');
@@ -48,15 +53,26 @@ export function accounts(store,production,invite){
       res.setHeader('Set-Cookie',cookie());return info(null);
     }
     if(limited(ip)||working>=3)return fail(429,'请求过多，请稍后重试');
+    if(action==='nickname'){
+      if(!current||!production)return fail(401,'请重新登录');
+      const plan=reviewNickname(data.nickname,manualReview);
+      if(plan.error)return fail(400,plan.error);
+      if(!store.rename(current.id,plan))return fail(409,'昵称已被使用，请换一个');
+      disconnect(current.id);
+      return info(current);
+    }
+    if(invite&&code!==invite)return fail(403,'邀请码不正确，请重新输入');
     let issued;
     if(!production){
-      if(action!=='guest'||code!==invite)return fail(403,'请检查本次开服的六位邀请码');
+      if(action!=='guest')return fail(403,'请选择访客登录');
       if(current)return info(current);
       issued=store.issue();
     }else{
       if(!['login','register'].includes(action)||typeof name!=='string'||!/^[a-z0-9_]{3,24}$/.test(name)||
         typeof password!=='string'||password.length<10||password.length>128)
         return fail(400,'账号需 3–24 位小写字母、数字或下划线，密码需 10–128 位');
+      const plan=action==='register'?reviewNickname(data.nickname,manualReview):null;
+      if(plan?.error)return fail(400,plan.error);
       working++;
       try{
         const user=store.find(name);
@@ -66,14 +82,16 @@ export function accounts(store,production,invite){
           if(!expected||!timingSafeEqual(digest,Buffer.from(expected,'hex')))return fail(401,'账号或密码不正确');
           issued=store.issue(null,null,user.id);
         }else{
-          issued=store.issue(name,value+':'+digest.toString('hex'));
+          if(user)return fail(409,'账号已被使用');
+          issued=store.issue(name,value+':'+digest.toString('hex'),null,plan);
+          if(issued?.conflict)return fail(409,'昵称已被使用，请换一个');
           if(!issued)return fail(409,'账号已被使用');
         }
       }finally{working--;}
     }
     disconnect(issued.id);
     res.setHeader('Set-Cookie',cookie(issued.token));
-    return info({name:production?name:null});
+    return info({id:issued.id,name:production?name:null});
   }
   return {identify,handle};
 }

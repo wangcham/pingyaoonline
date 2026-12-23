@@ -45,7 +45,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     const residents=[...seen.values()];
     return {cells:cells.size,plansSent,residents,shared:residents.filter(r=>r.players>1).length};
   }
-  function state(p){return [p.id,p.outfit,p.face,...p.pose,p.bottom,p.kind,p.gender,p.trip?.vehicle??false];}
+  function state(p){return [p.id,p.outfit,p.face,...p.pose,p.bottom,p.kind,p.gender,p.trip?.vehicle??false,p.nickname];}
   function log(id,online){
     events.unshift({id,online,at:Date.now()});events.length=Math.min(24,events.length);
   }
@@ -99,12 +99,14 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
         }
         const user=auth.identify(req);
         if(!user)return ws.close(4001);
+        const nickname=store.nickname(user.id)?.approved;
+        if(!invite&&!nickname)return ws.close(4004);
         if(members.size>=64)return ws.close(4013);
         disconnect(user.id);
         const wallet=store.wallet(user.id);
         clearTimeout(deadline);
         const id=++connections,slot=assignSlot(),[x,z]=spawnPoint(slot);
-        p={id,slot,vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
+        p={id,slot,nickname:nickname??'',vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         send(ws,JSON.stringify({id,slot,wallet,catalog,plan:p.plan,clock:clock(),games:activities.snapshot(),players:Array.from(members.values(),state)}));
         broadcast({joined:state(p)},ws);return;
@@ -132,6 +134,9 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
           let result={},next;
           const atShop=vehicle=>cruise({vehicle},[x,0,z,angle],clock(),blocked);
           if(data.visit){
+            if(!p.trip&&nearDealer(p.pose)){
+              reply({shop:true,wallet:store.wallet(p.account)});return;
+            }
             next=atShop(p.vehicle);
             result.shop=true;
           }else if(data.ride){
@@ -141,7 +146,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
             const yaw=Math.hypot(px-sx,pz-sz)<2?Math.atan2(-1,.109):facing+Math.PI;
             next=cruise(p,p.trip?p.pose:[px,py,pz,Math.atan2(Math.sin(yaw),Math.cos(yaw))],clock(),blocked);
           }else{
-            if(!nearDealer(p.pose)){reply({error:'请到平遥中学东南门车行办理'});return;}
+            if(!nearDealer(p.pose)){reply({error:'请到平遥中学东南门购车'});return;}
             const key=data.purchaseVehicle??data.equip;
             next=atShop(key);
             if(!next){reply({error:'停机位被占用'});return;}
@@ -150,7 +155,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
             p.vehicle=result.wallet.active;
             result.shop=true;
           }
-          if(!next){reply({error:'周围空间不足，请移到空地或前往平中车行'});return;}
+          if(!next){reply({error:'周围空间不足，请移到空地或前往平遥中学东南门'});return;}
           p.trip=next;
           const trip=tripState(p.trip);
           p.pose=trip.pose;p.last=now;changed.add(p);updatePlan(ws,p);
