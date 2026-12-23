@@ -19,6 +19,7 @@ services:
     network_mode: service:proxy
     environment:
       NICKNAME_REVIEW: ${NICKNAME_REVIEW:-local}
+      ADMIN_APPLY_CODE: ${ADMIN_APPLY_CODE:-}
       INVITE_CODE: ${INVITE_CODE:?Set INVITE_CODE in deploy/.env}
       PUBLIC_ORIGIN: https://${SITE:-localhost:18443}
     volumes:

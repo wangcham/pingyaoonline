@@ -160,10 +160,10 @@ export function streamCity(scene,warning){
       if(performance.now()-start>3)break;
     }
   }
-  function update(position,now,far,camera){
+  function update(position,now,far,camera,streetNow=now){
     const {x,z}=position;
     nearby.update(position,now,far,camera);
-    lampMaterials.forEach((m,i)=>m.color.setHex(arterialPhase(now/1000,Math.floor(i/3))===i%3?signalColors[i%3]:signalColors[3]));
+    lampMaterials.forEach((m,i)=>m.color.setHex(arterialPhase(streetNow/1000,Math.floor(i/3))===i%3?signalColors[i%3]:signalColors[3]));
     if(range!==far||Math.hypot(x-lastX,z-lastZ)>4||[...retry.values()].some(t=>t<=now)){
       lastX=x;lastZ=z;range=far;
       for(const [key,t] of retry)if(t<=now)retry.delete(key);

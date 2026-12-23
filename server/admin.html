@@ -125,8 +125,8 @@ function render({players,peak,crowd,games,events,connections,updates,uptime,phon
   const p=document.createElement('p');p.textContent=new Date(at).toLocaleTimeString()+'　'+playerName(id)+(online?' 上线':' 离开');return p;
  }));
  if(!events.length)el('events').textContent='等待玩家加入';
- el('code').textContent='邀请码 '+code+' · 验证失败 '+rejected+' 次';
- el('play').href='/#'+code;
+ el('code').textContent=(code?'邀请码 '+code:'账号登录')+' · 验证失败 '+rejected+' 次';
+ el('play').href='/walk.html'+(code?'#'+code:'');
  if(invite!==phone&&phone){
    invite=phone;
    el('copy').hidden=false;

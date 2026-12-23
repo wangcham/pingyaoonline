@@ -34,7 +34,7 @@ function release(peer){
   peer.rig=peer.tag=null;
 }
 
-export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected}){
+export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected}){
   const peers=new Map(),before=new T.Vector3(),friend=el('friend');
   let ws,slot,selected,retry,paused=false,closed=false,lastSent=-Infinity,lastPose='',lastLabel=-Infinity;
   const clock=roomTime();
@@ -87,8 +87,17 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
   function receive(data){
     if(data.race||data.raceError){racing.receive(data);return;}
     if(data.trip?.race)racing.speed(data.trip.speed);
+    if(!slot&&!data.id)return;
+    if(data.world){onWorld(data.world);return;}
+    if(data.correction){onCorrection(data.correction);lastPose='';return;}
+    if(data.community||data.city||data.wallet){
+      meetup.receive(data);
+      if(!data.id&&!data.wallet)return;
+    }
     if(data.wallet||data.error||'trip' in data){
       business.receive(data);
+      if(el('meet').open&&(data.error||data.receipt)&&!data.community)
+        el('social-result').textContent=data.error??(data.receipt.reason+' +'+data.receipt.delta+' 金币');
       if(!data.id)return;
     }
     if(Number.isFinite(data.clock)){
@@ -100,7 +109,18 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
       if(!data.id)return;
     }
     if(data.id){
-      attempt=0;slot=data.id;onSlot(data.slot??slot);lastSent=-Infinity;lastPose='';
+      attempt=0;slot=data.id;onSlot(data.slot??slot,data.resume);
+      if(data.resume?.trip)business.receive({trip:data.resume.trip});
+      el('neighbours').hidden=!data.city;
+      if(data.city)send({world:true});
+      else{
+        // A preview server started before the upgrade has no world channel.
+        const previous=ws;
+        fetch('/api/environment').then(r=>r.json()).then(report=>{
+          if(ws===previous)onWorld({...report,at:clock.at(performance.now())});
+        }).catch(()=>{});
+      }
+      lastSent=-Infinity;lastPose='';
       data.players.forEach(add);meetup.start(slot,data.games);refresh();connected(true);return;
     }
     if(data.games||data.signal||data.wait){meetup.receive(data);return;}

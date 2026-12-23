@@ -11,8 +11,12 @@ import {createDaySky} from './sky.js';
 import {streetAuth} from './street-auth.js';
 import {nearDealer} from './fleet.js';
 import {costume} from './costume.js';
+import {adminEntry} from './admin-entry.js';
+import {streetEnvironment} from './street-environment.js';
 
 const el=id=>document.getElementById(id);
+const travel=globalThis.pingyaoTravel;
+let joining=false;
 const world=el('world'),scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.18,streetRange+40);
 const touch=matchMedia('(pointer:coarse)').matches;
 const surface=document.createElement('canvas');
@@ -27,7 +31,8 @@ const adjust=adaptiveRenderScale(ratio,r=>renderer.setPixelRatio(r),{minimumRati
 const light=new T.DirectionalLight(0xfff4de,3);
 light.position.set(-3,8,5);
 const previewCity=new T.Group();
-previewCity.add(light,new T.HemisphereLight(0xd9ebff,0x77715f,1.9));
+const ambient=new T.HemisphereLight(0xd9ebff,0x77715f,1.9);
+previewCity.add(light,ambient);
 const sky=createDaySky();
 sky.material.uniforms.solarDirection.value.copy(light.position).normalize();
 previewCity.add(sky);
@@ -57,15 +62,21 @@ function notify(message){
   toastTimer=setTimeout(()=>el('toast').hidden=true,3000);
 }
 const balanced=streamCity(previewCity,message=>{if(message)notify(message);});
+travel?.stage('正在加载角色与下西关街…');
 const [asset,naiwa]=await Promise.all([loadStreetAvatar(),loadStreetModel({file:'naiwa-mobile.glb'}),balanced.load(0,0)]);
 let city=balanced,originalMap;
+const climate=streetEnvironment(scene,renderer,camera,el('climate'));
 async function prepareMap(){
   const detailed=el('quality-mode').value==='original';
   if(detailed&&!originalMap){
     el('start').textContent='正在加载原版地图…';
+    travel?.stage('正在加载原版地图…');
     el('note').textContent='首次加载需要一些时间，完成后会自动进入街区。';
     const {originalCity}=await import('./original-city.js');
-    originalMap=await originalCity({renderer,camera,touch,onProgress:label=>el('note').textContent=label});
+    originalMap=await originalCity({renderer,camera,touch,onProgress:label=>{
+      el('note').textContent=label;
+      travel?.stage(label);
+    }});
     scene.add(originalMap.root);
   }
   city=detailed?originalMap:balanced;
@@ -76,6 +87,7 @@ async function prepareMap(){
   renderer.toneMapping=T.ACESFilmicToneMapping;
   scene.background.set(detailed?originalMap.horizon:0xcae9ff);
   scene.fog.color.copy(scene.background);
+  climate.activate(detailed?originalMap:{sky,sun:light,ambient});
 }
 const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
 const pavement=(...args)=>city.pavement(...args);
@@ -112,7 +124,7 @@ function offerSavedLook(saved){
 function saveLook(){
   const look=currentLook();
   offerSavedLook(look);
-  try{localStorage.setItem(storageKey,JSON.stringify(look));}catch{}
+  if(!account?.user)try{localStorage.setItem(storageKey,JSON.stringify(look));}catch{}
 }
 const studio=new T.Scene();
 studio.background=new T.Color(0xd2e4dc);
@@ -248,7 +260,7 @@ window.onkeydown=e=>{
     if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
     return;
   }
-  if(!entered||!connected||el('dealer').open||el('orders').open||el('market').open||el('meet').open)return;
+  if(!entered||!connected||el('dealer').open||el('orders').open||el('market').open||el('meet').open||el('application').open)return;
   if(!el('flight').hidden){
     if(e.code==='KeyC'){if(!e.repeat)el('flight-view').click();return;}
     if(e.code==='Space')e.preventDefault();
@@ -298,6 +310,8 @@ function finishLook(accept){
 el('wear').onclick=()=>finishLook(true);
 el('cancel').onclick=()=>finishLook(false);
 function exit(){
+  joining=false;
+  travel?.hide();
   connected=false;
   el('meet').close();el('market').close();el('reconnect').close();
   if(editing)finishLook(false);
@@ -310,22 +324,42 @@ el('exit').onclick=exit;
 el('quit').onclick=exit;
 el('dismount').onclick=()=>{if(session?.driving)session.park();};
 let account;
+const openAdmin=adminEntry(el('admin-entry'));
+let applyOnLogin=new URLSearchParams(location.search).has('admin');
 const showAccount=streetAuth(el,request,preview);
 async function request(data){
   const response=await fetch('/api/session',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'访问失败');
+  const switching=result.active&&(!account?.active||account.user!==result.user);
   account=result;
   el('account').hidden=!account.user;
   el('logged').hidden=!account.user;
   el('invite-box').hidden=account.production||!account.inviteRequired;
   el('account-name').textContent=account.user||'';
+  el('admin-entry').textContent=account.admin?'联机管理':'管理员申请';
+  if(account.user&&applyOnLogin){
+    applyOnLogin=false;
+    history.replaceState(null,'',location.pathname);
+    openAdmin();
+  }
   el('nickname').value=account.pending||account.nickname||'';
   el('note').textContent=account.pending?'昵称正在审核中，审核后请刷新页面。':
     account.production?'昵称对其他玩家可见，限 2–10 位汉字、字母或数字。':normalNote;
   el('note').className='';
   el('start').textContent='加入街区';
   showAccount(account);
+  if(!entered&&switching){
+    const look=account.savedLook;
+    if(Array.isArray(look)&&look.length===5&&validProfile(...look)){
+      offerSavedLook(look);
+      el('restore').onclick();
+    }else if(account.user){
+      el('restore').hidden=true;
+      [outfit,face,bottom,gender]=[original,0,original,0];
+      changeKind(1);
+    }
+  }
   if(!entered&&el('auth').hidden)preview();
 }
 function denied(message,refresh=false){
@@ -340,8 +374,18 @@ function denied(message,refresh=false){
   if(refresh)request().then(showError).catch(()=>location.reload());
   else showError();
 }
+function restorePose([x,y,z,angle]){
+  reset();
+  if(!player.teleport([x,y,z],[x+Math.sin(angle),y,z+Math.cos(angle)],true))spawn();
+  else player.update(0,keys,camera,min,max);
+}
 function connection(ready){
   connected=ready;reset();
+  if(joining&&travel?.open){
+    travel.stage(ready?'正在绘制街区画面…':'正在连接街区…');
+    travel.setAction('返回角色页',exit);
+    return;
+  }
   if(ready||!entered)el('reconnect').close();
   else if(!el('reconnect').open)el('reconnect').showModal();
 }
@@ -366,7 +410,12 @@ async function enter(){
     }
     el('quality-mode').disabled=true;
     el('note').className='';
+    joining=true;
+    travel?.show('多人联机','正在准备下西关街…');
+    // Give the browser a paint before the synchronous map and shader work.
+    if(travel)await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     await prepareMap();
+    travel?.stage('正在连接街区…');
     el('start').textContent='正在连接街区…';
     const profile=[account.production?'':code,...currentLook()];
     const module=await import('./online.js');
@@ -378,7 +427,14 @@ async function enter(){
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
       controls,spawn,touch,connected:connection,
-      onSlot:spawnSlot=>{if(!editing)saveLook();slot=spawnSlot;reset();spawn();if(editing)preview();}});
+      onWorld:climate.receive,onCorrection:restorePose,
+      onSlot:(spawnSlot,resume)=>{
+        if(!editing)saveLook();
+        slot=spawnSlot;reset();
+        if(resume&&!resume.trip)restorePose(resume.pose);
+        else spawn();
+        if(editing)preview();
+      }});
   }catch(error){denied(error.message||'加载街区失败，请检查连接后再试。');}
   finally{
     el('quality-mode').disabled=el('start').disabled=el('logout').disabled=false;
@@ -402,7 +458,9 @@ function frame(now){
     scene.fog.near=range*.32;scene.fog.far=range;
   }
   if(city===balanced)updateSky();
-  city.update(player.root.position,now,range,camera);
+  const streetNow=session?.streetTime()*1000;
+  climate.update(now,range,streetNow);
+  city.update(player.root.position,now,range,camera,streetNow);
   if(now-stamp>400){
     stamp=now;
     const {x,z}=player.root.position;
@@ -411,6 +469,10 @@ function frame(now){
   }
   crowd.update(player.root.position,session?.streetTime()??now/1000);
   renderer.render(scene,camera);
+  if(joining){
+    joining=false;
+    travel?.ready();
+  }
 }
 document.addEventListener('visibilitychange',()=>{
   reset();last=performance.now();
@@ -423,7 +485,9 @@ canvas.addEventListener('webglcontextrestored',()=>{resize();if(!entered||editin
 
 renderer.setAnimationLoop(frame);
 window.addEventListener('resize',()=>{if(!entered||editing)preview();});
+travel?.stage('正在读取账号和角色搭配…');
 await request();
+travel?.hide();
 el('nickname').oninput=()=>{
   if(account.user)el('start').textContent=el('nickname').value.trim()===account.nickname?'加入街区':'保存昵称并进入';
 };

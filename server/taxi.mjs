@@ -16,10 +16,10 @@ export function offer(player){
   player.previous=to;
   return player.offer={id:randomUUID(),to,cargo:cargo[randomInt(cargo.length)]};
 }
-export function cruise(player,pose,now,blocked=()=>false){
+export function cruise(player,pose,now,blocked=()=>false,airborne=false){
   const [x,,z,angle]=pose;
   const t={vehicle:player.vehicle??'ebike',x,z,angle,speed:0,pedal:0,steer:0,lift:0,inputAt:-Infinity,lastTick:now,status:'roaming'};
-  return t.vehicle==='helicopter'?prepareFlight(t,blocked,vehicleById.get(t.vehicle)):t;
+  return t.vehicle==='helicopter'?prepareFlight(t,blocked,vehicleById.get(t.vehicle),airborne?pose[1]:undefined):t;
 }
 export function dispatch(player,key,now,blocked){
   if(!player.offer||key!==player.offer.id)return null;

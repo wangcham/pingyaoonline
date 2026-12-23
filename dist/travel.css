@@ -1,0 +1,68 @@
+html:has(#travel[open]){overflow:hidden}
+#travel{
+  --gold:#f3c783;--edge:clamp(24px,6vw,116px);
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;
+  background:#0b2028;color:#fff4dc;font:16px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;
+  touch-action:pan-y;color-scheme:dark;box-shadow:none;
+}
+#travel::backdrop{background:#0b2028}
+#travel .tour-page{
+  display:flex;flex-direction:column;justify-content:space-between;min-height:100%;gap:48px;
+  padding:max(4.6vh,env(safe-area-inset-top)) var(--edge) max(5.5vh,env(safe-area-inset-bottom));
+  background:linear-gradient(to bottom,#0416203d,transparent 30%,#06171c22 44%,#04151ceb 91%,#06161c),
+    linear-gradient(90deg,#03191f66,transparent 62%),url(./pingyao-night.jpg) 68% top /cover no-repeat;
+}
+#travel .tour-top,#travel .tour-row,#travel .tour-status,#travel .tour-controls,#travel .tour-brand,#travel .tour-tag{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+#travel .tour-brand{font:700 23px "KaiTi","STKaiti",serif;letter-spacing:.15em;text-shadow:0 2px 8px #000;gap:12px}
+#travel .tour-brand span{padding:3px 6px;border-radius:4px;background:#aa3c21;border:1px solid #ffdfa3;box-shadow:inset 0 0 0 2px #aa3c21,inset 0 0 0 3px #ffdfa374;font:16px/1.04 KaiTi,serif;letter-spacing:0;text-shadow:none}
+#travel button{
+  display:inline-flex;align-items:center;justify-content:center;color:#fff3d5;cursor:pointer;
+  background:#05191e88;border:1px solid #f6d59d88;border-radius:32px;min-height:44px;min-width:44px;
+  padding:0;font:inherit;letter-spacing:.06em;touch-action:manipulation;
+}
+#travel button:hover,#travel button:focus-visible{background:#81522c;border-color:#ffdd9c}
+#travel button:focus-visible{outline:2px solid #ffdd9c;outline-offset:4px}
+#travel .tour-action{font-size:14px;padding:0 18px}
+#travel .tour-row{align-items:flex-end}
+#travel .tour-story{max-width:min(60vw,680px);text-shadow:0 2px 10px #041315}
+#travel .tour-tag{justify-content:flex-start;gap:13px;color:var(--gold);letter-spacing:.2em;font-size:14px}
+#travel .tour-tag i{width:36px;height:1px;background:currentColor}
+#travel h2{margin:16px 0 14px;color:#fff4da;font:700 clamp(42px,4.8vw,88px)/1.15 KaiTi,STKaiti,SimSun,serif;letter-spacing:.06em}
+#travel p{margin:0;font:400 clamp(16px,1.3vw,22px)/1.9 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.04em;color:#f3ebdf;opacity:1;text-wrap:pretty}
+#travel .tour-controls{gap:10px}
+#travel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#travel .tour-count{margin-right:10px;font:17px Georgia;letter-spacing:.15em;color:var(--gold);font-variant-numeric:tabular-nums}
+#travel .tour-line{height:2px;margin:clamp(22px,4.5vh,64px) 0 17px;background:#e9d8a33b;overflow:hidden}
+#travel .tour-line:after{display:block;content:"";width:40%;height:100%;background:linear-gradient(90deg,transparent,#ffd68a,transparent);animation:tour-loading 2.6s linear infinite}
+@keyframes tour-loading{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#travel.tour-ready .tour-line:after{width:100%;animation:none;background:var(--gold)}
+#travel .tour-status{color:#e5d6bd;font-size:14px;letter-spacing:.08em}
+#travel .tour-mode{color:var(--gold);flex:none;letter-spacing:.2em}
+@media(max-width:760px),(orientation:portrait){
+  #travel .tour-page{padding-block:max(24px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-bottom));background:
+    linear-gradient(transparent 18%,#071c2480 41%,#071b23fa 67%,#06161c),
+    url(./pingyao-night.jpg) 72% 0 /auto 65% no-repeat}
+  #travel .tour-brand{font-size:20px;gap:8px}
+  #travel .tour-action{font-size:13px;padding:0 14px}
+  #travel .tour-row{flex-direction:column;align-items:stretch;gap:22px}
+  #travel .tour-story{max-width:none}
+  #travel .tour-tag,#travel .tour-status{font-size:13px}
+  #travel h2{font-size:clamp(32px,8.8vw,52px);margin:12px 0}
+  #travel p{font-size:16px;line-height:1.8;min-height:5.4em}
+  #travel .tour-controls{justify-content:flex-end}
+  #travel .tour-count{margin-right:auto}
+  #travel .tour-line{margin:20px 0 14px}
+}
+@media(max-height:540px){
+  #travel .tour-page{gap:26px;padding-block:14px;background-size:cover;background-position:68% 15%}
+  #travel h2{font-size:32px;margin:6px 0}
+  #travel p{font-size:14px;line-height:1.6;min-height:0}
+  #travel .tour-row{flex-direction:row;align-items:end}
+  #travel .tour-controls{gap:5px}
+  #travel .tour-count{display:none}
+  #travel .tour-line{margin:14px 0 10px}
+}
+@media(prefers-reduced-motion:reduce){#travel .tour-line:after{animation:none}}

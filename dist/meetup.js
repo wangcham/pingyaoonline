@@ -111,8 +111,65 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
     }
   }
 
+  const partner=el('partner'),confirm=el('confirm-tea'),result=el('social-result');
+  let offer,invitation,city,personal;
+  function cancelTea(){offer=null;confirm.hidden=true;}
+  function syncPartners(){
+    const ids=[...peers.keys()];
+    if(partner.dataset.list!==ids.join(',')){
+      const previous=partner.value;
+      partner.dataset.list=ids.join(',');
+      partner.replaceChildren(...ids.map(id=>new Option(displayName(id)+' · '+id,id)));
+      if(!ids.length)partner.add(new Option('等待同伴上线',''));
+      else if(ids.includes(Number(previous)))partner.value=previous;
+    }
+    el('high-five').disabled=el('tea').disabled=partner.disabled=!ids.length;
+    if(offer&&(clock()>=offer.until||offer.target!==Number(partner.value))){
+      cancelTea();result.textContent='请茶确认已失效';
+    }
+    el('high-five').textContent=invitation?.from===Number(partner.value)&&clock()<invitation.until?'回应击掌':'邀请击掌';
+  }
+  partner.onchange=()=>{cancelTea();result.textContent='';syncPartners();};
+  el('high-five').onclick=()=>send({highFive:Number(partner.value)});
+  el('tea').onclick=()=>send({tea:Number(partner.value)});
+  confirm.onclick=()=>{
+    if(offer&&Number(partner.value)===offer.target)send({confirmTea:offer.ticket});
+    cancelTea();
+  };
+  sheet.onclose=cancelTea;
+  el('claim').onclick=()=>send({claim:true});
+  function social(data){
+    if(data.city)city=data.city;
+    if(data.wallet)personal=data.wallet;
+    if(city&&(data.city||data.wallet)){
+      const {day,goal,minimum,total,contributors,reward}=city;
+      const sameDay=personal?.day===day;
+      const mine=sameDay?personal.contribution:0;
+      const claimed=sameDay&&personal.claimed;
+      el('city-score').textContent='全城 '+total+' / '+goal+' 单 · '+contributors+' / '+minimum+' 人参与 · 我送了 '+mine+' 单。'+
+        (claimed?'今日协作奖已领取。':'达标后，当天送过货的玩家每人可领 '+reward.toLocaleString()+' 金币。');
+      el('claim').hidden=claimed||!mine||total<goal||contributors<minimum;
+    }
+    const info=data.community;
+    if(!info)return;
+    if(info.ticket){
+      if(!sheet.open||Number(partner.value)!==info.target)return;
+      offer=info;confirm.hidden=false;
+      result.textContent='15 秒内确认，每天最多请茶 5 次。';
+      confirm.textContent='确认送给 '+info.name+' '+info.amount.toLocaleString()+' 金币';
+    }else{
+      if(info.from){
+        invitation={from:info.from,until:clock()+15000};
+        syncPartners();
+        if(!offer)partner.value=String(info.from);
+      }
+      result.textContent=info.message;
+      if(!sheet.open)notify(info.message);
+    }
+  }
   function renderSheet(){
     if(!sheet.open)return;
+    syncPartners();
     const active=pins(),list=el('company');
     el('headcount').textContent=(peers.size+1)+' 人在线';
     streetMap(el('street-map'),me,peers,active,showPeer,goal());
@@ -145,6 +202,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
     }
   }
   function receive(data){
+    if(data.city||data.community||data.wallet){social(data);return;}
     if(data.signal){signal(data.signal);return;}
     if(data.wait){
       notify({signal:'稍等一下再发表情',rally:'集合点每 10 秒可发一次'}[data.wait]);return;
@@ -167,6 +225,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
   }
   function clear(){
     myId=following=null;games=empty();lastGuide='';refreshed=-Infinity;
+    cancelTea();invitation=city=personal=null;delete partner.dataset.list;result.textContent='';
     if(sheet.open)close();
     guide.hidden=el('together').hidden=true;
     signals.clear();el('signals').replaceChildren();
@@ -187,6 +246,8 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
       signals.get(id)?.node.remove();signals.delete(id);
     },
     dispose(){
+      partner.onchange=sheet.onclose=null;
+      for(const id of ['tea','high-five','confirm-tea','claim'])el(id).onclick=null;
       clear();
       for(const id of ['together','dismiss','rally','guide','street-map'])el(id).onclick=null;
       for(const id of ['pins','signals-menu','company'])el(id).replaceChildren();

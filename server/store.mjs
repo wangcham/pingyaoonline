@@ -1,7 +1,7 @@
 import {vehicleById} from '../dist/fleet.js';
 import {stopById,dailyGoal,dailyReward} from '../dist/street-games.js';
-import {DatabaseSync} from 'node:sqlite';
-import {createHash, randomBytes} from 'node:crypto';
+import {postgresDatabase,sqliteDatabase} from './database.mjs';
+import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
 export const catalog=[
   ['cake','景林江米油糕',580000,1200,'店铺'],
@@ -21,152 +21,176 @@ export const catalog=[
 ].map(([id,name,price,bonus,kind='学校'])=>({id,name,price,bonus,kind}));
 const byId=new Map(catalog.map(a=>[a.id,a]));
 // Rotate the route bonus at midnight in Pingyao (UTC+8).
-const businessDay=()=>Math.floor((Date.now()+8*3600000)/86400000);
+export const businessDay=()=>Math.floor((Date.now()+8*3600000)/86400000);
 export const lifetime=30*86400;
 const hash=token=>createHash('sha256').update(token).digest('hex');
 
+const seconds=()=>Math.floor(Date.now()/1000);
+export const tea=1000;
 export function openStore(path,inviteCode=''){
-  // A change of invitation invalidates old sessions without touching player progress.
+  return gameStore(sqliteDatabase(path),inviteCode);
+}
+export async function openPostgres(config,inviteCode=''){
+  return gameStore(await postgresDatabase(config),inviteCode);
+}
+
+export function gameStore(db,inviteCode=''){
   const sessionKey=token=>hash(inviteCode?inviteCode+':'+token:token);
-  const db=new DatabaseSync(path);
-  db.exec(`
-    PRAGMA busy_timeout=3000;
-    PRAGMA journal_mode=WAL;
-    PRAGMA synchronous=FULL;
-    PRAGMA foreign_keys=ON;
-    CREATE TABLE IF NOT EXISTS players(
-      id INTEGER PRIMARY KEY, name TEXT UNIQUE, password TEXT,
-      coins INTEGER NOT NULL DEFAULT 0 CHECK(coins>=0),
-      session TEXT UNIQUE, expires INTEGER
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS nicknames(
-      player INTEGER PRIMARY KEY REFERENCES players(id),
-      approved TEXT COLLATE NOCASE UNIQUE, pending TEXT
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS assets(
-      player INTEGER REFERENCES players(id), asset TEXT NOT NULL,
-      PRIMARY KEY(player,asset)
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS garage(
-      player INTEGER NOT NULL REFERENCES players(id), vehicle TEXT NOT NULL,
-      PRIMARY KEY(player,vehicle)
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS preferences(
-      player INTEGER PRIMARY KEY REFERENCES players(id), active TEXT NOT NULL
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS daily_routes(
-      player INTEGER NOT NULL REFERENCES players(id), route TEXT NOT NULL, day INTEGER NOT NULL,
-      PRIMARY KEY(player,route)
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS ledger(
-      id INTEGER PRIMARY KEY, player INTEGER NOT NULL REFERENCES players(id),
-      reason TEXT NOT NULL, delta INTEGER NOT NULL, balance INTEGER NOT NULL,
-      created INTEGER DEFAULT(unixepoch())
-    ) STRICT;
-    CREATE INDEX IF NOT EXISTS history ON ledger(player,id);
-  `);
-  const sql=query=>db.prepare(query);
-  const create=sql('INSERT INTO players(name,password) VALUES(?,?) ON CONFLICT(name) DO NOTHING RETURNING id');
-  const find=sql('SELECT id,password FROM players WHERE name=?');
-  const setSession=sql('UPDATE players SET session=?,expires=? WHERE id=?');
-  const session=sql('SELECT id,name,expires FROM players WHERE session=? AND expires>unixepoch()');
-  const names=sql('SELECT approved,pending FROM nicknames WHERE player=?');
-  const taken=sql('SELECT player FROM nicknames WHERE approved=? AND player<>?');
-  const saveName=sql('INSERT INTO nicknames(player,approved,pending) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET approved=excluded.approved,pending=excluded.pending');
-  function rename(id,plan){
-    const approved='approved' in plan?plan.approved:names.get(id)?.approved??null;
-    if(approved&&taken.get(approved,id))return false;
-    saveName.run(id,approved,plan.pending);
+  const run=db.run;
+  // Lock accounts in a stable order for all mutations involving money.
+  const accounts=(ids,fn)=>run(async(q,pg)=>{
+    const keys=[...new Set(ids)].sort((a,b)=>a-b);
+    for(const key of keys){
+      const [found]=await q('SELECT id FROM players WHERE id=?'+(pg?' FOR UPDATE':''),key);
+      if(!found)throw Error('Missing player');
+    }
+    return fn(q);
+  });
+  const one=(sql,...args)=>run(async q=>(await q(sql,...args))[0]);
+  const nameFor=async(q,id)=>(await q('SELECT approved,pending FROM nicknames WHERE player=?',id))[0];
+  async function rename(q,id,plan){
+    const approved='approved' in plan?plan.approved:(await nameFor(q,id))?.approved??null;
+    if(approved&&(await q('SELECT player FROM nicknames WHERE lower(approved)=lower(?) AND player<>?',approved,id)).length)return false;
+    await q('INSERT INTO nicknames(player,approved,pending) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET approved=excluded.approved,pending=excluded.pending',id,approved,plan.pending);
     return true;
   }
-  const owned=sql('SELECT asset FROM assets WHERE player=?');
-  const buy=sql('INSERT INTO assets(player,asset) VALUES(?,?)');
-  const fleet=sql('SELECT vehicle FROM garage WHERE player=?');
-  const acquire=sql('INSERT INTO garage(player,vehicle) VALUES(?,?)');
-  const preferred=sql('SELECT active FROM preferences WHERE player=?');
-  const selectVehicle=sql('INSERT INTO preferences(player,active) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET active=excluded.active');
-  const cash=sql('SELECT coins FROM players WHERE id=?');
-  const adjust=sql('UPDATE players SET coins=coins+? WHERE id=? RETURNING coins');
-  const record=sql('INSERT INTO ledger(player,reason,delta,balance) VALUES (?,?,?,?)');
-  const history=sql('SELECT reason,delta,balance,created FROM ledger WHERE player=? ORDER BY id DESC LIMIT 10');
-  const stamp=sql('INSERT INTO daily_routes(player,route,day) VALUES(?,?,?) ON CONFLICT(player,route) DO UPDATE SET day=excluded.day WHERE day<excluded.day');
-  const completed=sql('SELECT route FROM daily_routes WHERE player=? AND day=?');
-  function wallet(id,day=businessDay()){
-    const assets=owned.all(id).map(row=>row.asset);
+  async function wallet(q,id,day=businessDay()){
+    const assets=(await q('SELECT asset FROM assets WHERE player=? ORDER BY asset',id)).map(r=>r.asset);
     const bonus=assets.reduce((n,key)=>n+(byId.get(key)?.bonus??0),0);
-    const routes=completed.all(id,day).map(r=>r.route);
-    const vehicles=['ebike',...fleet.all(id).map(r=>r.vehicle)];
-    const active=preferred.get(id)?.active??'ebike';
-    return {vehicles,active,coins:cash.get(id).coins,assets,bonus,ledger:history.all(id),routes,day};
+    const routes=(await q('SELECT route FROM daily_routes WHERE player=? AND day=? ORDER BY route',id,day)).map(r=>r.route);
+    const vehicles=['ebike',...(await q('SELECT vehicle FROM garage WHERE player=? ORDER BY vehicle',id)).map(r=>r.vehicle)];
+    const active=(await q('SELECT active FROM preferences WHERE player=?',id))[0]?.active??'ebike';
+    const [{coins,contribution,claimed}]=await q(`SELECT coins,
+      (SELECT count(*) FROM deliveries WHERE player=players.id AND day=?) AS contribution,
+      (SELECT count(*) FROM rewards WHERE player=players.id AND day=?) AS claimed
+      FROM players WHERE id=?`,day,day,id);
+    const ledger=await q('SELECT reason,delta,balance,created FROM ledger WHERE player=? ORDER BY id DESC LIMIT 10',id);
+    return {vehicles,active,coins,assets,bonus,ledger,routes,day,contribution,claimed:!!claimed};
   }
-  function transaction(fn){
-    db.exec('BEGIN IMMEDIATE');
-    try{
-      const result=fn();
-      db.exec('COMMIT');
-      return result;
-    }catch(error){db.exec('ROLLBACK');throw error;}
+  async function change(q,id,reason,delta){
+    const [{coins}]=await q('UPDATE players SET coins=coins+? WHERE id=? RETURNING coins',delta,id);
+    await q('INSERT INTO ledger(player,reason,delta,balance,created) VALUES (?,?,?,?,?)',id,reason,delta,coins,seconds());
+    return {wallet:await wallet(q,id),receipt:{reason,delta}};
   }
-  function change(id,reason,delta){
-    const {coins}=adjust.get(delta,id);
-    record.run(id,reason,delta,coins);
-    return {wallet:wallet(id),receipt:{reason,delta}};
+  async function save(q,id,state){
+    await q('INSERT INTO player_saves(player,snapshot,saved) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET snapshot=excluded.snapshot,saved=excluded.saved',id,JSON.stringify(state),Date.now());
   }
+  async function progress(q,day=businessDay()){
+    const [counts]=await q('SELECT count(*) AS total,count(DISTINCT player) AS contributors FROM deliveries WHERE day=?',day);
+    return {...counts,day,goal:8,minimum:2,reward:12000};
+  }
+  async function audit(q,actor,event,subject=null){
+    await q('INSERT INTO audit(actor,subject,event,created) VALUES(?,?,?,?)',actor,subject,event,Date.now());
+    await q('DELETE FROM audit WHERE id <= (SELECT max(id)-1000 FROM audit)');
+  }
+  const conflict=(err)=>err.code==='23505'||err.errcode===2067;
   return {
-    find:name=>find.get(name),
-    nickname:id=>names.get(id),
-    rename:(id,plan)=>transaction(()=>rename(id,plan)),
-    issue(name=null,password=null,existing=null,plan=null){
-      return transaction(()=>{
-        if(plan?.approved&&taken.get(plan.approved,0))return {conflict:true};
-        const id=existing??create.get(name,password)?.id;
-        if(!id)return null;
-        if(plan)rename(id,plan);
-        const token=randomBytes(32).toString('hex');
-        setSession.run(sessionKey(token),Math.floor(Date.now()/1000)+lifetime,id);
-        return {id,token};
-      });
+    find:name=>one('SELECT id,password FROM players WHERE name=?',name),
+    isAdmin:async id=>!!await one('SELECT 1 FROM administrators WHERE player=?',id),
+    promote:id=>accounts([id],async q=>{
+      await q('INSERT INTO administrators(player,granted) VALUES(?,?) ON CONFLICT DO NOTHING',id,seconds());
+      await audit(q,id,'开通管理权限');
+    }),
+    nickname:id=>run(q=>nameFor(q,id)),
+    async rename(id,plan){
+      try{return await accounts([id],q=>rename(q,id,plan));}
+      catch(err){if(conflict(err))return false;throw err;}
     },
-    identify:token=>token?session.get(sessionKey(token)):undefined,
-    logout:id=>setSession.run(null,null,id),
-    wallet,
+    async issue(name=null,password=null,existing=null,plan=null){
+      try{
+        return await run(async q=>{
+          const id=existing??(await q('INSERT INTO players(name,password) VALUES(?,?) ON CONFLICT(name) DO NOTHING RETURNING id',name,password))[0]?.id;
+          if(!id)return null;
+          if(plan&&!await rename(q,id,plan))throw Error('Nickname taken');
+          const token=randomBytes(32).toString('hex');
+          await q('UPDATE players SET session=?,expires=? WHERE id=?',sessionKey(token),seconds()+lifetime,id);
+          return {id,token};
+        });
+      }catch(err){if(conflict(err)||err.message==='Nickname taken')return {conflict:true};throw err;}
+    },
+    identify:token=>token?one('SELECT id,name,expires FROM players WHERE session=? AND expires>?',sessionKey(token),seconds()):undefined,
+    logout:id=>one('UPDATE players SET session=NULL,expires=NULL WHERE id=?',id),
+    async load(id){
+      const row=await one('SELECT snapshot FROM player_saves WHERE player=?',id);
+      return typeof row?.snapshot==='string'?JSON.parse(row.snapshot):row?.snapshot;
+    },
+    save:(id,state)=>accounts([id],q=>save(q,id,state)),
+    wallet:id=>accounts([id],q=>wallet(q,id)),
     purchase(id,key){
-      return transaction(()=>{
-        const item=byId.get(key),current=wallet(id);
+      return accounts([id],async q=>{
+        const item=byId.get(key),current=await wallet(q,id);
         if(!item)return {wallet:current,error:'资产不存在'};
         if(current.assets.includes(key))return {wallet:current,error:'你已拥有这项资产'};
         if(current.coins<item.price)return {wallet:current,error:'金币不足'};
-        buy.run(id,key);
-        return change(id,'购入'+item.name,-item.price);
+        await q('INSERT INTO assets(player,asset) VALUES(?,?)',id,key);
+        return change(q,id,'购入'+item.name,-item.price);
       });
     },
     vehicle(id,key,purchase){
-      return transaction(()=>{
-        const item=vehicleById.get(key),current=wallet(id);
+      return accounts([id],async q=>{
+        const item=vehicleById.get(key),current=await wallet(q,id);
         if(!item)return {wallet:current,error:'没有这款车'};
         if(purchase){
           if(current.vehicles.includes(key))return {wallet:current,error:'已经拥有这款车'};
           if(current.coins<item.price)return {wallet:current,error:'金币不足'};
-          acquire.run(id,key);
+          await q('INSERT INTO garage(player,vehicle) VALUES(?,?)',id,key);
         }else if(!current.vehicles.includes(key))return {wallet:current,error:'请先购买载具'};
-        selectVehicle.run(id,key);
-        return purchase?change(id,'购入'+item.name,-item.price):{wallet:wallet(id)};
+        await q('INSERT INTO preferences(player,active) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET active=excluded.active',id,key);
+        return purchase?change(q,id,'购入'+item.name,-item.price):{wallet:await wallet(q,id)};
       });
     },
-    settleTrip(id,key){
+    settleTrip(id,key,ticket=randomUUID(),state){
       const job=stopById.get(key);
       if(!job)throw Error('Unknown delivery');
-      return transaction(()=>{
+      return accounts([id],async q=>{
         const day=businessDay();
-        const first=stamp.run(id,key,day).changes;
-        const {routes,bonus}=wallet(id,day);
-        const daily=first&&routes.length===dailyGoal?dailyReward:0;
-        const result=change(id,job.name+'配送'+(daily?'＋今日配送奖':''),job.pay+bonus+daily);
-        Object.assign(result.receipt,{pay:job.pay,bonus,daily});
-        return result;
+        const result=await q('INSERT INTO deliveries(ticket,player,day) VALUES(?,?,?) ON CONFLICT DO NOTHING RETURNING ticket',ticket,id,day);
+        if(!result.length)return {wallet:await wallet(q,id),error:'订单已结算'};
+        const first=await q('INSERT INTO daily_routes(player,route,day) VALUES(?,?,?) ON CONFLICT(player,route) DO UPDATE SET day=excluded.day WHERE daily_routes.day<excluded.day RETURNING day',id,key,day);
+        const {routes,bonus}=await wallet(q,id,day);
+        const daily=first.length&&routes.length===dailyGoal?dailyReward:0;
+        const receipt=await change(q,id,job.name+'配送'+(daily?'＋今日配送奖':''),job.pay+bonus+daily);
+        Object.assign(receipt.receipt,{pay:job.pay,bonus,daily});
+        if(state)await save(q,id,state);
+        return receipt;
       });
     },
-    ready:()=>db.prepare('SELECT 1 FROM players LIMIT 1').get(),
-    close:()=>db.close()
+    progress:()=>run(q=>progress(q)),
+    claim:id=>accounts([id],async q=>{
+      const {total,contributors,goal,minimum,day,reward}=await progress(q);
+      if(total<goal||contributors<minimum)return {error:'全城目标尚未达成'};
+      if(!(await q('SELECT 1 FROM deliveries WHERE player=? AND day=? LIMIT 1',id,day)).length)return {error:'请先完成一单配送'};
+      if(!(await q('INSERT INTO rewards(player,day) VALUES(?,?) ON CONFLICT DO NOTHING RETURNING day',id,day)).length)return {error:'今日已领取'};
+      return change(q,id,'全城协作奖',reward);
+    }),
+    transfer:(from,to,ticket)=>accounts([from,to],async q=>{
+      if(from===to)return {error:'不能送给自己'};
+      const day=businessDay();
+      if((await q('SELECT coins FROM players WHERE id=?',from))[0].coins<tea)return {error:'金币不足'};
+      if((await q('SELECT count(*) AS n FROM gifts WHERE sender=? AND day=?',from,day))[0].n>=5)return {error:'每日最多请茶五次'};
+      if(!(await q('INSERT INTO gifts(ticket,sender,recipient,day) VALUES(?,?,?,?) ON CONFLICT DO NOTHING RETURNING ticket',ticket,from,to,day)).length)return {error:'已经送过这杯茶'};
+      const sender=await change(q,from,'请同伴喝茶',-tea);
+      const recipient=await change(q,to,'收到茶钱',tea);
+      return {sender,recipient};
+    }),
+    audit:(actor,event)=>run(q=>audit(q,actor,event)),
+    pending:()=>run(q=>q('SELECT player,approved,pending FROM nicknames WHERE pending IS NOT NULL ORDER BY player')),
+    history:()=>run(q=>q('SELECT actor,subject,event,created FROM audit ORDER BY id DESC LIMIT 20')),
+    async review(actor,id,expected,action){
+      if(actor===id||!['approve','reject','revoke'].includes(action))return false;
+      try{
+        return await accounts(actor?[actor,id]:[id],async q=>{
+          if(actor&&!(await q('SELECT 1 FROM administrators WHERE player=?',actor)).length)return false;
+          const current=await nameFor(q,id);
+          if(!expected||current?.[action==='revoke'?'approved':'pending']!==expected)return false;
+          const plan=action==='revoke'?{approved:null,pending:current.pending}:action==='approve'?{approved:expected,pending:null}:{pending:null};
+          if(!await rename(q,id,plan))return false;
+          await audit(q,actor??id,(actor?'':'控制台')+({approve:'通过昵称',reject:'退回昵称',revoke:'撤回昵称'}[action]),id);
+          return true;
+        });
+      }catch(err){if(conflict(err)||err.message==='Missing player')return false;throw err;}
+    },
+    ready:()=>one('SELECT 1 FROM players LIMIT 1'),
+    close:db.close
   };
 }

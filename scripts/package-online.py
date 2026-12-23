@@ -20,7 +20,11 @@ def include_module(path):
         include_module(path.parent / match)
 
 files = [root / name for name in [
-    'package-lock.json', 'dist/walk.html', 'dist/walk.css',
+    'package-lock.json', 'dist/walk.html', 'dist/walk.css', 'tests/website.mjs',
+    'tests/online-state.test.mjs', 'tests/storage.test.mjs', 'tests/shared-crowd.test.mjs', 'server/SAVES.md',
+    'dist/home.html', 'dist/home.css', 'dist/gate.png', 'dist/admin-entry.css',
+    'dist/travel.js', 'dist/travel.css', 'dist/pingyao-night.jpg',
+    'dist/index.html', 'dist/style.css', 'dist/avatar/naiwa.glb',
     'dist/avatar/figure.glb', 'dist/avatar/naiwa-mobile.glb',
     'dist/vendor/THREE-LICENSE.txt', 'server/admin.html',
     'deploy/Caddyfile', 'deploy/pingyao.service', 'deploy/README.md',
@@ -30,7 +34,7 @@ files = [root / name for name in [
 ]]
 files.extend((root/'server').glob('*.mjs'))
 files.extend([root/'dist/race.css',root/'tests/races.test.mjs',root/'tests/online-traffic.test.mjs'])
-for name in ['walk', 'online', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
+for name in ['home', 'city', 'walk', 'online', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
     include_module(root/'dist'/(name+'.js'))
 for path in (root/'server').glob('*.mjs'):
     for name in imports.findall(path.read_text(encoding='utf-8')):
@@ -44,7 +48,7 @@ for region in json.loads((cache/'far-v3.json').read_text()):
     assert re.fullmatch(r'far_-?\d+_-?\d+',region)
     files.append(cache/(region+'.gz'))
 package = json.loads((root/'package.json').read_text())
-package['scripts'] = {k:v for k,v in package['scripts'].items() if k in ('start','lan','test','test:live')}
+package['scripts'] = {k:v for k,v in package['scripts'].items() if k in ('start','lan','test','test:live','test:online-unit','db:migrate')}
 with ZipFile(out.with_suffix('.tmp'), 'w', compression=ZIP_DEFLATED) as archive:
     # zipfile's default 0600 prevents a separate service user reading the manifest.
     manifest = ZipInfo.from_file(root/'package.json', 'package.json')

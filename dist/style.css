@@ -11,6 +11,7 @@ footer{bottom:0;background:linear-gradient(transparent,#18211cf2);font-size:.82r
 .brand{font-family:"Songti SC",SimSun,serif;font-size:1.25rem;letter-spacing:.13em}
 .brand small{display:block;margin-top:4px;font:10px ui-monospace,monospace;letter-spacing:.13em}
 body.entered .brand{display:none}
+body.entered #quick-weather:not([hidden]),body.entered #browse-settings:not([hidden]),body.entered #return-home{display:inline-block!important}
 header nav{margin-left:auto}
 .seal{display:grid;align-content:center;text-align:center;width:38px;height:43px;background:#9e452f;color:#fffbe9;font-size:.85rem;line-height:1.08;border:3px double #e9b99a;letter-spacing:0}
 button{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;background:#1d2922dc;cursor:pointer;padding:.65rem .85rem;border-radius:4px;pointer-events:auto}
@@ -233,6 +234,9 @@ body.scene-fullscreen main > #street-location:not([hidden]):has(#shuncheng-step:
 /* Character-centred street radar, shared by walking and driving. */
 #instruments{left:18px;right:auto;bottom:82px;padding:7px;text-align:left;background:#17231dc9}
 #instruments>small,#instruments>#altitude,#instruments>#compass{display:none}
+body:has(#quick-weather) #instruments>#altitude{display:block;margin:4px auto 7px;text-align:center;font:14px system-ui;color:#fbe3a6}
+body:has(#quick-weather) #altitude:before{content:"离地 "}
+body:has(#quick-weather) #altitude:after{content:" 米"}
 #minimap{width:176px;height:176px;margin:0;border-radius:5px}
 body.driving #instruments{display:block}
 @media(max-width:640px){#instruments{left:10px;bottom:160px}#minimap{width:116px;height:116px}}

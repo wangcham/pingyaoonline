@@ -2,7 +2,9 @@ import {randomInt} from 'node:crypto';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
 import {accounts} from './accounts.mjs';
-import {openStore} from './store.mjs';
+import {createEnvironment} from './environment.mjs';
+import {postgresConfig} from './database.mjs';
+import {openStore,openPostgres} from './store.mjs';
 import {isIP,BlockList} from 'node:net';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {mkdir,readFile,stat,writeFile} from 'node:fs/promises';
@@ -17,7 +19,8 @@ const files=new URL('dist/',root);
 const types={html:'text/html',css:'text/css',js:'text/javascript',glb:'model/gltf-binary',png:'image/png',jpg:'image/jpeg'};
 const local=ip=>ip==='127.0.0.1';
 const privateIP=ip=>/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
-export async function start({lan=false,port=4188,origin='',inviteCode='',manualReview=false,database=':memory:'}={}){
+export async function start({lan=false,port=4188,origin='',inviteCode='',manualReview=false,database=':memory:',postgres=null,
+  adminCode='',localAccounts=false,environment=createEnvironment()}={}){
   const production=!!origin;
   if(production&&(lan||!origin.startsWith('https://')||new URL(origin).origin!==origin))
     throw Error('PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash');
@@ -44,9 +47,11 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
     return hosts.some(h=>req.headers.host===h+':'+port)&&
       (local(ip)||(lan&&privateIP(ip)&&networks.check(ip)));
   };
-  const store=openStore(database,production?inviteCode:'');
-  const invite=production?'':inviteCode||String(randomInt(100000,1000000));
-  const auth=accounts(store,production,inviteCode||invite,manualReview);
+  const named=production||(!lan&&localAccounts);
+  const key=named?inviteCode:'';
+  const store=postgres?await openPostgres(postgres,key):openStore(database,key);
+  const invite=named?'':inviteCode||String(randomInt(100000,1000000));
+  const auth=accounts(store,production,inviteCode||invite,manualReview,{named,adminCode});
   let phone,qr;
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -62,7 +67,17 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
       const path=req.url.split('?')[0];
       if(path==='/api/session')return await auth.handle(req,res,end,site(req),clientIP(req),room.disconnect);
       if(!['GET','HEAD'].includes(req.method))return end(405);
-      if(path==='/healthz'){store.ready();return end(200,'ok');}
+      if(path==='/healthz'){await store.ready();return end(200,'ok');}
+      if(path==='/api/environment')return end(200,JSON.stringify(await environment()),'application/json');
+      if(path==='/api/admin/summary'||path==='/api/admin/details'){
+        const user=await auth.identify(req);
+        if(!user?.name||!await store.isAdmin(user.id))return end(403);
+        if(path==='/api/admin/details')return end(200,JSON.stringify({
+          online:room.roster(),pending:await store.pending(),events:await store.history()
+        }),'application/json');
+        const {players,peak,uptime,rejected}=room.stats();
+        return end(200,JSON.stringify({online:players.length,peak,uptime,rejected}),'application/json');
+      }
       if(path==='/admin'||path==='/status'||path==='/qr'){
         if(production||!local(req.socket.remoteAddress)||!['127.0.0.1','localhost'].includes(req.headers.host.split(':')[0]))return end(403);
         if(path==='/status')return end(200,JSON.stringify({...room.stats(),phone,invite}),'application/json');
@@ -81,7 +96,7 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
       if(path==='/favicon.ico')return end(204);
       if(path==='/index.html'){res.writeHead(302,{Location:'/'});return res.end();}
       if(path.endsWith('.html')&&path!=='/walk.html')return end(404);
-      const name=path==='/'?'walk.html':path.slice(1);
+      const name=path==='/'?'home.html':path==='/browse'?'index.html':path.slice(1);
       if(!/^(?:[\w-]+\/)*[\w.-]+\.(?:js|css|html|glb|png|jpg)$/.test(name))return end(404);
       const file=new URL(name,files),type=types[name.split('.').pop()];
       const {mtimeMs,size}=await stat(file);
@@ -103,20 +118,25 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
   server.requestTimeout=15000;
   server.headersTimeout=10000;
   server.maxConnections=512;
-  const room=createRoom(server,allowed,invite,{site,clientIP,auth,store});
+  const room=createRoom(server,allowed,invite,{site,clientIP,auth,store,environment});
   await new Promise((resolve,reject)=>{
     server.once('error',reject);server.listen(port,hosts.length>2?'0.0.0.0':'127.0.0.1',resolve);
-  }).catch(error=>{room.stop();store.close();throw error;});
+  }).catch(async error=>{await room.stop();await store.close();throw error;});
   port=server.address().port;
   phone=hosts[2]?'http://'+hosts[2]+':'+port+'/#'+invite:null;
   if(phone)qr=await QRCode.toBuffer(phone,{width:360,margin:3});
-  return {url:'http://127.0.0.1:'+port,phone,close(){room.stop();server.close(()=>store.close());server.closeAllConnections();}};
+  return {url:'http://127.0.0.1:'+port,phone,async close(){
+    const drained=new Promise(resolve=>server.close(()=>resolve()));
+    server.closeAllConnections();
+    await Promise.all([room.stop(),drained]);
+    await store.close();
+  }};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   try{await stat(new URL('index.json',cache));await stat(new URL('far-v3.json',cache));}catch{
     execFileSync(process.execPath,['--no-warnings','--experimental-loader','./scripts/three-loader.mjs','scripts/build-mobile.mjs'],{cwd:fileURLToPath(root),stdio:'inherit'});
   }
-  if(!process.env.INVITE_CODE){
+  {
     try{process.loadEnvFile(fileURLToPath(new URL('deploy/.env',root)));}
     catch(error){if(error.code!=='ENOENT')throw error;}
   }
@@ -126,8 +146,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(process.env.NODE_ENV==='production'&&!origin)throw Error('Production requires PUBLIC_ORIGIN');
   process.umask(0o077);
   const dir=process.env.DATA_DIR||fileURLToPath(new URL('.game-data/',root));
-  await mkdir(dir,{recursive:true,mode:0o700});
-  const app=await start({origin,inviteCode,manualReview:process.env.NICKNAME_REVIEW==='manual',database:dir+(origin?'/players.sqlite':'/local.sqlite'),
+  const postgres=postgresConfig();
+  if(origin&&!postgres)throw Error('Server saves require DATABASE_URL or PGHOST');
+  if(!postgres)await mkdir(dir,{recursive:true,mode:0o700});
+  console.log(postgres?'存档使用 PostgreSQL':'本地预览使用 SQLite');
+  const app=await start({origin,inviteCode,postgres,manualReview:process.env.NICKNAME_REVIEW==='manual',database:dir+'/local.sqlite',
+    adminCode:process.env.ADMIN_APPLY_CODE,localAccounts:process.env.LOCAL_ACCOUNTS==='1',
     lan:process.argv.includes('--lan'),port:Number(process.env.PORT??4188)});
   if(app.phone){
     const image=await QRCode.toBuffer(app.phone,{width:320,margin:4});

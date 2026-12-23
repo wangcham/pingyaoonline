@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#153931">
-<title>平遥 online · 下西关街</title>
+<title>多人联机 · 网上平遥</title>
 <link rel="preload" href="./avatar/naiwa-mobile.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="./walk.css">
 <link rel="stylesheet" href="./race.css">
@@ -13,11 +13,14 @@
 <link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
 </head>
 <body>
+<link rel="stylesheet" href="./travel.css">
+<script src="./travel.js"></script>
 <main id="world"></main>
 <section id="intro">
+  <a id="back-home" href="/">〈 返回首页</a>
   <div id="loading" class="paper" role="status">正在连接平遥…</div>
   <section id="auth" class="paper" hidden>
-    <h1>平遥 <i>online</i></h1>
+    <h1>网上平遥</h1>
     <form method="post" id="login-form" aria-labelledby="login-title" hidden>
       <h2 id="login-title">账号登录</h2>
       <label>账号<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="输入账号" required></label>
@@ -40,7 +43,7 @@
   </section>
   <div class="paper" id="wardrobe" hidden>
     <small>下西关街　／　角色搭配</small>
-    <h1>平遥 <i>online</i></h1>
+    <h1>网上平遥</h1>
     <div id="avatars" aria-label="选择角色"></div>
     <div class="choice"><span>性别</span><div id="genders" role="group" aria-label="角色性别"></div></div>
     <div class="choice"><span>上衣</span><div id="shirts"></div></div>
@@ -49,7 +52,7 @@
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
     <div id="account" hidden>
       <label id="name-field">昵称<input id="nickname" maxlength="10" placeholder="2–10 位汉字、字母或数字" autocomplete="off" autocapitalize="none"></label>
-      <div id="logged" hidden><span id="account-name"></span><button id="logout">退出账号</button></div>
+      <div id="logged" hidden><span id="account-name"></span><button id="admin-entry">管理员申请</button><button id="logout">退出账号</button></div>
     </div>
     <label class="code" id="invite-box" hidden>邀请码 <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32"></label>
     <label id="quality">画质<select id="quality-mode"><option value="balanced">均衡</option><option value="original">原版</option></select><span id="quality-hint">近景精细，远景分区加载</span></label>
@@ -87,7 +90,10 @@
   <button id="together" hidden>同行</button>
   <button id="guide" hidden></button>
   <div id="signals"></div>
-  <div id="friends"><button id="friend" hidden></button><button id="next" hidden>换一位</button></div>
+  <div id="friends">
+    <div id="climate" role="status">正在同步平遥天气…</div>
+    <button id="friend" hidden></button><button id="next" hidden>换一位</button>
+  </div>
   <output id="toast" role="status" hidden></output>
   <div id="pad" aria-label="移动摇杆"><div></div></div>
   <div id="flight" hidden>
@@ -113,6 +119,16 @@
       <div id="signals-menu"></div>
       <button id="rally">在这里集合 · 30 秒</button>
       <div id="pins"></div>
+      <section id="neighbours">
+        <h3>全城送货 <small>每天北京时间零点重置</small></h3>
+        <div id="city-score"></div>
+        <button id="claim" hidden>领取协作奖</button>
+        <h3>身边互动 <small>两人步行，相距 8 米以内</small></h3>
+        <select id="partner" aria-label="选择同伴"></select>
+        <div class="actions"><button id="high-five">邀请击掌</button><button id="tea">请喝茶 · 1,000 金币</button></div>
+        <div id="social-result" role="status"></div>
+        <button id="confirm-tea" hidden></button>
+      </section>
       <h3>在线同伴 <small>点选看向对方</small></h3>
       <div id="company"></div>
     </div>
@@ -148,6 +164,7 @@
 <dialog id="reconnect"><p>正在连接街区…</p><button id="quit">返回入口</button></dialog>
 <script type="module">
 import('./walk.js').catch(error=>{
+  window.pingyaoTravel?.hide();
   console.error(error);
   document.querySelector('#loading').hidden=true;
   document.querySelector('#auth').hidden=true;

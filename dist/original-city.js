@@ -5,6 +5,7 @@ import {createLandmarkManager} from './landmarks/LandmarkManager.js';
 import {createStaticTreeLOD} from './vegetation.js';
 import {createOpenLand} from './open-land.js';
 import {createDaySky,sceneClock} from './sky.js';
+import {setWindowNight} from './building-lighting.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
 import {createAvatarClearance,createPavementSampler} from './street-character.js';
@@ -45,7 +46,19 @@ export async function originalCity({renderer,camera,touch,onProgress}){
   root.add(sky,sun,sun.target,ambient);
   const right=new T.Vector3().crossVectors(T.Object3D.DEFAULT_UP,clock.direction).normalize();
   const up=new T.Vector3().crossVectors(clock.direction,right).normalize();
-  let sx,sz;
+  let sx,sz,night;
+  function setClock(next){
+    clock.direction.copy(next.direction);
+    right.crossVectors(T.Object3D.DEFAULT_UP,clock.direction).normalize();
+    up.crossVectors(clock.direction,right).normalize();
+    sx=sz=undefined;
+    if(night===next.night)return;
+    night=next.night;
+    for(const controller of [landmarks,city.school,...city.westSites,...city.southLandmarks,city.regionalCity,...sites]){
+      controller.setNight?.(night);
+    }
+    setWindowNight(root,night);
+  }
   function updateShadow(){
     const x=Math.round(camera.position.x/32)*32,z=Math.round(camera.position.z/32)*32;
     if(x===sx&&z===sz)return;
@@ -62,7 +75,7 @@ export async function originalCity({renderer,camera,touch,onProgress}){
   const roads=[...city.boulevards,city.wenjingRoadside];
   const sites=[city.qixiangBlock,city.oldTownStreets,city.yingxunPark,city.moatLandscape,
     city.ringCommerce,city.campusNeighbourhood,city.campusCommerce,city.guchengStation];
-  function update(position,now){
+  function update(position,now,range,view,streetNow=now){
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far/17500);
     landmarks.update(camera);
@@ -79,12 +92,12 @@ export async function originalCity({renderer,camera,touch,onProgress}){
     for(const site of sites){
       if(site.update(camera,now))renderer.shadowMap.needsUpdate=true;
     }
-    city.arterials.update(now/1000);
-    openLand(camera.position,false);
+    city.arterials.update(streetNow/1000);
+    openLand(camera.position,night);
     updateShadow();
   }
   // Finish initial placement before the player checks spawn clearance.
   onProgress('正在检查道路和建筑，准备进入街区…');
   root.updateMatrixWorld(true);
-  return {root,blocked,pavement,ground:landscapeWalkingHeight,update,horizon:clock.horizon};
+  return {root,blocked,pavement,ground:landscapeWalkingHeight,update,horizon:clock.horizon,sky,sun,ambient,setClock};
 }

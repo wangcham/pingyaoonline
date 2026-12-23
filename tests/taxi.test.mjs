@@ -102,52 +102,52 @@ test('deadline is inclusive, stale input brakes and a timed out order never pays
   assert.equal(advance(trip,trip.deadline+50),false);
 });
 
-test('four distinct daily destinations, one reward per Shanghai date and account',t=>{
+test('four distinct daily destinations, one reward per Shanghai date and account',async t=>{
   const db=openStore(':memory:');t.after(()=>db.close());
-  const a=db.issue().id,b=db.issue().id;
+  const a=(await db.issue()).id,b=(await db.issue()).id;
   let now=Date.parse('2026-12-23T15:59:59Z');
   t.mock.method(Date,'now',()=>now);
   assert.throws(()=>db.settleTrip(a,'fake'));
-  assert.equal(db.wallet(a).coins,0);
-  for(const id of ['books','books','bike','electric'])assert.equal(db.settleTrip(a,id).receipt.daily,0);
-  const last=db.settleTrip(a,'food');
+  assert.equal((await db.wallet(a)).coins,0);
+  for(const id of ['books','books','bike','electric'])assert.equal((await db.settleTrip(a,id)).receipt.daily,0);
+  const last=await db.settleTrip(a,'food');
   assert.equal(last.receipt.daily,dailyReward);
   assert.equal(last.wallet.coins,157000);
-  assert.equal(db.settleTrip(a,'food').receipt.daily,0);
-  assert.deepEqual(db.wallet(b).routes,[]);
+  assert.equal((await db.settleTrip(a,'food')).receipt.daily,0);
+  assert.deepEqual((await db.wallet(b)).routes,[]);
   now+=1000;
-  assert.deepEqual(db.wallet(a).routes,[]);
-  for(const job of stops.slice(0,3))db.settleTrip(a,job.id);
-  assert.equal(db.settleTrip(a,'food').receipt.daily,dailyReward);
+  assert.deepEqual((await db.wallet(a)).routes,[]);
+  for(const job of stops.slice(0,3))await db.settleTrip(a,job.id);
+  assert.equal((await db.settleTrip(a,'food')).receipt.daily,dailyReward);
 });
 
-test('prices, account isolation, one-time purchases and additive freight income',t=>{
+test('prices, account isolation, one-time purchases and additive freight income',async t=>{
   const db=openStore(':memory:');t.after(()=>db.close());
-  const a=db.issue().id,b=db.issue().id;
-  assert.equal(db.wallet(a).coins,0);
-  assert.equal(db.purchase(a,'second').error,'金币不足');
-  assert.equal(db.purchase(a,'__proto__').error,'资产不存在');
-  for(let i=0;i<6;i++)db.settleTrip(a,'yimin');
-  assert.equal(db.purchase(a,'second').error,'金币不足');
-  db.settleTrip(a,'yimin');
-  const sale=db.purchase(a,'second');
+  const a=(await db.issue()).id,b=(await db.issue()).id;
+  assert.equal((await db.wallet(a)).coins,0);
+  assert.equal((await db.purchase(a,'second')).error,'金币不足');
+  assert.equal((await db.purchase(a,'__proto__')).error,'资产不存在');
+  for(let i=0;i<6;i++)await db.settleTrip(a,'yimin');
+  assert.equal((await db.purchase(a,'second')).error,'金币不足');
+  await db.settleTrip(a,'yimin');
+  const sale=await db.purchase(a,'second');
   assert.equal(sale.wallet.coins,48000);
   assert.equal(sale.wallet.bonus,1700);
-  assert.equal(db.purchase(a,'second').error,'你已拥有这项资产');
-  for(let i=0;i<6;i++)db.settleTrip(a,'yimin');
-  assert.equal(db.purchase(a,'cake').wallet.coins,102200);
-  const next=db.settleTrip(a,'books');
+  assert.equal((await db.purchase(a,'second')).error,'你已拥有这项资产');
+  for(let i=0;i<6;i++)await db.settleTrip(a,'yimin');
+  assert.equal((await db.purchase(a,'cake')).wallet.coins,102200);
+  const next=await db.settleTrip(a,'books');
   assert.equal(next.receipt.delta,21900);
   assert.equal(next.wallet.ledger.length,10);
-  assert.equal(db.wallet(b).coins,0);
+  assert.equal((await db.wallet(b)).coins,0);
   assert.equal(catalog.filter(a=>a.kind==='学校').length,10);
   assert.ok(catalog.every(a=>a.price>=580000&&a.price<=980000));
   assert.equal(new Set(catalog.map(a=>a.id)).size,catalog.length);
 });
 
-test('school forecourt, starter vehicle, selection and purchases use the server wallet',t=>{
+test('school forecourt, starter vehicle, selection and purchases use the server wallet',async t=>{
   const db=openStore(':memory:');t.after(()=>db.close());
-  const a=db.issue().id,b=db.issue().id;
+  const a=(await db.issue()).id,b=(await db.issue()).id;
   const {x,z}=dealership;
   assert.ok(nearDealer([x,0,z]));
   const blocked=buildingCheck(),a0=dealership.angle;
@@ -159,21 +159,21 @@ test('school forecourt, starter vehicle, selection and purchases use the server 
   const {u,v}=schoolBuildings[0];
   assert.equal(blocked(...schoolToWorld(u,v)),true);
   assert.equal(nearDealer([pickup.x,0,pickup.z]),false);
-  assert.deepEqual(db.wallet(a).vehicles,['ebike']);
-  assert.equal(db.wallet(a).active,'ebike');
-  assert.equal(db.vehicle(a,'trike',true).error,'金币不足');
-  assert.equal(db.vehicle(a,'sedan',false).error,'请先购买载具');
-  assert.equal(db.vehicle(a,'fake',true).error,'没有这款车');
-  for(let i=0;i<15;i++)db.settleTrip(a,'yimin');
-  const trike=db.vehicle(a,'trike',true);
+  assert.deepEqual((await db.wallet(a)).vehicles,['ebike']);
+  assert.equal((await db.wallet(a)).active,'ebike');
+  assert.equal((await db.vehicle(a,'trike',true)).error,'金币不足');
+  assert.equal((await db.vehicle(a,'sedan',false)).error,'请先购买载具');
+  assert.equal((await db.vehicle(a,'fake',true)).error,'没有这款车');
+  for(let i=0;i<15;i++)await db.settleTrip(a,'yimin');
+  const trike=await db.vehicle(a,'trike',true);
   assert.equal(trike.wallet.active,'trike');
   assert.equal(trike.receipt.delta,-580000);
-  assert.ok(db.vehicle(a,'trike',true).error);
-  assert.equal(db.vehicle(a,'sedan',true).wallet.coins,100000);
-  assert.equal(db.vehicle(a,'ebike',false).wallet.active,'ebike');
-  assert.equal(db.vehicle(a,'trike',false).wallet.coins,100000);
-  assert.equal(db.wallet(a).assets.length,0);
-  assert.deepEqual(db.wallet(b).vehicles,['ebike']);
+  assert.ok((await db.vehicle(a,'trike',true)).error);
+  assert.equal((await db.vehicle(a,'sedan',true)).wallet.coins,100000);
+  assert.equal((await db.vehicle(a,'ebike',false)).wallet.active,'ebike');
+  assert.equal((await db.vehicle(a,'trike',false)).wallet.coins,100000);
+  assert.equal((await db.wallet(a)).assets.length,0);
+  assert.deepEqual((await db.wallet(b)).vehicles,['ebike']);
 });
 
 test('school helipad supports lift, hover and landing, with limits and independent controls',()=>{

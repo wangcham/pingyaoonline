@@ -1,20 +1,21 @@
+import {westGroundHeight} from '../dist/west-terrain.js';
 import {nearDealer,dealership} from '../dist/fleet.js';
 import {buildingCheck} from './blocks.mjs';
 import {createRaces} from './races.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
-import {catalog} from './store.mjs';
+import {accountQueue,snapshot,restore,validPose,walkable} from './progress.mjs';
+import {worldFeed} from './world.mjs';
+import {community} from './community.mjs';
+export {validPose} from './progress.mjs';
+import {catalog,businessDay} from './store.mjs';
 import {createActivities} from './activities.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {validProfile,spawnPoint} from '../dist/profiles.js';
 import {createStreetPlans,compilePlan,covers,streetZone} from '../dist/street-plan.js';
-import {citySurfaceRoads,cityExperienceBounds} from '../dist/city-extension.js';
-const [west,north,east,south]=cityExperienceBounds;
-export function validPose(data){
-  if(!Array.isArray(data)||data.length!==4||!data.every(Number.isFinite))return false;
-  const [x,y,z,angle]=data;
-  return x>=west&&x<=east&&z>=north&&z<=south&&y>=-30&&y<=200&&Math.abs(angle)<=Math.PI+.001;
-}
-export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
+import {citySurfaceRoads} from '../dist/city-extension.js';
+export function createRoom(server,allowed,invite,{site,clientIP,auth,store,environment}){
+  const queue=accountQueue();
+  let stopped=false;
   const blocked=buildingCheck();
   const epoch=performance.now();
   const clock=()=>Math.round(performance.now()-epoch);
@@ -65,19 +66,48 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     reply(p,data){send(sockets.get(p),JSON.stringify(data));},
     moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
   });
-  server.on('upgrade',(req,socket,head)=>{
-    if(req.url!=='/live'||!allowed(req)||req.headers.origin!==site(req)||wss.clients.size>=80){
-      return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
-    }
-    if(!invite&&!auth.identify(req)){
-      return socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
-    }
-    socket.on('error',()=>socket.destroy());
-    wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req));
-  });
-  function disconnect(id){
-    for(const [ws,p] of members)if(p.account===id)ws.close(4001);
+  const interact=community(store,members,clock);
+  const world=worldFeed(environment,clock,members);
+  let day=businessDay(),progressRequest;
+  async function publishProgress(){
+    const request=progressRequest=store.progress();
+    const city=await request;
+    if(request===progressRequest)broadcast({city});
   }
+  async function save(p){
+    const state=snapshot(p,clock());
+    p.dirty=false;
+    try{await store.save(p.account,state);}
+    catch(error){p.dirty=true;throw error;}
+  }
+  async function leave(ws){
+    const p=members.get(ws);
+    if(!p)return;
+    races.leave(p);
+    activities.leave(p.id);slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);
+    log(p.id,false);broadcast({left:p.id});
+    // A failed settlement leaves the last recoverable driving state intact.
+    if(!p.settlementFailed)await save(p);
+  }
+  async function replace(id){
+    for(const [ws,p] of members)if(p.account===id){
+      ws.close(4001);await leave(ws);
+    }
+  }
+  const disconnect=id=>queue.enqueue(id,()=>replace(id));
+  server.on('upgrade',async(req,socket,head)=>{
+    socket.on('error',()=>socket.destroy());
+    try{
+      if(req.url!=='/live'||!allowed(req)||req.headers.origin!==site(req)||wss.clients.size>=80){
+        return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      }
+      if(!invite&&!await auth.identify(req)){
+        return socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+      }
+      if(stopped||socket.destroyed||wss.clients.size>=80)return socket.destroy();
+      wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req));
+    }catch{socket.destroy();}
+  });
   wss.on('connection',(ws,req)=>{
     const ip=clientIP(req);
     ws.on('error',()=>ws.terminate());
@@ -85,16 +115,33 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     let p,since=Date.now(),count=0;
     ws.on('pong',()=>{if(p)p.alive=true;});
     const reply=data=>send(ws,JSON.stringify(data));
+    function failed(error){console.error('Session error',error.code);ws.close(1011);}
+    function deny(event){
+      rejected++;
+      if(p&&!p.denied){
+        p.denied=true;
+        queue.enqueue(p.account,()=>store.audit(p.account,event)).catch(failed);
+      }
+      ws.close(1008);
+    }
+    let inbox=Promise.resolve(),queued=0;
     ws.on('message',(bytes,binary)=>{
-      try{handle(bytes,binary);}catch(error){console.error('Session error',error.code);ws.close(1011);}
-    });
-    function handle(bytes,binary){
-      if(ws.readyState!==WebSocket.OPEN)return;
       const now=Date.now();
       if(now-since>=1000){count=0;since=now;}
-      if(binary||++count>30)return ws.close(1008);
+      if(binary||++count>30||queued>=40)return deny('消息格式或频率异常');
+      queued++;
+      inbox=inbox.then(async()=>{
+        if(stopped||ws.readyState!==WebSocket.OPEN)return;
+        const user=p?null:await auth.identify(req);
+        if(stopped)return;
+        await queue.enqueue(p?.account??user?.id??0,()=>handle(bytes,user));
+      }).catch(failed).finally(()=>queued--);
+    });
+    async function handle(bytes,user){
+      if(stopped||ws.readyState!==WebSocket.OPEN)return;
+      const now=Date.now();
       let data;
-      try{data=JSON.parse(bytes.toString());}catch{return ws.close(1008);}
+      try{data=JSON.parse(bytes.toString());}catch{return deny('无效操作');}
       if(!p){
         const failed=failures.get(ip);
         if(failed?.count>=10&&failed.until>now)return ws.close(4029);
@@ -103,37 +150,46 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
           failures.set(ip,failed?.until>now?{...failed,count:failed.count+1}:{count:1,until:now+60000});
           return ws.close(4003);
         }
-        const user=auth.identify(req);
-        if(!user)return ws.close(4001);
-        const nickname=store.nickname(user.id)?.approved;
+        if(!user||(await auth.identify(req))?.id!==user.id)return ws.close(4001);
+        const nickname=(await store.nickname(user.id))?.approved;
         if(!invite&&!nickname)return ws.close(4004);
+        await replace(user.id);
+        const [wallet,saved,city]=await Promise.all([store.wallet(user.id),store.load(user.id),store.progress()]);
+        if(stopped||ws.readyState!==WebSocket.OPEN)return;
         if(members.size>=64)return ws.close(4013);
-        disconnect(user.id);
-        const wallet=store.wallet(user.id);
         clearTimeout(deadline);
         const id=++connections,slot=assignSlot(),[x,z]=spawnPoint(slot);
         p={id,slot,nickname:nickname??'',vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
+        p.reply=reply;p.available=()=>ws.readyState===WebSocket.OPEN;
+        const resumed=restore(p,saved,clock(),blocked);
+        p.plan=planAt(p.pose[0],p.pose[2]);
+        const resume=resumed?{pose:p.pose,trip:tripState(p.trip)}:null;
         sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
-        send(ws,JSON.stringify({id,slot,wallet,catalog,plan:p.plan,clock:clock(),games:activities.snapshot(),players:Array.from(members.values(),state)}));
+        await save(p);
+        send(ws,JSON.stringify({id,slot,wallet,catalog,city,resume,plan:p.plan,clock:clock(),games:activities.snapshot(),players:Array.from(members.values(),state)}));
         broadcast({joined:state(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
       if(!(Array.isArray(data)&&data.length===0)&&races.handle(p,data))return;
       // A fixed, empty pulse requests street time. No client-provided NPC state.
-      if(Array.isArray(data)&&data.length===0){send(ws,JSON.stringify({clock:clock()}));return;}
+      if(Array.isArray(data)&&data.length===0){p.lastPulse=now;send(ws,JSON.stringify({clock:clock()}));return;}
       if(data&&Array.isArray(data.look)&&Object.keys(data).length===1){
-        if(data.look.length!==5||!validProfile(...data.look))return ws.close(1008);
+        if(data.look.length!==5||!validProfile(...data.look))return deny('无效操作');
         [p.outfit,p.face,p.bottom,p.kind,p.gender]=data.look;
+        await save(p);
         broadcast({look:[p.id,...data.look]},ws);
         return;
       }
       if(!Array.isArray(data)){
-        if(!data||Object.keys(data).length!==1)return ws.close(1008);
+        if(!data||Object.keys(data).length!==1)return deny('无效操作');
+        if(data.world===true){world.subscribe(p);return;}
+        if(Number.isSafeInteger(data.highFive)||Number.isSafeInteger(data.tea)||typeof data.confirmTea==='string'||data.claim===true)
+          return interact(p,data);
         if(typeof data.buy==='string'){
           if(now<(p.buyAfter??0)){reply({error:'请稍后再购买'});return;}
           p.buyAfter=now+350;
-          reply(store.purchase(p.account,data.buy));
+          reply(await store.purchase(p.account,data.buy));
         }else if(data.ride===true||data.visit===true||typeof data.purchaseVehicle==='string'||typeof data.equip==='string'){
           if(p.trip?.status==='driving'){reply({error:'请先完成或取消订单'});return;}
           if(now<(p.carAfter??0)){reply({error:'请稍后再试'});return;}
@@ -143,7 +199,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
           const atShop=vehicle=>cruise({vehicle},[x,0,z,angle],clock(),blocked);
           if(data.visit){
             if(!p.trip&&nearDealer(p.pose)){
-              reply({shop:true,wallet:store.wallet(p.account)});return;
+              reply({shop:true,wallet:await store.wallet(p.account)});return;
             }
             next=atShop(p.vehicle);
             result.shop=true;
@@ -158,7 +214,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
             const key=data.purchaseVehicle??data.equip;
             next=atShop(key);
             if(!next){reply({error:'停机位被占用'});return;}
-            result=store.vehicle(p.account,key,'purchaseVehicle' in data);
+            result=await store.vehicle(p.account,key,'purchaseVehicle' in data);
             if(result.error){reply(result);return;}
             p.vehicle=result.wallet.active;
             result.shop=true;
@@ -167,12 +223,12 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
           p.trip=next;
           const trip=tripState(p.trip);
           p.pose=trip.pose;p.last=now;changed.add(p);updatePlan(ws,p);
-          reply({...result,trip});
+          await save(p);reply({...result,trip});
         }else if(data.orders===true){
           if(p.trip?.status==='driving')return;
           if(now<(p.listAfter??0)){reply({error:'稍等一下再换单'});return;}
           p.listAfter=now+500;
-          reply({offer:offer(p),wallet:store.wallet(p.account)});
+          reply({offer:offer(p),wallet:await store.wallet(p.account)});
         }else if(typeof data.order==='string'||data.taxi===false){
 
           if(data.order!==undefined){
@@ -189,34 +245,38 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
             const [x,z]=spawnPoint(p.slot);
             if(!free)p.pose=[x,2.2,z,.1];
             p.travel=8;p.last=now;changed.add(p);updatePlan(ws,p);
-            reply({trip:null,dismount:free?p.pose:null});return;
+            await save(p);reply({trip:null,dismount:free?p.pose:null});return;
           }
           p.last=now;changed.add(p);updatePlan(ws,p);
-          reply({trip:tripState(p.trip)});
+          await save(p);reply({trip:tripState(p.trip)});
         }else if('drive' in data){
-          if(!driveInput(p.trip,data.drive,clock()))return ws.close(1008);
+          if(!driveInput(p.trip,data.drive,clock()))return deny('无效操作');
           p.last=now;
-        }else if(!activities.action(p,data,reply))return ws.close(1008);
+        }else if(!activities.action(p,data,reply))return deny('无效操作');
         return;
       }
-      if(!validPose(data))return ws.close(1008);
+      if(!validPose(data))return deny('位置越界');
       if(p.trip)return;
       const [x,y,z]=data,[ox,oy,oz]=p.pose;
       const distance=Math.hypot(x-ox,y-oy,z-oz);
       const [hx,hz]=spawnPoint(p.slot);
-      p.travel=Math.min(12,p.travel+(now-p.last)*.009);
-      if(distance>p.travel){
-        if(Math.hypot(x-hx,z-hz)>4||Math.abs(y-2)>4)return ws.close(1008);
-        p.travel=4;
-      }else p.travel-=distance;
-      p.last=now;updates++;
-      if(distance>.0001||data[3]!==p.pose[3]){p.pose=data;changed.add(p);updatePlan(ws,p);}
+      p.travel=Math.min(12,p.travel+Math.max(0,now-p.last)*.009);
+      p.last=now;
+      const home=Math.hypot(x-hx,z-hz)<.01&&Math.abs(y-westGroundHeight(hx,hz))<.6;
+      if(distance>p.travel&&!home)return deny('步行速度越界');
+      if(!home&&!walkable(p.pose,data,blocked)){
+        if(!p.corrected||now-p.corrected>10000){
+          p.corrected=now;rejected++;await store.audit(p.account,'已校正步行位置');
+        }
+        reply({correction:p.pose});return;
+      }
+      p.travel=home?Math.min(4,p.travel):p.travel-distance;
+      updates++;
+      if(distance>.0001||data[3]!==p.pose[3]){p.pose=data;p.dirty=true;changed.add(p);updatePlan(ws,p);}
     }
     ws.on('close',()=>{
       clearTimeout(deadline);
-      if(!p)return;
-      races.leave(p);
-      activities.leave(p.id);slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);log(p.id,false);broadcast({left:p.id});
+      if(p)queue.enqueue(p.account,()=>leave(ws)).catch(failed);
     });
   });
   function updatePlan(ws,p){
@@ -234,7 +294,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     const now=clock();
     races.tick(now);
     for(const [ws,p] of members){
-      if(!p.trip||!['driving','roaming'].includes(p.trip.status)||ws.readyState!==WebSocket.OPEN)continue;
+      if(p.settling||!p.trip||!['driving','roaming'].includes(p.trip.status)||ws.readyState!==WebSocket.OPEN)continue;
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}
       try{
         if(p.trip.status==='roaming'&&!p.trip.speed&&!p.trip.pedal&&!p.trip.lift&&!p.trip.airborne){
@@ -243,8 +303,24 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
         const arrived=advance(p.trip,now,blocked);
         const trip=tripState(p.trip);
         p.pose=trip.pose;changed.add(p);updatePlan(ws,p);
-        const receipt=arrived?store.settleTrip(p.account,p.trip.job.id):null;
-        send(ws,JSON.stringify({trip,...receipt}));
+        p.dirty=true;
+        if(arrived){
+          p.settling=true;
+          const {job,order}=p.trip,state=snapshot(p,now);
+          queue.enqueue(p.account,async()=>{
+            try{
+              const receipt=await store.settleTrip(p.account,job.id,order.id,state);
+              p.reply({trip,...receipt});
+            }catch(error){
+              p.settlementFailed=true;
+              ws.close(1011);
+              console.error('Settlement error',error.code);
+              return;
+            }
+            await publishProgress();
+          }).catch(error=>console.error('City progress error',error.code))
+            .finally(()=>{p.settling=false;});
+        }else p.reply({trip});
       }catch(error){console.error('Trip error',error.code);ws.close(1011);}
     }
     if(++ticks%10===0||members.size<=12){
@@ -269,18 +345,40 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     }
     changed.clear();
   },50);
+  const autosave=setInterval(()=>{
+    for(const [ws,p] of members){
+      if(!p.dirty||p.saving||p.settling||p.settlementFailed)continue;
+      p.saving=true;
+      queue.enqueue(p.account,async()=>{
+        if(members.has(ws)&&p.dirty&&!p.settling)await save(p);
+      }).catch(error=>{console.error('Save error',error.code);ws.close(1011);})
+        .finally(()=>{p.saving=false;});
+    }
+  },3000);
   const check=setInterval(()=>{
+    world.tick();
+    if(day!==businessDay()){
+      day=businessDay();
+      publishProgress().catch(()=>{day=null;});
+    }
     for(const [ip,f] of failures)if(f.until<Date.now())failures.delete(ip);
     for(const [ws,p] of members){
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}
-      if(!p.alive||Date.now()-p.last>15000){ws.terminate();continue;}
+      if(!p.alive||Date.now()-Math.max(p.last,p.lastPulse??0)>15000){ws.terminate();continue;}
       p.alive=false;ws.ping();
     }
   },5000);
   return {
     disconnect,
+    roster:()=>[...members.values()].map(({id,nickname,joined,trip})=>({id,nickname,joined,status:trip?.status??'walking'})),
     stats:()=>({now:Date.now(),peak,crowd:crowdReport(),games:activities.snapshot(),uptime:Math.floor(process.uptime()),connections,updates,events,rejected,
       players:[...members.values()].map(({id,outfit,face,bottom,kind,gender,pose,joined,last,trip})=>({driving:!!trip,id,outfit,face,bottom,kind,gender,pose,joined,last}))}),
-    stop(){clearInterval(timer);clearInterval(check);for(const ws of wss.clients)ws.terminate();wss.close();}
+    async stop(){
+      stopped=true;clearInterval(timer);clearInterval(check);clearInterval(autosave);
+      for(const ws of wss.clients)ws.terminate();
+      wss.close();
+      for(const [ws,p] of members)queue.enqueue(p.account,()=>leave(ws)).catch(err=>console.error('Final save error',err.code));
+      await queue.drain();
+    }
   };
 }

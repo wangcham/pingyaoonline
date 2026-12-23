@@ -3,6 +3,8 @@
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","street-avatar-loader":"./vendor/loaders/GLTFLoader.js"}}</script>
 </head><body>
+<link rel="stylesheet" href="./travel.css">
+<script src="./travel.js"></script>
 <main>
 <div id="world" aria-label="平遥县城三维体验地图"></div>
 <header><div class="brand"><span class="seal">平<br>遥</span><span>平遥online<small>PINGYAO · STREET EXPERIENCE</small></span></div><nav>
@@ -172,7 +174,16 @@
 </dialog>
 </main>
 <script type="module">
+if(location.pathname==='/browse'){
+  document.title='在线浏览 · 网上平遥';
+  document.querySelector('#intro h1').textContent='在线浏览';
+  document.querySelector('#help').textContent='方向键或 WASD 移动 · 空格上升 · Q 下降 · 鼠标转向';
+  const nav=document.querySelector('header nav');
+  nav.insertAdjacentHTML('afterbegin','<button id="return-home">返回首页</button><select id="quick-weather" aria-label="切换天气" hidden></select><button id="browse-settings" hidden>场景设置</button>');
+  document.getElementById('return-home').onclick=()=>location.assign('/');
+}
 import('./city.js').catch(error => {
+  window.pingyaoTravel?.hide();
   console.error(error);
   document.querySelector('#error').textContent = '无法加载三维场景。请确认文件完整，并使用支持 WebGL 2 的浏览器。';
   document.querySelector('#start').textContent = '场景加载失败';

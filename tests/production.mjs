@@ -40,7 +40,7 @@ test('production registration, server-only settlement, purchase, restart and log
   const dir=await mkdtemp(join(tmpdir(),'pingyao-'));
   const config={port:0,origin,database:join(dir,'test.sqlite')};
   let app=await start(config),socket;
-  t.after(async()=>{socket?.terminate();app.close();await rm(dir,{recursive:true,force:true});});
+  t.after(async()=>{socket?.terminate();await app.close();await rm(dir,{recursive:true,force:true});});
   const api=(data,extra)=>http(app.url,'/api/session',data,extra);
   const credentials={name:'driver_one',password:'test-only-long-pass'};
   const login={...credentials,action:'login'};
@@ -99,9 +99,9 @@ test('production registration, server-only settlement, purchase, restart and log
   const seed=openStore(config.database);
   let coins=job.pay;
   try{
-    const id=seed.find(credentials.name).id;
-    while(coins<580000)coins=seed.settleTrip(id,'yimin').wallet.coins;
-  }finally{seed.close();}
+    const id=(await seed.find(credentials.name)).id;
+    while(coins<580000)coins=(await seed.settleTrip(id,'yimin')).wallet.coins;
+  }finally{await seed.close();}
   coins-=580000;
   const sale=waitFor(socket,m=>m.receipt);
   socket.send('{"buy":"cake"}');assert.equal((await sale).wallet.coins,coins);
@@ -110,9 +110,9 @@ test('production registration, server-only settlement, purchase, restart and log
   assert.equal((await visit).trip.status,'roaming');
   const store=openStore(config.database);
   try{
-    const id=store.find(credentials.name).id;
-    for(let i=0;i<9;i++)coins=store.settleTrip(id,'yimin').wallet.coins;
-  }finally{store.close();}
+    const id=(await store.find(credentials.name)).id;
+    for(let i=0;i<9;i++)coins=(await store.settleTrip(id,'yimin')).wallet.coins;
+  }finally{await store.close();}
   await new Promise(resolve=>setTimeout(resolve,310));
   const purchase=waitFor(socket,m=>m.receipt);
   socket.send('{"purchaseVehicle":"sedan"}');
@@ -121,7 +121,7 @@ test('production registration, server-only settlement, purchase, restart and log
   assert.equal(car.wallet.active,'sedan');
   coins-=880000;assert.equal(car.wallet.coins,coins);
   const closed=once(socket,'close');socket.close();await closed;
-  app.close();app=await start(config);
+  await app.close();app=await start(config);
   assert.equal((await api({...login,password:'wrongpassword'})).status,401);
   const fresh=(await api(login)).cookie.split(';')[0];
   assert.equal(JSON.parse((await api(null,{cookie})).text).active,false);
@@ -144,9 +144,9 @@ test('production registration, server-only settlement, purchase, restart and log
   const pilot=roster.players.find(row=>row[0]!==roster.id)[0];
   const credit=openStore(config.database);
   try{
-    const id=credit.find(credentials.name).id;
-    while(coins<980000)coins=credit.settleTrip(id,'yimin').wallet.coins;
-  }finally{credit.close();}
+    const id=(await credit.find(credentials.name)).id;
+    while(coins<980000)coins=(await credit.settleTrip(id,'yimin')).wallet.coins;
+  }finally{await credit.close();}
   const shop=waitFor(socket,m=>m.shop);
   socket.send('{"visit":true}');await shop;
   await new Promise(resolve=>setTimeout(resolve,320));
@@ -187,7 +187,7 @@ test('two drivers sharing a destination have private offers, timers, cancellatio
   const sockets=[];
   t.after(async()=>{
     for(const ws of sockets)ws.terminate();
-    app.close();
+    await app.close();
     await rm(dir,{recursive:true,force:true});
   });
   async function joinPlayer(name,cookie){
@@ -259,7 +259,7 @@ test('private playtest checks invitations on registration and login, including a
   const dir=await mkdtemp(join(tmpdir(),'pingyao-private-'));
   const config={port:0,origin,database:join(dir,'private.sqlite'),inviteCode:'trial_8'};
   let app=await start(config);
-  t.after(async()=>{app.close();await rm(dir,{recursive:true,force:true});});
+  t.after(async()=>{await app.close();await rm(dir,{recursive:true,force:true});});
   const api=(body,headers)=>http(app.url,'/api/session',body,headers);
   const creds={name:'invited',nickname:'秋天小麦',password:'only-for-testing',action:'register'};
   const info=await api();
@@ -270,7 +270,7 @@ test('private playtest checks invitations on registration and login, including a
   assert.equal(registered.status,200);
   const cookie=registered.cookie.split(';')[0];
   assert.equal(JSON.parse((await api(null,{cookie})).text).active,true);
-  app.close();
+  await app.close();
   app=await start({...config,inviteCode:'next_9'});
   assert.equal(JSON.parse((await api(null,{cookie})).text).active,false);
   const login={...creds,action:'login'};

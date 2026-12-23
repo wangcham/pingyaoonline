@@ -1,0 +1,15 @@
+#application{margin:auto;width:min(90vw,390px);box-sizing:border-box;color:#183d35;background:#fff9ed;padding:32px;border:1px solid #cbac7b;border-radius:16px;box-shadow:0 20px 70px #17130c40;touch-action:auto;text-align:left}
+#application::backdrop{background:#1125238f;backdrop-filter:blur(5px)}
+#application [hidden]{display:none!important}
+#application h2{font:700 26px "SimSun",serif;margin:0}
+#application p,#application .stats{font:15px/1.8 system-ui;color:#544735;margin:15px 0;white-space:pre-line}
+#application button,#application a{display:block;text-align:center;width:100%;border:none;cursor:pointer;background:#1c5044;color:white;font:16px system-ui;border-radius:8px;padding:12px;text-decoration:none;min-height:0}
+#application button.dismiss{position:absolute;right:10px;top:10px;width:40px;padding:4px;color:#594533;background:transparent;font-size:26px}
+#application input{box-sizing:border-box;width:100%;font-size:18px;margin-top:8px;background:white;border:1px solid #9e927c;color:#20322e;border-radius:6px;padding:10px;user-select:text;touch-action:auto}
+#application .failure{font-size:14px;color:#a13521;margin:12px 0}
+#application{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+#application .details h3{font-size:16px;margin:20px 0 6px}
+#application .details p{font-size:13px;line-height:1.6;margin:6px 0;overflow-wrap:anywhere}
+#application .details div{display:flex;gap:6px}
+#application .details button{font-size:14px;padding:8px}
+#application .details button+button{color:#692c19;background:#f5dfcc}

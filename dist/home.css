@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+:root{--ink:#233d39;--red:#a13521;--serif:"Songti SC","STSong","SimSun",serif}
+body{margin:0;color:var(--ink);background:#f9f1e1;font:16px "Microsoft YaHei","PingFang SC",sans-serif}
+body:before{content:"";position:absolute;inset:0 0 auto;height:max(530px,84svh);background:linear-gradient(transparent 66%,#f9f1e1),radial-gradient(ellipse 48% 45% at 19% 50%,#ffeaca 12%,#ffe8c9ac 44%,transparent 85%),url(/gate.png) 80% 50%/cover;z-index:-1}
+main{width:min(86%,1400px);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.place,button,.today,.mode,.latin,h1{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{padding-top:clamp(24px,5vh,60px)}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.place{font:700 18px var(--serif);letter-spacing:.16em;gap:8px}
+.place svg{width:46px;color:var(--red);margin-right:7px;stroke-width:2.2}
+button{cursor:pointer;font:inherit;font-size:14px;color:#442a1b;background:#fff7e5d9;border:1px solid #87563866;border-radius:40px;gap:8px;padding:10px 18px}
+button svg{width:18px}
+button:hover{background:#fff9eb}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:80px 0 max(12vh,96px)}
+.latin{font:600 clamp(12px,1.1vw,18px) Georgia;letter-spacing:.38em;color:var(--red);gap:17px}
+.latin:before{content:"";width:42px;border-top:1px solid}
+h1{font:700 clamp(76px,8vw,147px)/1.16 "KaiTi","STKaiti","SimKai",var(--serif);letter-spacing:.035em;margin:.17em 0 .24em -.05em;color:#192f2c;text-shadow:0 2px 16px #ffebc8}
+h1 span{writing-mode:vertical-rl;font:normal .19em/1.3 "KaiTi","STKaiti",serif;margin:.5em 0 0 .44em;color:#fff1d5;background:var(--red);border:3px double #ffeac5;outline:1px solid var(--red);border-radius:3px;padding:.22em .035em;letter-spacing:.14em;transform:rotate(4deg)}
+.today{font-size:clamp(14px,1.14vw,18px);font-variant-numeric:tabular-nums;gap:1em;letter-spacing:.06em;text-shadow:0 1px 6px #fff3d8,0 0 12px #fff3d8}
+.today span:not(:empty){border-left:1px solid #83604685;padding-left:1em}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2vw,36px)}
+a{color:inherit;text-decoration:none}
+.mode{gap:clamp(14px,1.6vw,32px);padding:clamp(22px,2.4vw,44px);border-radius:12px;box-shadow:0 10px 30px #65401118;transition:transform .2s,box-shadow .2s}
+.mode:hover,.mode:focus-visible{transform:translateY(-5px);box-shadow:0 16px 36px #58351535}
+.online{color:#ffefd2;background:linear-gradient(108deg,#234c46,#173833);border:1px solid #224239}
+.browse{color:var(--ink);background:linear-gradient(108deg,#fffaf0,#faedd5);border:1px solid #bfa480}
+.badge{width:clamp(44px,4.5vw,74px);color:#eec17f}
+.browse .badge{color:var(--red)}
+h2{font:700 clamp(24px,2vw,36px)/1.25 var(--serif);margin:0;letter-spacing:.1em}
+p{font-size:clamp(13px,1.02vw,16px);line-height:1.65;margin:9px 0 0;opacity:.87}
+.arrow{width:30px;margin-left:auto;transition:transform .2s}
+.mode:hover .arrow{transform:translateX(4px)}
+footer{color:#716454;font-size:12px;padding:clamp(25px,5vh,54px) 0;letter-spacing:.055em}
+footer a:hover{text-decoration:underline}
+@media(max-width:1000px){
+ main{width:90%}.mode{padding:22px 16px;gap:12px}.arrow{width:22px}
+ body:before{background-position:73% 50%}
+}
+@media(max-width:760px){
+ body:before{height:clamp(480px,67svh,780px);background:linear-gradient(#ffe7c7 28%,transparent 50%,transparent 77%,#f9f1e1),url(/gate.png) 94% bottom /auto 72% no-repeat,#ffe5bc}
+ header{padding-top:20px}.place{font-size:15px;gap:4px}.place svg{width:36px}
+ button{font-size:13px;padding:9px 12px}
+ .hero{justify-content:flex-start;padding:clamp(40px,6vh,72px) 0 0;min-height:clamp(364px,50svh,628px)}
+ h1{font-size:clamp(55px,13.6vw,86px)}
+ .latin{font-size:10px}.today{font-size:13px;gap:.7em;background:#fff5dec9;padding:7px 10px;border-radius:5px;letter-spacing:0}
+ .today span:not(:empty){padding-left:.7em}
+ nav{grid-template-columns:1fr;gap:12px}.mode{gap:15px;padding:19px 16px}
+ .badge{width:38px}p{font-size:12px;margin-top:5px}h2{font-size:22px}
+ footer{font-size:10px;letter-spacing:0;padding:22px 0}
+}
+@media(prefers-reduced-motion:reduce){.mode,.arrow{transition:none}}

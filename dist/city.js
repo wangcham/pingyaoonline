@@ -92,6 +92,7 @@ import {attachFullscreen} from './fullscreen.js';
 import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManager.js';
 
 const get = id => document.getElementById(id);
+const browsing=globalThis.location?.pathname==='/browse';
 const world = get('world');
 const touch = matchMedia('(pointer:coarse)');
 const mobileDevice=touch.matches;
@@ -130,7 +131,12 @@ const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
   const asset=await loadStreetModel(model).catch(error=>{console.warn(model.name+'模型载入失败',error);return null;});
   return [model.id,asset];
 }));
-const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{get('start').textContent=label;}});
+const travel=globalThis.pingyaoTravel;
+const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
+  get('start').textContent=label;
+  travel?.stage(label);
+}});
+travel?.stage('正在布置古城地标和街景…');
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
@@ -528,6 +534,7 @@ function characterHelp(locked){
     : `${locked?'移动鼠标环绕':'拖动场景环绕'} · WASD 走路 · Shift 跑步 · 空格跳跃${shortcuts}${emoteHelp} · P 自由视角`;
 }
 function flightHelp(locked){
+  if(browsing)return '方向键 / WASD 移动 · 空格上升 · Q 下降 · Shift 加速 · '+(locked?'Esc 释放鼠标':'点击画面转向');
   return (locked?'移动鼠标转头 · ':'')+'WASD 移动 · 空格 / Q 升降 · Shift 加速 · P 召出角色'+characterShortcutHelp()
     +(locked?' · Esc 释放鼠标':' · 点击画面控制视角');
 }
@@ -635,6 +642,10 @@ function showExperience(){
   escapeArmed=false;lastNativeUnlock=-Infinity;
   document.body.classList.toggle('entered',true);
   get('intro').hidden=true;
+  if(browsing){
+    get('quick-weather').value=weather.root.userData.mode;
+    get('quick-weather').hidden=get('browse-settings').hidden=false;
+  }
   get('instruments').hidden=false;
   if(!cars.spec)cars.spawn(vehicleCatalog[0],camera.position,yaw,nightActive);
   updateVehicleUI();
@@ -656,6 +667,7 @@ function returnToIntro(exitFullscreen=true){
   get('vehicle-notice').hidden=true;
   document.body.classList.toggle('entered',false);
   get('intro').hidden=false;
+  if(browsing)get('quick-weather').hidden=get('browse-settings').hidden=true;
   get('instruments').hidden=true;
   get('street-location').hidden=true;
   setFlying(false);
@@ -997,7 +1009,7 @@ window.addEventListener('keydown',event => {
     return;
   }
   if (!motionKeys.has(event.code)) return;
-  if(!interior&&lookKeys.has(event.code)&&((!flying&&!cars.driving&&!streetCharacter.root.visible)||event.target===timeInput))return;
+  if(!interior&&lookKeys.has(event.code)&&((!browsing&&!flying&&!cars.driving&&!streetCharacter.root.visible)||event.target===timeInput))return;
   if (event.code==='Space' && !cars.driving && event.target.closest?.('button') && event.target!==get('start')) return;
   event.preventDefault();
   if(!interior&&event.code==='Space'&&streetCharacter.root.visible&&!event.repeat)streetCharacter.jump();
@@ -1385,6 +1397,7 @@ function updateStreetShadow(){
 }
 let lastFrame = performance.now();
 let lastStreetHUD=-Infinity, previousTourIndex=-1;
+let awaitingFirstView=browsing;
 function updateStreetHUD(now,altitude){
   if(now-lastStreetHUD<70)return;
   lastStreetHUD=now;
@@ -1472,8 +1485,14 @@ function render(now) {
     yaw=camera.rotation.y;
   } else if (!cars.driving&&keys.size&&canMoveCamera()) {
     const axis = (positive,negative) => Number(keys.has(positive))-Number(keys.has(negative));
-    turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
-    movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
+    if(browsing){
+      const held=(key,arrow)=>Number(keys.has(key)||keys.has(arrow));
+      movement.set(held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),axis('Space','KeyQ'),
+        held('KeyS','ArrowDown')-held('KeyW','ArrowUp'));
+    }else{
+      turn(axis('ArrowRight','ArrowLeft')*520*dt,axis('ArrowDown','ArrowUp')*480*dt);
+      movement.set(axis('KeyD','KeyA'),axis('Space','KeyQ'),-axis('KeyW','KeyS'));
+    }
     movement.applyAxisAngle(T.Object3D.DEFAULT_UP,yaw).normalize();
     const boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
     const previousGround=landscapeWalkingHeight(camera.position.x,camera.position.z,camera.position.y-1.65);
@@ -1543,8 +1562,13 @@ function render(now) {
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
   if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
   renderer.render(scene,camera);
+  if(awaitingFirstView){
+    awaitingFirstView=false;
+    travel?.ready();
+  }
   if(entered)trails.update(canvas);
 }
+travel?.stage('正在准备光照和首帧画面…');
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
   await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
@@ -1553,3 +1577,13 @@ if(renderer.compileAsync){
 renderer.setAnimationLoop(render);
 get('start').disabled = false;
 get('start').textContent = '进入平遥online';
+if(browsing){
+  const quick=get('quick-weather');
+  for(const radio of document.querySelectorAll('#weather-tabs input')){
+    quick.add(new Option('天气 · '+radio.nextElementSibling.textContent,radio.value));
+  }
+  quick.onchange=()=>{get('weather-'+quick.value).click();quick.blur();};
+  get('browse-settings').onclick=()=>returnToIntro();
+  get('start').textContent='继续浏览';
+  showExperience();
+}
