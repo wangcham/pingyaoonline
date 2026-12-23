@@ -17,7 +17,7 @@ import {indexRadarBuildings} from './street-life-rules.js';
 export async function originalCity({renderer,camera,touch,onProgress}){
   const root=new T.Group();
   const city=await buildCity(root,{onProgress});
-  onProgress('正在准备古城地标和街区细节…');
+  onProgress('正在加载街景…');
   await new Promise(resolve=>setTimeout(resolve,0));
   addCommunityCourts(root);
   const landmarks=createLandmarkManager(root);

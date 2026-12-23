@@ -151,7 +151,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   if(!postgres)await mkdir(dir,{recursive:true,mode:0o700});
   console.log(postgres?'存档使用 PostgreSQL':'本地预览使用 SQLite');
   const app=await start({origin,inviteCode,postgres,manualReview:process.env.NICKNAME_REVIEW==='manual',database:dir+'/local.sqlite',
-    adminCode:process.env.ADMIN_APPLY_CODE,localAccounts:process.env.LOCAL_ACCOUNTS==='1',
+    adminCode:process.env.ADMIN_APPLY_CODE,localAccounts:process.env.LOCAL_ACCOUNTS!=='0',
     lan:process.argv.includes('--lan'),port:Number(process.env.PORT??4188)});
   if(app.phone){
     const image=await QRCode.toBuffer(app.phone,{width:320,margin:4});

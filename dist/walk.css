@@ -360,3 +360,7 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #meet #neighbours #confirm-tea,#meet #neighbours #claim{width:100%;background:#185441;color:#fff}
 #social-result:not(:empty){margin-top:7px;color:#994120}
 #neighbours [hidden]{display:none!important}
+
+@media(max-width:759px) and (orientation:portrait){
+  #intro #auth{max-height:63svh}
+}

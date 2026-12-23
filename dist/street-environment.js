@@ -6,12 +6,14 @@ import {describe} from './environment.js';
 import {festivalLights} from './festival-lights.js';
 
 const seasonalLight={spring:'#fff4d9',summer:'#fffefa',autumn:'#ffd4a1',winter:'#c9ddff'};
-const overcast={clouds:.72,tint:'#8995a4',ambient:1.08,sun:.52};
 export function streetEnvironment(scene,renderer,camera,label){
   const weather=createCityWeather(scene,renderer,camera);
   const festival=festivalLights(scene);
   let skyRig,seasons,report,received,minute,night,sunlight=0;
   function receive(data){
+    if(data.source==='fallback'&&report?.observed&&data.time-report.observed<3600000){
+      data={...data,mode:report.mode,temperature:report.temperature,observed:report.observed,source:'cached'};
+    }
     report=data;
     received=performance.now();
     minute=null;
@@ -22,8 +24,8 @@ export function streetEnvironment(scene,renderer,camera,label){
   function lighting(clock){
     const {sky,sun,ambient,setClock}=skyRig;
     setClock?.(clock);
-    weather.setMode(report.mode==='cloudy'?'clear':report.mode);
-    const profile=report.mode==='cloudy'?overcast:weather.profile;
+    weather.setMode(report.mode);
+    const profile=weather.profile;
     const {clouds}=profile;
     const tint=new T.Color(profile.tint||clock.horizon).multiplyScalar(1-.92*clock.nightBlend);
     const u=sky.material.uniforms;

@@ -63,20 +63,31 @@ function notify(message){
   toastTimer=setTimeout(()=>el('toast').hidden=true,3000);
 }
 const balanced=streamCity(previewCity,message=>{if(message)notify(message);});
-travel?.stage('正在加载角色与下西关街…');
-const [asset,naiwa]=await Promise.all([loadStreetAvatar(),loadStreetModel({file:'naiwa-mobile.glb'}),balanced.load(0,0)]);
+travel?.stage('正在加载角色与下西关街…',12);
+let loaded=12;
+function tracked(task,weight){
+  return task.then(result=>{
+    loaded+=weight;
+    travel?.stage(loaded===78?'正在准备角色预览…':'正在加载角色与下西关街…',loaded);
+    return result;
+  });
+}
+const [asset,naiwa]=await Promise.all([
+  tracked(loadStreetAvatar(),15),tracked(loadStreetModel({file:'naiwa-mobile.glb'}),23),tracked(balanced.load(0,0),28)
+]);
 let city=balanced,originalMap;
 const climate=streetEnvironment(scene,renderer,camera,el('climate'));
 async function prepareMap(){
   const detailed=el('quality-mode').value==='original';
   if(detailed&&!originalMap){
     el('start').textContent='正在加载原版地图…';
-    travel?.stage('正在加载原版地图…');
+    travel?.stage('正在加载原版地图…',15);
     el('note').textContent='首次加载需要一些时间，完成后会自动进入街区。';
     const {originalCity}=await import('./original-city.js');
+    let stages=0;
     originalMap=await originalCity({renderer,camera,touch,onProgress:label=>{
       el('note').textContent=label;
-      travel?.stage(label);
+      travel?.stage(label,15+Math.floor(60*++stages/(stages+15)));
     }});
     scene.add(originalMap.root);
   }
@@ -180,7 +191,33 @@ el('shuffle').onclick=()=>{
   spin=0;zoomed=false;showLook();
 };
 el('zoom').onclick=()=>{zoomed=!zoomed;spin=0;showLook();};
+// Frame the existing 景林江米油糕 sign on the south side of 下西关街.
+// Only the login preview changes pose. Never move the saved player or the street.
+function previewLogin(w,h,wide,box){
+  const width=wide?w-box.right:w,height=wide?h:Math.max(1,box.top);
+  const root=player.root,position=root.position.clone(),angle=root.rotation.y;
+  const x=-1888.95,z=139.6,y=ground(x,z);
+  const distance=Math.max(3.8,2.65*height/width);
+  root.position.set(x,y,z);
+  root.rotation.y=Math.PI+.108;
+  try{
+    camera.fov=2*Math.atan(1.55/distance*h/height)*180/Math.PI;
+    camera.position.set(x-.108*distance,y+.94,z-distance);
+    camera.lookAt(x,y+1.26,z);
+    camera.setViewOffset(w,h,wide?-box.right/2:0,wide?0:(h-height)/2,w,h);
+    updateSky();
+    balanced.preview(root.position,performance.now(),streetRange,camera);
+    renderer.render(scene,camera);
+  }finally{
+    root.position.copy(position);
+    root.rotation.y=angle;
+  }
+}
 function preview(){
+  if(!el('auth').hidden){
+    const w=world.clientWidth,h=Math.max(1,world.clientHeight);
+    return previewLogin(w,h,matchMedia('(min-width:760px),(orientation:landscape)').matches,el('auth').getBoundingClientRect());
+  }
   const {x,y,z}=player.root.position,r=player.root.rotation.y+spin;
   const w=world.clientWidth,h=Math.max(1,world.clientHeight),box=el('intro').querySelector('.paper:not([hidden])').getBoundingClientRect();
   const wide=matchMedia('(min-width:760px),(orientation:landscape)').matches;
@@ -367,6 +404,11 @@ async function request(data){
     account.production?'昵称对其他玩家可见，限 1–32 个字符，不能与他人重名。':normalNote;
   el('note').className='';
   el('start').textContent='加入街区';
+  if(account.production&&!account.user){
+    [outfit,face,bottom,gender]=[original,0,original,0];
+    if(kind!==1)changeKind(1);
+    else costume(naiwa,player.root,outfit,face,bottom,kind);
+  }
   showAccount(account);
   if(!entered&&switching){
     const look=account.savedLook;
@@ -402,7 +444,7 @@ function connection(ready){
   if(!ready&&!joining)mouse.release();
   connected=ready;reset();
   if(joining&&travel?.open){
-    travel.stage(ready?'正在绘制街区画面…':'正在连接街区…');
+    travel.stage(ready?'正在绘制街区画面…':'正在连接街区…',ready?96:85);
     travel.setAction('返回角色页',exit);
     return;
   }
@@ -437,7 +479,7 @@ async function enter(){
     // Give the browser a paint before the synchronous map and shader work.
     if(travel)await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     await prepareMap();
-    travel?.stage('正在连接街区…');
+    travel?.stage('正在连接街区…',80);
     el('start').textContent='正在连接街区…';
     const profile=[account.production?'':code,...currentLook()];
     const module=await import('./online.js');
@@ -510,9 +552,9 @@ canvas.addEventListener('webglcontextrestored',()=>{resize();if(!entered||editin
 
 renderer.setAnimationLoop(frame);
 window.addEventListener('resize',()=>{if(!entered||editing)preview();});
-travel?.stage('正在读取账号和角色搭配…');
+travel?.stage('正在读取账号和角色搭配…',90);
 await request();
-travel?.hide();
+travel?.ready();
 el('nickname').oninput=()=>{
   if(account.user)el('start').textContent=el('nickname').value.trim()===account.nickname?'加入街区':'保存昵称并进入';
 };

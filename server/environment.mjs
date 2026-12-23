@@ -1,4 +1,4 @@
-const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=37.19&longitude=112.18&current=temperature_2m,weather_code&timezone=Asia%2FShanghai';
+const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=37.19&longitude=112.18&current=temperature_2m,weather_code,snowfall,rain,showers&timezone=Asia%2FShanghai';
 const clockURL='https://quan.suning.com/getSysTime.do';
 const lunar=new Intl.DateTimeFormat('en-US-u-ca-chinese',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric'});
 function lunarDay(ms){
@@ -25,7 +25,7 @@ export function weatherMode(code){
 export function createEnvironment(request=fetch,now=Date.now){
   let offset=0,weather,clockAt,weatherAt,next=0,pending;
   async function read(url){
-    const response=await request(url,{signal:AbortSignal.timeout(3500)});
+    const response=await request(url,{signal:AbortSignal.timeout(url===weatherURL?6000:2500)});
     if(!response.ok)throw Error('unavailable');
     return response.json();
   }
@@ -38,7 +38,11 @@ export function createEnvironment(request=fetch,now=Date.now){
   }
   async function syncWeather(){
     const {current}=await read(weatherURL);
-    const mode=weatherMode(current?.weather_code),temperature=current?.temperature_2m;
+    const temperature=current?.temperature_2m;
+    let mode=weatherMode(current?.weather_code);
+    // Current precipitation can start before the summary code changes.
+    if(mode!=='storm'&&current?.snowfall>0)mode='snow';
+    else if(mode!=='storm'&&mode!=='snow'&&(current?.rain>0||current?.showers>0))mode='rain';
     const observed=Date.parse(current?.time+'+08:00');
     if(!mode||!Number.isFinite(temperature)||!Number.isFinite(observed)||Math.abs(observed-now())>5400000)return;
     weather={mode,temperature,observed};
@@ -47,15 +51,15 @@ export function createEnvironment(request=fetch,now=Date.now){
   return async function snapshot(){
     if(!pending&&now()>=next){
       pending=Promise.allSettled([syncTime(),syncWeather()]).then(()=>{
-        next=now()+(weatherAt!=null&&now()-weatherAt<60000?600000:60000);
+        next=now()+(weatherAt!=null&&now()-weatherAt<60000?300000:60000);
         pending=null;
       });
     }
-    if(pending&&weatherAt==null)await pending;
+    if(pending)await pending;
     const synced=clockAt!=null&&now()-clockAt<3600000;
     const time=now()+(synced?offset:0);
-    const current=weather&&time-weather.observed<7200000?weather:null;
+    const current=weather&&time-weather.observed<3600000?weather:null;
     return {time,synced,...calendar(time),...(current||{mode:'clear',temperature:null}),
-      source:!current?'fallback':now()-weatherAt>660000?'cached':'open-meteo'};
+      source:!current?'fallback':now()-weatherAt>330000?'cached':'open-meteo'};
   };
 }

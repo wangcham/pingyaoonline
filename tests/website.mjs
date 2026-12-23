@@ -37,10 +37,29 @@ test('coalesced refresh, WMO modes, stale observations and unavailable services'
   const missing=await createEnvironment(async()=>{throw Error('offline');},()=>now)();
   assert.equal(missing.mode,'clear');assert.equal(missing.time,now);
 });
-test('tourist loading screen is available before each page bootstraps',async t=>{
+test('active precipitation overrides an overlapping cloudy report while storms retain lightning',async()=>{
+  for(const [weather_code,snowfall,rain,showers,expected] of [
+    [3,.2,0,0,'snow'],[3,0,.5,0,'rain'],[1,0,0,.5,'rain'],[95,0,1,0,'storm'],[3,0,0,0,'cloudy']
+  ]){
+    const snapshot=createEnvironment(async url=>({ok:true,json:async()=>url.includes('open-meteo')
+      ?{current:{time:'2026-12-01T12:00',temperature_2m:0,weather_code,snowfall,rain,showers}}
+      :{sysTime2:'2026-12-01 12:00:00'}}),()=>Date.parse('2026-12-01T12:01:00+08:00'));
+    const report=await snapshot();
+    assert.equal(report.season,'winter');
+    assert.equal(report.mode,expected);
+  }
+});
+
+test('home offers a sightseeing guide and both game modes load with the branded carousel',async t=>{
   const app=await start({port:0});
   t.after(()=>app.close());
-  for(const path of ['/','/browse','/walk.html']){
+  const home=await (await fetch(app.url+'/')).text();
+  assert.match(home,/平遥online/);
+  assert.match(home,/<h1>网上平遥<\/h1>/);
+  assert.match(home,/id="tour-open"/);
+  assert.match(home,/在平遥和不在平遥的人们注意了，<br>是时候回来跌面了。/);
+  assert.match(home,/id="tour-open" href="\/walk.html"/);
+  for(const path of ['/browse','/walk.html']){
     const page=await (await fetch(app.url+path)).text();
     assert.match(page,/href="\.\/travel\.css"/);
     const loader=page.indexOf('src="./travel.js"');
@@ -52,7 +71,17 @@ test('tourist loading screen is available before each page bootstraps',async t=>
     assert.equal(response.headers.get('content-type'),type);
     const bytes=await response.arrayBuffer();
     assert.ok(bytes.byteLength>0);
-    if(name==='travel.js')assert.match(new TextDecoder().decode(bytes),/日昇昌票号/);
+    if(name==='travel.js'){
+      const loader=new TextDecoder().decode(bytes);
+      assert.match(loader,/平遥online/);
+      assert.match(loader,/网上平遥/);
+      assert.match(loader,/双林寺/);
+      assert.match(loader,/镇国寺万佛殿/);
+      assert.match(loader,/<progress /);
+      assert.match(loader,/store\.is\.autonavi\.com/);
+      assert.match(loader,/tour-controls/);
+      assert.doesNotMatch(loader,/平遥漫游志|古城地标/);
+    }
   }
 });
 

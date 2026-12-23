@@ -4,6 +4,7 @@ import {landscapeWalkingHeight} from './moat-terrain.js';
 import {westGroundHeight} from './west-terrain.js';
 
 export const sceneWeatherProfiles={
+ cloudy:{fog:.00017,clouds:.72,tint:'#8995a4',ambient:1.08,sun:.52},
  clear:{fog:.00017,clouds:0,sun:1,ambient:1},
  rain:{fog:.0014,clouds:.76,sun:.25,ambient:1.02,wet:true,particles:1,tint:'#8d9faf'},
  snow:{fog:.0020,clouds:.69,sun:.63,ambient:1.08,snow:true,particles:2,tint:'#cbd7df'},
@@ -59,6 +60,7 @@ function createWeatherParticles(){
       vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.0,1.0));
     }
     void main(){
+      if(particleOpacity<=.001)discard;
       vec2 p=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);
       float alpha;
       if(kind>1.5){
@@ -198,6 +200,15 @@ export function createCityWeather(scene,renderer,camera){
  const lookTarget=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0)),clip=new T.Vector4(),q=new T.Vector4();
  let profile=sceneWeatherProfiles.clear,mode='clear',target,activeCoat='',lastReflection=-Infinity,reflectionDirty=true;
  let budget=weatherQuality(),particleClock=0,lastParticleFrame=null;
+ let scaleLimit=1,level=2,slow=0,fast=0;
+ // The map can already be at its minimum pixel ratio. Scale only effects here.
+ function adaptEffects(ms){
+  if(ms<=0||ms>500){slow=fast=0;return;}
+  slow=ms>28?slow+1:Math.max(0,slow-1);
+  fast=ms<20?fast+1:0;
+  if(slow>=12&&level>0){level--;slow=fast=0;applyBudget();}
+  else if(fast>=120&&level<2){level++;slow=fast=0;applyBudget();}
+ }
  const reflectionPosition=new T.Vector3(Infinity,Infinity,Infinity),reflectionRotation=new T.Quaternion();
  let reflectionAspect=0,reflectionFov=0;
  function refresh(force=false){
@@ -225,8 +236,9 @@ export function createCityWeather(scene,renderer,camera){
   if(changed)invalidate();
  }
  function invalidate(){reflectionDirty=true;}
- function setQuality(scale){
-  const next=weatherQuality(scale);if(next.level===budget.level)return;budget=next;
+ function setQuality(scale){scaleLimit=scale;applyBudget();}
+ function applyBudget(){
+  const next=weatherQuality(Math.min(scaleLimit,level===2?1:level===1?.85:.7));if(next.level===budget.level)return;budget=next;
   particles.geometry.setDrawRange(0,weatherParticleCount(mode,budget));
   root.userData.quality=budget.level;root.userData.particleCount=particles.geometry.drawRange.count;
   weatherUniforms.weatherReady.value=0;invalidate();
@@ -251,7 +263,9 @@ export function createCityWeather(scene,renderer,camera){
     ||camera.aspect!==reflectionAspect||camera.fov!==reflectionFov;
   if(!reflectionDirty&&(!moved||now-lastReflection<budget.reflectionInterval))return;
   lastReflection=now;
-  const width=budget.reflectionSize,height=Math.max(96,Math.round(width/camera.aspect));
+  // Bound the longest side even in portrait orientation.
+  const width=Math.max(96,Math.round(budget.reflectionSize*Math.min(1,camera.aspect)));
+  const height=Math.max(96,Math.round(budget.reflectionSize/Math.max(1,camera.aspect)));
   target??=new T.WebGLRenderTarget(width,height,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
   if(target.width!==width||target.height!==height)target.setSize(width,height);
   weatherUniforms.weatherPlane.value=ground;
@@ -297,6 +311,7 @@ export function createCityWeather(scene,renderer,camera){
  Object.assign(root.userData,{mode,quality:budget.level,particleCount:0,reflectionPasses:0});
  return {root,setMode,setQuality,refresh,invalidate,flash,get profile(){return profile;},
   update(now,night){
+   if(profile.particles&&lastParticleFrame!==null)adaptEffects(now-lastParticleFrame);
    const dt=lastParticleFrame===null?0:Math.min(.05,Math.max(0,(now-lastParticleFrame)*.001));lastParticleFrame=now;
    if(!profile.particles){particles.visible=false;bolt.visible=false;return;}
    particleClock+=dt;

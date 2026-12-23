@@ -94,6 +94,7 @@ header{z-index:3}nav button{white-space:nowrap}
 body.entered #scene-settings{display:none}
 #scene-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
 #weather-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border:0;padding:0;margin:0;min-width:0}
+#weather-tabs:has(#weather-live){grid-template-columns:repeat(6,1fr)}
 #weather-tabs legend{padding:0;margin:0 0 5px}
 #weather-tabs label{position:relative;cursor:pointer;text-align:center}
 #weather-tabs input{position:absolute;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}

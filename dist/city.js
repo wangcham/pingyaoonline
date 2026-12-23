@@ -132,11 +132,12 @@ const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
   return [model.id,asset];
 }));
 const travel=globalThis.pingyaoTravel;
+let mapStages=0;
 const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
   get('start').textContent=label;
-  travel?.stage(label);
+  travel?.stage(label,12+Math.floor(65*++mapStages/(mapStages+15)));
 }});
-travel?.stage('正在布置古城地标和街景…');
+travel?.stage('正在加载街景…',80);
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
@@ -200,7 +201,7 @@ function lighting(clock) {
   setWindowNight(scene,nightActive);
   springFestival?.setNight(nightActive);
 }
-const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`).checked);
+const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`)?.checked);
 weather.setMode(selectedWeather??'clear');
 if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);
 else selectSceneTime(Number(timeInput.value||840));
@@ -208,7 +209,7 @@ lighting(pendingClock);
 pendingClock=null;
 for(const mode of Object.keys(sceneWeatherProfiles)){
  const option=get(`weather-${mode}`);
- option.addEventListener('change',()=>{if(option.checked){weather.setMode(mode);pendingClock=currentClock;}});
+ option?.addEventListener('change',()=>{if(option.checked){weather.setMode(mode);pendingClock=currentClock;}});
 }
 const festivalSelect=get('festival-select');
 const updateFestival=()=>{
@@ -643,7 +644,7 @@ function showExperience(){
   document.body.classList.toggle('entered',true);
   get('intro').hidden=true;
   if(browsing){
-    get('quick-weather').value=weather.root.userData.mode;
+    get('quick-weather').value=get('weather-live')?.checked?'live':weather.root.userData.mode;
     get('quick-weather').hidden=get('browse-settings').hidden=false;
   }
   get('instruments').hidden=false;
@@ -1568,7 +1569,7 @@ function render(now) {
   }
   if(entered)trails.update(canvas);
 }
-travel?.stage('正在准备光照和首帧画面…');
+travel?.stage('正在绘制画面…',95);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
   await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
@@ -1579,9 +1580,35 @@ get('start').disabled = false;
 get('start').textContent = '进入平遥online';
 if(browsing){
   const quick=get('quick-weather');
+  get('weather-tabs').querySelector('legend').insertAdjacentHTML('afterend',
+    '<label><input type="radio" name="weather" id="weather-live" value="live"><span>同步</span></label>');
+  const live=get('weather-live');
+  live.checked=true;
+  let latest,manualSeason=false;
+  seasonSelect.addEventListener('change',()=>{manualSeason=seasonSelect.value!=='auto';});
+  function applyLocalWeather(){
+    if(!latest||!live.checked)return;
+    if(!manualSeason&&seasonSelect.value!=='auto'&&seasons.season!==latest.season){
+      seasonSelect.value=latest.season;
+      seasons.setSeason(latest.season);
+      weather.refresh();
+    }
+    if(weather.root.userData.mode!==latest.mode){
+      weather.setMode(latest.mode);
+      pendingClock=currentClock;
+    }
+  }
+  live.onchange=applyLocalWeather;
   for(const radio of document.querySelectorAll('#weather-tabs input')){
     quick.add(new Option('天气 · '+radio.nextElementSibling.textContent,radio.value));
   }
+  const unavailable=()=>{quick.options[0].text='天气 · 同步暂缺';};
+  import('./environment.js').then(({followEnvironment,describe})=>followEnvironment(data=>{
+    if(data.source==='fallback'){unavailable();return;}
+    latest=data;
+    quick.options[0].text='同步 · '+describe(data).weather;
+    applyLocalWeather();
+  },unavailable)).catch(unavailable);
   quick.onchange=()=>{get('weather-'+quick.value).click();quick.blur();};
   get('browse-settings').onclick=()=>returnToIntro();
   get('start').textContent='继续浏览';

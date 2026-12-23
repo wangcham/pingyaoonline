@@ -52,5 +52,18 @@ assert.ok(passes>beforeLow,'changing weather and viewport refreshes puddles');
 weather.invalidate();throwRender=true;
 assert.throws(()=>weather.update(90600,false),/test render failure/);
 assert.equal(currentTarget,null);assert.equal(weather.root.visible,true);assert.equal(renderer.shadowMap.needsUpdate,true,'failed reflections restore renderer state');throwRender=false;
-for(const mode of ['clear','fog']){weather.setMode(mode);const before=passes;weather.update(91000,false);assert.equal(particles.visible,false);assert.equal(particles.geometry.drawRange.count,0);assert.equal(passes,before);}
+let stamp=90600;
+for(const mode of ['storm','rain','snow']){
+  weather.setMode(mode);
+  const full=particles.geometry.drawRange.count,before=passes;
+  for(let i=0;i<30;i++){camera.position.x+=.5;weather.update(stamp+=40,false);}
+  assert.equal(weather.root.userData.quality,'low');
+  assert.ok(particles.geometry.drawRange.count>0&&particles.geometry.drawRange.count<full);
+  assert.ok(passes-before<=5);
+  if(mode==='storm')assert.ok(weather.flash(5240)>0);
+  for(let i=0;i<245;i++)weather.update(stamp+=16,false);
+  assert.equal(weather.root.userData.quality,'high');
+  assert.equal(particles.geometry.drawRange.count,full);
+}
+for(const mode of ['clear','cloudy','fog']){weather.setMode(mode);const before=passes;weather.update(stamp+=16,false);assert.equal(particles.visible,false);assert.equal(particles.geometry.drawRange.count,0);assert.equal(passes,before);}
 console.log(JSON.stringify({particleBuffer:seeds.count,highReflectionPassesPerSecond:highPasses,balancedParticles:balancedCount,lowSnowParticles:snowCount,checks:'quality budgets, idle reflection reuse, low-quality water retention, GPU-only motion, mode switching, renderer restoration passed'}));

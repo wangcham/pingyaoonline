@@ -1,128 +1,145 @@
-// Run before Three.js and the page modules so the first tip is available on slow connections.
+// Show loading status before the scene modules start downloading.
 (()=>{
-  const page=location.pathname;
-  const home=page==='/',browse=page==='/browse';
-  if(!home&&!browse&&page!=='/walk.html')return;
-  if(home&&/^#[a-zA-Z0-9_-]{4,32}$/.test(location.hash))return;
+  const browse=location.pathname==='/browse';
 
-  const tips=[
-    ['古城地标','南大街的市楼','沿南大街走，街道从市楼脚下穿过。退到街口再回头，能一眼数清楼上三层飞檐。'],
-    ['晋商故事','日昇昌票号','过去出远门做生意，怎么带上大笔银两？在西大街的日昇昌办张汇票，就能到异地分号取银。'],
-    ['登城远眺','迎薰门','平遥古城有六座城门，南边的这座叫迎薰门。登上城墙朝城里望，灰瓦屋顶间藏着一进又一进的院子。'],
-    ['平遥手艺','推光漆器','漆盒上能照出人影的光泽，是匠人用手掌一点点推磨出来的。换个角度，看看光线怎样滑过漆面。'],
-    ['城外寻古','双林寺彩塑','走出古城，双林寺还有一群值得细看的“人物”。看彩塑时，试着顺着衣纹找到手势，再看每张脸上的神情。'],
-    ['老城滋味','平遥牛肉','南大街上，切几片平遥牛肉尝尝。腌制和慢煮都要花工夫，先尝一片原味，再试试配山西陈醋。'],
-    ['古建细看','镇国寺万佛殿','站在万佛殿前，不妨先抬头。屋檐下层层伸出的木构件叫斗拱，它们把宽大的屋檐稳稳托住。'],
-    ['街巷漫步','平遥县衙','从衙门街走进县衙，沿中轴线依次找找仪门、大堂和二堂。再往深处走，便是当年官员生活的内宅。']
+
+  // Source photographs from the project's heritage-landmark-pois and oldtown-reference-pois.
+  const sights=[
+    ["双林寺","从古城往西南去，先在山门前停一停。门里的彩塑，有的垂眼沉思，有的侧身回望。","4203bfc12b6281a40be3283f39ca6c19","3c08b251586d451ba93611087b475351"],
+    ["镇国寺万佛殿","站在殿角往上看，一层层斗拱把屋檐托得很远。转到侧面，能看见檐角在树影里翘起。","dc3cd59f3bdebb92e810802eba95d567","a43f0da32c5640dd8f78b5de3b751466"],
+    ["平遥城隍庙","顺着城隍庙街走进院子，留意屋脊上的琉璃。换个角度，阳光下的蓝绿就有了深浅。","e62ef1817d0c4c45bd5aef2d58cdf2eb","5f122bbded7601550000003047610350?type=pic"],
+    ["清虚观","走到东大街，抬头看看清虚观的木构。沿着屋檐往下找，能数出多少层斗拱？","7658e0ea9aa05dae0000002359004214?type=pic","eefe875794dd6f2b0000002971668870?type=pic"],
+    ["协同庆钱庄","南大街的店铺一间挨着一间。穿过协同庆的门洞，院子里的天光一下子亮了起来。","4710613fe91149769f2c99351154d76b","1abdb487227e24610000003391770193?type=pic"],
+    ["百川通票号","南大街上，红对联衬着黑底金字的匾额。沿街找找百川通，再去看看附近的钱庄。","c6d56b2437fff241aadef13763ca4721","c6d56b2437fff241aadef13763ca4721"],
+    ["城隍庙的灯笼","夜色落下来，门前的一排红灯笼格外醒目。约上好友，沿着街巷一起看灯。","5f122bbded7601550000003047610350?type=pic","e62ef1817d0c4c45bd5aef2d58cdf2eb"],
+    ["清虚观的山门","从山门向里望，前后几道门框叠在一起。走近几步，再看看两侧的石雕。","eefe875794dd6f2b0000002971668870?type=pic","7658e0ea9aa05dae0000002359004214?type=pic"]
   ];
+
+  const photoURL=id=>'https://store.is.autonavi.com/showpic/'+id;
+  function preload(i){
+    const image=new Image();
+    image.referrerPolicy='no-referrer';
+    image.fetchPriority='low';
+    image.src=photoURL(sights[i][2]);
+  }
+  let index=-1;
+  try{
+    const saved=Number(sessionStorage.getItem('pingyao.travel.next'));
+    if(Number.isInteger(saved)&&saved>=0&&saved<sights.length)index=saved-1;
+  }catch{}
+  if(location.pathname==='/'){preload(index+1);return;}
+  if(!browse&&location.pathname!=='/walk.html')return;
+
   const dialog=document.createElement('dialog');
   dialog.id='travel';
-  dialog.setAttribute('aria-label','网上平遥 · 加载与旅游介绍');
+  dialog.setAttribute('aria-labelledby','loading-title');
   dialog.innerHTML=`
     <div class="tour-page">
+      <img class="tour-photo" referrerpolicy="no-referrer" alt="">
       <div class="tour-top">
-        <div class="tour-brand"><span aria-hidden="true">平<br>遥</span>网上平遥</div>
+        <h2 id="loading-title">平遥online<span class="tour-subtitle">网上平遥</span></h2>
         <button type="button" class="tour-action"></button>
       </div>
-      <div class="tour-bottom">
+      <div>
         <div class="tour-row">
-          <div class="tour-story">
-            <div class="tour-tag">平遥漫游志 <i></i> <span></span></div>
-            <h2></h2><p></p>
-          </div>
-          <div class="tour-controls" role="group" aria-label="切换旅游介绍">
+          <div class="tour-story"><h3></h3><p></p></div>
+          <div class="tour-controls" role="group" aria-label="景点导览">
             <span class="tour-count"></span>
-            <button type="button" aria-label="上一条介绍"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-            <button type="button" class="tour-pause"><svg viewBox="0 0 24 24"><path/></svg></button>
-            <button type="button" aria-label="下一条介绍"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button type="button" aria-label="上一处景点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+            <button type="button" aria-label="下一处景点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
         </div>
-        <div class="tour-line" aria-hidden="true"></div>
-        <div class="tour-status"><span role="status"></span><span class="tour-mode"></span></div>
+        <progress class="tour-line" max="100" value="0" aria-label="加载进度"></progress>
+        <div class="tour-status"><span role="status"></span><span class="tour-mode"></span><b class="tour-percent"></b></div>
       </div>
     </div>`;
   document.body.append(dialog);
-  const find=s=>dialog.querySelector(s);
+  const action=dialog.querySelector('.tour-action');
+  const status=dialog.querySelector('[role=status]');
+  const modeLabel=dialog.querySelector('.tour-mode');
+  const story=dialog.querySelector('.tour-story');
   const [previous,pause,next]=dialog.querySelectorAll('.tour-controls button');
-  const action=find('.tour-action'),status=find('[role=status]');
-  let index=-1,rotation,finish,started,leave;
-  let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{
-    const saved=Number(sessionStorage.getItem('pingyao.travel.next'));
-    if(Number.isInteger(saved)&&saved>=0&&saved<tips.length)index=saved-1;
-  }catch{}
-  const number=n=>String(n).padStart(2,'0');
+  let timer,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function schedule(){
-    clearTimeout(rotation);
-    if(dialog.open&&!paused&&!document.hidden)rotation=setTimeout(()=>change(1),7000);
+    clearTimeout(timer);
+    if(dialog.open&&!paused&&!document.hidden)timer=setTimeout(()=>change(1),7000);
   }
+  const photo=dialog.querySelector('.tour-photo');
+  const progress=dialog.querySelector('progress'),percent=dialog.querySelector('.tour-percent');
+  let closing,revision=0;
+
   function change(step){
-    index=(index+step+tips.length)%tips.length;
-    const [category,title,story]=tips[index];
-    find('.tour-tag span').textContent=category;
-    find('h2').textContent=title;
-    find('p').textContent=story;
-    find('.tour-count').textContent=number(index+1)+' / '+number(tips.length);
-    try{sessionStorage.setItem('pingyao.travel.next',String((index+1)%tips.length));}catch{}
+    index=(index+step+sights.length)%sights.length;
+    const [title,description,src,alternate]=sights[index];
+    const current=++revision;
+    photo.hidden=true;
+    photo.onload=()=>{
+      if(current!==revision)return;
+      photo.hidden=false;
+      preload((index+1)%sights.length);
+    };
+    photo.onerror=()=>{
+      if(current!==revision)return;
+      photo.onerror=null;
+      if(src!==alternate)photo.src=photoURL(alternate);
+    };
+    photo.src=photoURL(src);
+    story.querySelector('h3').textContent=title;
+    story.querySelector('p').textContent=description;
+    dialog.querySelector('.tour-count').textContent=String(index+1).padStart(2,'0')+' / '+String(sights.length).padStart(2,'0');
+    try{sessionStorage.setItem('pingyao.travel.next',String((index+1)%sights.length));}catch{}
     schedule();
   }
   function syncPause(){
-    pause.title=paused?'自动轮换':'暂停轮换';
+    pause.title=paused?'继续轮播':'暂停轮播';
     pause.setAttribute('aria-label',pause.title);
-    find('.tour-pause path').setAttribute('d',paused?'M7 4l12 8-12 8Z':'M8 5v14M16 5v14');
-    find('.tour-story').setAttribute('aria-live',paused?'polite':'off');
+    pause.querySelector('path').setAttribute('d',paused?'M7 4l12 8-12 8Z':'M8 5v14M16 5v14');
+    story.setAttribute('aria-live',paused?'polite':'off');
     schedule();
   }
   previous.onclick=()=>change(-1);
   next.onclick=()=>change(1);
   pause.onclick=()=>{paused=!paused;syncPause();};
-  dialog.addEventListener('keydown',e=>{
-    e.stopPropagation();
-    if(['ArrowLeft','ArrowRight'].includes(e.key)){
-      e.preventDefault();change(e.key==='ArrowLeft'?-1:1);
+  dialog.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+      event.preventDefault();
+      change(event.key==='ArrowLeft'?-1:1);
     }
   });
   document.addEventListener('visibilitychange',schedule);
-  function hide(){
-    clearTimeout(rotation);clearTimeout(finish);
-    dialog.close();
+  dialog.oncancel=event=>{event.preventDefault();};
+
+  function hide(){clearTimeout(timer);clearTimeout(closing);dialog.close();}
+  function ready(){
+    if(!dialog.open)return;
+    clearTimeout(timer);
+    stage('加载完成',100);
+    setAction('进入 →',hide);
+    closing=setTimeout(hide,300);
   }
   function setAction(text,handler){
-    leave=handler;
     action.textContent=text;
     action.onclick=handler;
   }
-  dialog.oncancel=e=>{
-    e.preventDefault();
-    if(leave===hide)hide();
-  };
-  function stage(text){status.textContent=text;}
+  function stage(text,value){
+    status.textContent=text;
+    if(value==null)return;
+    progress.value=Math.max(progress.value,value);
+    percent.textContent=progress.value+'%';
+  }
   function show(mode,text){
-    clearTimeout(finish);
-    started=performance.now();
-    dialog.classList.remove('tour-ready');
-    find('.tour-mode').textContent=mode;
-    stage(text);
-    if(home)setAction('跳过介绍 →',hide);
-    else setAction('返回首页',()=>location.assign('/'));
+    modeLabel.textContent=mode;
+    clearTimeout(closing);
+    progress.value=0;
+    stage(text,3);
+    setAction('返回首页',()=>location.assign('/'));
     if(!dialog.open)dialog.showModal();
-    syncPause();change(1);
+    change(1);
   }
-  function ready(){
-    if(!dialog.open||dialog.classList.contains('tour-ready'))return;
-    dialog.classList.add('tour-ready');
-    stage(home?'首页已就绪':'地图已就绪');
-    setAction(home?'进入首页 →':'进入街区 →',hide);
-    const remaining=(home?4500:2400)-(performance.now()-started);
-    if(remaining<=0)hide();
-    else finish=setTimeout(hide,remaining);
-  }
+  syncPause();
   window.pingyaoTravel={show,stage,setAction,ready,hide,get open(){return dialog.open;}};
-  if(home){
-    show('网站首页','正在加载网上平遥…');
-    window.addEventListener('load',ready,{once:true});
-    // A stalled decoration must not lock the mode selector.
-    finish=setTimeout(hide,12000);
-  }else if(browse)show('在线浏览','正在读取古城地图…');
+  if(browse)show('在线浏览','正在加载地图…');
   else show('多人联机','正在加载角色和街区…');
 })();
