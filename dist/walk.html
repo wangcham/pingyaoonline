@@ -33,7 +33,7 @@
     <form method="post" id="register-form" aria-labelledby="register-title" hidden>
       <header><h2 id="register-title">创建账号</h2><a href="#/login">返回登录</a></header>
       <label>账号<input id="register-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" placeholder="3–24 位字母、数字或下划线" required></label>
-      <label>昵称<input id="register-nickname" name="nickname" autocomplete="off" autocapitalize="none" minlength="2" maxlength="10" placeholder="2–10 个字符" required></label>
+      <label>昵称<input id="register-nickname" name="nickname" autocomplete="off" autocapitalize="none" maxlength="32" placeholder="1–32 个字符" required></label>
       <label>密码<input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="设置 10–128 位密码" required></label>
       <label>确认密码<input id="confirm-password" name="confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="再次输入密码" required></label>
       <label>邀请码<input id="register-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32" required></label>
@@ -51,7 +51,7 @@
     <div class="choice"><span>表情</span><div id="faces"></div></div>
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
     <div id="account" hidden>
-      <label id="name-field">昵称<input id="nickname" maxlength="10" placeholder="2–10 个字符" autocomplete="off" autocapitalize="none"></label>
+      <label id="name-field">昵称<input id="nickname" maxlength="32" placeholder="1–32 个字符" autocomplete="off" autocapitalize="none"></label>
       <div id="logged" hidden><span id="account-name"></span><button id="admin-entry">管理员申请</button><button id="logout">退出账号</button></div>
     </div>
     <label class="code" id="invite-box" hidden>邀请码 <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32"></label>

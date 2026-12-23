@@ -364,7 +364,7 @@ async function request(data){
   }
   el('nickname').value=account.pending||account.nickname||'';
   el('note').textContent=account.pending?'昵称正在审核中，审核后请刷新页面。':
-    account.production?'昵称对其他玩家可见，限 2–10 个字符，不能与他人重名。':normalNote;
+    account.production?'昵称对其他玩家可见，限 1–32 个字符，不能与他人重名。':normalNote;
   el('note').className='';
   el('start').textContent='加入街区';
   showAccount(account);
