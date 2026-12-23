@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {dressResident} from './pedestrians.js';
+import {createOnlineTraffic} from './bike-traffic.js';
 import {createPedestrianRig,createPedestrianView} from './street-character.js';
 import {compilePlan,streetSchedule} from './street-plan.js';
 export {streetSchedule};
@@ -7,6 +8,7 @@ export {streetSchedule};
 export function createSharedCrowd({scene,camera,asset,roads,ground,blocked}){
   let solo,online;
   const view=createPedestrianView(camera);
+  const traffic=createOnlineTraffic({scene,roads,ground,blocked});
   const group=new T.Group();group.name='街道路人';scene.add(group);
   const active=new Map(),free=new Map();
   function obtain(style){
@@ -23,6 +25,7 @@ export function createSharedCrowd({scene,camera,asset,roads,ground,blocked}){
     free.get(rig.style).push(rig);
   }
   function update(origin,seconds){
+    traffic(origin,seconds);
     const schedule=online??(solo??=streetSchedule(roads));
     const candidates=schedule(origin.x,origin.z,seconds);
     const visible=candidates.filter(p=>!blocked(p.x,ground(p.x,p.z)+1,p.z));

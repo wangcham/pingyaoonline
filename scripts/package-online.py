@@ -29,6 +29,7 @@ files = [root / name for name in [
     'tests/taxi.test.mjs', 'tests/online-map.test.mjs', '.mobile-cache/index.json', '.mobile-cache/far-v3.json'
 ]]
 files.extend((root/'server').glob('*.mjs'))
+files.extend([root/'dist/race.css',root/'tests/races.test.mjs',root/'tests/online-traffic.test.mjs'])
 for name in ['walk', 'online', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
     include_module(root/'dist'/(name+'.js'))
 for path in (root/'server').glob('*.mjs'):

@@ -1,5 +1,6 @@
 import {spawnPoint} from './profiles.js';
 import {pedestrianRoutes} from './pedestrians.js';
+import {stationApproach,stationWalks} from './station-crowd.js';
 import {projectOnSegment} from './geography.js';
 
 const cellSize=24,zoneSize=12;
@@ -14,6 +15,7 @@ export const covers=(plan,x,z)=>plan&&Math.abs(x-plan.x)<=15&&Math.abs(z-plan.z)
 const reach=sight+Math.SQRT2*(15+zoneSize)+6;
 export function createStreetPlans(roads){
   const grid=pedestrianRoutes(roads),cache=new Map();
+  const sparse=stationWalks(roads);
   return function planAt(x,z){
     x=snap(x,homeX,cellSize);z=snap(z,homeZ,cellSize);
     const key=x+','+z;
@@ -25,18 +27,29 @@ export function createStreetPlans(roads){
       for(const route of grid.at(x+u,z+v))routes.add(route);
     }
     const paths=new Map();
+    if(z>2300)for(const path of sparse){
+      if(Math.hypot(path[1]-x,path[2]-z)<reach+10)paths.set(path[0],path);
+    }
     for(const {line,dx,dz,offset,sides} of routes){
       if(projectOnSegment([x,z],line).distance>reach+offset+1)continue;
       const sections=Math.max(1,Math.round(line.length/32)),size=line.length/sections;
-      const count=Math.max(1,Math.round(size/8));
+      const count=Math.max(1,Math.round(size/16));
       for(const side of sides)for(let k=0;k<sections;k++){
         const a=line.start[0]+dx*(k*size+1)-dz*side*offset;
         const b=line.start[1]+dz*(k*size+1)+dx*side*offset;
         const span=size-2;
+        if(stationApproach(a+dx*span/2,b+dz*span/2))continue;
         const along=Math.max(0,Math.min(span,(x-a)*dx+(z-b)*dz));
         if(Math.hypot(a+dx*along-x,b+dz*along-z)>reach+1)continue;
         const id=[...line.start,...line.end,offset,side,k].join('/');
-        paths.set(id,[id,a,b,dx,dz,span,Math.min(.34,offset*.26),count]);
+        // Overlapping roads at intersections share a budget. Base it on
+        // the path midpoint so adjacent clients make the same decision.
+        const mx=a+dx*span/2,mz=b+dz*span/2;
+        const busy=mx> -2000&&mx< -1650&&Math.abs(mz-134+(mx+1862)*.11)<10;
+        const density=grid.at(mx,mz).filter(r=>projectOnSegment([mx,mz],r.line).distance<29).length;
+        if(density>=7&&hash(id)%3!==0)continue;
+        const population=busy?Math.ceil(size/9):density>=4?1:count;
+        paths.set(id,[id,a,b,dx,dz,span,Math.min(.34,offset*.26),population]);
       }
     }
     const plan={x,z,paths:[...paths.values()]};

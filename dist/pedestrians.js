@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {roadEvidenceFor} from './road-evidence.js';
+import {stationApproach} from './station-crowd.js';
 import {mapData} from './map-data.js';
 import {surveyedPavingWidth} from './street-survey.js';
 import {createRingQuery,makeGrid,projectOnSegment,segments} from './geography.js';
@@ -433,7 +434,7 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
     const driving=cars.driving;
     const origin=driving?cars.position:eye;
     if(!sharedView)view.refresh(driving);
-    const limit=streetPopulation(minutes()).walkers;
+    const limit=stationApproach(origin.x,origin.z)?2:Math.min(12,streetPopulation(minutes()).walkers);
     if(!driving)pavement.prepare(origin.x,origin.z,36);
     let count=0;
     for(const w of walkers){

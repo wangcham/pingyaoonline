@@ -224,12 +224,12 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       reset();park();
       if(data.dismount){
         const [x,,z,a]=data.dismount;
-        if(player.teleport([x,0,z],[x-Math.sin(a),0,z-Math.cos(a)],true)){notify('已下车');return;}
+        if(player.teleport([x,0,z],[x-Math.sin(a),0,z-Math.cos(a)],true)){if(!data.raceReturn)notify('已下车');return;}
       }
       spawn();notify('已下车，回到平遥二中');return;
     }
     const incoming=data.trip,roaming=incoming.status==='roaming';
-    const first=!trip||trip.vehicle!==incoming.vehicle||data.shop||trip.order?.id!==incoming.order?.id;
+    const first=!trip||trip.vehicle!==incoming.vehicle||data.shop||trip.order?.id!==incoming.order?.id||trip.race!==incoming.race;
     const destination=roaming?null:stopById.get(incoming.order.to);
     if(first&&cockpit)setView(false);
     trip=incoming;
@@ -252,9 +252,13 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       flight.hidden=!aircraft;
       meter.hidden=false;
       if(aircraft&&!data.shop)notify(touch?'按住＋上升，摇杆控制方向，－下降':'空格上升 · Q 下降 · WASD 飞行 · C 切换视角');
-      else if(!data.shop)notify(touch?'上推加速，下拉倒车，左右转向':'W 加速 · S 刹车 / 倒车 · A / D 转向');
+      else if(!data.shop&&!trip.race)notify(touch?'上推加速，下拉倒车，左右转向':'W 加速 · S 刹车 / 倒车 · A / D 转向');
     }
     el('dismount').textContent=aircraft?'离机':'下车';
+    if(trip.race){
+      el('dismount').hidden=el('visit').hidden=meter.hidden=true;
+      return;
+    }
     el('dismount').hidden=el('visit').hidden=trip.status==='driving';
     el('route-progress').hidden=roaming;
     const height=aircraft?(trip.airborne?'高度 '+Math.round(trip.altitude)+' 米':touch?'按住＋起飞':'空格起飞 · Q 下降'):'';

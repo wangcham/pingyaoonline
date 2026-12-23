@@ -1,5 +1,6 @@
 import {nearDealer,dealership} from '../dist/fleet.js';
 import {buildingCheck} from './blocks.mjs';
+import {createRaces} from './races.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
 import {catalog} from './store.mjs';
 import {createActivities} from './activities.mjs';
@@ -59,6 +60,11 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     for(const ws of members.keys())if(ws!==except)send(ws,packet);
   }
   const activities=createActivities(clock,broadcast);
+  const sockets=new WeakMap();
+  const races=createRaces({members,clock,blocked,
+    reply(p,data){send(sockets.get(p),JSON.stringify(data));},
+    moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
+  });
   server.on('upgrade',(req,socket,head)=>{
     if(req.url!=='/live'||!allowed(req)||req.headers.origin!==site(req)||wss.clients.size>=80){
       return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
@@ -107,11 +113,13 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
         clearTimeout(deadline);
         const id=++connections,slot=assignSlot(),[x,z]=spawnPoint(slot);
         p={id,slot,nickname:nickname??'',vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
+        sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         send(ws,JSON.stringify({id,slot,wallet,catalog,plan:p.plan,clock:clock(),games:activities.snapshot(),players:Array.from(members.values(),state)}));
         broadcast({joined:state(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
+      if(!(Array.isArray(data)&&data.length===0)&&races.handle(p,data))return;
       // A fixed, empty pulse requests street time. No client-provided NPC state.
       if(Array.isArray(data)&&data.length===0){send(ws,JSON.stringify({clock:clock()}));return;}
       if(data&&Array.isArray(data.look)&&Object.keys(data).length===1){
@@ -207,6 +215,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
     ws.on('close',()=>{
       clearTimeout(deadline);
       if(!p)return;
+      races.leave(p);
       activities.leave(p.id);slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);log(p.id,false);broadcast({left:p.id});
     });
   });
@@ -223,6 +232,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store}){
 
   const timer=setInterval(()=>{
     const now=clock();
+    races.tick(now);
     for(const [ws,p] of members){
       if(!p.trip||!['driving','roaming'].includes(p.trip.status)||ws.readyState!==WebSocket.OPEN)continue;
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}

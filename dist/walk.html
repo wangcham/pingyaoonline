@@ -7,6 +7,7 @@
 <title>平遥 online · 下西关街</title>
 <link rel="preload" href="./avatar/naiwa-mobile.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="./walk.css">
+<link rel="stylesheet" href="./race.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","street-avatar-loader":"./vendor/loaders/GLTFLoader.js"}}</script>
 <link rel="modulepreload" href="./vendor/three.core.min.js">
 <link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
@@ -64,7 +65,17 @@
     <button id="wallet" aria-label="金币与资产"></button>
     <button id="taxi">限时送货</button>
     <button id="visit" title="前往平遥中学东南门">前往购车</button>
+    <button id="race-enter">多人竞速</button>
   </div>
+  <section id="race-hud" hidden>
+    <canvas id="race-radar" width="320" height="320" aria-label="竞速导航，前方朝上"></canvas>
+    <div id="race-dash"><b id="race-pos"></b><span id="race-timer"></span>
+      <small id="race-direction"></small><progress id="race-bar" max="1" value="0"></progress>
+      <small id="race-gap" hidden></small>
+    </div>
+    <output id="race-count" hidden></output>
+    <button id="race-stop">退出竞速</button>
+  </section>
   <canvas id="navigation" width="300" height="300" hidden aria-label="配送地图，金色为收货点，白色箭头为车头"></canvas>
   <div id="meter" hidden>
     <div><b id="destination"></b><strong id="remaining"></strong></div>
@@ -87,6 +98,12 @@
   <button id="jump">跳</button>
   <div id="tip"></div>
 </section>
+<dialog id="race-sheet" aria-labelledby="race-title">
+  <header><div><small>平遥  /  公路赛</small><h2 id="race-title">多人竞速</h2></div><button id="race-close" aria-label="收起竞速">×</button></header>
+  <section id="race-body"></section>
+  <output role="status" id="race-note"></output>
+  <button id="race-action"></button>
+</dialog>
 <dialog id="meet" aria-labelledby="meet-title">
   <header><h2 id="meet-title">街上同行</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭同行">×</button></header>
   <div id="meet-body">

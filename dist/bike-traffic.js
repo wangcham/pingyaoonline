@@ -2,6 +2,7 @@ import * as T from 'three';
 import {makeGrid,segments,projectOnSegment,createRingQuery} from './geography.js';
 import {mapData} from './map-data.js';
 import {roadEvidenceFor} from './road-evidence.js';
+import {stationApproach} from './station-crowd.js';
 import {surveyedPavingWidth} from './street-survey.js';
 import {streetPopulation} from './street-life-rules.js';
 import {createElectricBicycle} from './electric-bicycle.js';
@@ -221,6 +222,62 @@ function riderRoads(roads){
   return grid;
 }
 
+// Each vehicle has a fixed path, spacing and phase in room time. A client
+// samples only the cells it can see. No per-vehicle network updates.
+export function streetTraffic(roads){
+  const grid=riderRoads(roads);
+  return (x,z,seconds)=>{
+    const bikes=[],cars=[];
+    for(const {route,line} of grid.at(x,z)){
+      const {motor,gate,name}=route;
+      const {distance,t}=projectOnSegment([x,z],line);
+      if(distance>58)continue;
+      const station=name==='文景大道';
+      if(station&&motor)continue;
+      // 3 e-bikes per 120 m and 2 cars per 120 m in each direction.
+      const gap=station?225:motor?60:40;
+      const speed=motor?7.5:4.6;
+      const [a,b]=route.runs[0].start;
+      const seed=Math.round(a*17+b*31);
+      const phase=seconds*speed+seed;
+      const from=line.at+Math.max(0,t*line.length-58);
+      const to=line.at+Math.min(line.length,t*line.length+58);
+      for(let i=Math.ceil((from-phase)/gap);i*gap+phase<to;i++){
+        const d=i*gap+phase-line.at;
+        const px=line.start[0]+line.dx*d,pz=line.start[1]+line.dz*d;
+        const range=(px-x)**2+(pz-z)**2;
+        if(range>58**2||(!station&&stationApproach(px,pz)))continue;
+        if(gate&&Math.hypot(px-gate.x,pz-gate.z)<12)continue;
+        const id=Math.abs(seed+i)%maxStreetRiders;
+        (motor?cars:bikes).push({x:px,z:pz,yaw:line.yaw,distance:range,
+          travel:seconds*speed,type:id%3,id:motor?maxStreetRiders+id%maxStreetCars:id,
+          motor,axles:motor?sedanAxles:scooterAxles});
+      }
+    }
+    const near=(a,b)=>a.distance-b.distance;
+    return [...bikes.sort(near).slice(0,6),...cars.sort(near).slice(0,4)];
+  };
+}
+
+export function createOnlineTraffic({scene,roads,ground,blocked}){
+  const sample=streetTraffic(roads),group=new T.Group(),pose=new T.Object3D();
+  group.name='联机街头车流';scene.add(group);
+  const batches=riderBatches(group);
+  let previous=-Infinity;
+  return ({x,z},seconds)=>{
+    if(Math.abs(seconds-previous)<1/30)return;
+    previous=seconds;batches.begin();
+    for(const v of sample(x,z,seconds)){
+      if(v.distance<(v.motor?3.5:1.6)**2)continue;
+      const y=ground(v.x,v.z);
+      if(blocked(v.x,y+.8,v.z))continue;
+      pose.position.set(v.x,y,v.z);pose.rotation.y=v.yaw;pose.updateMatrix();
+      batches.draw({...v,pose});
+    }
+    batches.finish();
+  };
+}
+
 export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,player,view}){
   const grid=riderRoads(roads),group=new T.Group();
   group.name='平遥街头骑行';scene.add(group);
@@ -280,7 +337,8 @@ export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,play
         (r.route===route?(motor?20:13):motor||r.motor?5:4)))continue;
       const y=height(x,z,route,line.town);
       if(y< -1||blocked(x,y+.8,z)||cars.contains(x,y+.8,z))continue;
-      const r=fleet.find(r=>!r.active);
+      const r=fleet.find(r=>!r.active&&(!stationApproach(x,z)||(!r.motor&&r.type!==3)));
+      if(!r)continue;
       const max=(motor?7.2:line.town?2.65:4.4)+Math.random()*1.55;
       Object.assign(r,{active:true,route,index,s,max,speed:max,travel:0,wait:0});
       r.pose.position.set(x,y,z);r.pose.rotation.y=line.yaw;
@@ -335,13 +393,15 @@ export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,play
       if(pressure<=2)low=false;
     }
     const flow=streetPopulation(minutes).traffic;
-    const limit=Math.round((low?14:18)*(.12+.88*flow));
+    const sparse=stationApproach(eye.x,eye.z);
+    const limit=sparse?2:Math.round((low?9:15)*(.12+.88*flow));
     const radius=cars.driving?66:50;
     const initial=last.distanceToSquared(eye)>38**2;
     last.copy(eye);
-    const carLimit=Math.round((low?6:maxStreetCars)*(.12+.88*flow));
+    const carLimit=sparse?0:Math.round((low?6:maxStreetCars)*(.12+.88*flow));
     for(const r of traffic)if(r.active){
-      if(initial||r.pose.position.distanceToSquared(eye)>(radius+8)**2)r.active=false;
+      if(initial||r.pose.position.distanceToSquared(eye)>(radius+8)**2||
+        (sparse&&(r.motor||r.type===3)))r.active=false;
     }
     refill-=dt;
     if(initial||refill<=0){
@@ -368,7 +428,7 @@ export function createBikeTraffic({scene,roads,ground,pavement,blocked,cars,play
       for(let i=0;i<count;i++)batches.draw(list[i]);
       return count;
     }
-    group.userData.drawn=draw(visible,Math.min(limit,low?6:10));
+    group.userData.drawn=draw(visible,Math.min(limit,low?5:8));
     group.userData.cars=draw(vehicles,Math.min(carLimit,low?3:5));
     group.userData.low=low;
     batches.finish();

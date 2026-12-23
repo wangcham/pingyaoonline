@@ -1,6 +1,7 @@
 import {createSeatedAvatar} from './seated-avatar.js';
 import {garage,isBike,peerVehicle} from './garage.js';
 import {roomTime} from './room-time.js';
+import {raceUI} from './race-ui.js';
 import {createMeetup} from './meetup.js';
 import * as T from 'three';
 import {createPedestrianRig} from './street-character.js';
@@ -43,6 +44,8 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
   let lastReply=0,attempt=0;
   let ownName='';
   const displayName=id=>(id===slot?ownName:peers.get(id)?.nickname)||playerName(id);
+  const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,
+    id:()=>slot,driving:()=>business.driving,time:()=>clock.at(performance.now())});
   const status=text=>el('online').textContent=text;
   const refresh=()=>{
     status(displayName(slot)+' · '+(peers.size+1)+' 人在线');
@@ -71,6 +74,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     lastLabel=-Infinity;point();
   };
   function clear(){
+    racing.clear();
     for(const peer of peers.values())release(peer);
     business.clear();connected(false);meetup.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
   }
@@ -81,6 +85,8 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     peer.driving=driving;peers.set(id,peer);
   }
   function receive(data){
+    if(data.race||data.raceError){racing.receive(data);return;}
+    if(data.trip?.race)racing.speed(data.trip.speed);
     if(data.wallet||data.error||'trip' in data){
       business.receive(data);
       if(!data.id)return;
@@ -162,6 +168,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
     const {position:p,rotation:r}=player.root;
     if(ws?.readyState===WebSocket.OPEN&&slot&&clock.due(performance.now()))ws.send('[]');
     business.step(dt,now);
+    racing.step(now);
     if(!business.driving&&ws?.readyState===WebSocket.OPEN&&slot&&now-lastSent>=66&&ws.bufferedAmount<1024){
       const pose=JSON.stringify([p.x,p.y,p.z,Math.atan2(Math.sin(r.y),Math.cos(r.y))].map(n=>Math.round(n*1000)/1000));
       if(pose!==lastPose||now-lastSent>1800){ws.send(pose);lastPose=pose;lastSent=now;}
@@ -227,6 +234,6 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,denied,
   }
   open();
   return {step,changeLook,get driving(){return business.driving;},park:()=>send({taxi:false}),streetTime:()=>clock.at(performance.now())/1000,pause,resume(){paused=false;open();},close(){
-    closed=true;pause();business.dispose();crowd.setPlan(null);meetup.dispose();friend.onclick=next.onclick=null;
+    closed=true;pause();business.dispose();racing.dispose();crowd.setPlan(null);meetup.dispose();friend.onclick=next.onclick=null;
   }};
 }

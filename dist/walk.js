@@ -243,6 +243,11 @@ for(const [id,key] of [['ascend','Space'],['descend','KeyQ']]){
   button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>keys.delete(key);
 }
 window.onkeydown=e=>{
+  if(el('race-sheet').open)return;
+  if(el('hud').classList.contains('racing')&&['KeyJ','KeyF','KeyR','KeyV','Escape'].includes(e.code)){
+    if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
+    return;
+  }
   if(!entered||!connected||el('dealer').open||el('orders').open||el('market').open||el('meet').open)return;
   if(!el('flight').hidden){
     if(e.code==='KeyC'){if(!e.repeat)el('flight-view').click();return;}
