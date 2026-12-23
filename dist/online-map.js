@@ -66,7 +66,7 @@ function treePath(mesh){
 }
 
 export function createStreetMap(mapFeatures){
-  return function drawStreets(ctx,origin,heading,scale,route=[]){
+  return function drawStreets(ctx,origin,heading,scale,route=[],captions=[]){
     const {width:w,height:h}=ctx.canvas;
     const {areas,lines,stationRoof,nearby}=layers??=buildLayers();
     // Normalize to the original minimap index's 160 px square.
@@ -115,7 +115,7 @@ export function createStreetMap(mapFeatures){
     ctx.restore();
     ctx.save();ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.lineWidth=5;ctx.strokeStyle='#ffffef';ctx.fillStyle='#34534c';
-    const occupied=[],course=segments(route);
+    const occupied=captions.map(([name,u,v])=>[u,v,name.length*11]),course=segments(route);
     function label(name,u,v){
       const half=name.length*11;
       if(Math.abs(u)+half>w/2-6||Math.abs(v)>h/2-16||Math.abs(v)<24&&Math.abs(u)<half+18)return false;
@@ -132,7 +132,7 @@ export function createStreetMap(mapFeatures){
     }
     const named=new Set();
     for(const {name,points,width} of visible){
-      if(!name||named.has(name)||width<5||name.length>8||occupied.length>=4)continue;
+      if(!name||named.has(name)||width<5||name.length>8||occupied.length>=4+captions.length)continue;
       for(let i=1;i<points.length;i++){
         const [a,b]=localMapPoint(...points[i-1],origin,heading,scale,0);
         const [x,z]=localMapPoint(...points[i],origin,heading,scale,0);

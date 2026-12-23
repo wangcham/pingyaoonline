@@ -25,7 +25,12 @@ export function drawRaceMap(canvas,drawStreets,p,yaw,points,next,others,overview
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const {origin,heading,scale,project}=raceView(w,h,p,yaw,points,overview);
   const path=points.map(project);
-  const street=drawStreets(ctx,origin,heading,scale,path);
+  const [a,b]=path[0],[fx,fy]=path.at(-1);
+  const captions=overview&&points.length>1?[
+    ['起点',a+(a>w/2-62?-38:38),b],
+    ['终点',fx+(fx<0?43:-43),fy],
+  ]:[];
+  const street=drawStreets(ctx,origin,heading,scale,path,captions);
   const goal=points[next],walking=goal===assembly;
   const [dx,dz]=localMapPoint(goal.x,goal.z,p,yaw,1,0);
   const turn=Math.atan2(dx,-dz);
@@ -57,11 +62,9 @@ export function drawRaceMap(canvas,drawStreets,p,yaw,points,next,others,overview
     if(!overview){
       for(let i=next+1;i<path.length-1;i++)circle(...path[i],4,'#fff','#00796e',2);
     }else{
-      const [a,b]=path[0];
-      circle(a,b,7,ink,'white');label('起点',a+(a>w/2-62?-38:38),b);
+      circle(a,b,7,ink,'white');
+      for(const caption of captions)label(...caption);
     }
-    const [fx,fy]=path.at(-1);
-    if(overview)label('终点',fx+(fx<0?43:-43),fy);
     ctx.save();ctx.translate(fx,fy);
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-30);stroke(ink,4);
     for(let i=0;i<4;i++)for(let j=0;j<3;j++){
