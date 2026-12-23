@@ -10,6 +10,7 @@ import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
 import {createAvatarClearance,createPavementSampler} from './street-character.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
+import {indexRadarBuildings} from './street-life-rules.js';
 
 // Keep the original map separate from players and vehicles. Its geometry,
 // textures and detail controllers come from the same modules as city.js.
@@ -29,6 +30,23 @@ export async function originalCity({renderer,camera,touch,onProgress}){
     return [outline,height,holes,holeHeights];
   });
   const blocked=createAvatarClearance(buildings,landscapeWalkingHeight);
+  let roofs;
+  const foliage=[];
+  function mapFeatures(origin,scale,draw,trees){
+    if(!roofs){
+      roofs=indexRadarBuildings(buildings);
+      for(const group of [city.arterials.root,city.guchengStation.root,city.wenjingRoadside]){
+        group.traverse(mesh=>{
+          if(mesh.isInstancedMesh&&mesh.userData.seasonFoliage)foliage.push(mesh);
+        });
+      }
+    }
+    for(const mesh of foliage){
+      const bounds=mesh.boundingSphere;
+      if(!bounds||Math.hypot(bounds.center.x-origin.x,bounds.center.z-origin.z)<=bounds.radius+114/scale)trees(mesh);
+    }
+    roofs(origin,scale,draw);
+  }
   const clock=sceneClock(840),sky=createDaySky(),uniforms=sky.material.uniforms;
   uniforms.zenith.value.copy(clock.zenith);
   uniforms.horizon.value.copy(clock.horizon);
@@ -99,5 +117,5 @@ export async function originalCity({renderer,camera,touch,onProgress}){
   // Finish initial placement before the player checks spawn clearance.
   onProgress('正在检查道路和建筑，准备进入街区…');
   root.updateMatrixWorld(true);
-  return {root,blocked,pavement,ground:landscapeWalkingHeight,update,horizon:clock.horizon,sky,sun,ambient,setClock};
+  return {root,blocked,mapFeatures,pavement,ground:landscapeWalkingHeight,update,horizon:clock.horizon,sky,sun,ambient,setClock};
 }

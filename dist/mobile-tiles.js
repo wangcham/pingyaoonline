@@ -79,7 +79,7 @@ function buildTile({ground,parts,walls,signs=[],finishes,uv},distant=false){
     const surface=new T.Mesh(geo,applyFinishes(geo,paving,finishes,uv));
     surface.receiveShadow=!distant;group.add(surface);
   }
-  return {group,blocked:distant?null:createAvatarClearance(walls,westGroundHeight),dispose(){
+  return {group,walls,blocked:distant?null:createAvatarClearance(walls,westGroundHeight),dispose(){
     group.removeFromParent();
     for(const child of group.children){
       if(child.isInstancedMesh)child.dispose();
@@ -205,8 +205,21 @@ export function streamCity(scene,warning){
   const ground=(x,z)=>x>-2160&&x< -1180&&z>40&&z<215?westRoadSurfaceHeight(x,z):westGroundHeight(x,z)+.08;
   const nearby=nearbyScenes(scene,ground);
   const {pavement}=nearby;
+  // A footprint crossing a tile edge is present in both payloads. Only read
+  // resident tiles, so opening a map never requests or retains extra blocks.
+  function mapFeatures({x,z},scale,draw,trees){
+    const seen=new Set(),range=114/scale;
+    for(const {i,j,walls,group} of tiles.values()){
+      if(distance(i,j,x,z)>range)continue;
+      for(const mesh of group.children)if(mesh.geometry===shapes[1])trees(mesh);
+      for(const [ring] of walls){
+        const key=ring.join(',');
+        if(!seen.has(key)){seen.add(key);draw(ring);}
+      }
+    }
+  }
   function revealHome(){
     lastX=lastZ=Infinity;queue=[];visibility('0_0',0);
   }
-  return {load,revealHome,blocked,update,ground,pavement,preview:nearby.update};
+  return {load,revealHome,blocked,mapFeatures,update,ground,pavement,preview:nearby.update};
 }

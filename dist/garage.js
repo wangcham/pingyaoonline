@@ -3,7 +3,6 @@ import {vehicles,vehicleById,nearDealer} from './fleet.js';
 import {createElectricBicycle} from './electric-bicycle.js';
 import * as T from 'three';
 import {createCarModel} from './car-models.js';
-import {citySurfaceRoads} from './city-extension.js';
 import {pickup,stopById,radius,dailyReward,dailyGoal,flavourSources} from './street-games.js';
 
 // Keep templates for remote bikes separate from the local bike and its live skeleton.
@@ -36,7 +35,7 @@ export function peerVehicle(id,rider){
   }};
 }
 
-export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,spawn,notify,send,touch}){
+export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,spawn,notify,send,touch,drawStreets}){
   const market=el('market'),result=el('result'),taxi=el('taxi'),meter=el('meter');
   const orders=el('orders'),format=n=>n.toLocaleString('zh-CN');
   let wallet,items,trip,car,offer,tab='学校',confirming,pending,lastInput='',sent=0;
@@ -133,19 +132,13 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     const p=car.root.position,goal=stopById.get(trip.order.to);
     const scale=Math.max(.18,Math.min(2.5,114/Math.max(1,trip.left)));
     const X=x=>150+(x-p.x)*scale,Y=z=>150+(z-p.z)*scale;
-    ctx.fillStyle='#183c35';ctx.fillRect(0,0,300,300);
-    ctx.strokeStyle='#64857b';ctx.lineWidth=Math.max(6,scale*7);ctx.lineCap='round';ctx.beginPath();
-    for(const [,,,line] of citySurfaceRoads)for(let i=1;i<line.length;i++){
-      const a=X(line[i-1][0]),b=Y(line[i-1][1]),c=X(line[i][0]),d=Y(line[i][1]);
-      if(Math.max(a,c)<0||Math.min(a,c)>300||Math.max(b,d)<0||Math.min(b,d)>300)continue;
-      ctx.moveTo(a,b);ctx.lineTo(c,d);
-    }
-    ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='bold 23px system-ui';ctx.fillText('北',137,30);
+    drawStreets(ctx,p,0,scale);
+    ctx.fillStyle='#173d35';ctx.font='bold 23px system-ui';ctx.fillText('北',137,30);
+    ctx.lineWidth=4;ctx.strokeStyle='#173d35';
     const dx=X(goal.x)-150,dz=Y(goal.z)-150,k=Math.min(1,124/Math.hypot(dx,dz));
-    ctx.fillStyle='#ffcc55';ctx.beginPath();ctx.arc(150+dx*k,150+dz*k,12,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='#ffcc55';ctx.beginPath();ctx.arc(150+dx*k,150+dz*k,12,0,2*Math.PI);ctx.fill();ctx.stroke();
     ctx.save();ctx.translate(150,150);ctx.rotate(-car.root.rotation.y);
-    ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,15);ctx.lineTo(0,9);ctx.lineTo(-14,15);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,15);ctx.lineTo(0,9);ctx.lineTo(-14,15);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   }
   el('flavours').replaceChildren(...flavourSources.map(([label,names])=>{
     const line=document.createElement('div');

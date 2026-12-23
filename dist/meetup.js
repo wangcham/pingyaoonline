@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {citySurfaceRoads} from './city-extension.js';
 import {avatars,faces,playerName,shirts,bottoms} from './profiles.js';
 import {reactions,pickup} from './street-games.js';
 
@@ -10,7 +9,7 @@ function element(tag,text){
 }
 
 // Draw only while the sheet is open. The roads come from the loaded city.
-function streetMap(canvas,me,peers,pins,focus,goal){
+function streetMap(canvas,me,peers,pins,focus,goal,drawStreets){
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const dots=[...peers.values()].map(p=>({id:p.id,...p.target}));
   const route=goal?[pickup,goal]:[pickup];
@@ -20,20 +19,9 @@ function streetMap(canvas,me,peers,pins,focus,goal){
     left=Math.min(x,left);right=Math.max(x,right);
     top=Math.min(z,top);bottom=Math.max(z,bottom);
   }
-  const s=Math.min(22,(w-108)/(right-left||1),(h-100)/(bottom-top||1));
+  const s=Math.min(3.6,(w-108)/(right-left||1),(h-100)/(bottom-top||1));
   const X=x=>w/2+(x-(left+right)/2)*s,Y=z=>h/2+(z-(top+bottom)/2)*s;
-  ctx.clearRect(0,0,w,h);
-  ctx.lineCap='round';ctx.strokeStyle='#fffcf2';
-  ctx.beginPath();
-  for(const [,,,path] of citySurfaceRoads){
-    for(let i=1;i<path.length;i++){
-      const [a,b]=path[i-1],[x,z]=path[i];
-      const x0=X(a),x1=X(x),y0=Y(b),y1=Y(z);
-      if(Math.max(x0,x1)<-80||Math.min(x0,x1)>w+80||Math.max(y0,y1)<-80||Math.min(y0,y1)>h+80)continue;
-      ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);
-    }
-  }
-  ctx.lineWidth=Math.max(3,7*s);ctx.stroke();
+  drawStreets(ctx,{x:(left+right)/2,z:(top+bottom)/2},0,s);
   ctx.font='bold 21px system-ui';ctx.fillStyle='#426052';ctx.fillText('↑ 北',18,35);
   const meters=Math.max(1,Math.round(92/s));
   ctx.fillRect(18,h-21,meters*s,3);ctx.fillText(meters+' m',18,h-32);
@@ -84,7 +72,7 @@ function streetMap(canvas,me,peers,pins,focus,goal){
   };
 }
 
-export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,notify,displayName=playerName,send,clock,goal}){
+export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,notify,displayName=playerName,send,clock,goal,drawStreets}){
   const sheet=el('meet'),me=player.root.position,guide=el('guide');
   const signals=new Map(),projection=new T.Vector3();
   let games=empty(),myId,following,refreshed=-Infinity,lastGuide='';
@@ -172,7 +160,7 @@ export function createMeetup({el,player,scene,ground,camera,peers,focus,reset,no
     syncPartners();
     const active=pins(),list=el('company');
     el('headcount').textContent=(peers.size+1)+' 人在线';
-    streetMap(el('street-map'),me,peers,active,showPeer,goal());
+    streetMap(el('street-map'),me,peers,active,showPeer,goal(),drawStreets);
     // Keep touch targets alive while the positions change.
     for(const row of [...list.children])if(!peers.has(Number(row.dataset.id)))row.remove();
     if(!peers.size)list.textContent='还没有同伴，可以先接单送货。';

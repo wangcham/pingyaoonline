@@ -21,7 +21,10 @@
 #race-sheet button:focus-visible{outline:3px solid #379690}
 #hud.racing :is(#business,#friends,#together,#guide,#tip,#signals,.top,#closet,#ride,#jump),
 #hud.race-guide :is(#friends,#guide,#tip,#together,#closet,#ride,#business,.top){display:none!important}
-#race-radar{position:absolute;top:var(--top);left:var(--left);width:clamp(100px,19vw,170px);height:auto;border-radius:50%;border:2px solid #ffdf93;box-shadow:0 4px 14px #0e211d40}
+#hud #race-map{position:absolute;top:var(--top);left:var(--left);width:clamp(138px,22vw,204px);padding:0;display:grid;grid-template-columns:1fr auto;overflow:hidden;border-radius:14px;border:2px solid #fff8dc;background:#103b33;box-shadow:0 4px 14px #0e211d40;font-size:13px;line-height:2}
+#race-radar{grid-column:1/-1;width:100%;height:auto}
+#race-street{padding-left:9px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#race-mode{color:#ffd577;padding:0 9px;font-weight:700}
 #race-dash{position:absolute;left:50%;transform:translateX(-50%);top:var(--top);display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;min-width:255px;padding:12px 16px;background:#103b33ed;border-radius:16px;font-size:18px;font-variant-numeric:tabular-nums}
 #race-pos{color:#ffd577}
 #race-gap{grid-column:1/-1;color:#bcf2dd;letter-spacing:normal}
@@ -30,13 +33,20 @@
 #race-count{position:absolute;top:32%;left:50%;transform:translateX(-50%);font:bold clamp(36px,8vw,82px) system-ui;color:#ffda80;text-shadow:0 3px 12px #06241d,0 0 4px #06241d}
 #hud #race-stop{position:absolute;top:var(--top);right:var(--right);font-size:13px}
 @media(max-width:620px){
-  #race-dash{left:calc(var(--left) + 109px);right:var(--right);transform:none;min-width:0;padding:9px 11px;font-size:15px;gap:5px}
-  #hud #race-stop{top:calc(var(--top) + 118px);padding:6px 11px}
+  #hud #race-map{width:clamp(104px,30vw,138px);font-size:11px}
+  #race-street{padding-left:6px}
+  #race-mode{padding:0 6px}
+  #race-dash{left:calc(var(--left) + clamp(104px,30vw,138px) + 8px);right:var(--right);transform:none;min-width:0;padding:9px 11px;font-size:15px;gap:5px}
+  #hud #race-stop{top:calc(var(--top) + 128px);padding:6px 11px}
   #race-direction{font-size:11px}
 }
 @media(orientation:landscape) and (max-height:500px){
-  #race-radar{width:95px}
-  #race-dash{min-width:220px;font-size:15px}
+  #hud #race-map{width:112px;font-size:11px}
+  #race-dash{left:50%;right:auto;transform:translateX(-50%);min-width:220px;font-size:15px}
   #hud #race-stop{top:var(--top)}
   #race-count{top:40%}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:540px){
+  #race-dash{left:calc(var(--left) + 120px);right:var(--right);transform:none;min-width:0}
+  #hud #race-stop{top:calc(var(--top) + 112px)}
 }

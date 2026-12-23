@@ -2,6 +2,7 @@ import {createSeatedAvatar} from './seated-avatar.js';
 import {garage,isBike,peerVehicle} from './garage.js';
 import {roomTime} from './room-time.js';
 import {raceUI} from './race-ui.js';
+import {createStreetMap} from './online-map.js';
 import {createMeetup} from './meetup.js';
 import * as T from 'three';
 import {createPedestrianRig} from './street-character.js';
@@ -34,17 +35,18 @@ function release(peer){
   peer.rig=peer.tag=null;
 }
 
-export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected}){
+export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected,mapFeatures}){
   const peers=new Map(),before=new T.Vector3(),friend=el('friend');
   let ws,slot,selected,retry,paused=false,closed=false,lastSent=-Infinity,lastPose='',lastLabel=-Infinity;
   const clock=roomTime();
   const send=data=>{if(ws?.readyState===WebSocket.OPEN&&slot)ws.send(JSON.stringify(data));};
   const bikeRider=()=>createSeatedAvatar(player.isNaiwa?naiwa:asset,player.avatarId,player.ridingSkin());
-  const business=garage({el,scene,player,bikeRider,ground,camera,controls,reset,spawn,touch,notify,send});
+  const drawStreets=createStreetMap(mapFeatures);
+  const business=garage({el,scene,player,bikeRider,ground,camera,controls,reset,spawn,touch,notify,send,drawStreets});
   let lastReply=0,attempt=0;
   let ownName='';
   const displayName=id=>(id===slot?ownName:peers.get(id)?.nickname)||playerName(id);
-  const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,
+  const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,drawStreets,
     id:()=>slot,driving:()=>business.driving,time:()=>clock.at(performance.now())});
   const status=text=>el('online').textContent=text;
   const refresh=()=>{
@@ -61,7 +63,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     const d=player.root.position.distanceTo(peer.target);
     if(d<7)player.orbitBy(Math.min(.9,1.3/Math.max(.5,d))/.003,0);
   }
-  const meetup=createMeetup({el,player,scene,ground,camera,peers,reset,notify,displayName,
+  const meetup=createMeetup({el,player,scene,ground,camera,peers,reset,notify,displayName,drawStreets,
     goal:()=>business.goal,clock:()=>clock.at(performance.now()),
     focus(id){selected=id;lastLabel=-Infinity;point();},
     send

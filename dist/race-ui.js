@@ -1,4 +1,5 @@
-import {assembly,classes,courses,gateRadius,inCircle,maxDrivers,raceTime,timeLimit} from './race-course.js';
+import {assembly,classes,courses,inCircle,maxDrivers,raceTime,timeLimit} from './race-course.js';
+import {drawRaceMap} from './race-map.js';
 import {vehicleById} from './fleet.js';
 
 function node(tag,value){
@@ -20,37 +21,13 @@ function choices(items,index,choose){
   return div;
 }
 
-// The radar is drawn entirely in the HUD. Forward is always up.
-function radar(canvas,p,yaw,points,next,others){
-  const ctx=canvas.getContext('2d'),goal=points[next];
-  const range=next?104:Math.max(26,Math.min(150,Math.hypot(p.x-goal.x,p.z-goal.z)*1.3));
-  const k=150/range,c=Math.cos(yaw),s=Math.sin(yaw);
-  const project=q=>[((q.x-p.x)*c-(q.z-p.z)*s)*k,((q.x-p.x)*s+(q.z-p.z)*c)*k];
-  function circle(x,y,r,fill,stroke){
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke();}
-  }
-  ctx.save();ctx.translate(160,160);ctx.fillStyle='#102e2c';ctx.fillRect(-160,-160,320,320);
-  circle(0,0,95,'transparent','#284740');
-  if(next){
-    ctx.beginPath();
-    for(const q of points)ctx.lineTo(...project(q));
-    ctx.lineWidth=30;ctx.lineJoin='round';ctx.strokeStyle='#4b6962';ctx.stroke();
-    ctx.strokeStyle='#c1ddc8';ctx.lineWidth=4;ctx.setLineDash([9,10]);ctx.stroke();ctx.setLineDash([]);
-  }
-  const [x,y]=project(goal),factor=Math.min(1,132/Math.hypot(x,y));
-  circle(x*factor,y*factor,next?gateRadius*k:assembly.radius*k,'#ffbf4255','#ffcf56');
-  for(const q of others)circle(...project(q),8,'#7edaff');
-  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(14,15);ctx.lineTo(0,9);ctx.lineTo(-14,15);ctx.closePath();
-  ctx.fillStyle='white';ctx.fill();ctx.restore();
-  return Math.atan2(x,-y);
-}
-
-export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,driving,time}){
+export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,driving,time,drawStreets}){
   const sheet=el('race-sheet'),body=el('race-body'),title=el('race-title'),note=el('race-note');
   const action=el('race-action'),enter=el('race-enter'),hud=el('race-hud'),stop=el('race-stop');
   const dash=el('race-pos'),timer=el('race-timer'),direction=el('race-direction'),bar=el('race-bar');
   const count=el('race-count'),canvas=el('race-radar'),chosen=new Set();
+  const map=el('race-map'),street=el('race-street'),mode=el('race-mode');
+  let overview=false;
   let track=0,vehicle=0,guide=false,race=null,lastDraw=-Infinity,kmh=0,signature='',confirmUntil=0;
   const position=()=>player.root.position;
   const inside=()=>!driving()&&inCircle(position().toArray());
@@ -63,6 +40,7 @@ export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,
   }
   function hideHUD(){
     guide=false;hud.hidden=count.hidden=true;
+    overview=false;
     el('hud').classList.remove('racing','race-guide');
     stop.textContent='退出竞速';confirmUntil=0;
   }
@@ -72,6 +50,7 @@ export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,
   }
   function navigate(){
     sheet.close();reset();guide=true;hud.hidden=false;bar.hidden=true;
+    overview=false;
     el('hud').classList.add('race-guide');
     player.facePoint(assembly);stop.textContent='停止导航';
     enter.textContent='竞速集合';lastDraw=-Infinity;
@@ -162,6 +141,7 @@ export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,
     else sheet.close();
   }
   enter.onclick=lobby;el('race-close').onclick=close;
+  map.onclick=()=>{overview=!overview;lastDraw=-Infinity;};
   sheet.oncancel=e=>{e.preventDefault();close();};sheet.onclose=reset;
   stop.onclick=()=>{
     if(guide){clear();return;}
@@ -186,7 +166,15 @@ export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,
     const row=guide?null:me(),route=guide?null:courses[race.track];
     const points=guide?[assembly]:route.points,next=guide?0:Math.min(points.length-1,row.next);
     const goal=points[next],meters=Math.ceil(Math.hypot(goal.x-p.x,goal.z-p.z));
-    const turn=radar(canvas,p,yaw,points,next,[...peers.values()].filter(b=>guide||race.rows.some(r=>r.id===b.id)).map(b=>b.target));
+    const rivals=[...peers.values()].filter(b=>guide||race.rows.some(r=>r.id===b.id&&!r.out));
+    const view=drawRaceMap(canvas,drawStreets,p,yaw,points,next,rivals.map(b=>b.target),overview);
+    const turn=view.turn;
+    const name=overview?(guide?'集合位置':'赛道全程'):(view.street||'附近街区');
+    const toggle=overview?'跟随':'全图';
+    if(street.textContent!==name||mode.textContent!==toggle){
+      street.textContent=name;mode.textContent=toggle;
+      map.setAttribute('aria-label',name+(overview?'，上北下南，点击跟随':'，前方朝上，点击查看全图'));
+    }
     const arrow=Math.abs(turn)>2.45?'掉头':Math.abs(turn)<.13?'直行':turn>0?'向右 ↗':'向左 ↖';
     if(guide){
       el('race-gap').hidden=true;
@@ -212,6 +200,6 @@ export function raceUI({el,send,reset,notify,player,camera,peers,displayName,id,
       (race.until-t<20000?' · 剩 '+Math.ceil((race.until-t)/1000)+' 秒':'');
   }
   return {step,receive,clear,speed:s=>kmh=Math.round(Math.abs(s)*3.6),dispose(){
-    enter.onclick=stop.onclick=sheet.onclose=sheet.oncancel=action.onclick=el('race-close').onclick=null;body.replaceChildren();
+    map.onclick=enter.onclick=stop.onclick=sheet.onclose=sheet.oncancel=action.onclick=el('race-close').onclick=null;body.replaceChildren();
   }};
 }

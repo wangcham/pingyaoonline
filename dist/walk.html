@@ -71,7 +71,10 @@
     <button id="race-enter">多人竞速</button>
   </div>
   <section id="race-hud" hidden>
-    <canvas id="race-radar" width="320" height="320" aria-label="竞速导航，前方朝上"></canvas>
+    <button id="race-map" type="button" aria-label="竞速地图，点击查看全图">
+      <canvas id="race-radar" width="380" height="320"></canvas>
+      <span id="race-street"></span><span id="race-mode">全图</span>
+    </button>
     <div id="race-dash"><b id="race-pos"></b><span id="race-timer"></span>
       <small id="race-direction"></small><progress id="race-bar" max="1" value="0"></progress>
       <small id="race-gap" hidden></small>

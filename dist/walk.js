@@ -426,7 +426,7 @@ async function enter(){
     el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
-      controls,spawn,touch,connected:connection,
+      controls,spawn,touch,connected:connection,mapFeatures:city.mapFeatures,
       onWorld:climate.receive,onCorrection:restorePose,
       onSlot:(spawnSlot,resume)=>{
         if(!editing)saveLook();

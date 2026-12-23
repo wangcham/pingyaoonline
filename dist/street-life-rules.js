@@ -31,19 +31,22 @@ export function localMapPoint(x,z,origin,heading,scale,center=80){
 
 // The rotated 400 m driving view needs at most 283 m in each direction.
 export function indexRadarRoads(roads){
-  const grid=makeGrid(160);
+  const grid=makeGrid(160),all=[];
   for(const [,width,name,points] of roads){
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs);
-    grid.add({width,name,points,left,right,top,bottom},left-300,top-300,right+300,bottom+300);
+    const road={width,name,points,left,right,top,bottom};
+    all.push(road);
+    grid.add(road,left-300,top-300,right+300,bottom+300);
   }
   return ({x,z},scale,draw)=>{
     const range=120/scale;
     let closest=Infinity,label='';
-    for(const r of grid.at(x,z)){
+    // The online course overview can exceed the local grid's 300 m margin.
+    for(const r of range>300?all:grid.at(x,z)){
       const {width,name,points,left,right,top,bottom}=r;
       if(right<x-range||left>x+range||bottom<z-range||top>z+range)continue;
-      draw(points,'#8d9690',Math.max(1.2,width*scale));
+      draw(points,'#8d9690',Math.max(1.2,width*scale),r);
       if(width>8)draw(points,'#c8c6b4',.6);
       if(!name||x<left-24||x>right+24||z<top-24||z>bottom+24)continue;
       for(let i=1;i<points.length;i++){
