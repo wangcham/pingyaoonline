@@ -1,4 +1,4 @@
-import {plantMeadow} from './meadow.js';
+import {landRandom,meadowTexture,plantMeadow} from './meadow.js';
 import {neighbourhoodCorners,drawNeighbourhoodCorner} from './neighbourhood-corners.js';
 import * as T from 'three';
 import {setWindowNight} from './building-lighting.js';
@@ -27,36 +27,12 @@ export function openLandClear(x,z,r){
  for(let j=t;j<=bottom;j++)for(let i=l;i<=right;i++)if(landMask[j*cols+i])return false;
  return true;
 }
-function landRandom(i,j){
- let seed=Math.imul(i,73856093)^Math.imul(j,19349663);
- return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-}
 // Ground remains continuous under the street and across terrain tile seams.
 export function fieldMaterial(){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:1});
  mat.userData.meadow=true;mat.userData.weatherPermeable=true;
  if(typeof document==='undefined'){mat.color.set('#609451');return mat;}
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
- const pen=canvas.getContext('2d'),rand=landRandom(6,39);
- pen.fillStyle='#568345';pen.fillRect(0,0,1024,1024);
- for(let y=0;y<1024;y+=128){
-  for(let x=0;x<1024;){
-   const w=Math.min(1024-x,64*(1+Math.floor(rand()*4)));
-   pen.fillStyle=['#548548','#689553','#5b914e','#74a45d','#578549','#6e9c55'][Math.floor(rand()*6)];
-   pen.fillRect(x+1,y+1,w-2,126);
-   pen.fillStyle='#34482a22';
-   if(rand()<.55)for(let u=4;u<w;u+=4)pen.fillRect(x+u,y+2,1,124);
-   else for(let v=4;v<128;v+=4)pen.fillRect(x+2,y+v,w-4,1);
-   x+=w;
-  }
- }
- for(let n=0;n<66000;n++){
-  pen.fillStyle=n%2?'#18371728':'#f6f4c722';
-  pen.fillRect(rand()*1024,rand()*1024,1+rand()*3,1+rand()*2);
- }
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
- map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
- mat.map=map;return mat;
+ mat.map=meadowTexture();return mat;
 }
 
 export function landPatch(i,j){
@@ -90,14 +66,16 @@ export function landPatch(i,j){
  return {x,z,kind,urban,clear,rand};
 }
 const corners=new Map(neighbourhoodCorners.map(p=>[p.x+','+p.z,p]));
-function buildLandTile(i,j){
- const clumps=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
+export function buildLandTile(i,j,include=null,includeShrub=null){
+ const clumps=[],seasonTrees=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
  for(let a=0;a<8;a++)for(let b=0;b<8;b++){
-  const p=landPatch(i*8+a,j*8+b);if(!p)continue;
+  const p=landPatch(i*8+a,j*8+b);if(!p||include&&!include(p))continue;
   const {x,z,kind,rand,urban,clear}=p;
   const box=(col,u,y,v,w,h,d)=>batch.box(col,x+u,y,z+v,w,h,d);
   const tree=(u,v)=>{
    const h=3+rand()*4;
+   const base=kind==='grove'?0:kind==='court'? .20:.355;
+   seasonTrees.push({x:x+u,y:westGroundHeight(x+u,z+v)+base,z:z+v,height:h,crown:3.78});
    batch.part('stem','#705440',x+u,h*.29,z+v,.21,h*.63,.21);
    for(const side of [-1,1])batch.part('foliage',side<0?'#455f3c':rand()<.6?'#637f46':'#7c904c',x+u+side*.54,h*(side<0?.69:.8),z+v,2.7,h*.62,2.9);
   };
@@ -111,7 +89,7 @@ function buildLandTile(i,j){
     // The Yiyuan park paths and table tennis courts postdate the occupancy raster.
     if(x+u>-587&&x+u<-493&&z+v>2528&&z+v<2588)continue;
     if(!openLandClear(x+u,z+v,1.1))continue;
-    if(k%6===0)batch.part('foliage','#567b42',x+u,.18,z+v,1.5,.82,1.32);
+    if(k%6===0&&(!includeShrub||includeShrub(p,x+u,z+v)))batch.part('foliage','#567b42',x+u,.18,z+v,1.5,.82,1.32);
     for(let n=0;n<4;n++)clumps.push([x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28]);
    }
    if(urban||rand()<.36)tree(0,0);
@@ -163,7 +141,7 @@ function buildLandTile(i,j){
    tree(side*6.3,6);
   }
  }
- batch.finish();plantMeadow(root,clumps);return root;
+ batch.finish().userData.seasonTrees=seasonTrees;plantMeadow(root,clumps);return root;
 }
 // Stream by 192 m block, never allocate an entire county of detailed meshes.
 export function createOpenLand(scene,onChange=()=>{}){

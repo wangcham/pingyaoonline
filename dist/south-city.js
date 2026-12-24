@@ -6,7 +6,8 @@ import {addChangyuanShopRow,isChangyuanShopParcel} from './changyuan-shop-row.js
 export function addSouthCity(scene,shunchengLayout){
  const layout=createSouthCityLayout();
  const roofs=shunchengLayout?layout.roofs.filter(p=>!shunchengLayout.intersects(p.ring)):layout.roofs;
- const district=addSurveyDistrict(scene,{name:'南城连续街坊 · 柳根街至南外环',layout:()=>({...layout,roofs}),survey:southCitySurvey,openGround:southCityOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:southCityAlleys,contains:(x,z,pad)=>!shunchengLayout?.contains(x,z,pad)&&isSouthCityStudy(x,z,pad),roadClear:southCityRoadClear,reserved:(x,z,pad)=>shunchengLayout?.contains(x,z,pad)||isSchoolSite(x,z,pad)||isSouthLandmark(x,z,pad)||isChangyuanShopParcel(x,z,.2),useRaster:false,treeSpacing:44,treeSeparation:18});
+ const district=addSurveyDistrict(scene,{name:'南城连续街坊 · 柳根街至南外环',layout:()=>({...layout,roofs}),survey:southCitySurvey,openGround:southCityOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:southCityAlleys,contains:(x,z,pad)=>!shunchengLayout?.contains(x,z,pad)&&isSouthCityStudy(x,z,pad),roadClear:southCityRoadClear,reserved:(x,z,pad)=>shunchengLayout?.contains(x,z,pad)||isSchoolSite(x,z,pad)||isSouthLandmark(x,z,pad)||isChangyuanShopParcel(x,z,.2),useRaster:false,treeSpacing:44,treeSeparation:18,
+  batchFineGround:true});
  const shops=addChangyuanShopRow(district.root),setDistrictNight=district.setNight;
  district.setNight=value=>{setDistrictNight(value);shops.setNight(value);};
  return district;

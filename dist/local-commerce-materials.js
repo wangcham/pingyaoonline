@@ -3,7 +3,7 @@ import {schoolTexture,schoolSurfaceScale} from './school-appearance.js';
 
 // Meter-based UVs, per-vertex tints and spatial batches: brick size does not grow
 // with the building, and a whole street does not cost one draw call per brick.
-export function createCommerceMaterials(root,{chunkSize=180,decorativeKinds=[]}={}){
+export function createCommerceMaterials(root,{chunkSize=180,decorativeKinds=[],seasonalGround=false}={}){
  const buffers=new Map(),maps=new Map(),materials=new Map(),meshes=[],color=new T.Color();
  function quad(kind,tint,points,uv=null){
   const center=points.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[2]/4],[0,0]);
@@ -29,6 +29,10 @@ export function createCommerceMaterials(root,{chunkSize=180,decorativeKinds=[]}=
     if(!maps.has(b.kind)&&!['glass','lamp'].includes(b.kind))maps.set(b.kind,schoolTexture(b.kind));
     const map=maps.get(b.kind)??null,lit=['sign','glass','lamp'].includes(b.kind);
     const mat=new T.MeshStandardMaterial({map,vertexColors:true,bumpMap:lit?null:map,bumpScale:b.kind==='brick'?.038:.018,roughness:b.kind==='glass'?.3:.92,metalness:b.kind==='glass'?.12:0,side:T.DoubleSide,emissive:lit?'#ffe3ab':'#000000',emissiveMap:b.kind==='sign'?map:null,emissiveIntensity:0});
+    // The original lamp housing has four luminous sides and a top. Keep
+    // these narrow faces when the street is baked for mobile viewing.
+    if(b.kind==='lamp')mat.userData.fixtureLens=true;
+    if(seasonalGround&&b.kind==='ground')mat.userData.regionalTurf=true;
     materials.set(b.kind,mat);
    }
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeVertexNormals();g.computeBoundingSphere();

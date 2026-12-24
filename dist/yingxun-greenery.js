@@ -163,7 +163,9 @@ export function addYingxunGreenery(scene){
     for(const k of [-.8,.8])batch.box('#696b60',x+k,.23,z,.12,.46,.5,angle);
     batch.box('#807156',x,.85,z-.29,2.3,.65,.1,angle);
   }
-  surfaces.finish();paths.finish();batch.finish();
+  const ground=surfaces.finish();
+  for(const mesh of ground.meshes)if(mesh.name==='卫星判读地表-grass')mesh.userData.parkTurf=true;
+  paths.finish();batch.finish();
   const near=trees.finish(),distant=new T.Group();
   const switchTrees=createTreeDistanceLOD(distant,near,plan.trees,westGroundHeight,chunkSize);
   const far=distant.children[0];root.add(far);

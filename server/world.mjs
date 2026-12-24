@@ -12,6 +12,7 @@ export function worldFeed(environment,clock,members){
   }
   const stale=()=>!latest||clock()-latest.at>=30000;
   return {
+    at(now){return latest?latest.time+now-latest.at:undefined;},
     subscribe(p){
       if(p.world)return;
       p.world=true;

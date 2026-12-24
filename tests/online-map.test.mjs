@@ -95,3 +95,54 @@ test('均衡模式在远处加载原校模，进出街区只显示一份校园',
   assert.deepEqual(warnings,[]);
   assert.equal(scene.children.filter(o=>o.name===campus.name).length,1);
 });
+
+test('顺城路转盘在均衡模式保留原种植土、花带和高杆灯的环形光照',t=>{
+  const old=globalThis.document;
+  t.after(()=>{globalThis.document=old;});
+  const ctx=new Proxy({measureText:()=>({width:100})},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  const scene=new T.Scene(),city=streamCity(scene,()=>{});
+  const visit=(x,z)=>city.preview({x,y:2,z},0,100);
+  city.setNight(true);visit(-1440,870);
+  const root=scene.getObjectByName('上西关街 · 顺城路转盘');
+  const road=root.getObjectByName('转盘 · 环形车道');
+  const mast=root.getObjectByName('转盘 · 高杆灯灯盘');
+  assert.equal(road.geometry.type,'CircleGeometry');
+  assert.ok(road.material.emissiveMap&&road.material.emissiveIntensity>0);
+  assert.ok(root.getObjectByName('转盘 · 种植土'));
+  assert.ok(root.getObjectByName('转盘 · 桧柏与花带').count>1000);
+  assert.ok(mast.count===8&&mast.material.emissiveIntensity>0);
+  visit(-3450,5100);assert.equal(root.visible,false);
+  city.setNight(false);visit(-1440,870);
+  assert.ok(root.visible);
+  assert.equal(road.material.emissiveIntensity,0);
+  assert.equal(mast.material.emissiveIntensity,0);
+  assert.equal(scene.children.filter(o=>o.name===root.name).length,1);
+});
+
+test('均衡模式进出迎薰公园保留原有枝条，喷头灯服从当前昼夜',async t=>{
+  const old=globalThis.document,path=globalThis.Path2D;
+  t.after(()=>{globalThis.document=old;globalThis.Path2D=path;});
+  const noop=()=>{},gradient=()=>({addColorStop:noop});
+  globalThis.Path2D=class {};
+  globalThis.document={createElement:()=>({getContext:()=>new Proxy({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:gradient,createRadialGradient:gradient,measureText:()=>({width:100})
+  },{get:(o,k)=>o[k]??noop})})};
+  const scene=new T.Scene(),city=streamCity(scene,()=>{}),camera=new T.PerspectiveCamera();
+  function visit(x,z,time){
+    camera.position.set(x,2,z);city.preview(camera.position,time,280,camera);
+  }
+  city.setNight(true);visit(-340,885,100);
+  const park=scene.getObjectByName('迎薰门公园绿化');
+  assert.ok(park?.visible);
+  const branches=park.getObjectsByProperty('name','渐细树干与分枝');
+  assert.ok(branches.some(o=>o.visible&&o.count>0));
+  const lights=park.getObjectByName('喷头地埋灯');
+  assert.ok(lights.visible&&lights.count===49);
+  visit(310,779,300);
+  assert.ok(park.getObjectByName('动态喷泉水柱').visible);
+  visit(-3440,5000,500);assert.equal(park.visible,false);
+  city.setNight(false);visit(-340,885,800);
+  assert.equal(lights.visible,false);
+  assert.equal(scene.children.filter(o=>o.name===park.name).length,1);
+});

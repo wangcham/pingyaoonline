@@ -104,7 +104,7 @@ function createStormBolt(){
  return bolt;
 }
 
-function weatherShader(shader,uniforms,kind,permeable=false){
+function weatherShader(shader,uniforms,kind,permeable=false,street=false){
  // Some brick materials delegate to another weather-coated material.
  if(shader.uniforms.weatherClock)return;
  Object.assign(shader.uniforms,uniforms);
@@ -150,6 +150,9 @@ function weatherShader(shader,uniforms,kind,permeable=false){
    if(weatherUp>.23){
    float weatherSnowEdge=weatherNoise(weatherWorld.xz*1.65)*.105;
    float weatherCover=smoothstep(.34+weatherSnowEdge,.70+weatherSnowEdge,weatherUp);
+   // Traffic and clearing break up the snow on mapped roads. Keep the
+   // original asphalt, paving and crossings legible against the snowy verge.
+   ${street?'weatherCover*=.21+.105*weatherNoise(weatherWorld.xz*.54)+.04*weatherNoise(weatherWorld.xz*3.0);':''}
    float weatherGrain=weatherNoise(weatherWorld.xz*8.0)*.021;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.90,.96)+weatherGrain,weatherCover*.95);
    roughnessFactor=mix(roughnessFactor,.92,weatherCover);
@@ -196,6 +199,8 @@ export function createCityWeather(scene,renderer,camera){
   weatherPlane:{value:0},weatherReady:{value:0},weatherClock:{value:0},
   weatherReflection:{value:null},weatherProjection:{value:new T.Matrix4()},
  };
+ // The distant base and its illuminated variant can both be unloaded during a weather change.
+ const snowUniforms=new Set();
  const materials=new WeakMap(),mirror=new T.PerspectiveCamera(),viewDir=new T.Vector3();
  const lookTarget=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0)),clip=new T.Vector4(),q=new T.Vector4();
  let profile=sceneWeatherProfiles.clear,mode='clear',target,activeCoat='',lastReflection=-Infinity,reflectionDirty=true;
@@ -217,6 +222,11 @@ export function createCityWeather(scene,renderer,camera){
   scene.traverse(o=>{
    if(!o.isMesh||o.name==='连续护城河水面'||o.name.includes('水面'))return;
    for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+    if(mat?.userData.tileSnow){
+     snowUniforms.add(mat.userData.tileSnow);
+     mat.userData.tileSnow.value=Number(activeCoat==='snow');
+     continue;
+    }
     if(!mat?.isMeshStandardMaterial||mat.transparent||mat.userData.playerSkin||mat.userData.windowBrightness!==undefined||visited.has(mat))continue;
     visited.add(mat);
     if(!materials.has(mat)){
@@ -224,12 +234,15 @@ export function createCityWeather(scene,renderer,camera){
      materials.set(mat,{compile:mat.onBeforeCompile,key:mat.customProgramCacheKey,keyValue:mat.customProgramCacheKey(),coat:''});
     }
     const saved=materials.get(mat);
-    if(saved.coat===activeCoat)continue;
-    saved.coat=activeCoat;changed=true;
-    const coat=activeCoat;
+    // Leave the original centre and lane paint visible, as in the streamed scene.
+    const mark=o.userData.roadSurface;
+    const coat=activeCoat==='snow'&&(mark==='center-paint'||mark==='lane-paint')?'':activeCoat;
+    if(saved.coat===coat)continue;
+    saved.coat=coat;changed=true;
     const permeable=mat.userData.weatherPermeable===true;
-    mat.onBeforeCompile=coat?function(shader,renderer){saved.compile.call(this,shader,renderer);weatherShader(shader,weatherUniforms,coat,permeable);}:saved.compile;
-    mat.customProgramCacheKey=coat?()=>`${saved.keyValue}:pingyao-weather:${coat}:${permeable}`:saved.key;
+    const street=coat==='snow'&&!!mat.userData.streetFinish;
+    mat.onBeforeCompile=coat?function(shader,renderer){saved.compile.call(this,shader,renderer);weatherShader(shader,weatherUniforms,coat,permeable,street);}:saved.compile;
+    mat.customProgramCacheKey=coat?()=>`${saved.keyValue}:pingyao-weather:${coat}:${permeable}:${street}`:saved.key;
     mat.needsUpdate=true;
    }
   });
@@ -247,6 +260,7 @@ export function createCityWeather(scene,renderer,camera){
   if(!Object.hasOwn(sceneWeatherProfiles,value)||value===mode)return;
   mode=value;profile=sceneWeatherProfiles[value];root.userData.mode=value;
   activeCoat=profile.snow?'snow':profile.wet?'wet':'';
+  for(const uniform of snowUniforms)uniform.value=Number(activeCoat==='snow');
   weatherUniforms.weatherReady.value=0;
   particles.material.uniforms.kind.value=profile.particles??0;
   particles.material.uniforms.storm.value=mode==='storm'?1:0;

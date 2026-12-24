@@ -88,13 +88,16 @@ export function createHelicopterFlight({pavement,ground,blocked,min,max}){
     const tilt=clamp((p.y-ground(p.x,p.z)-.6)/1.5,0,1);
     root.rotation.set(-.13*speed/spec.limit*tilt,heading,.085*speed/spec.limit*yawRate*tilt,'YXZ');
   }
+  function hold(root){
+    speed=vertical=yawRate=0;
+    root.rotation.set(0,heading,0,'YXZ');
+  }
   function resume(root,angle){
     const {x,y,z}=root.position;
     if(!Number.isFinite(y)||y>ceiling||y<ground(x,z)-.01||!fits(x,y,z,angle))return false;
-    heading=angle;airborne=true;speed=vertical=yawRate=0;
-    root.rotation.set(0,heading,0,'YXZ');
+    heading=angle;airborne=true;hold(root);
     return true;
   }
-  return {canLand,place,step,returnToLanding,resume,
+  return {canLand,place,step,returnToLanding,resume,hold,
     get speed(){return speed;},get heading(){return heading;},get airborne(){return airborne;}};
 }

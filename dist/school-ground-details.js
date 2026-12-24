@@ -57,7 +57,7 @@ export function addSchoolGroundDetails(s,survey,details,surfaces){
  }
  // Landscape islands alternate soft lawn edges and stone-edged planting beds.
  for(const [i,p] of layout.beds.entries()){
-  surfaces.polygon(p.ring,i%3===0?'#79895b':'#6d8153',.325,'ground');
+  surfaces.polygon(p.ring,i%3===0?'#79895b':'#6d8153',.325,'regional-green');
   if(i%3===0){
    const corners=clearanceRect(p.u,p.v,p.w,p.d);for(const e of segments([...corners,corners[0]]))s.line('#b9b29c',e.start,e.end,.14,.16,.32);
   }
@@ -146,5 +146,9 @@ export function addSchoolGroundDetails(s,survey,details,surfaces){
  for(const p of [...layout.fences,...layout.gatePosts,...layout.sportsFences,...layout.beds,...layout.planting,...layout.amenities,...layout.parking])details.furniture.push({kind:p.kind??'fence',ring:p.ring});
  for(const p of layout.connections)details.paths.push(...p.rings);
  s.root.userData.groundDetailAccuracy='既有影像判读边界与楼体；步道连接、围栏样式、树木和设施布置为近似复原';
- return {layout,setNight:skin.setNight,dispose(){skin.dispose();partRoot.removeFromParent();materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());}};
+ return {layout,setNight:skin.setNight,dispose(){
+  skin.dispose();partRoot.removeFromParent();
+  partRoot.children.forEach(mesh=>mesh.dispose());
+  materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose());
+ }};
 }

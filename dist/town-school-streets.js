@@ -110,7 +110,7 @@ export function addTownSchoolStreets(s,survey,surfaces){
   if(inRoad(clearanceRect(u,v,.6,.6)))return;
   box('#606863',u,.49,v,.39,.79,.39);box('#747e7d',u,3.88,v,.125,7.5,.125);
   box('#87928d',u,7.54,v-side*.18,.16,.14,1.68);box('#384e60',u,7.82,v-side*.76,1.24,.12,.93);
-  box('#d0d3c9',u,7.45,v+side*.73,.45,.17,.92);s.glass('#e1d3a1',u,s.ground(u,v)+7.36,v+side*.73,.41,.08,.82);
+  box('#d0d3c9',u,7.45,v+side*.73,.45,.17,.92);s.lampGlass('#e1d3a1',u,s.ground(u,v)+7.36,v+side*.73,.41,.08,.82);
   street.lamps.push([u,v]);
  }
  const bus=ninggu?-99:145;

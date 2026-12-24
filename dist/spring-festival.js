@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {festivalFireworks} from './festival-fireworks.js';
 import {mapData} from './map-data.js';
 import {makeGrid,projectOnSegment,segments,sample} from './geography.js';
 import {createUrbanBatch} from './urban-batch.js';
@@ -16,7 +17,7 @@ export function createSpringFestival(scene){
  const root=new T.Group();root.name='春节装饰';scene.add(root);root.visible=false;
  const fixtures=createUrbanBatch(root,{ground:landscapeWalkingHeight,chunkSize:175});
  const lanterns=createUrbanBatch(root,{ground:landscapeWalkingHeight,chunkSize:175});
- const charms=[],poles=[],glowBatches=new Map(),glowColor=new T.Color();
+ const strings=[],charms=[],poles=[],glowBatches=new Map(),glowColor=new T.Color();
  let lanternCount=0,coloredTrees=0,facades=0;
  function glow(x,y,z,color,kind){
   const key=`${kind}:${Math.floor(x/200)}:${Math.floor(z/200)}`;
@@ -50,6 +51,17 @@ export function createSpringFestival(scene){
      fixtures.box('#947044',px+dz*side*.36,4.39,pz-dx*side*.36,.76,.077,.085,-Math.atan2(-dx,dz));
      lantern(px+dz*side*.68,pz-dx*side*.68,3.96,1.17);
      lantern(px,pz,3.07,.86,poles.length%3===0?festivalColors[1]:festivalColors[0]);
+     if(poles.length%3===2){
+      // Suspend paired red crackers from the tassel of an existing lantern.
+      const sx=px+dz*side*.68,sz=pz-dx*side*.68;
+      strings.push({x:sx,z:sz,y:landscapeWalkingHeight(sx,sz)+2.54,phase:(poles.length*2939)%12000});
+      fixtures.box('#f2b443',sx,2.91,sz,.024,.73,.024,a);
+      for(let i=0;i<10;i++){
+       const offset=i%2?.048:-.048;
+       fixtures.part('stem','#dc2617',sx+dz*offset,2.54+i*.064,sz-dx*offset,.068,.145,.068,a,0,offset*12);
+       fixtures.part('stem','#ffc94c',sx+dz*offset*1.54,2.5+i*.064,sz-dx*offset*1.54,.07,.022,.07,a,0,offset*12);
+      }
+     }
      if(poles.length%3===1)charms.push({x:px,z:pz,y:2.55,angle:a+Math.PI/2});
     }
     if(spanLights){
@@ -188,9 +200,11 @@ export function createSpringFestival(scene){
   obj.rotation.set(0,p.angle,Math.PI/4);obj.updateMatrix();plaques.setMatrixAt(i,obj.matrix);
  });
  plaques.computeBoundingSphere();root.add(plaques);
- root.userData={display:'春节',lanternPairs:poles.length,lanternCount,coloredTrees,facades};
- return {root,setVisible(value){root.visible=value;},update(camera){
+ const fireworks=festivalFireworks(root,glowMap,strings);
+ root.userData={display:'春节',firecrackerStrings:strings.length,lanternPairs:poles.length,lanternCount,coloredTrees,facades};
+ return {root,setVisible(value){root.visible=value;},update(camera,ms=Date.now(),sound){
   if(!root.visible)return;
+  fireworks.update(camera.position,ms,sound);
   const {x,y,z}=camera.position;
   for(const chunk of chunks.values()){
    const dx=Math.max(chunk.x-x,0,x-chunk.x-175),dz=Math.max(chunk.z-z,0,z-chunk.z-175);
@@ -200,6 +214,7 @@ export function createSpringFestival(scene){
    for(const mesh of chunk.meshes)mesh.visible=visible;
   }
  },setNight(value){
+  fireworks.setNight(value);
   lampMaterial.color.setScalar(value?1.4:.82);
   glowMaterials.tree.opacity=value?1:.51;
   glowMaterials.lantern.opacity=value?.83:.27;

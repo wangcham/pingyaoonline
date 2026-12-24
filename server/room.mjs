@@ -2,12 +2,13 @@ import {westGroundHeight} from '../dist/west-terrain.js';
 import {nearDealer,dealership} from '../dist/fleet.js';
 import {buildingCheck} from './blocks.mjs';
 import {createRaces} from './races.mjs';
+import {streetRounds} from './street-rounds.mjs';
+import {sharedRides} from './shared-rides.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
 import {accountQueue,snapshot,restore,validPose,walkable} from './progress.mjs';
 import {worldFeed} from './world.mjs';
-import {community} from './community.mjs';
 export {validPose} from './progress.mjs';
-import {catalog,businessDay} from './store.mjs';
+import {catalog} from './store.mjs';
 import {createActivities} from './activities.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {validProfile,spawnPoint} from '../dist/profiles.js';
@@ -38,7 +39,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     }
     for(const {plan,x,z,count} of cells.values()){
       if(!samplers.has(plan))samplers.set(plan,compilePlan(plan));
-      for(const person of samplers.get(plan)(x,z,time)){
+      for(const person of samplers.get(plan)(x,z,time,world.at(time*1000))){
         const entry=seen.get(person.id);
         if(entry)entry.players+=count;
         else seen.set(person.id,{x:person.x,z:person.z,players:count});
@@ -47,7 +48,8 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     const residents=[...seen.values()];
     return {cells:cells.size,plansSent,residents,shared:residents.filter(r=>r.players>1).length};
   }
-  function state(p){return [p.id,p.outfit,p.face,...p.pose,p.bottom,p.kind,p.gender,p.trip?.vehicle??false,p.nickname];}
+  const seatInfo=p=>p.driver?[p.driver.id,p.seat]:p.trip&&p.trip.status!=='racing'&&p.paint?[null,null,p.paint]:[];
+  function state(p){return [p.id,p.outfit,p.face,...p.pose,p.bottom,p.kind,p.gender,p.trip?.vehicle??false,p.nickname,...seatInfo(p)];}
   function log(id,online){
     events.unshift({id,online,at:Date.now()});events.length=Math.min(24,events.length);
   }
@@ -66,14 +68,12 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     reply(p,data){send(sockets.get(p),JSON.stringify(data));},
     moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
   });
-  const interact=community(store,members,clock);
+  const busy=p=>p.changing||races.has(p)||p.settling;
+  const rounds=streetRounds({clock,broadcast,busy,blocked});
+  const rides=sharedRides({members,clock,busy,blocked,
+    moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
+  });
   const world=worldFeed(environment,clock,members);
-  let day=businessDay(),progressRequest;
-  async function publishProgress(){
-    const request=progressRequest=store.progress();
-    const city=await request;
-    if(request===progressRequest)broadcast({city});
-  }
   async function save(p){
     const state=snapshot(p,clock());
     p.dirty=false;
@@ -84,7 +84,8 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     const p=members.get(ws);
     if(!p)return;
     races.leave(p);
-    activities.leave(p.id);slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);
+    rounds.leave(p);rides.leave(p);
+    slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);
     log(p.id,false);broadcast({left:p.id});
     // A failed settlement leaves the last recoverable driving state intact.
     if(!p.settlementFailed)await save(p);
@@ -154,26 +155,43 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         const nickname=(await store.nickname(user.id))?.approved;
         if(!invite&&!nickname)return ws.close(4004);
         await replace(user.id);
-        const [wallet,saved,city]=await Promise.all([store.wallet(user.id),store.load(user.id),store.progress()]);
+        const [wallet,saved]=await Promise.all([store.wallet(user.id),store.load(user.id)]);
         if(stopped||ws.readyState!==WebSocket.OPEN)return;
         if(members.size>=64)return ws.close(4013);
         clearTimeout(deadline);
         const id=++connections,slot=assignSlot(),[x,z]=spawnPoint(slot);
         p={id,slot,nickname:nickname??'',vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
-        p.reply=reply;p.available=()=>ws.readyState===WebSocket.OPEN;
+        p.reply=reply;
+        p.paint=wallet.paints[p.vehicle]??0;
         const resumed=restore(p,saved,clock(),blocked);
         p.plan=planAt(p.pose[0],p.pose[2]);
         const resume=resumed?{pose:p.pose,trip:tripState(p.trip)}:null;
         sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         await save(p);
-        send(ws,JSON.stringify({id,slot,wallet,catalog,city,resume,plan:p.plan,clock:clock(),games:activities.snapshot(),players:Array.from(members.values(),state)}));
+        send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings()}));
         broadcast({joined:state(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
       if(!(Array.isArray(data)&&data.length===0)&&races.handle(p,data))return;
       // A fixed, empty pulse requests street time. No client-provided NPC state.
       if(Array.isArray(data)&&data.length===0){p.lastPulse=now;send(ws,JSON.stringify({clock:clock()}));return;}
+      if(data&&Object.keys(data).length===1){
+        if(data.round){rounds.action(p,data.round);return;}
+        if(data.seat){rides.action(p,data.seat);return;}
+      }
+      if(p.driver){
+        if(Array.isArray(data)||data?.drive)return;
+        if(data?.taxi===false)return rides.drop(p);
+        if(!data?.world&&!Number.isInteger(data?.signal)&&!data?.buy)return reply({socialError:'请先下车'});
+      }
+      if((p.round||p.riders?.size)&&(data?.visit||data?.order||data?.orders||data?.purchaseVehicle||data?.equip||data?.vehicleChoice)){
+        return reply({socialError:p.round?'活动期间可原地换车，不能传送或接单':'请先让乘客下车'});
+      }
+      if(rounds.frozen(p,clock())){
+        if(Array.isArray(data)){reply({correction:p.pose});return;}
+        if(data?.drive){p.last=now;return;}
+      }
       if(data&&Array.isArray(data.look)&&Object.keys(data).length===1){
         if(data.look.length!==5||!validProfile(...data.look))return deny('无效操作');
         [p.outfit,p.face,p.bottom,p.kind,p.gender]=data.look;
@@ -184,14 +202,13 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(!Array.isArray(data)){
         if(!data||Object.keys(data).length!==1)return deny('无效操作');
         if(data.world===true){world.subscribe(p);return;}
-        if(Number.isSafeInteger(data.highFive)||Number.isSafeInteger(data.tea)||typeof data.confirmTea==='string'||data.claim===true)
-          return interact(p,data);
         if(typeof data.buy==='string'){
           if(now<(p.buyAfter??0)){reply({error:'请稍后再购买'});return;}
           p.buyAfter=now+350;
           reply(await store.purchase(p.account,data.buy));
-        }else if(data.ride===true||data.visit===true||typeof data.purchaseVehicle==='string'||typeof data.equip==='string'){
+        }else if(data.ride===true||data.visit===true||typeof data.purchaseVehicle==='string'||typeof data.equip==='string'||typeof data.mount==='string'||Array.isArray(data.vehicleChoice)){
           if(p.trip?.status==='driving'){reply({error:'请先完成或取消订单'});return;}
+          if(p.riders?.size||p.trip?.airborne)return reply({socialError:'请先降落并让乘客下车'});
           if(now<(p.carAfter??0)){reply({error:'请稍后再试'});return;}
           p.carAfter=now+250;
           const {x,z,angle}=dealership;
@@ -210,14 +227,23 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
             const yaw=Math.hypot(px-sx,pz-sz)<2?Math.atan2(-1,.109):facing+Math.PI;
             next=cruise(p,p.trip?p.pose:[px,py,pz,Math.atan2(Math.sin(yaw),Math.cos(yaw))],clock(),blocked);
           }else{
-            if(!nearDealer(p.pose)){reply({error:'请到平遥中学东南门购车'});return;}
-            const key=data.purchaseVehicle??data.equip;
-            next=atShop(key);
+            const local=typeof data.mount==='string';
+            if(!local&&!nearDealer(p.pose)){reply({error:'请到平遥中学东南门购车'});return;}
+            const choice=data.vehicleChoice;
+            if(choice&&(choice.length!==3||typeof choice[0]!=='string'||!Number.isInteger(choice[1])||typeof choice[2]!=='boolean'))return deny('无效车型或颜色');
+            const key=choice?.[0]??data.mount??data.purchaseVehicle??data.equip;
+            if(local&&Math.abs(p.trip?.speed??0)>.5)return reply({socialError:'停车后再换乘'});
+            const pose=p.pose.slice();
+            if(!p.trip)pose[3]=Math.atan2(-Math.sin(pose[3]),-Math.cos(pose[3]));
+            next=local?cruise({vehicle:key},pose,clock(),blocked):atShop(key);
             if(!next){reply({error:'停机位被占用'});return;}
-            result=await store.vehicle(p.account,key,'purchaseVehicle' in data);
+            p.changing=true;
+            try{result=await store.vehicle(p.account,key,choice?choice[2]:'purchaseVehicle' in data,choice?.[1]);}
+            finally{p.changing=false;}
             if(result.error){reply(result);return;}
             p.vehicle=result.wallet.active;
-            result.shop=true;
+            p.paint=result.wallet.paints[p.vehicle]??0;
+            result.shop=!local;
           }
           if(!next){reply({error:'周围空间不足，请移到空地或前往平遥中学东南门'});return;}
           p.trip=next;
@@ -241,6 +267,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
             if(!p.trip)return;
             const free=p.trip.status==='roaming';
             if(free&&p.trip.airborne){reply({error:'请先在空地降落，再离机'});return;}
+            for(const rider of p.riders??[])rides.drop(rider);
             p.trip=null;
             const [x,z]=spawnPoint(p.slot);
             if(!free)p.pose=[x,2.2,z,.1];
@@ -262,7 +289,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       const [hx,hz]=spawnPoint(p.slot);
       p.travel=Math.min(12,p.travel+Math.max(0,now-p.last)*.009);
       p.last=now;
-      const home=Math.hypot(x-hx,z-hz)<.01&&Math.abs(y-westGroundHeight(hx,hz))<.6;
+      const home=!p.round&&Math.hypot(x-hx,z-hz)<.01&&Math.abs(y-westGroundHeight(hx,hz))<.6;
       if(distance>p.travel&&!home)return deny('步行速度越界');
       if(!home&&!walkable(p.pose,data,blocked)){
         if(!p.corrected||now-p.corrected>10000){
@@ -288,15 +315,19 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   // Everyone stays on the same map. For larger groups, send nearby
   // motion at full rate and catch up all distant markers every 500 ms.
   let ticks=0;
-  const position=p=>[p.id,...p.pose,p.trip?.vehicle??false];
+  const position=p=>[p.id,...p.pose,p.trip?.vehicle??false,...seatInfo(p)];
 
   const timer=setInterval(()=>{
     const now=clock();
     races.tick(now);
+    rounds.tick(now);
     for(const [ws,p] of members){
       if(p.settling||!p.trip||!['driving','roaming'].includes(p.trip.status)||ws.readyState!==WebSocket.OPEN)continue;
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}
       try{
+        if(rounds.frozen(p,now)||p.changing){
+          p.trip.lastTick=now;p.trip.pedal=p.trip.steer=p.trip.lift=0;continue;
+        }
         if(p.trip.status==='roaming'&&!p.trip.speed&&!p.trip.pedal&&!p.trip.lift&&!p.trip.airborne){
           p.trip.lastTick=now;continue;
         }
@@ -315,14 +346,12 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
               p.settlementFailed=true;
               ws.close(1011);
               console.error('Settlement error',error.code);
-              return;
             }
-            await publishProgress();
-          }).catch(error=>console.error('City progress error',error.code))
-            .finally(()=>{p.settling=false;});
+          }).finally(()=>{p.settling=false;});
         }else p.reply({trip});
       }catch(error){console.error('Trip error',error.code);ws.close(1011);}
     }
+    rides.tick();
     if(++ticks%10===0||members.size<=12){
       for(const p of changed)distant.add(p);
       if(distant.size)broadcast({moves:Array.from(distant,position)});
@@ -357,10 +386,6 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   },3000);
   const check=setInterval(()=>{
     world.tick();
-    if(day!==businessDay()){
-      day=businessDay();
-      publishProgress().catch(()=>{day=null;});
-    }
     for(const [ip,f] of failures)if(f.until<Date.now())failures.delete(ip);
     for(const [ws,p] of members){
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}
@@ -370,8 +395,8 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   },5000);
   return {
     disconnect,
-    roster:()=>[...members.values()].map(({id,nickname,joined,trip})=>({id,nickname,joined,status:trip?.status??'walking'})),
-    stats:()=>({now:Date.now(),peak,crowd:crowdReport(),games:activities.snapshot(),uptime:Math.floor(process.uptime()),connections,updates,events,rejected,
+    roster:()=>[...members.values()].map(({id,account,nickname,joined,trip})=>({id,account,nickname,joined,status:trip?.status??'walking'})),
+    stats:()=>({now:Date.now(),peak,crowd:crowdReport(),uptime:Math.floor(process.uptime()),connections,updates,events,rejected,
       players:[...members.values()].map(({id,outfit,face,bottom,kind,gender,pose,joined,last,trip})=>({driving:!!trip,id,outfit,face,bottom,kind,gender,pose,joined,last}))}),
     async stop(){
       stopped=true;clearInterval(timer);clearInterval(check);clearInterval(autosave);

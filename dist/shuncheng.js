@@ -9,6 +9,7 @@ import {resolveBuildingHeight} from './building-heights.js';
 import {clearanceRect,clearancePolygonsOverlap} from './road-clearance.js';
 import {createStreetSurfaceMaterial} from './street-surfaces.js';
 import {createUrbanBatch} from './urban-batch.js';
+import {createWindowMaterial} from './building-lighting.js';
 
 // Roofs traced from the WGS84 station-area imagery export; dimensions are local meters.
 const stationImagePoint=(u,v)=>[
@@ -110,7 +111,7 @@ shunchengStops.push(
   })),
 );
 const footprints = [
-  {x:-1754,z:-284,w:81,d:23,h:10.5,base:'#b9b9b1',accent:'#72766f',name:'平遥站',kind:'station'},
+  {x:-1754,z:-284,w:81,d:23,h:10.5,angle:.56,base:'#b9b9b1',accent:'#72766f',name:'平遥站',kind:'station'},
   // AMap B0FFHCXAE7 is on the mapped hotel roof. B0FFH623HZ places the
   // police station on 柳根西街, outside this corridor.
 ];
@@ -312,7 +313,10 @@ function addRailStationForecourt(scene){
   row.finish().name='实拍参考 · 站前静态车辆';
 }
 
-function addRailStationLetters(root,w,h,front){
+export const railStation=footprints.find(p=>p.kind==='station');
+export function createRailStationRoof(){
+  const {w,h,d}=railStation,front=d/2;
+  const root=new T.Group();root.name='平遥站 · 原站名字牌及支脚';
   const canvas=document.createElement('canvas');canvas.width=2462;canvas.height=256;
   const ctx=canvas.getContext('2d');ctx.font='bold 222px "Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#fff';
@@ -323,7 +327,8 @@ function addRailStationLetters(root,w,h,front){
     return baseline+(Number.isFinite(descent)?descent:99);
   });
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-  const material=new T.MeshStandardMaterial({map,alphaTest:.45,side:T.DoubleSide,color:'#b62e35',roughness:.73});
+  const material=createWindowMaterial({map,alphaTest:.45,side:T.DoubleSide,color:'#b62e35',roughness:.73,
+    emissive:'#ff2322',emissiveMap:map},1.65);
   const mesh=new T.Mesh(new T.PlaneGeometry(signWidth,signHeight),material);
   // The transparent canvas margin is not part of the letters. Put the
   // lowest ink just above the top of the existing .48 m parapet cap.
@@ -345,6 +350,7 @@ function addRailStationLetters(root,w,h,front){
     }
   }
   supports.finish().name='平遥站 · 屋顶字支脚';
+  return root;
 }
 
 export function nearShunchengJunction(z,margin=15){
@@ -353,11 +359,15 @@ export function nearShunchengJunction(z,margin=15){
 
 export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
   const buffers=new Map();
+  const streetLights=[];
+  const lens=createWindowMaterial({color:'#e3dbbf',roughness:.84,emissive:'#ffe2ac'},2);
+  lens.userData.streetLamp=true;
+  lens.userData.fixtureLens=true;
   const dashed='#e0d6bb';
   const crossPaint='#dfddd0';
   const asphalt='#666b70';
   const track='road-cycle', gutter='#454846',edgePaint='#c4beaa';
-  const turf='#7b8d59';
+  const turf='#7b8d59',lawn='#8a995f';
   const shoulder='#b3aca0';
   const kerb='#c7c0af';
   function quad(color,verts,metreUVs) {
@@ -428,7 +438,12 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
           const base=westGroundHeight(ox,oz);
           box(scene,'#4f5556',ox,base+3.25,oz,.13,6.5,.13);
           box(scene,'#4f5556',ox-dz*outer*.65,base+6.42,oz+dx*outer*.65,1.42,.13,.11,angle+Math.PI/2);
-          box(scene,'#e3dbbf',ox-dz*outer*1.3,base+6.35,oz+dx*outer*1.3,.36,.14,.26);
+          const head=box(scene,'#e3dbbf',ox-dz*outer*1.3,base+6.35,oz+dx*outer*1.3,.36,.14,.26);
+          if(head){
+            head.material=lens;
+            const source=head.position.clone();source.y-=.23;
+            streetLights.push(source);
+          }
         }
       }
       station+=line.length;
@@ -529,7 +544,7 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
 
   for(const {x,z,w,d} of landscapeParcels) {
     if(roofIntersects(clearanceRect(x,z,w,d)))continue;
-    floorStrip('#8a995f',x,z,w,d,.02);
+    floorStrip(lawn,x,z,w,d,.02);
     floorStrip('#b6ad91',x,z,w-8,3,.052,-.17);
     for(let j=0;j<4;j++) {
       const tx=x+(j-1.5)*w*.18,tz=z+Math.cos(j*2.4)*d*.23;
@@ -549,7 +564,7 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
   for(const {x,z,w,d,h,base,accent,name,kind} of footprints) {
     const root=new T.Group();
     root.position.set(x,westGroundHeight(x,z),z);
-    root.rotation.y=kind==='station'?.56:0;
+    root.rotation.y=kind==='station'?railStation.angle:0;
     root.name=name;
     scene.add(root);
     box(root,base,0,h/2,0,w,h,d);
@@ -559,7 +574,20 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
       root.userData.buildingRecord={id:'pingyao-railway-station',name,x,z,w,d,height:h,levels:2,
         buildingType:'public',heightSource:'station-facade-photo-estimate',estimated:true,footprintEstimated:true};
       box(root,'#807f74',0,10.03,front+.34,w+.6,.36,.7);
-      box(root,'#d7c292',0,9.99,front+.72,w+.5,.075,.10);
+      // The 2019 night photo shows a gold outline and cool entry lights.
+      // Keep the daytime finish and avoid changing any shared street paint.
+      const nightSurfaces=new Map();
+      function stationLight(mesh,emissive,level){
+        if(!mesh)return;
+        const key=mesh.material.uuid+':'+emissive+':'+level;
+        if(!nightSurfaces.has(key)){
+          const mat=mesh.material.clone();
+          mat.emissive.set(emissive);mat.emissiveIntensity=0;mat.userData.windowBrightness=level;
+          nightSurfaces.set(key,mat);
+        }
+        mesh.material=nightSurfaces.get(key);
+      }
+      stationLight(box(root,'#d7c292',0,9.99,front+.72,w+.5,.075,.10),'#ffbf51',2.3);
       box(root,'#dad8cb',0,8.82,front+.20,w+.1,.16,.43);
       for(let i=-7;i<=7;i++){
         const u=i*5.2;
@@ -570,11 +598,12 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
         box(root,'#728c96',bay,6.76,front+.13,3.30,2.81,.05);
         box(root,'#414d52',bay,6.76,front+.18,.065,2.81,.065);
         box(root,'#4f5c5e',bay,6.38,front+.18,3.30,.065,.065);
-        box(root,'#5f7076',bay,2.20,front+.11,3.74,3.16,.20);
+        const entrance=box(root,'#5f7076',bay,2.20,front+.11,3.74,3.16,.20);
+        if(Math.abs(bay)<8)stationLight(entrance,'#e7f5ff',Math.abs(bay)<3?.91:.38);
         box(root,'#aaa99d',bay,2.2,front+.22,.085,3.14,.08);
       }
       box(root,'#575f62',0,4.28,front+1.5,w*.74,.30,3.25);
-      box(root,'#a7c5d0',0,4.30,front+3.16,w*.74,.08,.11);
+      stationLight(box(root,'#a7c5d0',0,4.30,front+3.16,w*.74,.08,.11),'#ffe1a3',1.12);
       for(const u of [-.35,-.23,-.11,.11,.23,.35])box(root,'#a3a69f',w*u,2.12,front+2.82,.27,4.24,.31);
       for(let i=0;i<4;i++){
         const rise=(4-i)*.14;
@@ -585,7 +614,7 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
         for(let i=0;i<3;i++)box(root,'#646a69',side*w*.25,.72,front+.8+i*.59,.047,1.26,.047);
         box(root,'#747b7a',side*w*.25,1.31,front+1.4,.07,.065,1.74,.25);
       }
-      addRailStationLetters(root,w,h,front);
+      root.add(createRailStationRoof());
       namedBoard(root,'进站口',0,3.72,front+.24,5.7,.56,0,'#4b5456');
       continue;
     }
@@ -619,8 +648,10 @@ export function addShuncheng(scene,box,namedBoard,roofIntersects=()=>false) {
       material.vertexColors=true;
     }
     const mesh=new T.Mesh(geo,material);
+    if(color===turf||color===lawn)mesh.userData.parkTurf=true;
     if(color===track)mesh.name='顺城路 · 非机动车道';
     mesh.receiveShadow=true;
     scene.add(mesh);
   }
+  return streetLights;
 }

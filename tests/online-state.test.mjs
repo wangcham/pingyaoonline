@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {accountQueue,restore,snapshot,walkable,validPose} from '../server/progress.mjs';
 import {advance,cruise,dispatch,driveInput,offer,tripState} from '../server/taxi.mjs';
 import {worldFeed} from '../server/world.mjs';
-import {community} from '../server/community.mjs';
 import {dealership} from '../dist/fleet.js';
 import {spawnPoint} from '../dist/profiles.js';
 import {buildingCheck} from '../server/blocks.mjs';
@@ -13,7 +12,7 @@ const player=()=>({outfit:1,face:2,bottom:3,kind:1,gender:0,pose:[0,0,0,.5],vehi
 
 test('walking state contains validated pose and look, no private data or pending offers',()=>{
   const live=player();
-  live.account=7;live.offer={id:'pending'};live.tea={ticket:'pending'};
+  live.account=7;live.offer={id:'pending'};live.nextSignal=1000;
   const state=snapshot(live,0);
   assert.deepEqual(state,{look:[1,2,3,1,0],pose:[0,0,0,.5]});
   assert.ok(restore(player(),state,0,clear));
@@ -83,60 +82,6 @@ test('account queue orders final save before rejoin, including failure recovery'
   await assert.rejects(failing,/failure/);
   await q.drain();
   assert.deepEqual(steps,['independent','saved','read']);
-});
-
-function fixture(){
-  let now=0;
-  const members=new Map(),payments=[];
-  for(const id of [1,2,3]){
-    const inbox=[];
-    members.set(id,{id,account:id+10,pose:[id,0,0,0],expires:Infinity,inbox,
-      available:()=>true,reply:m=>inbox.push(m)});
-  }
-  const interact=community({transfer:async(...args)=>{
-    payments.push(args);
-    return {sender:{wallet:{coins:0}},recipient:{wallet:{coins:1000}}};
-  }},members,()=>now);
-  return {a:members.get(1),b:members.get(2),c:members.get(3),interact,payments,tick:ms=>now+=ms};
-}
-
-test('high five requires a timely reciprocal action by a nearby pedestrian',async()=>{
-  const {a,b,c,interact,tick}=fixture();
-  await interact(a,{highFive:b.id});
-  assert.equal(b.inbox.at(-1).community.from,a.id);
-  assert.equal(c.inbox.length,0);
-  await interact(b,{highFive:a.id});
-  assert.match(a.inbox.at(-1).community.message,/成功/);
-  assert.match(b.inbox.at(-1).community.message,/成功/);
-  tick(2000);b.trip={};
-  await interact(a,{highFive:b.id});
-  assert.match(a.inbox.at(-1).community.message,/下车/);
-  b.trip=null;tick(2000);
-  await interact(a,{highFive:b.id});
-  tick(16000);
-  await interact(b,{highFive:a.id});
-  assert.equal(a.inbox.at(-1).community.from,b.id);
-});
-
-test('tea confirmation expires, rechecks range and only pays the original recipient once',async()=>{
-  const {a,b,c,interact,tick,payments}=fixture();
-  const invite=async()=>{
-    tick(1600);
-    await interact(a,{tea:b.id});
-    return a.inbox.at(-1).community.ticket;
-  };
-  const first=await invite();
-  await interact(c,{confirmTea:first});
-  tick(16000);await interact(a,{confirmTea:first});
-  const second=await invite();
-  b.pose[0]=80;await interact(a,{confirmTea:second});
-  assert.equal(payments.length,0);
-  b.pose[0]=2;
-  const ticket=await invite();
-  await interact(a,{confirmTea:ticket});
-  await interact(a,{confirmTea:ticket});
-  assert.deepEqual(payments,[[a.account,b.account,ticket]]);
-  assert.equal(b.inbox.at(-1).wallet.coins,1000);
 });
 
 test('the room broadcasts one observation per refresh and gives late joins the same time anchor',async()=>{

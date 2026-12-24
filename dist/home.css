@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{--ink:#233d39;--red:#a13521;--serif:"Songti SC","STSong","SimSun",serif}
 body{margin:0;color:var(--ink);background:#f9f1e1;font:16px "Microsoft YaHei","PingFang SC",sans-serif}
 body:before{content:"";position:absolute;inset:0 0 auto;height:max(530px,84svh);background:linear-gradient(transparent 66%,#f9f1e1),radial-gradient(ellipse 48% 45% at 19% 50%,#ffeaca 12%,#ffe8c9ac 44%,transparent 85%),url(/gate.png) 80% 50%/cover;z-index:-1}

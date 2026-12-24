@@ -33,6 +33,19 @@ export function createBreakfastCall(market){
   }
   return {update,stop};
 }
+// Short noise transients, always routed through an explicitly enabled mix.
+export function firecrackerSound(ctx,destination){
+  const noise=ctx.createBuffer(1,Math.round(ctx.sampleRate*.1),ctx.sampleRate);
+  const samples=noise.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.exp(-7*i/samples.length);
+  return level=>{
+    if(document.hidden||ctx.state!=='running')return;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=noise;source.playbackRate.value=.8+Math.random()*.55;
+    gain.gain.value=.48*level;source.connect(gain);gain.connect(destination);
+    source.onended=()=>{source.disconnect();gain.disconnect();};source.start();
+  };
+}
 export function createStreetAudio(button,traffic,market){
   const vendor=createBreakfastCall(market);
   let mix=null;
@@ -107,7 +120,7 @@ export function createStreetAudio(button,traffic,market){
         nextBird=t+(minutes<540?4:10)+Math.random()*8;
       }
     }
-    return {ctx,frame,chime(){note(660,660,0,.25,.105);note(880,880,.15,.33,.085);}};
+    return {ctx,frame,crackle:firecrackerSound(ctx,master),chime(){note(660,660,0,.25,.105);note(880,880,.15,.33,.085);}};
   }
   function label(value){
     button.textContent='M 环境音 · '+value;
@@ -130,5 +143,5 @@ export function createStreetAudio(button,traffic,market){
     if(mix)(document.hidden?mix.ctx.suspend():mix.ctx.resume()).catch(()=>{});
   });
   button.addEventListener('click',toggle);
-  return {toggle,update(...args){mix?.frame(...args);},chime(){mix?.chime();}};
+  return {toggle,crackle(level){mix?.crackle(level);},update(...args){mix?.frame(...args);},chime(){mix?.chime();}};
 }

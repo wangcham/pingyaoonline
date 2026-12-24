@@ -31,6 +31,7 @@ export function prepareFlight(t,blocked,spec,airY){
       pitch:root.rotation.x,roll:root.rotation.z});
   }
   sync();
+  t.holdFlight=()=>{flight.hold(root);sync();};
   t.fly=dt=>{
     keys.clear();
     if(t.pedal)keys.add(t.pedal>0?'KeyW':'KeyS');

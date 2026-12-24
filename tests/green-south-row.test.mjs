@@ -16,6 +16,25 @@ test('绿色都城首排保留花店及六间沿街铺面，单元门、车棚�
   const scene=new T.Scene(),site=addXiguanCorridor(scene),{root}=site;
   scene.updateMatrixWorld(true);
   const {doors,shops,pads,fixtures,bikes,front}=root.userData.greenSouth;
+  // Entry, bike shed and gate fixtures stay lit even when nearby apartments are dark.
+  const lights=new Map([[0xfae1af,doors.length],[0xd3dbbc,4],[0xffebbf,3],[0xe3c597,4],[0xffe2ad,3]]);
+  const fixturesLit=[],color=new T.Color();
+  root.traverse(o=>{
+   if(!o.isInstancedMesh||!o.instanceColor)return;
+   for(let i=0;i<o.count;i++){
+    o.getColorAt(i,color);
+    const tone=color.getHex();
+    if(!lights.has(tone))continue;
+    lights.set(tone,lights.get(tone)-1);
+    assert.equal(!!o.material.userData.streetLamp,tone===0xffebbf);
+    fixturesLit.push(o.material);
+   }
+  });
+  assert.ok([...lights.values()].every(n=>n===0));
+  site.setNight(true);
+  assert.ok(fixturesLit.every(m=>m.emissiveIntensity>0));
+  site.setNight(false);
+  assert.ok(fixturesLit.every(m=>m.emissiveIntensity===0));
   assert.equal(doors.length,11);assert.equal(shops.length,7);
   assert.equal(pads.length,10);assert.equal(fixtures.length,17);
   for(const ring of [...pads,...fixtures]){

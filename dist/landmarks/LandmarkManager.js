@@ -12,6 +12,30 @@ import {createHeritageTemple} from './HeritageTemples.js';
 export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
   const materials=createHeritageMaterials(),entries=new Map(),raycaster=new T.Raycaster();
   const factories={wall:createPingyaoCityWall,tower:createPingyaoBellTower,rishengchang:createRishengchang,yamen:createPingyaoCountyYamen,temple:createPingyaoConfucianTemple,chenghuang:createHeritageTemple,qingxu:createHeritageTemple,shuanglin:createHeritageTemple,zhenguo:createHeritageTemple};
+  // Light the original masonry and timber separately. Retain mortar, painted
+  // pigments and roof relief under the amber wash, even on the curved gates.
+  const amber={wallBrick:.38,gongjiBrick:.38,fengyiWall:.38,wallCap:.26,wallBase:.13,
+    gatePolychrome:.49,gateWood:.38,gatePaint:.29,gateTile:.19,wood:.21,red:.16,paint:.18,
+    gold:.86,green:.19,towerJade:.43,towerAmber:.82,tile:.09};
+  for(const key of Object.keys(amber)){
+    const mat=materials[key],compile=mat.onBeforeCompile,cacheKey=mat.customProgramCacheKey();
+    const wall=['wallBrick','gongjiBrick','fengyiWall'].includes(key);
+    mat.emissive.set('#ffb544');mat.emissiveIntensity=0;
+    mat.onBeforeCompile=function(shader,renderer){
+      compile.call(this,shader,renderer);
+      shader.vertexShader='varying vec3 heritagePosition;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nheritagePosition=(modelMatrix*vec4(transformed,1.)).xyz;');
+      shader.fragmentShader='varying vec3 heritagePosition;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        float relief=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+        totalEmissiveRadiance*=clamp(.18+relief*2.8,.24,1.18);
+        ${wall?`
+          float lift=smoothstep(0.,9.,heritagePosition.y);
+          float pool=.5+.5*cos(dot(heritagePosition.xz,vec2(.49,.47)));
+          totalEmissiveRadiance*=(.24+.76*lift)*(.52+.48*pool);
+        `:''}`);
+    };
+    mat.customProgramCacheKey=()=>cacheKey+':amber-'+wall;
+  }
   let disposed=false;
   function load(id) {
     if(disposed)throw new Error('LandmarkManager is disposed');
@@ -65,9 +89,11 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.set(record.id,{record,object,dispose:release});onChange();
   }
   return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
-    materials.lantern.emissiveIntensity=enabled?1.65:0;materials.sign.emissiveIntensity=enabled?.65:0;
+    materials.lantern.emissiveIntensity=enabled?1.65:0;
+    materials.paperLantern.emissiveIntensity=enabled?1.45:0;
+    materials.sign.emissiveIntensity=enabled?.65:0;
     for(const material of Object.values(materials))if(material.userData.windowBrightness!==undefined)material.emissiveIntensity=enabled?material.userData.windowBrightness:0;
-    for(const key of ['wood','paint','gold','green','towerJade','towerAmber']){materials[key].emissive.set('#aa713b');materials[key].emissiveIntensity=enabled?(key==='gold'||key==='towerAmber'?.55:.12):0;}
+    for(const [key,strength] of Object.entries(amber))materials[key].emissiveIntensity=enabled?strength:0;
   },loadAll(){landmarkRecords.forEach(r=>load(r.id));}};
 }
 

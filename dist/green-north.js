@@ -87,7 +87,7 @@ export function addGreenNorth(site,plan){
   part('stem',steel,x,2.217,z,.108,3.959,.108);
   part('stem',steel,x,.476,z,.285,.454,.282);
   box(steel,x,4.174,z,.531,.078,.522);
-  glass('#f5dfb3',x,4.404,z,.384,.421,.392);
+  site.lampGlass('#f5dfb3',...xyz(x,4.404,z),.384,.421,.392,yaw);
   box(steel,x,4.646,z,.622,.117,.602);
   for(const k of [-1,1])for(const t of [-1,1])box(steel,x+k*.187,4.413,z+t*.186,.031,.451,.03);
  }

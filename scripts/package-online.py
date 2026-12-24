@@ -20,21 +20,21 @@ def include_module(path):
         include_module(path.parent / match)
 
 files = [root / name for name in [
-    'package-lock.json', 'dist/walk.html', 'dist/walk.css', 'tests/website.mjs',
+    'package-lock.json', 'dist/walk.html', 'dist/walk.css', 'tests/website.mjs', 'tests/admin.test.mjs',
     'tests/online-state.test.mjs', 'tests/storage.test.mjs', 'tests/shared-crowd.test.mjs', 'server/SAVES.md',
-    'dist/home.html', 'dist/home.css', 'dist/gate.png', 'dist/admin-entry.css',
+    'dist/home.html', 'dist/home.css', 'dist/gate.png', 'dist/admin-entry.css', 'dist/photos.css', 'tests/photos.test.mjs',
     'dist/travel.js', 'dist/travel.css', 'dist/pingyao-night.jpg',
     'dist/index.html', 'dist/style.css', 'dist/avatar/naiwa.glb',
     'dist/avatar/figure.glb', 'dist/avatar/naiwa-mobile.glb',
-    'dist/vendor/THREE-LICENSE.txt', 'server/admin.html',
+    'dist/vendor/THREE-LICENSE.txt', 'server/admin.html', 'server/console.html',
     'deploy/Caddyfile', 'deploy/pingyao.service', 'deploy/README.md',
     'deploy/Dockerfile', 'deploy/compose.yaml', 'deploy/init-db.sql', 'deploy/Caddyfile.docker',
     'tests/nicknames.test.mjs', 'tests/live-session.mjs', 'tests/production.mjs', 'tests/street-games.test.mjs',
-    'tests/taxi.test.mjs', 'tests/online-map.test.mjs', '.mobile-cache/index.json', '.mobile-cache/far-v3.json'
+    'tests/taxi.test.mjs', 'tests/online-map.test.mjs', '.mobile-cache/index.json', '.mobile-cache/far-v6.json'
 ]]
 files.extend((root/'server').glob('*.mjs'))
-files.extend([root/'dist/race.css',root/'tests/races.test.mjs',root/'tests/online-traffic.test.mjs'])
-for name in ['home', 'city', 'walk', 'online', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
+files.extend([root/'dist/race.css',root/'tests/races.test.mjs',root/'tests/online-traffic.test.mjs',root/'tests/street-social.test.mjs'])
+for name in ['home', 'city', 'walk', 'online', 'admin-entry', 'vendor/three.module.min', 'vendor/loaders/GLTFLoader']:
     include_module(root/'dist'/(name+'.js'))
 for path in (root/'server').glob('*.mjs'):
     for name in imports.findall(path.read_text(encoding='utf-8')):
@@ -44,7 +44,7 @@ tiles = json.loads((cache/'index.json').read_text())
 for tile in tiles:
     assert re.fullmatch(r'-?\d+_-?\d+',tile)
     files.append(cache/(tile+'.gz'))
-for region in json.loads((cache/'far-v3.json').read_text()):
+for region in json.loads((cache/'far-v6.json').read_text()):
     assert re.fullmatch(r'far_-?\d+_-?\d+',region)
     files.append(cache/(region+'.gz'))
 package = json.loads((root/'package.json').read_text())

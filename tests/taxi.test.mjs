@@ -196,6 +196,24 @@ test('school forecourt, starter vehicle, selection and purchases use the server 
   assert.deepEqual((await db.wallet(b)).vehicles,['ebike']);
 });
 
+test('vehicle finishes are per account and model, validated and saved with one charge',async t=>{
+  const db=openStore(':memory:');t.after(()=>db.close());
+  const {id}=await db.issue();
+  const before=(await db.settleTrip(id,'yimin')).wallet;
+  for(const bad of [-1,8,null,'2',.5]){
+    assert.ok((await db.vehicle(id,'bicycle',true,bad)).error);
+    assert.deepEqual(await db.wallet(id),before);
+  }
+  const result=await db.vehicle(id,'bicycle',true,3);
+  assert.equal(result.wallet.coins,before.coins-30000);
+  assert.equal(result.wallet.paints.bicycle,3);
+  await db.vehicle(id,'ebike',false,6);
+  const again=await db.vehicle(id,'bicycle',false,5);
+  assert.deepEqual(again.wallet.paints,{ebike:6,bicycle:5});
+  assert.equal(again.wallet.coins,result.wallet.coins);
+  assert.equal(again.wallet.ledger.length,result.wallet.ledger.length);
+});
+
 test('school helipad supports lift, hover and landing, with limits and independent controls',()=>{
   const {x,z,angle}=dealership,blocked=buildingCheck();
   const pose=[x,0,z,angle],pilot={vehicle:'helicopter'};

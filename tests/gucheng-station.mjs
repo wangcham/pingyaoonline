@@ -58,7 +58,14 @@ for(const v of [30.3,36,41.7,47.3]){
 }
 let draws=0,triangles=0;station.root.traverse(o=>{if(!o.isMesh)return;draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);for(const name of ['position','normal'])assert.ok(Array.from(o.geometry.attributes[name].array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));});
 assert.ok(draws<160&&triangles<1100000,`${draws} draws / ${triangles} triangles`);
-station.setNight(true);assert.ok(station.root.getObjectByName('高铁站照明').material.emissiveIntensity>0);station.setNight(false);assert.equal(station.root.getObjectByName('高铁站照明').material.emissiveIntensity,0);
+assert.equal(station.streetLights.length,17,'three globe clusters, twelve plaza lights and two shelters');
+assert.equal(station.root.getObjectByName('高铁站照明').userData.streetLampIndices.length,14);
+const changed=['古城站原檐口与脊线','站前多球花灯','站房石壁 · 盘长结',...[...'平遥古城站'].map(c=>'站名字 · '+c)].map(name=>station.root.getObjectByName(name).material);
+assert.ok(station.root.getObjectByName('连续绿坡与前沿矮绿篱').userData.seasonTurf);
+station.setNight(true);
+assert.ok(changed.every(m=>m.emissiveIntensity>0));
+assert.ok(station.root.getObjectByName('高铁站照明').material.emissiveIntensity>0);station.setNight(false);assert.equal(station.root.getObjectByName('高铁站照明').material.emissiveIntensity,0);
+assert.ok(changed.every(m=>m.emissiveIntensity===0));
 const camera=new T.PerspectiveCamera();camera.position.y=400;station.update(camera);assert.equal(station.root.getObjectByName('高铁站近景设施').visible,false);camera.position.y=20;station.update(camera);assert.equal(station.root.getObjectByName('高铁站近景设施').visible,true);
 assert.equal(stationDetailStops.length,3);
 console.log(JSON.stringify({trees:report.trees.length,parking:report.parkingSpaces.length,eastParking:easternBays.length,cars:report.cars,ramps:report.ramps.length,draws,triangles,checks:'eight-vertex parking parcel, full bay clearance, two mapped forecourt paths, stair and ramp continuity, rail clearance, lighting and LOD'}));

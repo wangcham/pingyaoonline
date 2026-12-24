@@ -3,7 +3,7 @@ import {playerName} from '../dist/profiles.js';
 import {advance,cruise,driveInput,tripState} from './taxi.mjs';
 
 const name=p=>p.nickname||playerName(p.id);
-const atStart=p=>!p.trip&&inCircle(p.pose);
+const atStart=p=>!p.trip&&!p.round&&!p.driver&&!p.changing&&inCircle(p.pose);
 const distance=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z);
 
 // An invitation reserves only the selected players. No garage or wallet writes.
@@ -144,5 +144,5 @@ export function createRaces({members,clock,blocked,reply,moved}){
       else if(update||!r.sent||now-r.sent>=200){r.sent=now;publish(r,'running');}
     }
   }
-  return {handle,leave,tick};
+  return {handle,leave,tick,has:p=>entries.has(p)};
 }

@@ -5,6 +5,7 @@ import {guanyunGateWorld as at,guanyunGateApron,guanyunGateStop,guanyunGateObliq
 import {cityRegionAt} from '../dist/city-plan-data.js';
 import {collectBuildingRecords} from '../dist/building-heights.js';
 import {createAvatarClearance,createPavementSampler} from '../dist/street-character.js';
+import {streamCity} from '../dist/mobile-tiles.js';
 import {setWindowNight} from '../dist/building-lighting.js';
 import {addAtlasFootprints} from '../dist/atlas-footprints.js';
 import {citySurfaceRoads} from '../dist/city-extension.js';
@@ -71,4 +72,37 @@ test('双翼厂门对准东南半幅路缘，保留原西邻，正斜两机位�
   setWindowNight(gate,false);
   for(const material of [rim.material,apron,wing,lanterns.material])assert.equal(material.emissiveIntensity,0);
  }finally{if(prior)globalThis.document=prior;else delete globalThis.document;}
+});
+
+test('冠云厂门切片夜间初访、白天复访保留两处局部照明和灯笼墙',t=>{
+ const prior=globalThis.document,noop=()=>{},ctx=new Proxy({},{get:(obj,k)=>obj[k]??noop});
+ t.after(()=>{if(prior)globalThis.document=prior;else delete globalThis.document;});
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ const scene=new T.Scene(),city=streamCity(scene,()=>{}),camera=new T.PerspectiveCamera();
+ const visit=eye=>{
+  camera.position.fromArray(eye);
+  city.preview(camera.position,0,135,camera);
+ };
+ city.setNight(true);
+ visit(guanyunGateStop.eye);
+ const gate=scene.getObjectByName('中都东街 · 冠云平遥牛肉集团厂门');
+ assert.ok(gate.visible);
+ const apron=gate.getObjectByName('厂门车道与路缘平接').material;
+ const lanterns=gate.getObjectByName('东北展示墙 · 红灯笼');
+ const rim=gate.getObjectByName('两翼、门石及檐口暖白灯带').material;
+ const sign=gate.getObjectByName('平遥牛肉集团').material;
+ const lights=[rim,lanterns.material,apron,sign];
+ assert.ok(lights.every(m=>m.emissiveIntensity>0));
+ assert.equal(apron.customProgramCacheKey(),'guanyunLocalNightWash');
+ assert.equal(lanterns.count,108);
+ assert.equal(gate.userData.heightRecords.length,10);
+ assert.ok(sign.map===sign.emissiveMap&&sign.map.isCanvasTexture);
+ visit([-4200,2,-4200]);
+ assert.ok(!gate.visible);
+ city.setNight(false);visit(guanyunGateOblique.eye);
+ assert.ok(gate.visible&&lights.every(m=>m.emissiveIntensity===0));
+ city.setNight(true);
+ assert.ok(lights.every(m=>m.emissiveIntensity>0));
+ assert.equal(scene.children.filter(o=>o.name===gate.name).length,1);
+ assert.equal(scene.children.filter(o=>o.isPointLight).length,4);
 });

@@ -17,6 +17,7 @@ export function addArterials(scene,runs){
  const root=new T.Group();root.name='主干道绿化与信号灯';scene.add(root);
  const batch=createUrbanBatch(root,{ground:westGroundHeight,chunkSize:640,shapes:{crown:new T.IcosahedronGeometry(.5,0)}});
  const nodes=new Map(),grid=makeGrid(48),trees=makeGrid(24),lamps=[[],[]];
+ const treePositions=[];
  const stats={crossings:0,signals:0,trees:0,km:0,roads:new Set()};
  const key=([x,z])=>x.toFixed(3)+','+z.toFixed(3);
  const special=(x,z)=>yonganReserved(x,z,1)||wenjingFrontReserved(x,z,1)||liugenReplacesRoadside(x,z,1)||
@@ -158,11 +159,13 @@ export function addArterials(scene,runs){
     batch.part('crown','#447643',x,h*.81,z,3.65,3.5,3.46,angle);
     batch.part('crown','#73994b',x+.54,h,z-.32,2.93,2.91,2.76,angle+.8);
     for(const k of [-1,1])batch.part('crown',k>0?'#628944':'#477144',x+k*dx,.29,z+k*dz,1.53,.94,1.15,angle);
+    treePositions.push({x,y:westGroundHeight(x,z),z,height:h,crown:3.65});
     stats.trees++;break;
    }
   }
  }
  const foliage=batch.finish();
+ foliage.userData.treePositions=treePositions;
  for(const mesh of foliage.children)if(mesh.geometry.type==='IcosahedronGeometry')mesh.userData.seasonFoliage=true;
  const update=createSignalLamps(root,lamps);
  stats.roads=[...stats.roads];root.userData.arterials=stats;

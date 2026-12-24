@@ -1,20 +1,7 @@
+import {beijingCalendar as calendar} from '../dist/beijing-calendar.js';
+export {calendar};
 const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=37.19&longitude=112.18&current=temperature_2m,weather_code,snowfall,rain,showers&timezone=Asia%2FShanghai';
 const clockURL='https://quan.suning.com/getSysTime.do';
-const lunar=new Intl.DateTimeFormat('en-US-u-ca-chinese',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric'});
-function lunarDay(ms){
-  const parts=Object.fromEntries(lunar.formatToParts(ms).map(p=>[p.type,p.value]));
-  // ICU marks leap months with a suffix. Do not repeat the festival.
-  return parts.month+'-'+parts.day;
-}
-const traditional={'1-15':'元宵节','5-5':'端午节','7-7':'七夕','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节'};
-const solar={'1-1':'元旦','5-1':'劳动节','6-1':'儿童节','10-1':'国庆节'};
-export function calendar(ms){
-  const local=new Date(ms+8*3600000),month=local.getUTCMonth()+1,day=local.getUTCDate();
-  const today=lunarDay(ms);
-  const festival=traditional[today]||(/^1-[1-7]$/.test(today)?'春节':
-    lunarDay(ms+86400000)==='1-1'?'除夕':solar[month+'-'+day]||'');
-  return {season:['winter','spring','summer','autumn'][Math.floor(month%12/3)],festival};
-}
 export function weatherMode(code){
   if([0,1,2,3].includes(code))return code<2?'clear':'cloudy';
   if([45,48].includes(code))return 'fog';

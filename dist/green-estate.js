@@ -81,7 +81,7 @@ export function addGreenGate(site){
   for(const side of [-1,1]){
    box(green,u,2.406,z+side*.532,.516,2.88,.058);
    for(const sign of [-1,1])box('#ceac66',u+sign*.225,2.403,z+side*.57,.019,2.844,.024);
-   glass('#e3c597',u,3.204,z+side*.602,.24,.672,.095);
+   site.fixtureGlass('#e3c597',...xyz(u,3.204,z+side*.602),.24,.672,.095,a);
    for(const y of [2.827,3.589])box(slate,u,y,z+side*.624,.37,.086,.172);
   }
   box(stone,u,4.46,z,1.11,.25,1.316);
@@ -98,7 +98,7 @@ export function addGreenGate(site){
  box('#58615e',-5.165,5.541,z,10.846,.129,.172);
  sign('绿 色 都 城',-5.165,4.594,z+.547,5.688,.791,'#243f38','#f8dfa3');
  sign('一 路 平 安',-5.165,4.594,z-.547,5.688,.791,green,'#f0d6a0',Math.PI);
- for(const u of [-8.182,-5.123,-2.198])glass('#ffe2ad',u,4.006,z,.532,.046,.371);
+ for(const u of [-8.182,-5.123,-2.198])site.fixtureGlass('#ffe2ad',...xyz(u,4.006,z),.532,.046,.371,a);
  // Fold the gate against its post. Keep both the drive and wicket clear.
  solid(-3.317,z,.436,1.039);
  box(slate,-3.317,1.213,z,.336,1.981,.338);

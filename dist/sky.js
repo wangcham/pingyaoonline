@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LANDMARK_ORIGIN} from './landmarks/coordinates.js';
 
 // Representative daylight for the scene. Minutes refer to the selected clock.
 const daylightKeys=[
@@ -17,24 +18,70 @@ const daylightKeys=[
  [1440,'#132439','#081225','#a8c5ff',.38,1.02,37],
 ];
 
-export function sceneClock(minutes){
-  minutes=T.MathUtils.clamp(minutes,daylightKeys[0][0],daylightKeys.at(-1)[0]);
-  const i=Math.max(1,daylightKeys.findIndex(row=>row[0]>=minutes)),a=daylightKeys[i-1],b=daylightKeys[i];
-  const linear=(minutes-a[0])/(b[0]-a[0]),t=linear*linear*(3-2*linear),mix=(x,y)=>x+(y-x)*t;
+// NOAA fractional-year approximation for the map origin, China Standard Time.
+// https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+// Use Beijing's civil date even when the player is in a different time zone.
+function pingyaoSun(minutes,ms){
+  const date=new Date(ms+28800000),year=date.getUTCFullYear();
+  const start=Date.UTC(year,0,1),day=Date.UTC(year,date.getUTCMonth(),date.getUTCDate());
+  const g=2*Math.PI*(day-start+(minutes-720)*60000)/(Date.UTC(year+1,0,1)-start);
+  const c=Math.cos(g),s=Math.sin(g),c2=Math.cos(2*g),s2=Math.sin(2*g);
+  const equation=229.18*(.000075+.001868*c-.032077*s-.014615*c2-.040849*s2);
+  const decl=.006918-.399912*c+.070257*s-.006758*c2+.000907*s2-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const rad=Math.PI/180,lat=LANDMARK_ORIGIN[1]*rad,noon=720+4*(120-LANDMARK_ORIGIN[0])-equation;
+  const hour=(minutes-noon)*rad/4,cl=Math.cos(lat),sl=Math.sin(lat),cd=Math.cos(decl),sd=Math.sin(decl);
+  const direction=new T.Vector3(-cd*Math.sin(hour),sl*sd+cl*cd*Math.cos(hour),sl*cd*Math.cos(hour)-cl*sd);
+  // Apparent horizon includes refraction and the radius of the solar disc.
+  const halfDay=4*Math.acos((Math.sin(-.833*rad)-sl*sd)/(cl*cd))/rad;
+  const rise=noon-halfDay,set=noon+halfDay;
+  // Stretch the original dawn, daytime and dusk colours to the local daylight
+  // interval. Keep clock labels and all scheduled activities on civil time.
+  const palette=minutes<rise?360*minutes/rise:
+    minutes<set?360+750*(minutes-rise)/(set-rise):1110+330*(minutes-set)/(1440-set);
+  return {direction,palette,night:minutes<rise||minutes>=set};
+}
+
+export function sceneClock(minutes,ms){
+  minutes=T.MathUtils.clamp(minutes,0,1440);
+  const solar=Number.isFinite(ms)?pingyaoSun(minutes,ms):null;
+  const palette=solar?.palette??minutes;
+  const i=Math.max(1,daylightKeys.findIndex(row=>row[0]>=palette)),a=daylightKeys[i-1],b=daylightKeys[i];
+  const linear=(palette-a[0])/(b[0]-a[0]),t=linear*linear*(3-2*linear),mix=(x,y)=>x+(y-x)*t;
   const color=k=>new T.Color(a[k]).lerp(new T.Color(b[k]),t);
-  // A continuous representative solar orbit, including below the horizon.
-  // Keep the moon separate: reusing the sun as a moon caused 125-degree jumps.
+  // Undated previews retain the original representative day.
   const phase=(minutes-735)*Math.PI/720;
   const altitude=Math.asin(.78*Math.cos(phase)+.08);
-  const night=minutes<315||minutes>=1140;
+  const night=solar?.night??(minutes<315||minutes>=1140);
   const azimuth=T.MathUtils.degToRad(90+(minutes-360)*.25);
-  const direction=new T.Vector3(Math.sin(azimuth)*Math.cos(altitude),Math.sin(altitude),-Math.cos(azimuth)*Math.cos(altitude));
+  const direction=solar?.direction??new T.Vector3(Math.sin(azimuth)*Math.cos(altitude),Math.sin(altitude),-Math.cos(azimuth)*Math.cos(altitude));
   const clock=`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
-  const period=night?(minutes<360?'凌晨':'夜晚'):minutes>=1005?'夕阳':minutes<450?'晨光':'日间';
+  const period=night?(minutes<720?'凌晨':'夜晚'):palette>=1005?'夕阳':palette<450?'晨光':'日间';
   const daylight=T.MathUtils.smoothstep(direction.y,-.035,.13);
   const nightBlend=1-T.MathUtils.smoothstep(direction.y,-.12,.06);
   const moonDirection=direction.clone().negate();
-  return {minutes,direction,moonDirection,nightBlend,clock,period,night,horizon:color(1),zenith:color(2),sunColor:color(3),sunIntensity:mix(a[4],b[4])*daylight,moonIntensity:.32*nightBlend,ambient:mix(a[5],b[5])};
+  const cloudLight=new T.Color(0xfffefb).lerp(new T.Color(0x465871),nightBlend);
+  return {minutes,direction,moonDirection,nightBlend,cloudLight,clock,period,night,horizon:color(1),zenith:color(2),sunColor:color(3),sunIntensity:mix(a[4],b[4])*daylight,moonIntensity:.32*nightBlend,ambient:mix(a[5],b[5])};
+}
+
+export function applyWeatherSky(scene,sky,clock,profile){
+  const {clouds}=profile;
+  // Weather presets contain daylight colours. Dim in linear space along
+  // the solar twilight curve so snow and fog do not relight the night sky.
+  const tint=new T.Color(profile.tint||clock.horizon).multiplyScalar(1-.92*clock.nightBlend);
+  const u=sky.material.uniforms;
+  scene.background.copy(clock.horizon).lerp(tint,clouds*.74);
+  scene.fog.color.copy(scene.background);
+  u.horizon.value.copy(scene.background);
+  u.zenith.value.copy(clock.zenith).lerp(tint,clouds*.68);
+  u.cloudLight.value.copy(clock.cloudLight).lerp(tint,clouds*.89);
+  u.cloudShade.value.copy(clock.horizon).lerp(tint,clouds*.88);
+  u.solarDirection.value.copy(clock.direction);
+  u.lunarDirection.value.copy(clock.moonDirection);
+  u.solarColor.value.copy(clock.sunColor);
+  u.solarGlow.value=(1-clock.nightBlend)*(1-clouds*.96);
+  u.skyNight.value=clock.nightBlend;
+  u.cloudCover.value=clouds;
+  return tint;
 }
 
 export function createDaySky() {

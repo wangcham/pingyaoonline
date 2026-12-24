@@ -173,7 +173,7 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  const garden=hasGarden?addShuguangGardenFront(root):null;
  const streetLife=includeSchoolStreets?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
- return {root,
+ return {root,streetLights:streetLife?.streetLights??[],
    setNight(value){
      materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
    },

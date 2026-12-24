@@ -1,6 +1,20 @@
 import * as T from 'three';
 import {cloneStreetAvatar} from './street-character.js';
 
+// Hip height, front / rear seat centres (Z) and uniform avatar scales.
+// Keep the back row ahead of the sloping glass and the pickup cargo bed.
+const cabinSeats={
+  sedan:     [.55, -.07, .61, .82, .68],
+  compact:   [.58, -.18, .56, .82, .73],
+  classic:   [.58, -.18, .56, .82, .73],
+  fastback:  [.50, -.14, .55, .80, .65],
+  executive: [.61, -.18, .71, .82, .74],
+  suv:       [.80, -.19, .77, .82, .84],
+  pickup:    [.78, -.26, .51, .82, .80],
+  sport:     [.45,  .04,   0, .78, .63],
+  helicopter:[1.065,-.17,  0, .82, .72]
+};
+
 // Use the same GLB, skin, clothing and proportions as the walker. A second
 // skeleton lets the walking mixer resume unchanged when the rider dismounts.
 export function createSeatedAvatar(asset,id,walkingSkin){
@@ -91,5 +105,28 @@ export function createSeatedAvatar(asset,id,walkingSkin){
     if(rest){rest.geometry.dispose();rest.material.dispose();}
     if(!walkingSkin)skin.material.dispose();
   }
-  return {root,update,helmetMount,dispose};
+  function passenger(vehicle,seat){
+    const cycle=vehicle==='bicycle',bike=vehicle==='ebike'||vehicle==='trike'||cycle,air=vehicle==='helicopter';
+    const cabin=cabinSeats[vehicle];
+    const x=bike?0:air?.36:seat===2?-.35:.35;
+    const y=cycle?.775:bike?(small?.96:.995):cabin[0];
+    const z=bike?.584:cabin[seat===1?1:2];
+    const scale=bike?1:cabin[small?4:3];
+    // Bend the knees further above the sports car floor. Aircraft feet
+    // reach forward along the raised cabin floor by the pilot's pedals.
+    const drop=bike?(small?.42:.56):air?.17:small?.28:y<=.5?.265:.34;
+    root.scale.setScalar(scale);
+    root.position.set(x,y-limbs[0].hip.position.y*scale,z);
+    spine.rotation.x=bike?.09:.04;
+    head.rotation.x=-spine.rotation.x;
+    for(const {side,hip,knee,foot,shoulder,elbow,wrist,rest} of limbs){
+      if(rest)rest.visible=false;
+      ankle.set(side*(bike?.245:.125),hip.position.y-drop,bike?.14:air?.68:.38);
+      reach(hip,knee,foot.position.length(),ankle,kneeDir);
+      foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert();
+      grip.set(side*.18,shoulder.position.y-(small?.21:.36),bike?.34:.21);
+      reach(shoulder,elbow,wrist?wrist.position.length()+.065:.264,grip,elbowDir);
+    }
+  }
+  return {root,update,passenger,helmetMount,dispose};
 }

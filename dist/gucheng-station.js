@@ -10,6 +10,7 @@ import {addStationFacade} from './gucheng-station-facade.js';
 export function addGuchengStation(scene){
  const p=guchengStationSurvey,root=new T.Group();root.name='平遥古城站';scene.add(root);
  const batch=createUrbanBatch(root),surfaces=createSurveySurfaces(root),trees=createTreeBatch(root,{leafDensity:12,park:true}),c=Math.cos(p.angle),s=Math.sin(p.angle);
+ const roofLights=createUrbanBatch(root);
  const world=(u,v)=>[p.center[0]+u*c+v*s,p.center[1]-u*s+v*c];
  function box(color,u,y,v,w,h,d){const [x,z]=world(u,v);batch.box(color,x,y,z,w,h,d,p.angle);}
  // Raised forecourt and broad steps face the real circular square (northwest).
@@ -38,8 +39,9 @@ export function addGuchengStation(scene){
   const pts=[[-x,0,-z],[x,0,-z],[x,0,z],[-x,0,z],[-r,rise,0],[r,rise,0]],faces=[[0,5,1],[0,4,5],[1,5,2],[2,4,3],[2,5,4],[3,4,0]];
   const vertices=faces.flatMap(f=>f.flatMap(i=>pts[i])),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(faces.flatMap(f=>f.flatMap(i=>[(pts[i][0]+x)/width,(pts[i][2]+z)/depth])),2));g.computeVertexNormals();
   const mesh=new T.Mesh(g,stationRoofMaterial),[wx,wz]=world(u,v);mesh.position.set(wx,y,wz);mesh.rotation.y=p.angle;mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
-  box('#77675c',u,y-.16,v,width+.6,.3,depth+.6);
-  box('#716961',u,y+rise+.06,v,width*.72,.18,.30);
+  // Separate the existing eave and ridge caps so the roof tiles stay dark.
+  roofLights.box('#77675c',wx,y-.16,wz,width+.6,.3,depth+.6,p.angle);
+  roofLights.box('#716961',wx,y+rise+.06,wz,width*.72,.18,.30,p.angle);
   const span=width*.72,count=Math.round(span/2.65),step=span/count;
   for(let i=0;i<count;i++)box('#a09990',u-span/2+step*(i+.5),y+rise+.18,v,step-.14,.15,.32);
  }
@@ -51,7 +53,9 @@ export function addGuchengStation(scene){
  roof(0,-16,65.5,19,15.00,4.68);
  const circle=Array.from({length:80},(_,i)=>[p.plaza[0]+Math.cos(i*Math.PI/40)*98,p.plaza[1]+Math.sin(i*Math.PI/40)*105]);surfaces.polygon(circle,'#b4afa3',.065,'paving');
  surfaces.finish();trees.finish();batch.finish();
+ const caps=roofLights.finish().children[0];caps.name='古城站原檐口与脊线';
+ caps.material.emissive.set('#ffca69');caps.material.emissiveIntensity=0;
  const facade=addStationFacade(root,world,p.angle),details=addGuchengStationDetails(root);
  root.userData.buildingRecord={name:'平遥古城站',x:p.center[0],z:p.center[1],w:p.width,d:p.depth,angle:p.angle,height:16.9,baseElevation:3.94,roofElevation:20.84,levels:2,buildingType:'station',heightClass:'public-hall',heightSource:'photo-and-satellite-estimate',confidence:.4,estimated:true,coordinate:localToGeographic(p.center),crs:'WGS84',footprintSource:p.footprintSource,appearanceSource:p.appearanceSource,note:p.note+' 按高台上约16.9米重建站房，最高屋面约高于下层广场20.84米，屋脊站名另计。基准为公开近正面照片推定。'};
- return {root,setNight(night){facade.setNight(night);details.setNight(night);},update:details.update};
+ return {root,streetLights:[...details.streetLights,...facade.mastLights],setNight(night){caps.material.emissiveIntensity=night?1.55:0;facade.setNight(night);details.setNight(night);},update:details.update};
 }

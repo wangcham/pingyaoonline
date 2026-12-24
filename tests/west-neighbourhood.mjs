@@ -22,6 +22,17 @@ for(const survey of westNeighbourBlocks){
  for(const cell of [...data.green,...data.sidewalks]){assert.ok(!all.some(b=>clearancePolygonsOverlap(cell,b.ring)),'planting/paving outside buildings');assert.ok(westNeighbourRoadClearance.clear(cell),'planting/paving outside public carriageway');}
  if(survey.id==='C04-08')assert.ok(data.furniture.some(p=>p.kind==='sports-track'),'school sports ground retained');
  assert.ok(data.trees.length>0&&data.lanes.length>0&&data.green.length>0,'interior trees, circulation and gardens in every block');
+ const planted=site.root.getObjectByName('卫星判读地表-regional-green');
+ assert.ok(planted.material.userData.regionalTurf);
+ const {color}=planted.geometry.attributes,tint=new T.Color();
+ let vertices=0;
+ for(let i=0;i<color.count;i++){
+  const pigment=tint.fromBufferAttribute(color,i).getHex();
+  if(pigment===0x758c54&&survey.id==='C04-09')continue;
+  assert.ok(pigment===0x788266||pigment===0x738363,'only mapped planting receives seasonal colour');
+  vertices++;
+ }
+ assert.equal(vertices,data.green.length*4,survey.id+' keeps all planted quads');
  site.setNight(true);site.update({position:{x:survey.origin[0],z:survey.origin[1]}});site.setNight(false);
 }
 let farTriangles=0;

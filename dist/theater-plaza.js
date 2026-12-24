@@ -30,14 +30,23 @@ export const theaterPlazaStops=[
 });
 
 // One material and draw per design, including lettering on both sides of bins.
-function plazaPanels(root,name,w,h,poses,paint,lit=false){
+function plazaPanelMaterial(w,h,paint){
  const canvas=document.createElement('canvas');
  canvas.width=w;canvas.height=h;
  paint(canvas.getContext('2d'));
  const map=new T.CanvasTexture(canvas);
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map,roughness:.84,alphaTest:.45});
- if(lit){mat.emissiveMap=map;mat.emissive.set('#ffdb92');mat.emissiveIntensity=0;}
+ return mat;
+}
+export function createPlazaLanternMaterial(){
+ const mat=plazaPanelMaterial(192,1024,plazaLantern);
+ mat.emissiveMap=mat.map;mat.emissive.set('#ffdb92');mat.emissiveIntensity=0;
+ mat.userData.plazaLantern=1.32;
+ return mat;
+}
+function plazaPanels(root,name,w,h,poses,paint){
+ const mat=paint===plazaLantern?createPlazaLanternMaterial():plazaPanelMaterial(w,h,paint);
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(),mat,poses.length),obj=new T.Object3D();
  mesh.name=name;mesh.receiveShadow=true;
  poses.forEach(([x,y,z,width,height,yaw=0,pitch=0],i)=>{
@@ -97,7 +106,7 @@ function plazaLabels(g){
 // entrances and the 10 × 7 m exercise court belong to their original layers.
 export function addTheaterPlaza(root,batch,skin,trees){
  const {box}=batch;
- const lamps=[],labels=[],shrubs=[],drains=[];
+ const lamps=[],labels=[],shrubs=[],evergreens=new Set(),drains=[];
  const bronze='#51493d',steel='#3f4746',cap='#aaa895',base='#817e72';
  skin.box('stone','#a5a297',-1,.06,88.2,99,.12,43.6);
  // Low wall wash, ceramic tile reveals and stepped coping on the ticket wing.
@@ -113,8 +122,8 @@ export function addTheaterPlaza(root,batch,skin,trees){
   for(let i=0;i<15;i++)box('#966547',edge+side*.019,.71+i*.26,123.4,.047,.026,38.04);
  }
  // The small ochre fixture above the red mark is visible in the entrance photo.
- box(bronze,38.24,4.783,67.521,.086,.117,.635);
- batch.part('stem','#b57d33',38.24,4.646,67.787,.367,.297,.367);
+ batch.lampFitting('box',bronze,38.24,4.783,67.521,.086,.117,.635);
+ batch.lampFitting('stem','#b57d33',38.24,4.646,67.787,.367,.297,.367);
  batch.part('stem',steel,38.24,4.469,67.787,.394,.081,.394);
  skin.box('lamp','#efd698',38.24,4.414,67.787,.219,.039,.219);
  skin.box('stone','#aba99f',0,.134,89,64,.035,42);
@@ -169,7 +178,7 @@ export function addTheaterPlaza(root,batch,skin,trees){
    // Recessed path lights at the outside edge of each bed.
    box(bronze,side*44,.665,z+2,.256,1.09,.256);
    skin.box('lamp','#ead5a3',side*44,1.301,z+2,.248,.182,.248);
-   box(bronze,side*44,1.425,z+2,.325,.072,.325);
+   batch.lampFitting('box',bronze,side*44,1.425,z+2,.325,.072,.325);
   }
   for(const z of [84,96]){
    const x=side*34.58;
@@ -200,20 +209,34 @@ export function addTheaterPlaza(root,batch,skin,trees){
    const x=side*46.4;
    skin.box('stone',base,x,.215,z,2.27,.43,9.12);
    box('#644f3d',x,.441,z,2.06,.047,8.95);
-   for(let i=-4;i<=4;i++)shrubs.push([x,.87,z+i*.962,2.47,1.44+.31*Math.sin(z+i),1.68]);
+   for(let i=-4;i<=4;i++){
+    evergreens.add(shrubs.length);
+    shrubs.push([x,.87,z+i*.962,2.47,1.44+.31*Math.sin(z+i),1.68]);
+   }
   }
  }
  plazaPanels(root,'南广场垃圾分类铭牌',512,130,labels,plazaLabels);
- const lantern=plazaPanels(root,'南广场格栅灯柱',192,1024,lamps,plazaLantern,true);
- const bushes=new T.InstancedMesh(new T.IcosahedronGeometry(.5),new T.MeshStandardMaterial({roughness:1}),shrubs.length);
+ const lantern=plazaPanels(root,'南广场格栅灯柱',192,1024,lamps,plazaLantern);
+ // Keep the original planting indices for colour and orientation. Only the
+ // flower beds participate in leaf fall, including in streamed tiles.
+ const crown=new T.IcosahedronGeometry(.5);
+ function planting(name,count){
+  const mesh=new T.InstancedMesh(crown,new T.MeshStandardMaterial({roughness:1}),count);
+  mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;
+  root.add(mesh);return mesh;
+ }
+ const bushes=planting('南广场树池花带',shrubs.length-evergreens.size);
+ const hedge=planting('南广场常绿树篱',evergreens.size);
+ bushes.userData.seasonFoliage=true;
  const transform=new T.Object3D(),color=new T.Color();
- bushes.name='南广场树池花带';bushes.castShadow=true;bushes.receiveShadow=true;bushes.userData.seasonFoliage=true;
+ let hedgeCount=0;
  shrubs.forEach(([x,y,z,w,h,d,tint],i)=>{
+  const evergreen=evergreens.has(i),mesh=evergreen?hedge:bushes;
+  const slot=evergreen?hedgeCount++:i-hedgeCount;
   transform.position.set(x,y,z);transform.scale.set(w,h,d);
   transform.rotation.y=Math.sin(i*9)*.52;transform.updateMatrix();
-  bushes.setMatrixAt(i,transform.matrix);bushes.setColorAt(i,color.set(tint??['#5c743c','#66844c','#798b4f','#506635'][i%4]));
+  mesh.setMatrixAt(slot,transform.matrix);mesh.setColorAt(slot,color.set(tint??['#5c743c','#66844c','#798b4f','#506635'][i%4]));
  });
- root.add(bushes);
 
  // Rubber edging, tread strips on the air walker and stone chess pieces.
  for(const z of [89.75,96.25])box('#536560',27,.185,z,8.12,.035,.153);
@@ -235,5 +258,5 @@ export function addTheaterPlaza(root,batch,skin,trees){
    box('#e4c991',x,1.158,z,.038,.008,.011);
   }
  }
- return {setNight(enabled){lantern.emissiveIntensity=enabled?1.32:0;}};
+ return {setNight(enabled){lantern.emissiveIntensity=enabled?lantern.userData.plazaLantern:0;}};
 }

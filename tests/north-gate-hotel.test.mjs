@@ -5,6 +5,7 @@ import {addNorthGateHotel,northGateHotelSite as site,northGateHotelOccupies} fro
 import {createRoadClearance} from '../dist/road-clearance.js';
 import {citySurfaceRoads} from '../dist/city-extension.js';
 import {geographicToLocal} from '../dist/landmarks/coordinates.js';
+import {streamCity} from '../dist/mobile-tiles.js';
 import {setWindowNight} from '../dist/building-lighting.js';
 
 test('North Gate JI Hotel faces the street, with four window rows and a recessed entrance reached by three risers',()=>{
@@ -53,4 +54,38 @@ test('North Gate JI Hotel faces the street, with four window rows and a recessed
  setWindowNight(scene,false);
  assert.equal(root.getObjectByName('全季酒店 · 中文门牌').material.emissiveIntensity,0);
  assert.equal(root.userData.heightRecords[0].floors,5);
+});
+
+test('north gate hotel keeps its illuminated lobby, signs and 56 window panes when streamed at night',t=>{
+ const prior=globalThis.document,words=[],ctx=new Proxy({fillText:text=>words.push(text)},{get:(o,k)=>o[k]??(()=>{})});
+ t.after(()=>{if(prior)globalThis.document=prior;else delete globalThis.document;});
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ const scene=new T.Scene(),city=streamCity(scene,()=>{}),camera=new T.PerspectiveCamera();
+ const visit=(x,z)=>{
+  camera.position.set(x,2,z);
+  city.preview(camera.position,0,105,camera);
+ };
+ city.setNight(true);visit(...site.entrance);
+ const root=scene.getObjectByName(site.name);
+ assert.ok(root.visible);
+ assert.ok(words.join('').includes('全季酒店HJ I  H O T E L'));
+ const signs=['全季酒店 · 中文门牌','JI HOTEL · 门楣'].map(name=>root.getObjectByName(name).material);
+ assert.ok(signs.every(m=>m.emissiveIntensity>0&&m.emissiveMap===m.map));
+ const lobby=root.children.filter(m=>m.name==='全季酒店 · 门厅内侧墙面');
+ assert.equal(lobby.length,3);
+ assert.ok(root.getObjectByName('全季酒店 · 门厅和两侧玻璃').material.transparent);
+ const panes=[];
+ root.traverse(o=>{if(o.isInstancedMesh&&o.material.userData.windowBrightness!==undefined)panes.push(o);});
+ const count=items=>items.reduce((sum,m)=>sum+m.count,0);
+ assert.equal(count(panes),56);
+ const lit=count(panes.filter(m=>m.material.emissiveIntensity>0));
+ assert.ok(lit>0&&lit<56);
+ visit(-4200,-4200);assert.ok(!root.visible);
+ city.setNight(false);visit(...site.entrance);
+ assert.ok(root.visible&&signs.every(m=>m.emissiveIntensity===0));
+ assert.ok(panes.every(m=>m.material.emissiveIntensity===0));
+ assert.ok(lobby.every(m=>m.material.emissiveIntensity===.43));
+ city.setNight(true);
+ assert.equal(count(panes.filter(m=>m.material.emissiveIntensity>0)),lit);
+ assert.equal(scene.children.filter(m=>m.name===site.name).length,1);
 });

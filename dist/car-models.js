@@ -9,12 +9,12 @@ import {createElectricBicycle} from './electric-bicycle.js';
 
 // Locally modelled silhouettes in metres. The origin is the centre of the
 // footprint, with the road at y=0 and the front bumper facing negative Z.
-export function createCarModel(id,traveller,parking){
+export function createCarModel(id,traveller,parking,custom){
   if(id==='cart')return createTourCart(traveller);
   if(id==='helicopter')return createHelicopter();
   if(id==='ebike'||id==='bicycle')return createElectricBicycle({pedal:id==='bicycle',paint:parking?.color,number:parking?.number});
   if(id!=='sedan')throw new RangeError('Unknown vehicle '+id);
-  const spec=utilitySedanSpec;
+  const spec=custom?.spec??utilitySedanSpec;
   const {length,width,height,radius:r,paint}=spec;
   const l=length/2;
   const root=new T.Group(),windows=new T.Group(),cockpit=new T.Group(),wheel=new T.Group();
@@ -70,8 +70,8 @@ export function createCarModel(id,traveller,parking){
   const eye=new T.Vector3(-width*.207,height-.239,.065);
   const parts={root,windows,body,glass,detail,head,lowBeam,lampCover,tail,paint,box,oval,line,surface,series};
   const cabin={cockpit,wheel,eye,box,oval,line,surface,detail,display,series};
-  buildUtilityBody(spec,parts);
-  const updateCluster=buildUtilityCockpit(spec,cabin);
+  (custom?.build??buildUtilityBody)(spec,parts);
+  const updateCluster=custom?.build?null:buildUtilityCockpit(spec,cabin);
   const tire=addCarWheels({T,add,detail,root,wheels,spec});
   for(const [group,table] of batches)for(const [material,{positions,normals,colors,indices}] of table){
     const geometry=new T.BufferGeometry();
@@ -84,7 +84,9 @@ export function createCarModel(id,traveller,parking){
     mesh.receiveShadow=true;group.add(mesh);
   }
   for(const unit of wheels){
-    unit.tire=tire.clone();unit.pivot.add(unit.tire);
+    unit.tire=tire.clone();
+    unit.tire.userData.axle=unit.front?'front':'rear';
+    unit.pivot.add(unit.tire);
   }
   const shadowGeometry=new T.PlaneGeometry(2.46,length+.55,32,52).rotateX(-Math.PI/2);
   const shadowVertices=shadowGeometry.attributes.position,opacity=[];

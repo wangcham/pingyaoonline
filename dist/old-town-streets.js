@@ -1,6 +1,6 @@
 import {createOldTownLife,oldTownLifeShapes,addOldTownApron} from './old-town-life.js';
 import * as T from 'three';
-import {setWindowNight,createLanternLighting} from './building-lighting.js';
+import {setWindowNight,createLanternLighting,createSilkLanternShade} from './building-lighting.js';
 import {oldTownFrontages,oldTownStreetRoutes,wuTemple,oldTownStreetProfiles} from './old-town-streets-data.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {createUrbanBatch} from './urban-batch.js';
@@ -21,9 +21,7 @@ import {stableDetailVisibility} from './render-stability.js';
 export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=oldTownFrontages,routes=oldTownStreetRoutes}={}){
  const root=new T.Group();root.name='古城实景参考街巷';scene.add(root);
  const shell=createCommerceMaterials(root,{chunkSize:160}),fineRoot=new T.Group();root.add(fineRoot);
- // Ribbed silk shades have a broad shoulder and a narrow foot.
- const ribs=[[0,-.5],[.26,-.47],[.39,-.38],[.49,-.18],[.475,-.16],[.5,0],[.475,.16],[.49,.18],[.39,.38],[.26,.47],[0,.5]];
- const shade=new T.LatheGeometry(ribs.map(([x,y])=>new T.Vector2(x,y)),10);
+ const shade=createSilkLanternShade();
  const skin=createCommerceMaterials(fineRoot,{chunkSize:160}),a=createUrbanBatch(fineRoot,{chunkSize:160,shapes:oldTownLifeShapes()}),lanternBatch=createUrbanBatch(root,{chunkSize:160,shapes:{shade}}),windowBatch=createUrbanBatch(root,{chunkSize:160});
  const lanternPositions=[...courtyardLanterns];
  const pavement=createUrbanBatch(root,{paving:createPavingMaterial(),chunkSize:160});
@@ -43,12 +41,13 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   const color=yellow?'#e1b64a':'#c33722';
   lanternPositions.push(new T.Vector3(...at(p,u,y,v)));
   lanternBatch.part('shade',color,...at(p,u,y,v),.53,.71,.53,p.angle);
-  for(const dy of [-.34,.34])timber(p,'#c09a4a',u,y+dy,v,.29,.065,.29);
-  timber(p,'#604531',u,y+.59,v,.035,.48,.035);timber(p,'#b44b22',u,y-.58,v,.075,.42,.075);
+  const fitting=(color,dx,dy,w,h,d)=>a.lampFitting('box',color,...at(p,u+dx,y+dy,v),w,h,d,p.angle);
+  for(const dy of [-.34,.34])fitting('#c09a4a',0,dy,.29,.065,.29);
+  fitting('#604531',0,.59,.035,.48,.035);fitting('#b44b22',0,-.58,.075,.42,.075);
   if(p.primary){
-   for(const dy of [-.31,.31])a.part('stem','#dbad54',...at(p,u,y+dy,v),.377,.041,.377);
-   a.part('stem','#d8aa59',...at(p,u,y-.487,v),.127,.12,.127);
-   for(const dx of [-.061,.061])timber(p,'#cf6a30',u+dx,y-.651,v,.021,.26,.026);
+   for(const dy of [-.31,.31])a.lampFitting('stem','#dbad54',...at(p,u,y+dy,v),.377,.041,.377);
+   a.lampFitting('stem','#d8aa59',...at(p,u,y-.487,v),.127,.12,.127);
+   for(const dx of [-.061,.061])fitting('#cf6a30',dx,-.651,.021,.26,.026);
   }
   // Refined streets use the luminous lantern body, without a bright rectangular
   // patch floating on the curved shade at night.
@@ -625,7 +624,16 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
   for(const i of [0,1,2,0,2,3]){b.p.push(...points[i]);b.uv.push(...uv[i]);}
  }
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterial);mesh.name='古城木匾文字';fineRoot.add(mesh);}
- controllers.push(shell.finish(),skin.finish());a.finish();pavement.finish();yard.finish();
+ const frontage=shell.finish();
+ controllers.push(frontage,skin.finish());
+ // Warm bounce from shop lights along the original brickwork and eaves.
+ const wash=new Map();
+ for(const mesh of frontage.meshes){
+  const kind=mesh.name.split('-')[1].split(':')[0];
+  const level={brick:.058,roof:.095,wood:.125,stone:.052}[kind];
+  if(level){mesh.material.emissive.set('#ffaf40');wash.set(mesh.material,level);}
+ }
+ a.finish();pavement.finish();yard.finish();
  const windows=windowBatch.finish();windows.name='古城花窗与院落透光';
  windows.traverse(o=>{if(o.material)o.material.emissive.set('#ffca7b');});
  const lanternLighting=createLanternLighting(root,lanternPositions);
@@ -633,11 +641,11 @@ export function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=ol
  // Keep a luminous silhouette when the lantern ribs are too small to see.
  const distantShade=new T.IcosahedronGeometry(.5,0);
  const lanternGroup=lanternBatch.finish();lanternGroup.name='古城发光灯笼';
- for(const mesh of lanternGroup.children){mesh.material.emissive.set('#ff5c27');mesh.material.emissiveIntensity=0;lampMaterials.push(mesh.material);}
+ for(const mesh of lanternGroup.children){mesh.material.emissive.set('#ff852a');mesh.material.emissiveIntensity=0;lampMaterials.push(mesh.material);}
  root.userData.streetDetailReport=report;
  const fineMeshes=[];fineRoot.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();fineMeshes.push(o);}});
  const center=new T.Vector3(),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
- return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
+ return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));for(const [mat,level] of wash)mat.emissiveIntensity=value?level:0;lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
   update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;
     for(const mesh of lanternGroup.children){
       const sphere=mesh.boundingSphere;

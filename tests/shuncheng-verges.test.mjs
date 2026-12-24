@@ -5,6 +5,38 @@ import {addShunchengVerges,planShunchengVerges} from '../dist/shuncheng-verges.j
 import {clearanceRect,clearancePolygonsOverlap} from '../dist/road-clearance.js';
 import {nearestShuncheng} from '../dist/west-road-layout.js';
 import {nearShunchengJunction} from '../dist/shuncheng.js';
+import {createCitySeasons} from '../dist/seasons.js';
+import {buildLandTile} from '../dist/open-land.js';
+import {exportShunchengGroves} from '../scripts/shuncheng-groves.mjs';
+import {distantTile} from '../scripts/distant-tiles.mjs';
+
+test('顺城南路东侧原树丛的树干、叶簇、草丛与原模型同位同色，远景保留树干',()=>{
+  const original=new T.Group(),copy=new T.Group();
+  for(const j of [10,11])original.add(buildLandTile(-7,j));
+  exportShunchengGroves(copy);
+  function records(root,source){
+    const rows=[];
+    root.traverse(m=>{
+      if(!m.isInstancedMesh)return;
+      for(let i=0;i<m.count;i++){
+        const a=m.instanceMatrix.array.slice(16*i,16*i+16);
+        const x=Math.floor(a[12]/24)*24+12,z=Math.floor(a[14]/24)*24+12;
+        if(source&&!((x===-1260&&z>=2052&&z<=2124)||(x===-1236&&z===2124)))continue;
+        assert.ok(nearestShuncheng([a[12],a[14]]).distance>10);
+        const rgb=m.instanceColor.array.slice(3*i,3*i+3);
+        rows.push([m.geometry.type,!!m.userData.seasonFoliage,...a,...rgb].join(','));
+      }
+    });
+    return rows.sort();
+  }
+  const exported=records(copy,false);
+  assert.equal(exported.length,5+24+272);
+  assert.deepEqual(exported,records(original,true));
+  const part=kind=>[kind,0,210,0,0,0,2000,0,0,0,210,0,1000,0];
+  const far=distantTile({ground:[],parts:[...part(0),...part(2),...part(1)],groveParts:[1,2],leaves:[2]});
+  assert.deepEqual(far.groveParts,[0,1]);
+  assert.deepEqual(far.leaves,[1]);
+});
 
 test('south verges taper around occupied areas and leave junctions and the entire pavement clear',()=>{
   const runs=planShunchengVerges(),entry=runs.find(r=>r.side<0);
@@ -42,6 +74,20 @@ test('graded dirt has continuous heights and grass stays low outside the shoulde
       assert.ok(y>-.13&&y<.245);
     }
   }
+});
+
+test('顺城路肩的草叶随季节变色，裸土和脚印保持原色',()=>{
+  const scene=new T.Scene(),root=addShunchengVerges(scene,[]);
+  const soil=root.children.find(m=>m.userData.vergeFinish==='road-verge');
+  const grass=root.children.find(m=>m.userData.vergeFinish==='verge-grass');
+  const tint=soil.geometry.attributes.color.array.slice();
+  const seasons=createCitySeasons(scene,{shadowMap:{},domElement:{height:360}},new T.PerspectiveCamera());
+  seasons.setSeason('winter');
+  assert.ok(grass.material.color.r>grass.material.color.g);
+  assert.equal(soil.material.color.r,1);
+  assert.deepEqual(soil.geometry.attributes.color.array,tint);
+  seasons.setSeason('summer');
+  assert.deepEqual(grass.material.color.toArray(),[1,1,1]);
 });
 
 import {createShunchengLayout,shunchengSouthRoofRows} from '../dist/shuncheng-layout.js';

@@ -1,3 +1,4 @@
+import {setWindowNight} from './building-lighting.js';
 import {addArterials} from './arterials.js';
 import {addFrontagePaving} from './frontage-paving.js';
 import {addPairedBoulevard} from './shuanglin-boulevard.js';
@@ -60,6 +61,7 @@ import {isGateApproach,visibleGateRoadRuns} from './gate-approaches.js';
 import {buildingRoadClearance,clearanceRect} from './road-clearance.js';
 import * as T from 'three';
 import {createUrbanBatch} from './urban-batch.js';
+import {addFringeDetail} from './fringe-detail.js';
 import {isPingyaoSchoolParcel} from './pingyao-school-data.js';
 import {addPingyaoSchool} from './pingyao-school.js';
 import {planStreetRoofRows} from './street-roof-rows.js';
@@ -184,10 +186,27 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     mesh.receiveShadow=true;
     scene.add(mesh);return mesh;
   }
+  const eastPark=mapData.areas.find(([kind,ring])=>kind==='park'&&ring[0][0]>200&&ring[0][1]<-1300)?.[1];
   for (const [kind, ring] of mapData.areas) {
     if(kind==='water'&&yingxunPonds.includes(ring))continue;
-    if(kind==='park'&&ring.some(p=>isMoatCorridor(...p,6)||huijiBedOffset(...p)<-.1)){const land=createSurveySurfaces(scene,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)||huijiBedOffset(x,z)<-.01});land.polygon(ring,'#829468',.025);land.finish();}
-    else surface(ring,kind==='park'?'#829468':'#5f9294',.025);
+    if(kind==='park'&&ring.some(p=>isMoatCorridor(...p,6)||huijiBedOffset(...p)<-.1)){const land=createSurveySurfaces(scene,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8)||huijiBedOffset(x,z)<-.01});land.polygon(ring,'#829468',.025);
+      for(const mesh of land.finish().meshes)mesh.userData.parkTurf=true;
+    }
+    else {
+      const patch=surface(ring,kind==='park'?'#829468':'#5f9294',.025);
+      if(kind==='park')patch.userData.parkTurf=true;
+      if(ring===eastPark)patch.userData.parkLawn=true;
+      // The four original ponds share the lawn's plane. Resolve depth ties
+      // only for these faces without changing their geometry or elevation.
+      if(kind==='water'&&eastPark&&ring.every(([x,z])=>pointInRing(x,z,eastPark))){
+        patch.material.polygonOffset=true;
+        // Account for the steep depth gradient at walking height. Constant
+        // units alone let parts of the seasonal lawn show through the water.
+        patch.material.polygonOffsetFactor=-.25;
+        patch.material.polygonOffsetUnits=-2;
+        patch.material.userData.parkPond=true;
+      }
+    }
   }
   addLicunTemple(scene);
   addGuanfengTower(scene);
@@ -424,11 +443,12 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const westLink=addWestLinkDistrict(scene,{extraReserved:(x,z,pad)=>isXiguanBuilding(x,z,pad)||shunchengLayout.contains(x,z,pad),excludeRoof:shunchengLayout.intersects});
   await checkpoint('正在准备绿色都城、西关小学与永安街…');
   const xiguanCorridor=addXiguanCorridor(scene);westSites.push(xiguanCorridor);
+  for(const site of westSites)if(site.streetLights?.length)streetLighting.registerStreetLights(site.streetLights);
   await checkpoint('正在准备南城街坊…');
   const southCity=addSouthCity(scene,shunchengLayout);
   const southLandmarks=addSouthLandmarks(scene);
   await checkpoint('正在准备其他片区…');
-  const regionalCity=addRegionalDistricts(scene,{progressive:true,excludeRoof:shunchengLayout.intersects});
+  const regionalCity=addRegionalDistricts(scene,{progressive:true,excludeRoof:shunchengLayout.intersects,registerStreetLights:streetLighting.registerStreetLights});
   addXiangheVillageCourt(scene);
   addNorthGateHotel(scene);
   addGuanyunFactoryGate(scene);
@@ -441,6 +461,7 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   }
   const atlasBuildings=addAtlasFootprints(scene,replacedAtlasIds);
   const guchengStation=addGuchengStation(scene);
+  streetLighting.registerStreetLights(guchengStation.streetLights);
   await checkpoint('正在准备七号巷院落…');
   const qixiangBlock=addQixiangBlock(scene);
   await checkpoint('正在准备古城与公园…');
@@ -454,10 +475,12 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
   const ringCommerce=addRingCommerce(scene,commerceHosts,[...westShopping.shops,...xiguanWestFrontages],{reserved:xiguanNamedFaceReserved});
   const campusCommerce=addCampusCommerce(scene);
   const campusNeighbourhood=addCampusNeighbourhood(scene,undefined,shunchengLayout.intersects);
+  streetLighting.registerStreetLights(campusNeighbourhood.streetLights);
   // Progressive regional details have not started yet. Let their courtyard
   // builder preserve clear entrances on the faces selected for street retail.
   for(const g of regionalCity.groups){const originalOccupied=g.config.isOccupied,originalClear=g.config.detailClear;g.config.isOccupied=(x,z,pad=0)=>shunchengLayout.contains(x,z,pad)||isXiguanBuilding(x,z,pad)||northGateHotelOccupies(x,z,pad)||originalOccupied(x,z,pad);g.config.detailClear=ring=>!shunchengLayout.intersects(ring)&&!xiguanBuildingIntersects(ring)&&originalClear(ring);}
   for(const g of regionalCity.groups)g.config.retailFrontages=[...ringCommerce.root.userData.shops,...campusCommerce.root.userData.shops,...campusCommerce.root.userData.infill];
+  regionalCity.prepareLamps();
   const courtyardLighting=addOldTownCourtyards(scene,ancientPlots);
   const oldTownStreets=addOldTownStreetDetails(scene,{courtyardLanterns:courtyardLighting.lanternPositions});
   const neighbourhoodGround=campusNeighbourhood.root.userData;
@@ -484,8 +507,19 @@ export async function buildCity(scene,{onProgress=()=>{}}={}) {
     ...existingBuildings.map(b=>b.ring??b.footprint??(b.w>0&&b.d>0?clearanceRect(b.x,b.z,b.w,b.d,b.angle??0):null))];
   const boulevards=['双林大道','曙光街'].map(name=>addPairedBoulevard(scene,name,boulevardReservations,neighbourhoodGround.sidewalks));
   const frontagePaving=addFrontagePaving(scene,boulevardReservations);
+  addFringeDetail(scene,[...boulevardReservations,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
+    ...schoolSites.map(p=>p.boundary),...neighbourhoodGround.sidewalks.map(p=>p.ring)]);
   addShunchengLife(scene,shunchengEdges);
   addShunchengVerges(scene,[...shunchengEdges,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
     ...schoolSites.map(p=>p.boundary),...mapData.buildings.map(b=>b[2])]);
-  return {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
+  // One list for the standalone scene, the online original and tile capture.
+  function setNight(value,landmarks){
+    const lantern=materials.get('#ffbc63');
+    if(lantern){lantern.emissive.set(value?'#ff982f':'#000000');lantern.emissiveIntensity=3.4;}
+    for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,
+      regionalCity,guchengStation,qixiangBlock,oldTownStreets,landmarks,moatLandscape,ringCommerce,
+      campusCommerce,campusNeighbourhood,waterfront,yingxunPark])controller.setNight(value);
+    setWindowNight(scene,value);
+  }
+  return {setNight,arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }

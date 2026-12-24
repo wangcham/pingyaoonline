@@ -8,6 +8,7 @@
 <link rel="preload" href="./avatar/naiwa-mobile.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="./walk.css">
 <link rel="stylesheet" href="./race.css">
+<link rel="stylesheet" href="./photos.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","street-avatar-loader":"./vendor/loaders/GLTFLoader.js"}}</script>
 <link rel="modulepreload" href="./vendor/three.core.min.js">
 <link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
@@ -37,6 +38,7 @@
       <label>密码<input id="register-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="设置 10–128 位密码" required></label>
       <label>确认密码<input id="confirm-password" name="confirmation" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="再次输入密码" required></label>
       <label>邀请码<input id="register-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32" required></label>
+      <label hidden>管理员识别码（选填）<input id="register-admin-code" name="adminCode" autocomplete="off" type="password" placeholder="普通玩家请留空" maxlength="128"></label>
       <div class="auth-error" role="alert"></div>
       <button id="register" type="submit">注册</button>
     </form>
@@ -52,7 +54,8 @@
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
     <div id="account" hidden>
       <label id="name-field">昵称<input id="nickname" maxlength="32" placeholder="1–32 个字符" autocomplete="off" autocapitalize="none"></label>
-      <div id="logged" hidden><span id="account-name"></span><button id="admin-entry">管理员申请</button><button id="logout">退出账号</button></div>
+      <div id="logged" hidden><span id="account-name"></span><button id="admin-entry" hidden>联机管理</button><button id="logout">退出账号</button></div>
+      <button id="photo-entry" type="button" aria-haspopup="dialog">实拍更新 · 投稿与进度</button>
     </div>
     <label class="code" id="invite-box" hidden>邀请码 <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" type="password" placeholder="输入邀请码" maxlength="32"></label>
     <label id="quality">画质<select id="quality-mode"><option value="balanced">均衡</option><option value="original">原版</option></select><span id="quality-hint">近景精细，远景分区加载</span></label>
@@ -63,9 +66,9 @@
   <button id="zoom" type="button" hidden>看表情</button>
 </section>
 <section id="hud" hidden>
-  <div class="top"><button id="exit">〈 返回</button><div class="panel"><b id="road">下西关街</b><small id="online" role="status">正在连接</small></div><button id="dismount" hidden>下车</button></div>
+  <div class="top"><button id="exit">〈 返回</button><button class="panel" id="map-open" aria-haspopup="dialog" disabled><b id="road">下西关街</b> · 地图<small id="online" role="status">正在连接</small></button><button id="dismount" hidden>下车</button></div>
   <div id="business">
-    <button id="wallet" aria-label="金币与资产"></button>
+    <button id="wallet" aria-haspopup="dialog">资产</button>
     <button id="taxi">限时送货</button>
     <button id="visit" title="前往平遥中学东南门">前往购车</button>
     <button id="race-enter">多人竞速</button>
@@ -91,9 +94,9 @@
   </div>
   <button id="ride">骑电驴</button>
   <button id="closet">换装</button>
-  <button id="together" hidden>同行</button>
-  <button id="guide" hidden></button>
-  <div id="signals"></div>
+  <button id="emotes" aria-haspopup="dialog" hidden>表情</button>
+  <button id="social-open" aria-haspopup="dialog">互动</button>
+  <button id="social-status" aria-haspopup="dialog" hidden></button>
   <div id="friends">
     <div id="climate" role="status">正在同步平遥天气…</div>
     <button id="friend" hidden></button><button id="next" hidden>换一位</button>
@@ -108,42 +111,46 @@
   <button id="jump">跳</button>
   <div id="tip"></div>
 </section>
+<dialog id="social" aria-labelledby="social-title">
+  <header><h2 id="social-title">街区互动</h2><button id="social-close" aria-label="关闭互动">×</button></header>
+  <output id="social-note" role="status"></output>
+  <section id="social-invite"></section>
+  <section id="social-games"></section>
+  <section id="social-cars"></section>
+  <section id="social-people"></section>
+</dialog>
 <dialog id="race-sheet" aria-labelledby="race-title">
   <header><div><small>平遥  /  公路赛</small><h2 id="race-title">多人竞速</h2></div><button id="race-close" aria-label="收起竞速">×</button></header>
   <section id="race-body"></section>
   <output role="status" id="race-note"></output>
   <button id="race-action"></button>
 </dialog>
+<dialog id="emoji-picker" aria-labelledby="emoji-title">
+  <header><h2 id="emoji-title">发表情</h2><button id="emoji-close" aria-label="关闭表情">×</button></header>
+  <div id="signals-menu"></div>
+</dialog>
 <dialog id="meet" aria-labelledby="meet-title">
-  <header><h2 id="meet-title">街上同行</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭同行">×</button></header>
-  <div id="meet-body">
-    <div>
-      <canvas id="street-map" width="680" height="328" aria-label="游戏街道和玩家位置，上北下南"></canvas>
-      <div id="legend"><span>● 自己</span><span>● 同伴</span><span>◆ 集合</span><span>◎ 配送站点</span></div>
-      <div id="signals-menu"></div>
-      <button id="rally">在这里集合 · 30 秒</button>
-      <div id="pins"></div>
-      <section id="neighbours">
-        <h3>全城送货 <small>每天北京时间零点重置</small></h3>
-        <div id="city-score"></div>
-        <button id="claim" hidden>领取协作奖</button>
-        <h3>身边互动 <small>两人步行，相距 8 米以内</small></h3>
-        <select id="partner" aria-label="选择同伴"></select>
-        <div class="actions"><button id="high-five">邀请击掌</button><button id="tea">请喝茶 · 1,000 金币</button></div>
-        <div id="social-result" role="status"></div>
-        <button id="confirm-tea" hidden></button>
-      </section>
-      <h3>在线同伴 <small>点选看向对方</small></h3>
-      <div id="company"></div>
-    </div>
-  </div>
+  <header><h2 id="meet-title">街区地图</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭地图">×</button></header>
+  <canvas id="street-map" width="680" height="328" aria-label="游戏街道和玩家位置，上北下南"></canvas>
+  <div id="legend"><span>● 自己</span><span>● 同伴</span><span>◎ 配送站点</span></div>
+  <button id="photo-here" type="button" aria-haspopup="dialog" hidden>实拍更新 · 反馈这里</button>
+  <h3>在线同伴 <small>点选看向对方</small></h3>
+  <div id="company"></div>
 </dialog>
 <dialog id="dealer" aria-labelledby="dealer-title">
   <header><div><small>平遥中学 · 东南门</small><h2 id="dealer-title">购车与换乘</h2></div><button id="dealer-close" aria-label="关闭购车窗口">×</button></header>
   <div id="garage-balance"></div>
-  <div id="vehicles"></div>
+  <nav id="vehicle-tabs" aria-label="载具分类"></nav>
+  <div id="dealer-display">
+    <div>
+      <canvas id="vehicle-preview" aria-label="拖动旋转载具"></canvas>
+      <div id="vehicle-summary"></div>
+      <div id="paint-list" aria-label="车身颜色"></div>
+    </div>
+    <div id="vehicles"></div>
+  </div>
   <output id="vehicle-result" role="status"></output>
-  <button id="go-ride">出发</button>
+  <div id="dealer-actions"><button id="vehicle-apply"></button><button id="go-ride">出发</button></div>
 </dialog>
 <dialog id="orders" aria-labelledby="orders-title">
   <header><h2 id="orders-title">限时送货</h2><button id="orders-close" aria-label="关闭订单">×</button></header>

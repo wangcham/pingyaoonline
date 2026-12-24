@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {poolFor,postgresConfig,postgresSchema,pgTransaction} from './database.mjs';
+import {banSchema,paintSchema,photoSchema,forPostgres,poolFor,postgresConfig,postgresSchema,pgTransaction} from './database.mjs';
 
 const columns={
   players:'id name password coins session expires', administrators:'player granted',
@@ -9,7 +9,10 @@ const columns={
   preferences:'player active', daily_routes:'player route day',
   ledger:'id player reason delta balance created',
   player_saves:'player snapshot saved', deliveries:'ticket player day', rewards:'player day',
-  gifts:'ticket sender recipient day', audit:'id actor subject event created'
+  gifts:'ticket sender recipient day', audit:'id actor subject event created',
+  player_bans:'player actor reason created', vehicle_paints:'player vehicle paint',
+  photo_reports:'id player place kind viewpoint status revision timeline created updated',
+  photo_images:'report slot label jpeg'
 };
 // The rc3 SQLite schema predates administrators and the online state tables.
 const legacy=['players','nicknames','assets','garage','preferences','daily_routes','ledger'];
@@ -38,6 +41,7 @@ export async function importRows(client,source,tables){
     const sql='INSERT INTO '+table+'('+names+') VALUES('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING '+names;
     let n=0;
     for(const row of source.prepare('SELECT '+names+' FROM '+table).iterate()){
+      if(table==='photo_images')row.jpeg=Buffer.from(row.jpeg);
       const values=keys.map(k=>row[k]);
       const {rows}=await query(sql,values);
       if(table==='player_saves')row.snapshot=JSON.parse(row.snapshot);
@@ -47,20 +51,52 @@ export async function importRows(client,source,tables){
     const {rows}=await query('SELECT count(*) AS n FROM '+table);
     if(rows[0].n!==n)throw Error('Row count mismatch in '+table);
     counts[table]=n;
-    if(['players','ledger','audit'].includes(table))
+    if(['players','ledger','audit','photo_reports'].includes(table))
       await query("SELECT setval(pg_get_serial_sequence('pingyao."+table+"','id'),coalesce(max(id),1),count(*)>0) FROM "+table);
   }
   await query('CREATE TABLE schema_version(version INTEGER PRIMARY KEY)');
-  await query('INSERT INTO schema_version VALUES(1)');
+  await query('INSERT INTO schema_version VALUES(4)');
   return counts;
+}
+export async function upgradeAdmin(client){
+  const {rows}=await client.query('SELECT version FROM pingyao.schema_version FOR UPDATE');
+  if(rows.length!==1||![1,2].includes(rows[0].version))throw Error('Unknown schema');
+  if(rows[0].version===1){
+    await client.query(banSchema);
+    await client.query('UPDATE pingyao.schema_version SET version=2 WHERE version=1');
+  }
+  return {version:2};
+}
+export async function upgradePaints(client){
+  const {rows}=await client.query('SELECT version FROM pingyao.schema_version FOR UPDATE');
+  if(rows.length!==1||![1,2,3].includes(rows[0].version))throw Error('Unknown schema');
+  if(rows[0].version===1)await upgradeAdmin(client);
+  if(rows[0].version<3){
+    await client.query(paintSchema);
+    await client.query('UPDATE pingyao.schema_version SET version=3 WHERE version=2');
+  }
+  return {version:3};
+}
+export async function upgradePhotos(client){
+  const {rows}=await client.query('SELECT version FROM pingyao.schema_version FOR UPDATE');
+  if(rows.length!==1||![1,2,3,4].includes(rows[0].version))throw Error('Unknown schema');
+  if(rows[0].version<3)await upgradePaints(client);
+  if(rows[0].version<4){
+    await client.query(forPostgres(photoSchema));
+    await client.query('UPDATE pingyao.schema_version SET version=4 WHERE version=3');
+  }
+  return {version:4};
 }
 export async function migrate(args,env=process.env){
   const [mode,path]=args;
-  if(!((mode==='--empty'&&args.length===1)||(mode==='--from'&&path&&args.length===2)))
-    throw Error('Use --empty or --from <offline SQLite backup>');
+  if(!((['--empty','--upgrade-admin','--upgrade-paints','--upgrade-photos'].includes(mode)&&args.length===1)||(mode==='--from'&&path&&args.length===2)))
+    throw Error('Use --empty, --upgrade-photos, --upgrade-paints, --upgrade-admin or --from <offline SQLite backup>');
   const pool=poolFor(postgresConfig(env));
   let source;
   try{
+    if(mode==='--upgrade-photos')return await pgTransaction(pool,upgradePhotos);
+    if(mode==='--upgrade-paints')return await pgTransaction(pool,upgradePaints);
+    if(mode==='--upgrade-admin')return await pgTransaction(pool,upgradeAdmin);
     if(path){
       source=new DatabaseSync(path,{readOnly:true});
       source.exec('PRAGMA query_only=ON; BEGIN');

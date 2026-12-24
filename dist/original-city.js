@@ -5,7 +5,6 @@ import {createLandmarkManager} from './landmarks/LandmarkManager.js';
 import {createStaticTreeLOD} from './vegetation.js';
 import {createOpenLand} from './open-land.js';
 import {createDaySky,sceneClock} from './sky.js';
-import {setWindowNight} from './building-lighting.js';
 import {collectBuildingRecords} from './building-heights.js';
 import {clearanceRect} from './road-clearance.js';
 import {createAvatarClearance,createPavementSampler} from './street-character.js';
@@ -72,10 +71,7 @@ export async function originalCity({renderer,camera,touch,onProgress}){
     sx=sz=undefined;
     if(night===next.night)return;
     night=next.night;
-    for(const controller of [landmarks,city.school,...city.westSites,...city.southLandmarks,city.regionalCity,...sites]){
-      controller.setNight?.(night);
-    }
-    setWindowNight(root,night);
+    city.setNight(night,landmarks);
   }
   function updateShadow(){
     const x=Math.round(camera.position.x/32)*32,z=Math.round(camera.position.z/32)*32;
@@ -91,7 +87,7 @@ export async function originalCity({renderer,camera,touch,onProgress}){
     renderer.shadowMap.needsUpdate=true;
   }
   const roads=[...city.boulevards,city.wenjingRoadside];
-  const sites=[city.qixiangBlock,city.oldTownStreets,city.yingxunPark,city.moatLandscape,
+  const sites=[city.streetLighting,city.qixiangBlock,city.oldTownStreets,city.yingxunPark,city.moatLandscape,
     city.ringCommerce,city.campusNeighbourhood,city.campusCommerce,city.guchengStation];
   function update(position,now,range,view,streetNow=now){
     sky.position.copy(camera.position);
@@ -110,6 +106,7 @@ export async function originalCity({renderer,camera,touch,onProgress}){
     for(const site of sites){
       if(site.update(camera,now))renderer.shadowMap.needsUpdate=true;
     }
+    city.waterfront.update(now);
     city.arterials.update(streetNow/1000);
     openLand(camera.position,night);
     updateShadow();

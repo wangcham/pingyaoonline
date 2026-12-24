@@ -57,7 +57,7 @@ export function addGuchengStationDetails(parent){
   for(const side of [-1,1])fine.box('#5a655f',x+side*.82*c,.29,z-side*.82*s,.12,.48,.55,angle);
   for(const y of [.8,1.02])fine.box('#8b7252',x+.32*s,y,z+.32*c,2.2,.14,.08,angle);
  }
- function lamp(u,v,height=6){box('#aeb3a9',u,height/2,v,.15,height,.15);box('#aeb3a9',u,height-.2,v,1.4,.12,.2);lights.push({position:at(u,height-.3,v),size:[1,.12,.3],angle:p.angle});}
+ function lamp(u,v,height=6){box('#aeb3a9',u,height/2,v,.15,height,.15);box('#aeb3a9',u,height-.2,v,1.4,.12,.2);lights.push({streetLamp:true,position:at(u,height-.3,v),size:[1,.12,.3],angle:p.angle});}
 
  // Lower forecourt joins both mapped stair approaches and the station road.
  rect(0,-65,153,24,'#beb8a6');
@@ -138,7 +138,7 @@ export function addGuchengStationDetails(parent){
   for(const du of [-5.8,5.8])box('#89958c',u+du,1.6,-69,.10,3.2,.10);
   skin.box('glass','#839c94',...at(u,1.75,-68.7),11.7,2.7,.06,p.angle);
   bench(u,-70.5);plaque(text,u,2.9,-71.8,7,.5);
-  lights.push({position:at(u,3.08,-70),size:[6,.05,.15],angle:p.angle});
+  lights.push({streetLamp:true,position:at(u,3.08,-70),size:[6,.05,.15],angle:p.angle});
  }
  // Two platforms / four tracks, aligned to the existing mapped rail corridor.
  box('#858878',0,1.2,39,482,2.4,41);
@@ -175,6 +175,13 @@ export function addGuchengStationDetails(parent){
  surfaces.finish();batch.finish();fine.finish();trees.finish();const masonry=skin.finish();
  const lit=new T.MeshStandardMaterial({color:'#e9dfbf',emissive:'#ffdda2',emissiveIntensity:0}),lenses=new T.InstancedMesh(new T.BoxGeometry(1,1,1),lit,lights.length),t=new T.Object3D();
  lights.forEach((l,i)=>{t.position.set(...l.position);t.scale.set(...l.size);t.rotation.set(0,l.angle,0);t.updateMatrix();lenses.setMatrixAt(i,t.matrix);});lenses.name='高铁站照明';root.add(lenses);
+ const streetLights=[];
+ lenses.userData.streetLampIndices=[];
+ lights.forEach((l,i)=>{
+  if(!l.streetLamp)return;
+  lenses.userData.streetLampIndices.push(i);
+  const [x,y,z]=l.position;streetLights.push(new T.Vector3(x,y-.23,z));
+ });
  root.userData=report;
- return {root,report,setNight(v){masonry.setNight(v);lit.emissiveIntensity=v?1.6:0;signMats.forEach(m=>m.emissiveIntensity=v?.55:0);},update(camera){const visible=camera.position.y<(detail.visible?350:300);if(visible===detail.visible)return false;detail.visible=visible;return true;}};
+ return {root,report,streetLights,setNight(v){masonry.setNight(v);lit.emissiveIntensity=v?1.6:0;signMats.forEach(m=>m.emissiveIntensity=v?.55:0);},update(camera){const visible=camera.position.y<(detail.visible?350:300);if(visible===detail.visible)return false;detail.visible=visible;return true;}};
 }

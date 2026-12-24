@@ -15,18 +15,23 @@ export function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,sha
     if(parking)item.parking=parking;
     if(pitch||roll){item.pitch=pitch;item.roll=roll;}
     batches.get(key).push(item);
+    return item;
   }
   const box=(...args)=>part('box',...args);
-  return {part,box,trackBike(slot){parking=slot;},window:(...args)=>part('window',...args),finish(){
+  function lampFitting(...args){part(...args).lampFitting=true;}
+  return {part,box,lampFitting,trackBike(slot){parking=slot;},window:(...args)=>part('window',...args),finish(){
     const root=new T.Group(),transform=new T.Object3D(),color=new T.Color();root.name='街区实例化建筑';
     const materialCache=new Map();
     for(const [key,items] of batches){
       const kind=key.split(':')[0];
-      if(!materialCache.has(kind))materialCache.set(kind,kind==='lantern'?createWindowMaterial({color:'#ffffff',emissive:'#ff982f'},1.5):kind.startsWith('window')?createWindowMaterial({color:'#ffffff'},Number(kind.slice(6))):kind==='paving'?paving:new T.MeshStandardMaterial({color:'#ffffff',roughness:kind==='roof'?.94:.9}));
+      if(!materialCache.has(kind))materialCache.set(kind,kind==='lampHead'?createWindowMaterial({emissive:'#ffe2ac',roughness:.9},2):kind==='lantern'?createWindowMaterial({color:'#ffffff',emissive:'#ff982f'},1.5):kind.startsWith('window')?createWindowMaterial({color:'#ffffff'},Number(kind.slice(6))):kind==='paving'?paving:new T.MeshStandardMaterial({color:'#ffffff',roughness:kind==='roof'?.94:.9}));
       const mat=materialCache.get(kind);
-      const mesh=new T.InstancedMesh(geometries[kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind.startsWith('window')?'box':kind],mat,items.length);
+      if(kind==='lampHead')mat.userData.streetLamp=true;
+      const mesh=new T.InstancedMesh(geometries[kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind==='lampHead'||kind.startsWith('window')?'box':kind],mat,items.length);
       if(kind==='foliage')mesh.userData.seasonFoliage=true;
+      if(kind==='lantern')mesh.userData.lantern=true;
       items.forEach((p,i)=>{
+        if(p.lampFitting)(mesh.userData.lampSupports??=[]).push(i);
         p.parking?.bind(mesh,i);
         transform.position.set(p.x,p.y+ground(p.x,p.z),p.z);transform.scale.set(p.w,p.h,p.d);transform.rotation.set(p.pitch??0,p.angle,p.roll??0,'YXZ');transform.updateMatrix();
         mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(p.color));

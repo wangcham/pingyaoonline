@@ -13,7 +13,8 @@ export function addPingyaoSchool(scene){
   const [ox,oz]=schoolToWorld(0,0);root.position.set(ox,0,oz);root.rotation.y=schoolAngle;
   root.userData.survey=pingyaoSchoolSurvey;scene.add(root);
   const materials={},textures=[],geometries=new Set(),parts=new Map(),lightParts=[];
-  const skin=createCommerceMaterials(root,{chunkSize:1000});
+  // The only ground quads in this batch are the planted interiors of beds.
+  const skin=createCommerceMaterials(root,{chunkSize:1000,seasonalGround:true});
   let seed=47281;
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   function texture(kind){
@@ -45,8 +46,14 @@ export function addPingyaoSchool(scene){
   materials.paving=new T.MeshStandardMaterial({map:texture('paving'),roughness:.92});
   materials.road=new T.MeshStandardMaterial({map:texture('road'),roughness:.96});
   materials.grass=new T.MeshStandardMaterial({map:texture('grass'),roughness:1});
+  materials.grass.userData.regionalTurf=true;
   materials.stone=new T.MeshStandardMaterial({map:texture('stone'),roughness:.95});
   materials.glow=new T.MeshStandardMaterial({color:'#e3dbc7',emissive:'#ffcd85',emissiveIntensity:0,roughness:.6});
+  // The 2024 illumination photograph shows gold ribbons and dark window bays.
+  // https://www.sohu.com/a/799102701_121123761
+  materials.cornice=materials.glow.clone();materials.cornice.emissive.set('#ff9c20');
+  materials.trim=materials.solid.clone();materials.trim.emissive.set('#ffac37');
+  materials.trim.emissiveIntensity=0;
   materials.silver=new T.MeshStandardMaterial({color:'#c1c4c0',metalness:.72,roughness:.33});
   for(const kind of ['paving','road','grass']){materials[kind].bumpMap=materials[kind].map;materials[kind].bumpScale=kind==='road'?.025:.018;}
   function mesh(geometry,material,name=''){
@@ -177,6 +184,10 @@ export function addPingyaoSchool(scene){
     const h=heightInfo.height,base=.27,c=Math.cos(b.angle),s=Math.sin(b.angle);
     const p=(du,dv)=>[b.u+du*c+dv*s,b.v-du*s+dv*c];
     function block(color,du,y,dv,w,hh,d,kind='solid'){
+      if(b.id.startsWith('front-')&&dv>b.d/2){
+        if(kind==='glow')kind='cornice';
+        else if(kind==='solid'&&y>3&&((w>=b.w&&hh<.3)||(hh>=h&&w<=.3)))kind='trim';
+      }
       const [u,v]=p(du,dv);part(kind,color,u,y+base,v,w,hh,d,b.angle);
     }
     heightRecords.push({...heightInfo,id:b.id,name:`平遥中学 · ${b.name}`,x,z,w:b.w,d:b.d,angle:schoolAngle+b.angle,footprintSource:b.footprintSource,levelsSource:b.levelsSource});
@@ -292,8 +303,10 @@ export function addPingyaoSchool(scene){
   textBoard('门卫',ngu,3.05,ngv-2.62,2.4,.44,{angle:Math.PI,ink:'#484b45'});
   const [ngx,ngz]=schoolToWorld(ngu,ngv);
   heightRecords.push({id:'pingyao-north-guard',name:'平遥中学北门门卫室（近似）',x:ngx,z:ngz,w:5,d:5,angle:schoolAngle,height:3.9,base:0,levels:1,floors:1,buildingType:'public',estimated:true,confidence:.25,heightSource:'typology-estimate',footprintSource:'north boundary entrance approximation'});
+  const lamps=[];
   for(const u of [nu-11,nu+11]){
    part('stem','#64726b',u,2.65,-7,.10,5.1,.10);box('#77867b',u,5.23,-7,1.0,.10,.45);glow(u,5.15,-7,.75,.05,.35);
+   lamps.push([u,5.04,-7,22]);
    for(const v of [-10,-5]){part('stem','#8c9a93',u,.68,v,.15,1.0,.15);box('#e6ddbd',u,.99,v,.17,.09,.17);}
   }
   for(let i=0;i<8;i++)box('#676e65',nu-10+i*.42,.224,-11,.22,.025,.42);
@@ -446,9 +459,13 @@ export function addPingyaoSchool(scene){
   }
   addPingyaoCampusDetails({root,skin,box,part,line,trees,tree});
   trees.finish();root.userData.treeCount=treeCount;
-  const lamps=[];
+  // Use the accepted placements, so a rejected garden lamp never lights
+  // empty pavement. Lower fixtures need less power at walking height.
+  for(const {kind,u,v} of root.userData.campusDetails.facilities){
+    if(kind==='garden-lamp')lamps.push([u,2.82,v,9]);
+  }
   for(const [u,v] of [[181,476],[204,466],[129,465],[112,486],[198,509],[204,534],[218,558],[237,325],[237,395],[123,324],[123,392],[163,264],[175,209],[175,138],[302,56],[302,255]]){
-    part('stem','#596563',u,3.1,v,.13,5.9,.13);box('#626f69',u,6.08,v,.85,.13,.85);glow(u,5.96,v,.67,.09,.67);lamps.push([u,5.8,v]);
+    part('stem','#596563',u,3.1,v,.13,5.9,.13);box('#626f69',u,6.08,v,.85,.13,.85);glow(u,5.96,v,.67,.09,.67);lamps.push([u,5.8,v,24]);
     box('#aaa9a0',u,.4,v,.45,.55,.45);
   }
   // Benches, drains and planter rims stay off the main pedestrian axis.
@@ -465,23 +482,29 @@ export function addPingyaoSchool(scene){
     m.name='平遥中学实例化构件 · '+mat;
     if(key==='crown')m.userData.seasonFoliage=true;
     items.forEach((p,i)=>{transform.position.set(p.u,p.y,p.v);transform.rotation.set(0,p.angle,0);transform.scale.set(p.w,p.h,p.d);transform.updateMatrix();m.setMatrixAt(i,transform.matrix);m.setColorAt(i,color.set(p.color));});
-    m.castShadow=mat!=='glow';m.receiveShadow=true;m.computeBoundingSphere();root.add(m);
+    m.castShadow=mat!=='glow'&&mat!=='cornice';m.receiveShadow=true;m.computeBoundingSphere();root.add(m);
   }
   const detailSkin=skin.finish();
   detailSkin.meshes.forEach(m=>m.name=m.name.replace('生活街区材质','平遥中学校园材质'));
   const points=Array.from({length:3},()=>{const p=new T.PointLight('#ffda9d',0,24,2);p.castShadow=false;p.visible=false;root.add(p);return p;});
   let night=false,lastUpdate=-Infinity,disposed=false;
   return {root,setNight(value){
+    materials.cornice.emissiveIntensity=value?2.75:0;
+    materials.trim.emissiveIntensity=value?.24:0;
     night=value;detailSkin.setNight(value);materials.glow.emissiveIntensity=value?2.2:0;lightParts.forEach(m=>m.emissiveIntensity=value?.8:0);
     if(!value)points.forEach(p=>{p.visible=false;p.intensity=0;});lastUpdate=-Infinity;
   },update(camera,now){
     if(disposed||now-lastUpdate<250)return;lastUpdate=now;
     const local=root.worldToLocal(camera.position.clone());
     const nearest=night&&local.y<75?lamps.map(p=>({p,d:Math.hypot(p[0]-local.x,p[2]-local.z)})).filter(p=>p.d<50).sort((a,b)=>a.d-b.d).slice(0,3):[];
-    points.forEach((light,i)=>{light.visible=!!nearest[i];light.intensity=nearest[i]?24:0;if(nearest[i])light.position.fromArray(nearest[i].p);});
+    points.forEach((light,i)=>{const p=nearest[i]?.p;light.visible=!!p;light.intensity=p?.[3]??0;if(p)light.position.fromArray(p);});
   },dispose(){
     if(disposed)return;disposed=true;root.removeFromParent();detailSkin.dispose();
-    root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const mat of Array.isArray(o.material)?o.material:[o.material])materials[mat.uuid]=mat;});
+    root.traverse(o=>{
+      if(o.isInstancedMesh)o.dispose();
+      if(o.geometry)geometries.add(o.geometry);
+      if(o.material)for(const mat of Array.isArray(o.material)?o.material:[o.material])materials[mat.uuid]=mat;
+    });
     geometries.forEach(g=>g.dispose());new Set(Object.values(materials)).forEach(m=>m.dispose());textures.forEach(t=>t.dispose());root.clear();
   }};
 }

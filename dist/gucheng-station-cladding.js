@@ -55,7 +55,7 @@ export function createStationCladding(root,world){
    const mesh=new T.Mesh(geo,m);mesh.name='车站饰面 · '+({limestone:'米黄石板',metal:'棕色分缝面板',glazing:'玻璃反光'}[kind]);
    mesh.receiveShadow=kind!=='glazing';root.add(mesh);materials.push([m,kind]);
   }
-  return {setNight(night){for(const [m,k] of materials)m.emissiveIntensity=night?(k==='glazing'?.26:.012):.09;}};
+  return {setNight(night){for(const [m,k] of materials)m.emissiveIntensity=night?(k==='glazing'?.94:k==='limestone'?.32:.11):.09;}};
  }
  return {panel,finish};
 }

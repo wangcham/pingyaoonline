@@ -109,7 +109,7 @@ export function createLiugenRowKit(site,ground,distant,frame=westFrame){
   part('stem',iron,u,2.54,v,.132,4.423,.133);
   part('stem','#516869',u,.752,v,.273,.844,.273);
   box(iron,u,4.756,v,.486,.108,.481);
-  glass('#f3d7a1',u,5.017,v,.375,.429,.386);
+  site.lampGlass('#f3d7a1',...xyz(u,5.017,v),.375,.429,.386,yaw);
   part('roof',iron,u,5.24,v,.648,.216,.657);
  }
  function bin(u,v){
@@ -177,7 +177,7 @@ export function createLiugenRowKit(site,ground,distant,frame=westFrame){
   }
   box('#bdb29b',x,2.968,z+.691,3.653,.216,1.578);
   box(tone,x,2.951,z+1.482,3.668,.214,.118);
-  glass('#ffe4b1',x,2.814,z+.9,.734,.077,.279);
+  site.fixtureGlass('#ffe4b1',...xyz(x,2.814,z+.9),.734,.077,.279,yaw);
   box('#858477',x,.389,z+.857,2.962,.142,1.477);
   box('#a7a190',x,.342,z+1.801,3.104,.097,.456);
   box('#414a43',x+1.167,1.72,z+.571,.244,.548,.138);

@@ -112,6 +112,10 @@ export function addShunchengVerges(scene,reserved){
       if(material===earth)g.setIndex(indices);
       g.computeVertexNormals();g.computeBoundingSphere();
       const mesh=new T.Mesh(g,material);mesh.receiveShadow=true;
+      // Keep the worn paths in their original soil colour. Only the blades
+      // take a seasonal tint, independently of the adjacent pavement.
+      if(material===grass)mesh.userData.parkTurf=true;
+      mesh.userData.vergeFinish=material===grass?'verge-grass':'road-verge';
       mesh.name=material===earth?'顺城南路 · 路肩土径':'顺城南路 · 零星草丛';
       root.add(mesh);
     }

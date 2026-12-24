@@ -120,7 +120,7 @@ export function addGreenRim(site,plan,paving){
   for(const k of [-1,1]){
    box(steel,x+k*.364,5.618,z,.764,.092,.102);
    box(steel,x+k*.745,5.57,z,.371,.131,.783);
-   glass('#f1dba9',x+k*.745,5.484,z,.335,.069,.727);
+   site.lampGlass('#f1dba9',...point(x+k*.745,5.484,z),.335,.069,.727,yaw);
   }
  }
  function bench(x,z,dir){

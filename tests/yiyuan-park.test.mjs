@@ -77,3 +77,28 @@ test('艺苑东街南排住宅、校外车棚和小游园保留树池与道路�
   block.dispose();furniture.dispose();
  }finally{if(prev)globalThis.document=prev;else delete globalThis.document;}
 });
+
+test('平南路和艺苑街的暖光位于原挑臂灯下，日间灯罩恢复原色',()=>{
+ const scene=new T.Scene(),lamps=schoolStreetFixtures.filter(p=>p.kind==='lamp').map(yiyuanParkFurniture);
+ const street=addPingnanFurniture(scene,lamps);
+ try{
+  assert.equal(lamps.length,17);
+  assert.equal(street.streetLights.length,lamps.length);
+  for(const p of lamps){
+   const source=new T.Vector3(p.x+Math.sin(p.angle)*1.48,p.y+5.972-.23,p.z+Math.cos(p.angle)*1.48);
+   assert.ok(street.streetLights.some(other=>source.distanceTo(other)<.001));
+  }
+  const lenses=[];
+  let supports=0;
+  street.root.traverse(mesh=>{
+   supports+=mesh.userData.lampSupports?.length??0;
+   if(mesh.material?.userData.streetLamp)for(let i=0;i<mesh.count;i++)lenses.push(mesh.material);
+  });
+  assert.equal(supports,4*lamps.length);
+  assert.equal(lenses.length,lamps.length);
+  street.setNight(true);
+  assert.ok(lenses.every(m=>m.emissiveIntensity>0));
+  street.setNight(false);
+  assert.ok(lenses.every(m=>m.emissiveIntensity===0&&m.color.getHex()===0xf5e5c7));
+ }finally{street.dispose();}
+});

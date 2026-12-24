@@ -6,12 +6,13 @@ import {createSharedCrowd} from './shared-crowd.js';
 import {adaptiveRenderScale,stableDepthOptions} from './render-stability.js';
 import {streetRange,flightRange} from './tile-grid.js';
 import {streamCity} from './mobile-tiles.js';
+import {createMeadowUnderlay} from './tile-finishes.js';
 import {avatars,genders,original,shirts,bottoms,faces,spawnPoint,validProfile} from './profiles.js';
 import {createDaySky} from './sky.js';
 import {streetAuth} from './street-auth.js';
+import {photoPanel,frameJPEG} from './photos.js';
 import {nearDealer} from './fleet.js';
 import {costume} from './costume.js';
-import {adminEntry} from './admin-entry.js';
 import {streetEnvironment} from './street-environment.js';
 import {createFlightPointer} from './flight-pointer.js';
 
@@ -44,13 +45,7 @@ function updateSky(){
 }
 scene.fog=new T.Fog(0xd0e5eb,streetRange*.32,streetRange);
 scene.background=new T.Color(0xd0e5eb);
-// The fallback underlay spans the whole world. It must never win a depth
-// comparison with an authored road or courtyard at grazing camera angles.
-const base=new T.Mesh(new T.PlaneGeometry(30000,24000),new T.MeshLambertMaterial({
-  color:0x609451,depthTest:false,depthWrite:false
-}));
-base.renderOrder=-90;
-base.rotation.x=-Math.PI/2;base.position.y=-.04;previewCity.add(base);
+previewCity.add(createMeadowUnderlay());
 function resize(){
   const w=world.clientWidth,h=Math.max(1,world.clientHeight);
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?68:55;camera.updateProjectionMatrix();
@@ -99,7 +94,7 @@ async function prepareMap(){
   renderer.toneMapping=T.ACESFilmicToneMapping;
   scene.background.set(detailed?originalMap.horizon:0xcae9ff);
   scene.fog.color.copy(scene.background);
-  climate.activate(detailed?originalMap:{sky,sun:light,ambient});
+  climate.activate(detailed?originalMap:{sky,sun:light,ambient,tiles:previewCity,setNight:balanced.setNight});
 }
 const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
 const pavement=(...args)=>city.pavement(...args);
@@ -281,6 +276,7 @@ const mouse=createFlightPointer({
   onError:()=>notify('当前窗口未允许锁定鼠标，可按住左键拖动转向'),
 });
 // Keyboard shortcuts can open a modal while the pointer is captured.
+const photos=photoPanel();
 const menus=new MutationObserver(()=>{
   if(document.querySelector('dialog[open]:not(#travel)'))mouse.release();
 });
@@ -309,16 +305,16 @@ window.onkeydown=e=>{
   if(e.code==='Escape'&&['pending','locked'].includes(mouse.mode)){
     mouse.release();reset();return;
   }
-  if(el('race-sheet').open)return;
+  if(!entered||!connected||document.querySelector('dialog[open]'))return;
   if(el('hud').classList.contains('racing')&&['KeyJ','KeyF','KeyR','KeyV','Escape'].includes(e.code)){
     if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
     return;
   }
-  if(!entered||!connected||el('dealer').open||el('orders').open||el('market').open||el('meet').open||el('application').open)return;
   if(!el('flight').hidden){
     if(e.code==='KeyC'){if(!e.repeat)el('flight-view').click();return;}
     if(e.code==='Space')e.preventDefault();
   }
+  if(el('hud').matches('.playing,.passenger')&&['KeyF','KeyV'].includes(e.code))return;
   if(!editing&&e.code==='KeyV'){if(!e.repeat&&!el('visit').hidden)el('visit').click();return;}
   if(!editing&&e.code==='KeyR'){if(!e.repeat&&!el('ride').hidden)el('ride').click();return;}
   if(!editing&&e.code==='KeyJ'){e.preventDefault();el('wallet').click();return;}
@@ -370,6 +366,7 @@ function exit(){
   travel?.hide();
   connected=false;
   el('meet').close();el('market').close();el('reconnect').close();
+  photos.close();
   if(editing)finishLook(false);
   entered=false;reset();session?.close();session=null;slot=1;
   el('note').className='';el('note').textContent=normalNote;
@@ -380,8 +377,19 @@ el('exit').onclick=exit;
 el('quit').onclick=exit;
 el('dismount').onclick=()=>{if(session?.driving)session.park();};
 let account;
-const openAdmin=adminEntry(el('admin-entry'));
-let applyOnLogin=new URLSearchParams(location.search).has('admin');
+el('photo-entry').onclick=()=>photos.open();
+el('photo-here').onclick=()=>{
+  if(!account?.user||!entered||!connected)return;
+  el('dismiss').click();
+  const direction=camera.getWorldDirection(new T.Vector3());
+  const heading=(Math.round(Math.atan2(direction.x,-direction.z)*180/Math.PI)+360)%360;
+  const round=n=>Math.round(n*10)/10;
+  const viewpoint={x:round(camera.position.x),z:round(camera.position.z),heading};
+  // WebGL discards the drawing buffer after presentation. Copy this frame immediately.
+  renderer.render(scene,camera);
+  photos.open({place:streetAt(player.root.position),viewpoint,shot:frameJPEG(canvas,1024)});
+};
+el('admin-entry').onclick=()=>location.assign('/admin/');
 const showAccount=streetAuth(el,request,preview);
 async function request(data){
   const response=await fetch('/api/session',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
@@ -393,12 +401,8 @@ async function request(data){
   el('logged').hidden=!account.user;
   el('invite-box').hidden=account.production||!account.inviteRequired;
   el('account-name').textContent=account.user||'';
-  el('admin-entry').textContent=account.admin?'联机管理':'管理员申请';
-  if(account.user&&applyOnLogin){
-    applyOnLogin=false;
-    history.replaceState(null,'',location.pathname);
-    openAdmin();
-  }
+  el('admin-entry').hidden=!account.admin;
+  el('photo-here').hidden=!account.user;
   el('nickname').value=account.pending||account.nickname||'';
   el('note').textContent=account.pending?'昵称正在审核中，审核后请刷新页面。':
     account.production?'昵称对其他玩家可见，限 1–32 个字符，不能与他人重名。':normalNote;
@@ -515,9 +519,10 @@ function frame(now){
   last=now;
   if(editing){session?.step(dt,now);return;}
   adjust(elapsed);
-  if(!session.driving)player.update(dt,controls,camera,min,max);
+  const input=session.input(dt);
+  if(!session.driving)player.update(dt,input,camera,min,max);
   session?.step(dt,now);
-  const flying=!el('flight').hidden;
+  const flying=!el('flight').hidden||session.passengerFlight;
   const range=flying?flightRange:streetRange;
   if(camera.far!==range+40){
     camera.far=range+40;camera.updateProjectionMatrix();
@@ -525,7 +530,7 @@ function frame(now){
   }
   if(city===balanced)updateSky();
   const streetNow=session?.streetTime()*1000;
-  climate.update(now,range,streetNow);
+  const epoch=climate.update(now,range,streetNow);
   city.update(player.root.position,now,range,camera,streetNow);
   if(now-stamp>400){
     stamp=now;
@@ -533,7 +538,7 @@ function frame(now){
     el('road').textContent=streetAt(player.root.position);
     el('visit').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
   }
-  crowd.update(player.root.position,session?.streetTime()??now/1000);
+  crowd.update(player.root.position,(streetNow??now)/1000,epoch);
   renderer.render(scene,camera);
   if(joining){
     joining=false;

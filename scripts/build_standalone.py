@@ -26,7 +26,7 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
-    if name in {'ziyuechen-north.js','ziyuechen-yard.js','ziyuechen-middle.js','ziyuechen-south.js','ziyuechen-east.js','theater-lobby.js','theater-plaza.js','liugen-hop.js','liugen-edge.js','liugen-rim.js','liugen-north.js','liugen-east.js','liugen-west.js','liugen-garden.js','green-lanes.js','green-rim.js','green-north.js','green-middle.js','green-east.js','green-yards.js','green-south-row.js','green-estate.js','kerbside-cars.js','yiyuan-parking.js','yiyuan-forecourt.js','yiyuan-east-end.js','yiyuan-meals.js','yiyuan-markets.js','yiyuan-drinks.js','yiyuan-xipin.js','yiyuan-backyard.js','yiyuan-rally.js','yiyuan-park.js','yiyuan-courts.js','shuguang-east.js','yiyuan-kaikai.js','shuguang-lane.js','shuguang-south.js','shuguang-soup.js','shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','pingyao-hotel.js','wenhua-hotel.js','light-hotel.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
+    if name in {'beijing-calendar.js','festival-fireworks.js','ziyuechen-north.js','ziyuechen-yard.js','ziyuechen-middle.js','ziyuechen-south.js','ziyuechen-east.js','theater-lobby.js','theater-plaza.js','liugen-hop.js','liugen-edge.js','liugen-rim.js','liugen-north.js','liugen-east.js','liugen-west.js','liugen-garden.js','green-lanes.js','green-rim.js','green-north.js','green-middle.js','green-east.js','green-yards.js','green-south-row.js','green-estate.js','kerbside-cars.js','yiyuan-parking.js','yiyuan-forecourt.js','yiyuan-east-end.js','yiyuan-meals.js','yiyuan-markets.js','yiyuan-drinks.js','yiyuan-xipin.js','yiyuan-backyard.js','yiyuan-rally.js','yiyuan-park.js','yiyuan-courts.js','shuguang-east.js','yiyuan-kaikai.js','shuguang-lane.js','shuguang-south.js','shuguang-soup.js','shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','pingyao-hotel.js','wenhua-hotel.js','light-hotel.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
                 'yingxun-inner-lane.js', 'landmarks/YingxunCourtEaves.js'}:
         names = ','.join(exports)
         return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
@@ -70,7 +70,7 @@ for name in ['gucheng-station-sign.js', 'gucheng-station-cladding.js', 'gucheng-
 modules.insert(modules.index('school-sites.js'), 'gutao-shopfronts.js')
 modules.insert(modules.index('street-detail.js'), 'second-school.js')
 modules[modules.index('tiansen.js'):modules.index('tiansen.js')]=['street-scooters.js','tiansen-street-details.js','tiansen-corner.js','tiansen-east.js','xinhua-front.js','tiansen-street-life.js']
-modules[:0]=['meadow.js','signal-cycle.js','signal-lamps.js']
+modules[:0]=['station-crowd.js','meadow.js','signal-cycle.js','signal-lamps.js']
 modules.insert(modules.index('civic-sites.js'), 'outlets-detail.js')
 modules.insert(modules.index('civic-sites.js'), 'outlets-context.js')
 modules.insert(modules.index('city.js'), 'fullscreen.js')
@@ -95,7 +95,7 @@ modules.insert(modules.index('huiji-bridge.js'),'huiji-deck-material.js')
 modules.insert(modules.index('urban-batch.js'),'building-lighting.js')
 modules[modules.index('south-city-survey.js'):modules.index('south-city-survey.js')] = ['south-landmark-data.js', 'south-landmarks.js']
 modules.insert(modules.index('model.js'), 'west-shopping-route.js')
-modules[modules.index('city.js'):modules.index('city.js')]=['weather-quality.js','weather.js','spring-festival.js','seasons.js']
+modules[modules.index('city.js'):modules.index('city.js')]=['weather-quality.js','weather.js','beijing-calendar.js','festival-fireworks.js','spring-festival.js','seasons.js']
 modules.insert(0,'campus-commerce-data.js')
 modules.insert(modules.index('ring-commerce.js'),'campus-commerce.js')
 modules.insert(modules.index('campus-commerce.js'),'xiguan-shop-pair.js')
@@ -243,6 +243,7 @@ modules[modules.index('city.js'):modules.index('city.js')]=['pingyao-mornings.js
 modules.insert(modules.index('gutao-shopfronts.js'),'liuxi-fronts.js')
 modules.insert(modules.index('liuxi-fronts.js'),'liuxi-clinic.js')
 modules.insert(modules.index('liuxi-fronts.js'),'liuxi-corner.js')
+modules.insert(modules.index('model.js'),'fringe-detail.js')
 bundled_paths = {(dist / name).resolve() for name in modules}
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable

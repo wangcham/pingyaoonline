@@ -19,17 +19,17 @@ export function accounts(store,production,invite,manualReview,{named=production,
   };
   let working=0;
   const attempts=new Map(),applications=new Map();
-  async function acceptApplication(id,ip,code){
-    const now=Date.now(),keys=['user:'+id,'ip:'+ip];
+  function checkAdminCode(ip,code){
+    if(!adminCode)return 403;
+    const now=Date.now();
     for(const [k,v] of applications)if(v.until<=now)applications.delete(k);
-    if(applications.size>=4096||keys.some(k=>applications.get(k)?.count>=5))return 429;
-    for(const k of keys){
-      if(!applications.has(k))applications.set(k,{count:0,until:now+900000});
-      applications.get(k).count++;
-    }
+    if(applications.size>=4096||applications.get(ip)?.count>=5)return 429;
     if(typeof code!=='string'||Buffer.byteLength(code)!==Buffer.byteLength(adminCode)||
-      !timingSafeEqual(Buffer.from(code),Buffer.from(adminCode)))return 403;
-    await store.promote(id);
+      !timingSafeEqual(Buffer.from(code),Buffer.from(adminCode))){
+      if(!applications.has(ip))applications.set(ip,{count:0,until:now+900000});
+      applications.get(ip).count++;
+      return 403;
+    }
     return 200;
   }
   function limited(ip){
@@ -76,14 +76,17 @@ export function accounts(store,production,invite,manualReview,{named=production,
       if(data.decision==='approve')await disconnect(data.player);
       return respond(200,{ok:true});
     }
-    if(action==='applyAdmin'){
-      if(!current?.name)return fail(401,'请先登录账号');
-      if(await store.isAdmin(current.id))return info(current);
-      if(!adminCode)return fail(403,'管理员申请暂未开放');
-      const status=await acceptApplication(current.id,ip,data.adminCode);
-      if(status!==200)return fail(status,status===429?'尝试次数过多，请 15 分钟后再试':'申请口令不正确');
-      return info(current);
+    if(action==='moderate'){
+      if(!current?.name||!await store.isAdmin(current.id))return fail(403,'没有管理权限');
+      const {player,decision}=data,reason=typeof data.reason==='string'?data.reason.trim():'';
+      if(!Number.isSafeInteger(player)||player<1||player>2147483647||
+         !['ban','unban','kick','demote'].includes(decision))return fail(400,'操作无效');
+      if(decision==='ban'&&(!reason||reason.length>120||/[\u0000-\u001f\u007f]/.test(reason)))return fail(400,'请填写 1–120 字的封禁原因');
+      if(!await store.moderate(current.id,player,decision,reason))return fail(409,'不能操作自己、封禁管理员或重复操作，请刷新后核对角色与状态');
+      if(decision==='ban'||decision==='kick')await disconnect(player);
+      return respond(200,{ok:true});
     }
+    if(action==='applyAdmin')return fail(403,'管理员识别码仅在注册时使用');
     if(action==='nickname'){
       if(!current||!named)return fail(401,'请重新登录');
       const plan=reviewNickname(data.nickname,manualReview);
@@ -104,6 +107,11 @@ export function accounts(store,production,invite,manualReview,{named=production,
         return fail(400,'账号需 3–24 位小写字母、数字或下划线，密码需 10–128 位');
       const plan=action==='register'?reviewNickname(data.nickname,manualReview):null;
       if(plan?.error)return fail(400,plan.error);
+      const asAdmin=action==='register'&&data.adminCode!==undefined&&data.adminCode!=='';
+      if(asAdmin){
+        const status=checkAdminCode(ip,data.adminCode);
+        if(status!==200)return fail(status,status===429?'识别码尝试次数过多，请 15 分钟后再试':'管理员识别码无效，普通注册请留空');
+      }
       working++;
       try{
         const user=await store.find(name);
@@ -112,9 +120,10 @@ export function accounts(store,production,invite,manualReview,{named=production,
         if(action==='login'){
           if(!expected||!timingSafeEqual(digest,Buffer.from(expected,'hex')))return fail(401,'账号或密码不正确');
           issued=await store.issue(null,null,user.id);
+          if(issued.banned)return fail(403,'账号已被封禁，原因是'+issued.banned);
         }else{
           if(user)return fail(409,'账号已被使用');
-          issued=await store.issue(name,value+':'+digest.toString('hex'),null,plan);
+          issued=await store.issue(name,value+':'+digest.toString('hex'),null,plan,asAdmin);
           if(issued?.conflict)return fail(409,'昵称已被使用，请换一个');
           if(!issued)return fail(409,'账号已被使用');
         }

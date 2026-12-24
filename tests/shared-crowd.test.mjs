@@ -39,7 +39,17 @@ test('all garment, expression and avatar indices are checked independently',()=>
   }
 });
 
-import {createStreetPlans,compilePlan} from '../dist/street-plan.js';
+import {createStreetPlans,compilePlan,streetDensity} from '../dist/street-plan.js';
+test('Beijing lunch and overnight reduce the shared cast without shifting walkers',()=>{
+  const sample=compilePlan(createStreetPlans(citySurfaceRoads)(-1862,134));
+  const epoch=h=>Date.UTC(2026,11,24,h-8);
+  const at=h=>sample(-1862,134,51,epoch(h));
+  const morning=at(8),lunch=at(13),night=at(2);
+  assert.ok(morning.length>lunch.length&&lunch.length>night.length);
+  for(const p of [...lunch,...night])assert.deepEqual(morning.find(q=>q.id===p.id),p);
+  assert.ok(streetDensity(epoch(10))>1&&streetDensity(epoch(12))<1);
+  assert.equal(streetDensity(epoch(0)),streetDensity(epoch(24)));
+});
 import {roomTime} from '../dist/room-time.js';
 
 test('overlapping server plans preserve every common resident even at crowded junctions',()=>{

@@ -203,7 +203,7 @@ export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
   addWestDistrict(scene,box,namedBoard,shunchengLayout?.intersects);
   addWestGreenery(scene);
   addWestBlocks(scene,undefined,namedBoard,shunchengLayout);
-  addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
+  const shunchengLights=addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
   const gallery=shunchengLayout&&addShunchengGallery(scene,shunchengLayout.buildings);
   const hotel=shunchengLayout&&addCourtyardHotel(scene,shunchengLayout.buildings);
   const lightHotel=addLightHotel(scene);
@@ -246,5 +246,6 @@ export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
     box(scene,'#ad614b',x,2.33,825,.37,.48,.37);
   }
   const experience=addWestStreetExperience(scene);
-  return {root:experience.root,setNight(value){northCorner.setNight(value);gallery?.setNight(value);hotel?.setNight(value);wenhua?.setNight(value);lightHotel.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){const changed=northCorner.update(camera);bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);return changed;},dispose(){northCorner.dispose();gallery?.dispose();hotel?.dispose();wenhua?.dispose();lightHotel.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
+  experience.registerStreetLights(shunchengLights);
+  return {root:experience.root,registerStreetLights:experience.registerStreetLights,setNight(value){northCorner.setNight(value);gallery?.setNight(value);hotel?.setNight(value);wenhua?.setNight(value);lightHotel.setNight(value);bookCourt.setNight(value);northeast.setNight(value);eastCourt.setNight(value);island.setNight(value);experience.setNight(value);secondSchool.setNight(value);theater.setNight(value);westFrontages.setNight(value);jinglinContextDetail.setNight(value);},update(camera,now){const changed=northCorner.update(camera);bookCourt.update(camera);experience.update(camera,now);secondSchool.update(camera);westFrontages.update(camera);return changed;},dispose(){northCorner.dispose();gallery?.dispose();hotel?.dispose();wenhua?.dispose();lightHotel.dispose();bookCourt.dispose();northeast.dispose();eastCourt.dispose();apron.dispose();island.dispose();experience.dispose();secondSchool.dispose();theater.dispose();westFrontages.dispose();jinglinContextDetail.dispose();}};
 }

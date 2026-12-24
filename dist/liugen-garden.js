@@ -38,7 +38,6 @@ export function addGardenWalk(site,survey,ground,distant){
  const xyz=(x,y,z)=>[cx+x,site.ground(cx+x,cz+z)+y,cz+z];
  const part=(k,t,x,y,z,w,h,d,turn=0,pitch=0,roll=0)=>site.part(k,t,...xyz(x,y,z),w,h,d,turn,pitch,roll);
  const box=(t,x,y,z,w,h,d,turn=0,pitch=0,roll=0)=>part('box',t,x,y,z,w,h,d,turn,pitch,roll);
- const glass=(t,x,y,z,w,h,d,turn=0)=>site.glass(t,...xyz(x,y,z),w,h,d,turn);
  const items=[],trees=[],paths=[],seats=[];
  const toSite=([x,z])=>[cx+x,cz+z],toWorld=([x,z])=>liugenGardenPoint(x,z);
  const shape=(poly,t,y,kind='paving')=>ground.polygon(poly.map(toSite),t,y,kind);
@@ -62,7 +61,7 @@ export function addGardenWalk(site,survey,ground,distant){
  // One continuous inlaid loop at the measured 48 vertices, with the
  // centre of the walk open at all four entrances.
  const edge=boundary(2.04);
- shape(edge,'#758c54',.303,'ground');
+ shape(edge,'#758c54',.303,'regional-green');
  band(edge,boundary(-2.04),'#a89e89',.314);
  band(boundary(1.116),boundary(-1.116),'#a2745d',.324);
  for(const k of [-1,1])band(boundary(k*1.186+.046),boundary(k*1.186-.046),cream,.331);
@@ -155,7 +154,7 @@ export function addGardenWalk(site,survey,ground,distant){
   part('stem',iron,x,2.368,z,.119,4.081,.119);
   part('stem','#5d6a63',x,.727,z,.284,.798,.284);
   box(iron,x,4.284,z,.513,.119,.515);
-  glass('#f5dfa7',x,4.582,z,.399,.531,.41);
+  site.lampGlass('#f5dfa7',...xyz(x,4.582,z),.399,.531,.41);
   for(const i of [-1,1])for(const j of [-1,1])box(iron,x+.205*i,4.539,z+.205*j,.033,.583,.033);
   box(iron,x,4.89,z,.635,.088,.623);
   part('roof','#4c5a51',x,4.929,z,.608,.171,.596);
@@ -194,7 +193,7 @@ export function addGardenWalk(site,survey,ground,distant){
    box(paint,x,3.634,z+k*2.457,7.355,.243,.193);
    box(paint,x+k*3.06,3.626,z,.194,.185,5.926);
    bench(x+k*2.453,z,-k*Math.PI/2);
-   glass('#eed1a0',x,3.457,z+k*2.449,.897,.081,.112);
+   site.fixtureGlass('#eed1a0',...xyz(x,3.457,z+k*2.449),.897,.081,.112);
   }
   for(let j=-10;j<=10;j++){
    const u=x+j*.349;

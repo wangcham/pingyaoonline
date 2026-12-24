@@ -115,10 +115,11 @@ test('production registration, server-only settlement, purchase, restart and log
   }finally{await store.close();}
   await new Promise(resolve=>setTimeout(resolve,310));
   const purchase=waitFor(socket,m=>m.receipt);
-  socket.send('{"purchaseVehicle":"sedan"}');
+  socket.send(JSON.stringify({vehicleChoice:['sedan',4,true]}));
   const car=await purchase;
   assert.equal(car.trip.vehicle,'sedan');
   assert.equal(car.wallet.active,'sedan');
+  assert.equal(car.wallet.paints.sedan,4);
   coins-=880000;assert.equal(car.wallet.coins,coins);
   const closed=once(socket,'close');socket.close();await closed;
   await app.close();app=await start(config);
@@ -131,6 +132,7 @@ test('production registration, server-only settlement, purchase, restart and log
   assert.equal(wallet.coins,coins);assert.equal(wallet.bonus,1200);
   assert.deepEqual(wallet.assets,['cake']);assert.equal(wallet.ledger.length,10);
   assert.equal(wallet.active,'sedan');assert.deepEqual(wallet.vehicles,['ebike','sedan']);
+  assert.equal(wallet.paints.sedan,4);
   assert.deepEqual(wallet.routes.sort(),[job.id,'yimin'].sort());
   const duplicate=waitFor(socket,m=>m.error);
   socket.send('{"buy":"cake"}');assert.equal((await duplicate).wallet.coins,coins);
@@ -142,6 +144,8 @@ test('production registration, server-only settlement, purchase, restart and log
   const roster=await watching;
   assert.equal(roster.wallet.active,'ebike');
   const pilot=roster.players.find(row=>row[0]!==roster.id)[0];
+  assert.equal(roster.players.find(row=>row[0]===pilot)[14],4);
+  assert.deepEqual(roster.wallet.paints,{});
   const credit=openStore(config.database);
   try{
     const id=(await credit.find(credentials.name)).id;

@@ -15,7 +15,7 @@ for(const r of records){
 const street=addWestStreetExperience(scene),plan=planWestStreetFurniture();assert.ok(plan.lamps.length>15&&plan.lamps.length<60);
 const panels=street.root.getObjectByName('沿街橱窗灯光');
 const reviewedHosts=planWestFrontages().units.filter(p=>p.photoGlazing);
-assert.deepEqual(reviewedHosts.map(p=>p.buildingRecord.id).sort(),['west-shop-11-144','west-shop-11-145']);
+assert.deepEqual(reviewedHosts.map(p=>p.buildingRecord.id).sort(),['west-shop-10-139','west-shop-11-144','west-shop-11-145']);
 scene.updateMatrixWorld(true);
 for(const atNight of [false,true]){
  street.setNight(atNight);
@@ -24,7 +24,7 @@ for(const atNight of [false,true]){
   for(const offset of [-.23,-.09,.09]){
    const u=p.width*offset,v=p.depth/2+1;
    const ray=new T.Raycaster(new T.Vector3(p.x+c*u+s*v,p.base+1.45,p.z-s*u+c*v),new T.Vector3(-s,0,-c),0,1.1);
-   assert.equal(ray.intersectObject(panels).length,0,'generic lit rectangles must stay off the two photographed shopfronts');
+   assert.equal(ray.intersectObject(panels).length,0,'generic lit rectangles must stay off all three photographed shopfronts');
   }
  }
 }
@@ -35,5 +35,10 @@ const camera=new T.PerspectiveCamera();camera.position.set(plan.lamps[0].x,plan.
 street.setNight(true);street.update(camera,1000);assert.equal(glow.visible,true);
 let lights=[];scene.traverse(o=>{if(o.isPointLight)lights.push(o);});assert.equal(lights.length,4);assert.ok(lights.some(l=>l.visible&&l.intensity>0));assert.ok(lights.every(l=>!l.castShadow));
 camera.position.y=1000;street.update(camera,1300);assert.ok(lights.every(l=>!l.visible));
+const stationLamp=new T.Vector3(-3417,8,5416);
+street.registerStreetLights([stationLamp]);camera.position.copy(stationLamp);camera.position.y=2;
+street.update(camera,1600);
+assert.equal(lights.filter(l=>l.visible).length,1,'reuse the same four-light pool outside West Street');
+assert.ok(lights.some(l=>l.visible&&l.position.equals(stationLamp)));
 street.setNight(false);assert.equal(glow.visible,false);assert.ok(lights.every(l=>!l.visible&&l.intensity===0));
 console.log(JSON.stringify({buildingRecords:records.length,lamps:plan.lamps.length,bicycleBays:plan.bikeBays.length,pointLights:lights.length,groundContact:'passed',dayNight:'passed'}));

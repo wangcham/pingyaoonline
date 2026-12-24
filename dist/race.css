@@ -19,8 +19,8 @@
 #race-sheet #race-action{width:100%;background:#175445;color:white;min-height:46px;font-size:16px}
 #race-sheet button:disabled{opacity:.52;cursor:default}
 #race-sheet button:focus-visible{outline:3px solid #379690}
-#hud.racing :is(#business,#friends,#together,#guide,#tip,#signals,.top,#closet,#ride,#jump),
-#hud.race-guide :is(#friends,#guide,#tip,#together,#closet,#ride,#business,.top){display:none!important}
+#hud.racing :is(#business,#friends,#emotes,#tip,.top,#closet,#ride,#jump),
+#hud.race-guide :is(#friends,#tip,#emotes,#closet,#ride,#business,.top){display:none!important}
 #hud #race-map{position:absolute;top:var(--top);left:var(--left);width:clamp(138px,22vw,204px);padding:0;display:grid;grid-template-columns:1fr auto;overflow:hidden;border-radius:14px;border:2px solid #fff8dc;background:#103b33;box-shadow:0 4px 14px #0e211d40;font-size:13px;line-height:2}
 #race-radar{grid-column:1/-1;width:100%;height:auto}
 #race-street{padding-left:9px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

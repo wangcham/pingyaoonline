@@ -76,7 +76,7 @@ export function addSchoolStreetLife(parent) {
   }
   const approaches=addSchoolStreetApproaches(root);
   let disposed=false;
-  return {root,
+  return {root,streetLights:controllers.flatMap(c=>c.streetLights),
     update(camera){
       let changed=false;
       for(const controller of controllers)if(controller.update(camera))changed=true;

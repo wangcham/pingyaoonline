@@ -31,7 +31,7 @@ export function addOldTownCourtyards(scene,plots=createOldTownLayout()){
           const [lx,lz]=townWorld(p.x+x+side*w*.3,p.z+zz+.12);
           a.part('lantern','#b3412c',lx,2.2,lz,.48,.65,.48);
           lanternPositions.push(new T.Vector3(lx,2.2,lz));
-          box('#d1aa5e',x+side*w*.3,1.82,zz+.12,.04,.24,.04);
+          a.lampFitting('box','#d1aa5e',lx,1.82,lz,.04,.24,.04,p.angle);
         }
         box('#665d4d',x,.18,zz,w+.2,.3,.65);
       }

@@ -78,10 +78,10 @@ function forecourtShrubs(group,lo,hi,toe,lawnY,random){
  return {clusters,lobes:shapes.length};
 }
 
-export function addGuchengStationForecourt(parent){
+export function addGuchengStationForecourt(parent,barriers=forecourtBarriers){
  const group=new T.Group();group.name='平遥古城站双梯、坡道与中央草坡';
  group.position.set(stationSite.center[0],0,stationSite.center[1]);group.rotation.y=stationSite.angle;parent.add(group);
- forecourtBarriers.length=0;
+ barriers.length=0;
  const walk=forecourtBuffer(),stone=forecourtBuffer(),silver=forecourtBuffer(),glass=forecourtBuffer(),notices=forecourtBuffer(),rampNotices=forecourtBuffer(),grass=forecourtBuffer(),streetFence=forecourtBuffer();
  const report={ramps:[],stairs:[],routes:{},green:{u:[-33.5,30],v:[-48.2,-36.8]}};
  function top(buf,u0,u1,v0,v1,y,color){
@@ -105,7 +105,7 @@ export function addGuchengStationForecourt(parent){
  // A capped block wall follows the stairs in profile. Gravity joints keep
  // their stone courses horizontal even where the coping rakes upward.
  function cheek(u,front,rear,h0,h1,w){
-  forecourtBarriers.push({a:[u,h0,front],b:[u,h1,rear],w:w/2+.03,h:.12,solid:true});
+  barriers.push({a:[u,h0,front],b:[u,h1,rear],w:w/2+.03,h:.12,solid:true});
   const height=v=>h0+(h1-h0)*(v-front)/(rear-front);
   for(const side of [-1,1]){
    const x=u+side*w/2;
@@ -127,7 +127,7 @@ export function addGuchengStationForecourt(parent){
  function rail(a,b,{panels=false,rods=false}={}){
   const [ax,ay,az]=a,[bx,by,bz]=b,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
   if(len<.08)return;
-  forecourtBarriers.push({a,b,w:.085,h:1.02,solid:false});
+  barriers.push({a,b,w:.085,h:1.02,solid:false});
   const p=(t,h)=>[ax+dx*t,ay+(by-ay)*t+h,az+dz*t];
   for(const h of [.20,1.02])beam(silver,p(0,h),p(1,h),.055,.05,'#c2c8c5');
   const count=Math.max(1,Math.round(len/(panels?1.18:1.8)));
@@ -250,7 +250,7 @@ export function addGuchengStationForecourt(parent){
    streetFence.quad([[ua,.41,fenceV(ua)-.04],[ua,.97,fenceV(ua)-.04],[ub,.97,fenceV(ub)-.04],[ub,.41,fenceV(ub)-.04]],i%3?'#a74238':'#ae3732');
   }
  }
- forecourtBarriers.push({a:[fenceEnds[0],.16,fenceV(fenceEnds[0])],b:[fenceEnds[1],.16,fenceV(fenceEnds[1])],w:.095,h:1.02,solid:false});
+ barriers.push({a:[fenceEnds[0],.16,fenceV(fenceEnds[0])],b:[fenceEnds[1],.16,fenceV(fenceEnds[1])],w:.095,h:1.02,solid:false});
  report.kerbFence={west:[fenceEnds[0],fenceV(fenceEnds[0])],east:[fenceEnds[1],fenceV(fenceEnds[1])]};
  report.approaches={
   southwestCrossing:[[-35.85,-85],[-35.87,-81.58],[-35.91,-69.4],[-41.09,-51.38],report.routes.southwestStair[0]],
@@ -288,7 +288,7 @@ export function addGuchengStationForecourt(parent){
  }
  const boardMap=new T.CanvasTexture(board);boardMap.colorSpace=T.SRGBColorSpace;boardMap.anisotropy=4;
  rampNotices.finish(group,'西南坡道栏板红色画面',{map:boardMap,side:T.DoubleSide});
- grass.finish(group,'连续绿坡与前沿矮绿篱',{map:turf,side:T.DoubleSide});
+ grass.finish(group,'连续绿坡与前沿矮绿篱',{map:turf,side:T.DoubleSide}).userData.seasonTurf=true;
  streetFence.finish(group,'站前步道临车道黑框红板隔栏',{side:T.DoubleSide});
  return report;
 }

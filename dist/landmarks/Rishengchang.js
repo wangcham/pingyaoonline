@@ -4,7 +4,7 @@ import {createArchitecture} from './architecture.js';
 // The shop and middle hall have faceted hanging lanterns with a pale paper core.
 function bankPalaceLantern(a,x,y,z,street=false) {
   const shade=new T.CylinderGeometry(.24,.24,.62,6);
-  a.add(shade,'ivory',[x,y,z],[1,1,1],0,true);
+  a.add(shade,'paperLantern',[x,y,z],[1,1,1],0,true);
   shade.dispose();
   a.column(x,y+.35,z,.40,.022,'dark',true);
   const frame=street?'red':'wood';

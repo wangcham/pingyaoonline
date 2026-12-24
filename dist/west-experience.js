@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mapData} from './map-data.js';
-import {segments,sample,projectOnSegment} from './geography.js';
+import {segments,sample,projectOnSegment,makeGrid} from './geography.js';
 import {planWestFrontages} from './west-corridor.js';
 import {planWestGreenery} from './west-greenery.js';
 import {westBlockAlleys} from './west-block-data.js';
@@ -93,7 +93,15 @@ export function addWestStreetExperience(scene){
   const signs=[];scene.traverse(mesh=>{if(mesh.userData?.nightSign)signs.push(mesh.material);});
   let night=false,lastUpdate=-Infinity;
   root.userData={estimated:true,lamps:plan.lamps.length,bicycleBays:plan.bikeBays.length,activeLightBudget:lights.length};
-  return {root,setNight(value){
+  // Only collect fixtures whose reach overlaps this camera cell. The four
+  // existing point lights are shared across the entire loaded road network.
+  const reach=65,sources=makeGrid(reach);
+  function registerStreetLights(points){
+    for(const p of points)sources.add(p,p.x-reach,p.z-reach,p.x+reach,p.z+reach);
+    lastUpdate=-Infinity;
+  }
+  registerStreetLights(plan.lamps.map(p=>new T.Vector3(...p.light)));
+  return {root,registerStreetLights,setNight(value){
     night=value;lastUpdate=-Infinity;glow.visible=value;
     lensMaterial.emissiveIntensity=value?2.3:0;windowMaterial.emissiveIntensity=value?.65:0;
     windowMaterial.color.set(value?'#fff0ce':'#536d75');
@@ -101,7 +109,12 @@ export function addWestStreetExperience(scene){
     for(const light of lights){light.visible=false;light.intensity=0;}
   },update(camera,now){
     if(!night||now-lastUpdate<200)return;lastUpdate=now;
-    const nearby=plan.lamps.map(p=>({p,d:Math.hypot(camera.position.x-p.light[0],camera.position.y-p.light[1],camera.position.z-p.light[2])})).filter(v=>v.d<65).sort((a,b)=>a.d-b.d);
-    lights.forEach((light,i)=>{const found=nearby[i];light.visible=!!found;light.intensity=found?75:0;if(found)light.position.set(...found.p.light);});
+    const nearby=[];
+    for(const p of sources.at(camera.position.x,camera.position.z)){
+      const d=camera.position.distanceToSquared(p);
+      if(d<reach*reach)nearby.push({p,d});
+    }
+    nearby.sort((a,b)=>a.d-b.d);
+    lights.forEach((light,i)=>{const found=nearby[i];light.visible=!!found;light.intensity=found?75:0;if(found)light.position.copy(found.p);});
   },dispose(){root.removeFromParent();root.traverse(mesh=>{mesh.geometry?.dispose();mesh.material?.dispose();});lights.forEach(light=>light.removeFromParent());}};
 }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {addShuncheng,isShunchengParcel,railStationParkingRing,stationStreetIntersects} from '../dist/shuncheng.js';
+import {setWindowNight} from '../dist/building-lighting.js';
 import {buildCityRoadSurfaces} from '../dist/road-surfaces.js';
 import {mapData} from '../dist/map-data.js';
 import {createRingQuery,segments} from '../dist/geography.js';
@@ -13,7 +14,20 @@ test('the conventional Pingyao station forecourt meets the public road and the s
   const oldDocument=globalThis.document;
   const boards=[];
   globalThis.document={createElement:()=>({getContext:()=>ctx})};
-  try{addShuncheng(scene,()=>{},(parent,word)=>boards.push([parent.name,word]));}
+  const surface=new T.MeshStandardMaterial(),stationBoxes=[],heads=[];
+  function box(parent,color,x,y,z,w,h,d){
+    if(parent===scene&&w===.36&&h===.14&&d===.26){
+      const head=new T.Mesh(new T.BoxGeometry(),surface);
+      head.position.set(x,y,z);parent.add(head);heads.push(head);
+      return head;
+    }
+    if(parent.name!=='平遥站')return;
+    const part=new T.Mesh(new T.BoxGeometry(),surface);
+    parent.add(part);stationBoxes.push(part);
+    return part;
+  }
+  let sources;
+  try{sources=addShuncheng(scene,box,(parent,word)=>boards.push([parent.name,word]));}
   finally{if(oldDocument)globalThis.document=oldDocument;else delete globalThis.document;}
 
   const parcel=scene.getObjectByName('停车场 · OSM 1444979901');
@@ -61,6 +75,25 @@ test('the conventional Pingyao station forecourt meets the public road and the s
   assert.equal(tyres,20);
   const label=scene.getObjectByName('平遥站 · 屋顶独立红字');
   assert.ok(label.material.alphaTest>0&&label.position.y-label.geometry.parameters.height/2>10.5);
+  const emitters=stationBoxes.filter(m=>m.material.userData.windowBrightness!==undefined);
+  assert.equal(emitters.length,6,'only two existing trims and four entrance panes light up');
+  const original=label.material.color.getHex();
+  assert.equal(heads.length,161);
+  assert.equal(sources.length,heads.length);
+  for(const [i,head] of heads.entries()){
+    const {material,position}=head;
+    assert.ok(material.userData.streetLamp&&material.userData.fixtureLens);
+    assert.equal(material.color.getHex(),0xe3dbbf);
+    assert.deepEqual(sources[i].toArray(),[position.x,position.y-.23,position.z]);
+  }
+  setWindowNight(scene,true);
+  assert.ok(heads.every(head=>head.material.emissiveIntensity>0));
+  assert.ok(emitters.every(m=>m.material.emissiveIntensity>0));
+  assert.ok(label.material.emissiveIntensity>0&&label.material.emissiveMap===label.material.map);
+  assert.equal(surface.emissive.getHex(),0,'shared wall paint stays unlit');
+  setWindowNight(scene,false);
+  assert.equal(label.material.color.getHex(),original);
+  assert.ok([label,...emitters,...heads].every(m=>m.material.emissiveIntensity===0));
   const mounts=scene.getObjectByName('平遥站 · 屋顶字支脚').children[0];
   const roofTop=10.5+.22+.24,posted=new Set();
   for(let i=0;i<mounts.count;i++){

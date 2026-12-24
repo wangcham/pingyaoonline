@@ -24,10 +24,10 @@ export function createSharedCrowd({scene,camera,asset,roads,ground,blocked}){
     if(!free.has(rig.style))free.set(rig.style,[]);
     free.get(rig.style).push(rig);
   }
-  function update(origin,seconds){
+  function update(origin,seconds,epoch){
     traffic(origin,seconds);
     const schedule=online??(solo??=streetSchedule(roads));
-    const candidates=schedule(origin.x,origin.z,seconds);
+    const candidates=schedule(origin.x,origin.z,seconds,epoch);
     const visible=candidates.filter(p=>!blocked(p.x,ground(p.x,p.z)+1,p.z));
     // Never trim the online cast by each viewer's distance rank.
     if(!online&&visible.length>36){visible.sort((a,b)=>a.range-b.range);visible.length=36;}

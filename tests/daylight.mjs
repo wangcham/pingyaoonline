@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {sceneClock} from '../dist/sky.js';
+import * as T from 'three';
+import {applyWeatherSky,createDaySky,sceneClock} from '../dist/sky.js';
+import {sceneWeatherProfiles} from '../dist/weather.js';
 
 let largestStep=0;
 for(let minute=1;minute<=1440;minute++){
@@ -18,4 +20,22 @@ assert.equal(sceneClock(1260).sunIntensity,0,'sun below the horizon cannot cast 
 assert.ok(sceneClock(1260).moonIntensity>0,'separate moon preserves night visibility');
 assert.ok(sceneClock(480).direction.x>0&&sceneClock(1050).direction.x<0);
 assert.ok(sceneClock(1050).direction.y<sceneClock(720).direction.y*.4);
-console.log({largestSolarStepDegrees:largestStep,checks:'full-day continuity, twilight fades, midnight wrap and independent moon passed'});
+const scene=new T.Scene(),sky=createDaySky();
+scene.background=new T.Color();scene.fog=new T.FogExp2();
+const date=Date.UTC(2026,11,24),day=sceneClock(720,date),night=sceneClock(1275,date);
+for(const [mode,profile] of Object.entries(sceneWeatherProfiles)){
+ const expected=day.horizon.clone().lerp(new T.Color(profile.tint||day.horizon),profile.clouds*.74);
+ applyWeatherSky(scene,sky,day,profile);
+ assert.ok(scene.background.equals(expected),mode+' preserves daylight');
+ applyWeatherSky(scene,sky,night,profile);
+ assert.ok(scene.fog.color.equals(scene.background)&&scene.background.equals(sky.material.uniforms.horizon.value));
+ assert.ok(Math.max(...scene.background.toArray())<.08,mode+' must not turn the horizon back to daylight');
+ assert.ok(Math.max(...sky.material.uniforms.cloudLight.value.toArray())<.18,mode+' must keep clouds dark');
+ if(mode==='clear')assert.ok(scene.background.equals(night.horizon));
+ const dusk=sceneClock(1040,date);
+ assert.ok(dusk.nightBlend>0&&dusk.nightBlend<1);
+ const tint=applyWeatherSky(scene,sky,dusk,profile);
+ assert.ok(tint.equals(new T.Color(profile.tint||dusk.horizon).multiplyScalar(1-.92*dusk.nightBlend)));
+}
+sky.geometry.dispose();sky.material.dispose();
+console.log({largestSolarStepDegrees:largestStep,checks:'full-day continuity, twilight fades, midnight wrap, independent moon and six weather skies passed'});

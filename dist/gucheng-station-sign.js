@@ -56,7 +56,7 @@ export function addStationRoofName(parent,world,angle){
  const group=new T.Group(),[x,z]=world(0,-15.6);
  group.name='平遥古城站 · 五个独立站名字与钢支架';group.position.set(x,19.86,z);
  group.rotation.y=angle+Math.PI;parent.add(group);
- const letterMaterial=new T.MeshStandardMaterial({color:'#9d323c',roughness:.53,metalness:.13,emissive:'#a0333d',emissiveIntensity:0});
+ const letterMaterial=new T.MeshStandardMaterial({color:'#9d323c',roughness:.53,metalness:.13,emissive:'#ff2524',emissiveIntensity:0});
  const steel=new T.MeshStandardMaterial({color:'#55544f',roughness:.72}),beams=[];
  const px=.0312;
  function ringPoints(line){
@@ -81,5 +81,5 @@ export function addStationRoofName(parent,world,angle){
  }
  const struts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),steel,beams.length);
  beams.forEach((m,i)=>struts.setMatrixAt(i,m));struts.computeBoundingSphere();struts.name='屋脊站名支架';struts.castShadow=true;group.add(struts);
- return {group,setNight(value){letterMaterial.emissiveIntensity=value ? .56 : 0;}};
+ return {group,setNight(value){letterMaterial.emissiveIntensity=value ? 1.66 : 0;}};
 }

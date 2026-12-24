@@ -1,0 +1,47 @@
+#account #photo-entry,#meet #photo-here{display:block;width:100%;margin:6px 0;padding:8px 12px;border:1px solid #cfc7ad;border-radius:10px;background:#f6efda;color:#205247;font:600 14px system-ui;touch-action:pan-y}
+#photo-panel{width:min(610px,94vw);max-height:90dvh;padding:0;border:1px solid #d9d5c4;border-radius:19px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:#fffaf0;color:#193f36;font:15px/1.55 system-ui;box-shadow:0 20px 90px #07261d44;overflow-wrap:anywhere}
+#photo-panel::backdrop{background:#0b2728a8}
+#photo-panel header,#photo-panel .photo-tools,#photo-panel .photo-bar,#photo-panel .photo-view{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#photo-panel header{position:sticky;top:0;z-index:1;background:#15473c;color:#fff8e4;border:0;padding:14px 20px}
+#photo-panel h2{margin:0;font:700 23px 'Songti SC',SimSun,serif;letter-spacing:1px}
+#photo-panel h3{font-size:21px;margin:5px 0 10px}
+#photo-panel section{padding:18px 22px}
+#photo-panel :is(button,a,input,select,textarea){touch-action:pan-y;font:inherit;min-width:0}
+#photo-panel button,#photo-panel .photo-download{display:block;cursor:pointer;border:0;color:#175445;background:#ebf0e6;font-size:14px;padding:9px 13px;border-radius:9px;text-decoration:none}
+#photo-panel button:disabled{opacity:.6}
+#photo-panel header button{background:#ffffff1a;color:inherit}
+#photo-panel .close{font:24px/1 system-ui;padding:7px 10px}
+#photo-panel p,#photo-panel small{color:#5e6a60;font:13px/1.6 system-ui;margin:4px 0;white-space:pre-line;letter-spacing:normal}
+#photo-panel small{display:block}
+#photo-panel .photo-form{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#photo-panel label{display:block;font:600 14px system-ui}
+#photo-panel :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;padding:10px;border:1px solid #c9cebf;border-radius:9px;color:inherit;background:white;font:16px system-ui;margin-top:6px;user-select:text;-webkit-user-select:text}
+#photo-panel textarea{resize:vertical;min-height:82px}
+#photo-panel .photo-view{background:#f1ecdd;padding:9px;border-radius:12px;justify-content:flex-start}
+#photo-panel .photo-view img{width:28%;max-height:130px;object-fit:contain}
+#photo-panel input[type=checkbox]{width:17px;height:17px;margin:0 6px 2px 0;vertical-align:middle;accent-color:#195443}
+#photo-panel a{border:0;padding:0;white-space:normal}
+#photo-panel .photo-submit{background:#165244;color:white;min-height:46px;font-weight:650;font-size:16px}
+#photo-panel .photo-download{width:100%;margin:12px 0;text-align:center}
+#photo-panel .photo-error{color:#a13521}
+#photo-panel .photo-success{color:#155444;background:#e3efdd;padding:10px;border-radius:8px}
+#photo-panel :empty:is(.photo-error,.photo-grid){display:none}
+#photo-panel .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#photo-panel .photo-grid :is(figure,a){position:relative;display:block;margin:0;text-align:center;color:inherit;text-decoration:none}
+#photo-panel .photo-grid img{width:100%;display:block;aspect-ratio:1.55;object-fit:contain;background:#ece9de;border-radius:9px}
+#photo-panel .remove{position:absolute;top:5px;right:5px;padding:6px 10px;color:white;background:#20322edb}
+#photo-panel .photo-bar select{width:auto;flex:1;margin:0}
+#photo-panel .photo-badge{display:inline-block;background:#f5e9c9;border-radius:16px;color:#785021;font:600 13px system-ui;padding:4px 10px}
+#photo-panel .photo-row{width:100%;text-align:left;margin:12px 0;color:#183f36;background:white;border:1px solid #e1ddcf;padding:14px;white-space:normal}
+#photo-panel .photo-row strong{font-size:16px}
+#photo-panel .photo-row span{float:right}
+#photo-panel ol{list-style:none;padding:0 0 0 13px;border-left:2px solid #c1cdbb;margin:18px 0 18px 6px}
+#photo-panel li{position:relative;margin:16px 0}
+#photo-panel li:before{content:'';position:absolute;top:7px;left:-19px;width:10px;height:10px;background:#346551;border-radius:50%}
+@media(max-width:650px){
+  body:has(#photo-review) main>nav{overflow-x:auto;gap:14px}
+  #photo-panel header,#photo-panel section{padding:12px 14px}
+  #photo-panel h2{font-size:20px}
+  #photo-panel .photo-tools{gap:6px}
+  #photo-panel .photo-view{align-items:flex-start}
+}

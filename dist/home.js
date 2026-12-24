@@ -1,10 +1,9 @@
 import {followEnvironment,describe} from './environment.js';
-import {adminEntry} from './admin-entry.js';
 const el=id=>document.getElementById(id);
 if(/^#[a-zA-Z0-9_-]{4,32}$/.test(location.hash))location.replace('/walk.html'+location.hash);
-adminEntry(el('admin-entry'));
+el('admin-entry').onclick=()=>location.assign('/admin/');
 fetch('/api/session').then(r=>r.json()).then(user=>{
-  if(user.admin)el('admin-entry').querySelector('span').textContent='联机管理';
+  el('admin-entry').hidden=!user.admin;
 }).catch(()=>{});
 followEnvironment(data=>{
   for(const [key,text] of Object.entries(describe(data)))el(key).textContent=text;

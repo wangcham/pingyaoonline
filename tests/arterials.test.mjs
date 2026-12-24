@@ -15,6 +15,9 @@ test('四向路口每臂一条横道，灯色互锁，路缘线和停止线贴�
  const runs=[[80,0],[0,80],[-80,0],[0,-80]].map(v=>run(point(0,0),point(...v)));
  runs.push({...run(point(1,1),point(18,18)),walk:true});
  const {stats,root,update}=addArterials(scene,runs);
+ const positions=root.children.flatMap(o=>o.userData.treePositions??[]);
+ assert.equal(positions.length,stats.trees,'one autumn source per arterial tree, excluding low shrubs');
+ assert.ok(positions.every(p=>Number.isFinite(p.x+p.y+p.z)&&p.height>0&&p.crown>0));
  assert.equal(stats.crossings,4);
  assert.equal(stats.signals,4);
  assert.ok(!runs.at(-1).crossings);

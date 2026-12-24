@@ -134,40 +134,36 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 }
 
 /* The street sheet only opens during an online session. */
-#hud #together{position:absolute;left:var(--left);top:calc(var(--top) + 104px);background:#ffe6af;color:#473019;font-weight:650}
-#hud #guide{position:absolute;top:calc(var(--top) + 110px);left:50%;transform:translateX(-50%);max-width:calc(100% - 166px);font-size:12px;padding:8px 10px;background:#70401df0;color:#fff3c9}
-#signals span{position:absolute;font-size:28px;background:#fff8e7;border-radius:24px 24px 24px 5px;padding:4px 9px;box-shadow:0 3px 14px #15393133;text-shadow:none;transform:translate(-50%,-100%);animation:greet 2.6s ease-out both}
-@keyframes greet{0%{opacity:0;margin-top:10px}12%,80%{opacity:1}100%{opacity:0;margin-top:-20px}}
-#meet{width:min(92vw,394px);max-height:88dvh;box-sizing:border-box;border:0;border-radius:20px;padding:0 16px 16px;color:#153931;background:#fffaee;box-shadow:0 16px 66px #0f272a55;touch-action:pan-y;overscroll-behavior:contain;font-size:14px}
-#meet::backdrop{background:#081e2290}
-#meet header{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fffaee;z-index:1;padding:10px 0}
-#meet h2{margin:0;font:700 23px 'Songti SC',serif}
+#hud #emotes{position:absolute;left:var(--left);top:calc(var(--top) + 104px);background:#ffe6af;color:#473019;font-weight:650}
+
+#hud #map-open{padding:6px 12px;font-size:14px}
+:is(#meet,#emoji-picker){width:min(92vw,394px);max-height:88dvh;box-sizing:border-box;border:0;border-radius:20px;padding:0 16px 16px;color:#153931;background:#fffaee;box-shadow:0 16px 66px #0f272a55;touch-action:pan-y;overscroll-behavior:contain;font-size:14px}
+:is(#meet,#emoji-picker)::backdrop{background:#081e2290}
+:is(#meet,#emoji-picker) header{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fffaee;z-index:1;padding:10px 0}
+:is(#meet,#emoji-picker) h2{margin:0;font:700 23px 'Songti SC',serif}
 #meet h3{font-size:15px;margin:15px 0 6px}
 #meet small,#headcount{font-size:12px;letter-spacing:normal;font-weight:400;color:#657568}
-#meet button{touch-action:pan-y;min-height:40px;border-radius:11px}
-#dismiss{margin-left:auto;width:40px;background:#eeeade;font-size:23px}
+:is(#meet,#emoji-picker) button{touch-action:pan-y;min-height:40px;border-radius:11px}
+#dismiss,#emoji-close{margin-left:auto;width:40px;background:#eeeade;font-size:23px}
 #street-map{display:block;width:100%;height:auto;border-radius:13px;background:#e3ebdc;touch-action:pan-y}
 #legend,#signals-menu{display:flex;justify-content:space-between;gap:5px}
 #legend{padding:7px 2px 12px;font-size:12px;color:#135849}
 #legend span:nth-child(2){color:#425aa4}
-#legend span:nth-child(3){color:#ac4724}
 #legend span:last-child{color:#956217}
-#signals-menu button{flex:1;background:#f4eddd;padding:6px 1px;font-size:12px}
-#signals-menu b{display:block;font-size:21px;margin-bottom:2px}
-#meet #rally{width:100%;margin-top:8px;font-weight:600;background:#185441;color:white}
-#company,#pins{font-size:13px;line-height:1.6;color:#657568}
+#emoji-picker{width:min(92vw,328px)}
+#signals-menu button{flex:1;background:#f4eddd;padding:9px 1px;font-size:13px}
+#signals-menu button:is(:hover,:focus-visible){background:#ffe2a3}
+#signals-menu b{display:block;font-size:28px;margin-bottom:4px}
+#company{font-size:13px;line-height:1.6;color:#657568}
 #company{max-height:146px;overflow-y:auto;touch-action:pan-y}
-#company button,#pins button{display:flex;align-items:center;justify-content:space-between;width:100%;border-bottom:1px solid #e2dece;color:#25473d;padding:6px 4px;gap:5px}
+#company button{display:flex;align-items:center;justify-content:space-between;width:100%;border-bottom:1px solid #e2dece;color:#25473d;padding:6px 4px;gap:5px}
 #company button span{text-align:left}
-#company button b,#pins button b{white-space:nowrap}
+#company button b{white-space:nowrap}
 #company button small{display:block;font-size:11px}
-#meet #pins button{color:#a53f16}
-@media(max-width:420px){#hud #together{font-size:12px;padding-inline:9px}}
-@media(max-width:350px){#hud #guide{top:calc(var(--top) + 154px);max-width:90%}}
+@media(max-width:420px){#hud #emotes{font-size:12px;padding-inline:9px}}
 @media(orientation:landscape) and (max-height:500px){
- #hud #guide{top:calc(var(--top) + 54px);max-width:38%}
- #hud #closet,#hud #together{padding:6px 10px;min-height:36px}
- #hud #together{top:calc(var(--top) + 50px);left:calc(var(--left) + 60px)}
+ #hud #closet,#hud #emotes{padding:6px 10px;min-height:36px}
+ #hud #emotes{top:calc(var(--top) + 50px);left:calc(var(--left) + 60px)}
 }
 
 #intro.editing #account{display:none}
@@ -176,12 +172,18 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #note{margin-top:7px}
 #business{position:absolute;top:calc(var(--top) + 56px);right:var(--right);display:grid;gap:6px}
 #hud #business button{padding:8px 12px;font-size:14px;font-weight:650;min-width:94px}
-#hud #wallet{background:#ffe6af;color:#493111;font-variant-numeric:tabular-nums}
+#hud #business #wallet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 7px;padding:5px 8px;line-height:1.3;background:#ffe6af;color:#493111;font-variant-numeric:tabular-nums}
+#wallet span{white-space:nowrap}
+@media(max-width:600px){
+ #hud #business #wallet{width:94px;padding-inline:3px;font-size:12px}
+ #wallet span{overflow-wrap:anywhere;white-space:normal;word-break:keep-all}
+ #hud #business #wallet span{font-size:clamp(11px,3vw,12px)}
+}
 #hud #taxi{background:#a14120;color:white}
 #meter{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));border-radius:18px;background:#102f2bef;color:#ffedbe;font:600 14px system-ui;padding:9px 12px;white-space:nowrap}
 #hud #friends{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 223px);top:calc(var(--top) + 60px);flex-direction:column;align-items:center;gap:3px}
 #hud #friends button{font-size:12px;white-space:normal;min-height:34px;padding:6px 10px;width:max-content;max-width:100%}
-#hud #guide{top:calc(var(--top) + 160px)}
+
 #toast{max-width:94%;white-space:normal;width:max-content}
 #market,#reconnect{width:min(94vw,440px);max-height:88dvh;border:none;border-radius:20px;color:#163c32;background:#fffaf0;padding:0 18px 20px;touch-action:pan-y;overscroll-behavior:contain}
 #market::backdrop,#reconnect::backdrop{background:#0b2222a6}
@@ -206,7 +208,6 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 @media(orientation:landscape) and (max-height:500px){
  #hud #business button{padding:5px 9px;min-height:36px}
  #hud #friends{top:calc(var(--top) + 42px);max-width:calc(100% - 320px)}
- #hud #guide{top:calc(var(--top) + 122px)}
 }
 
 #orders{width:min(94vw,440px);max-height:90dvh;border:0;padding:0 16px 17px;border-radius:20px;touch-action:pan-y;overscroll-behavior:contain;background:#fffaf0;color:#163c32}
@@ -283,6 +284,33 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #vehicles button:disabled{background:#efe9da;color:#685431;opacity:1}
 #vehicle-result{display:block;font-size:13px;color:#a14120;margin:10px 0}
 #dealer #go-ride{width:100%;background:#a14120;font-weight:650}
+#dealer{width:min(94vw,490px);max-height:94dvh;padding:16px}
+#dealer h2{font-size:21px}
+#dealer #garage-balance{margin:10px 0;background:#f3ead6;color:#634b22;padding:8px 12px;font-size:13px}
+#vehicle-tabs,#dealer-actions,#vehicles,#paint-list{display:grid;gap:6px}
+#vehicle-tabs,#vehicles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dealer :is(#vehicle-tabs,#vehicles) button{padding:6px 1px;background:#eaece1;color:#164539;font-size:13px;line-height:1.28}
+#dealer #vehicle-tabs button[aria-pressed=true]{background:#164539;color:#fff}
+#dealer #vehicles button[aria-pressed=true]{background:#ffdf99;box-shadow:inset 0 0 0 2px #dda439}
+#vehicles button small{font-size:11px;margin-top:3px;color:inherit;font-weight:400}
+#vehicle-preview{display:block;width:100%;height:auto;aspect-ratio:780/338;background:radial-gradient(ellipse at 50% 76%,#adbbaf,#e1e8dc 40%,#f3f2e9);cursor:grab;border-radius:14px;margin:9px auto 0}
+#vehicle-summary{text-align:center;font-size:13px;margin:8px 0}
+#paint-list{grid-template-columns:repeat(8,1fr);justify-items:center;gap:2px;margin:10px 0 12px}
+#dealer #paint-list button{height:31px;width:31px;min-height:0;border-radius:50%;padding:0;border:1px solid #0002;box-shadow:inset 0 4px 6px #fff3}
+#dealer #paint-list button[aria-pressed=true]{outline:2px solid #144239;outline-offset:2px}
+#dealer-actions{grid-template-columns:1fr 1fr;position:sticky;bottom:-16px;background:#fffaf0;padding:6px 0}
+#dealer #vehicle-apply:disabled{background:#eae7da;color:#736346}
+@media(max-width:380px){#dealer #vehicles button{font-size:12px}#dealer{padding:11px}}
+@media(orientation:landscape) and (max-height:590px){
+ #dealer{width:min(95vw,760px);padding:10px 14px}
+ #dealer #garage-balance{position:absolute;right:70px;top:6px}
+ #dealer-display{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;align-items:center}
+ #vehicle-preview{max-width:260px}
+ #dealer h2{font-size:16px}#dealer #vehicle-tabs button{min-height:33px}
+ #dealer #paint-list button{width:25px;height:25px}
+ #vehicle-summary,#paint-list,#vehicle-result{margin-block:5px}
+ #dealer-actions{bottom:-10px}
+}
 @media(orientation:landscape) and (max-height:500px){
  #hud #ride{top:calc(var(--top) + 94px);min-height:36px}
 }
@@ -299,6 +327,19 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 }
 @media(orientation:portrait) and (max-height:600px){
  #hud:has(#flight:not([hidden])) #meter{bottom:calc(var(--bottom) + 164px);max-width:68%}
+}
+
+/* In free driving, the space beside the joystick is clear. Keep the
+   speed and boarding notices off the rear window and passenger names. */
+@media(pointer:coarse) and (orientation:portrait){
+ #hud:has(#flight[hidden]) #meter:has(#route-progress[hidden]),
+ #hud:has(#flight[hidden]):has(#meter:not([hidden]) #route-progress[hidden]) #toast{
+  left:auto;right:var(--right);transform:none;top:auto;
+  min-width:0;width:min(215px,calc(100% - var(--left) - var(--right) - 134px));
+  font-size:13px;white-space:normal;overflow-wrap:anywhere;
+ }
+ #hud:has(#flight[hidden]) #meter:has(#route-progress[hidden]){bottom:calc(var(--bottom) + 18px);padding:9px 11px}
+ #hud:has(#flight[hidden]):has(#meter:not([hidden]) #route-progress[hidden]) #toast{bottom:calc(var(--bottom) + 86px);padding:7px 10px}
 }
 
 #account-name{overflow-wrap:anywhere}
@@ -348,18 +389,73 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #back-home{position:absolute;z-index:2;left:14px;top:max(14px,env(safe-area-inset-top));color:white;background:#102f2be0;padding:10px 16px;border-radius:24px}
 #climate{font-size:12px;line-height:1.6;text-align:center;white-space:normal;width:max-content;max-width:100%;border-radius:12px;background:#102f2be0;padding:4px 12px;color:#ffe7b2}
 #hud #friends{min-width:min(230px,calc(100% - 216px))}
-#hud #guide{top:calc(var(--top) + 190px)}
-@media(max-width:720px){#climate{font-size:11px;padding:3px 7px}#hud #friends{max-width:calc(100% - 202px)}}
-@media(max-height:500px) and (orientation:landscape){#hud #friends{top:calc(var(--top) + 56px)}#hud #guide{top:calc(var(--top) + 164px)}}
+
+@media(max-width:720px){
+ #climate{font-size:11px;padding:3px 7px}
+ #hud #friends{min-width:0;max-width:calc(100% - 228px)}
+ #hud #friends button{padding-inline:6px;text-wrap:balance}
+}
+@media(orientation:portrait) and (max-height:760px){
+ /* Player selection remains available on the map. Leave room above the avatar. */
+ #hud #friends button{display:none}
+}
+@media(min-width:721px){
+ #hud #friends{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;column-gap:4px}
+ #hud #climate{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:710px){
+ #hud #friends{top:var(--top);left:auto;right:calc(var(--right) + 110px);transform:none;min-width:0;max-width:calc(50vw - 150px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #hud .top{display:flex;gap:8px}
+ #hud #dismount{margin-left:auto}
+ #hud #friends{display:flex;align-items:flex-end}
+}
 @media(orientation:landscape){#intro:has(#back-home){padding-top:62px}}
-#neighbours{font-size:13px;line-height:1.6;color:#335948}
-#neighbours select{box-sizing:border-box;display:block;width:100%;background:#fffcf3;color:#153931;border:1px solid #afbeaf;border-radius:9px;font:inherit;padding:8px;touch-action:auto}
-#neighbours .actions{display:flex;gap:6px}
-#meet #neighbours button{background:#e3ecdf;color:#194431;flex:auto;margin-top:6px;padding:6px 10px;font-size:13px}
-#meet #neighbours button:disabled{opacity:.55}
-#meet #neighbours #confirm-tea,#meet #neighbours #claim{width:100%;background:#185441;color:#fff}
-#social-result:not(:empty){margin-top:7px;color:#994120}
-#neighbours [hidden]{display:none!important}
+
+#hud #social-open{position:absolute;top:calc(var(--top) + 208px);left:var(--left);background:#a9edce;color:#103f36;font-weight:700;font-size:14px;padding-inline:12px}
+#hud #social-open.pending{background:#ffcf6d;color:#493111}
+#hud #social-status{position:absolute;top:calc(var(--top) + 63px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 222px);font-size:13px;white-space:pre-line;padding:8px 12px;background:#10362eed;color:#ffdf96;font-weight:650;line-height:1.55;font-variant-numeric:tabular-nums}
+#hud:has(#social-status:not([hidden])) #friends,
+#hud:is(.racing,.race-guide) :is(#social-open,#social-status),
+#hud.passenger :is(#closet,#ride,#jump,#visit,#taxi,#race-enter,#pad),
+#hud.playing :is(#visit,#taxi,#race-enter,#closet){display:none!important}
+#hud:is(.passenger,.playing) #emotes{top:calc(var(--top) + 52px)}
+#hud:is(.passenger,.playing) #social-open{top:calc(var(--top) + 104px)}
+#hud:has(#meter:not([hidden])) #social-open{top:calc(var(--top) + 52px)}
+#hud:has(#meter:not([hidden])) #emotes{top:calc(var(--top) + 104px)}
+#social{border:0;border-radius:21px;padding:0 18px 18px;width:min(94vw,460px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#fffaf0;color:#153931;touch-action:pan-y;box-shadow:0 20px 70px #061b2055}
+#social::backdrop{background:#0b2222a6}
+#social header,#social .social-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#social header{position:sticky;top:0;background:#14483d;color:white;margin:0 -18px;padding:12px 18px;z-index:1}
+#social h2{font-size:21px;margin:0}
+#social h3{font-size:15px;margin:15px 0 7px}
+#social p,#social small{display:block;font-size:13px;color:#54685e;line-height:1.6;margin:5px 0}
+#social button{background:#e4eee6;color:#164539;font-size:14px;font-weight:650;border-radius:12px;min-height:42px;padding:7px 11px;touch-action:pan-y;white-space:nowrap}
+#social #social-close{font-size:23px;width:42px;background:#ffffff20;color:white}
+#social .social-row{border-bottom:1px solid #19323118;padding:7px 0;font-size:14px;overflow-wrap:anywhere}
+#social .social-row>span{flex:1}
+#social .primary{background:#175445;color:white}
+#social .gold{background:#ffdc8a;color:#573709}
+#social .actions{display:flex;flex-wrap:wrap;gap:6px}
+#social .actions button{flex:1}
+#social-note:not(:empty){position:sticky;top:68px;z-index:1;display:block;background:#ffedc9;color:#83401b;padding:8px 12px;margin-top:10px;border-radius:10px;font-size:14px}
+#social:has(#social-note:not(:empty)){scroll-padding-top:114px}
+@media(max-height:540px) and (orientation:landscape){
+ #hud #social-open,#hud:is(.passenger,.playing) #social-open,#hud:has(#meter:not([hidden])) #social-open{top:calc(var(--top) + 94px);left:calc(var(--left) + 85px);min-height:36px}
+ #hud:has(#meter:not([hidden])) #emotes,#hud:is(.passenger,.playing) #emotes{top:calc(var(--top) + 50px);left:var(--left)}
+ #hud #social-status{top:calc(var(--top) + 56px);max-width:calc(100% - 350px);padding:6px;font-size:12px}
+}
+
+/* The passenger has no steering pad or speedometer. Leave the centre
+   clear for the vehicle and the names above each occupied seat. */
+#hud.passenger #social-status,#hud.passenger #toast{top:auto;max-width:calc(100% - var(--left) - var(--right))}
+#hud.passenger #social-status{bottom:var(--bottom);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud.passenger #toast{bottom:calc(var(--bottom) + 52px)}
+@media(orientation:landscape){
+ #hud.passenger #social-status{left:var(--left);transform:none;max-width:calc(46% - var(--left))}
+ #hud.passenger #toast{left:auto;right:var(--right);bottom:var(--bottom);transform:none;max-width:calc(54% - var(--right) - 10px)}
+}
 
 @media(max-width:759px) and (orientation:portrait){
   #intro #auth{max-height:63svh}

@@ -129,7 +129,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
    // Street-side planting follows the observed parallel strips between rows.
    for(let x=-b.w/2+4;x<b.w/2;x+=4){
     const [cx,cz]=world(b.u+x*c+side*(front+6)*sn,b.v-x*sn+side*(front+6)*c),ring=clearanceRect(cx,cz,3.9,2.3,p.angle);
-    if(!safe(ring))continue;polygon(ring,'#788266',.27,'ground');details.green.push(ring);
+    if(!safe(ring))continue;polygon(ring,'#788266',.27,'regional-green');details.green.push(ring);
     if(Math.round((x+b.w/2)/4)%5===1&&side===1)plant(cx,cz,index+Math.round(x));
    }
    if(side===1){const [x,z]=world(b.u+(front+10)*sn,b.v+(front+10)*c);bench(x,z,face);if(index%7===0)lamp(x+3*c,z-3*sn);}
@@ -177,7 +177,7 @@ export function* createWestNeighbourhoodSteps(scene,survey){
   const [l,t,r,b]=bounds(g.ring);let n=0;
   for(let z=t+1.5;z<b;z+=3)for(let x=l+1.5;x<r;x+=3){
    const ring=clearanceRect(x,z,3,3);if(!ring.every(p=>pointInRing(...p,g.ring))||!safe(ring))continue;
-   polygon(ring,'#738363',.275,'ground');details.green.push(ring);
+   polygon(ring,'#738363',.275,'regional-green');details.green.push(ring);
    if(n++%33===0){plant(x,z,n);const [u,v]=local([x+1.4,z]);if(rect(x+1.4,z,1.4))part('foliage','#607855',u,s.ground(u,v)+.7,v,1.4,1,1.2);}
   }
   for(const e of segments([...g.ring,g.ring[0]])){

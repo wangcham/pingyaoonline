@@ -25,6 +25,28 @@ test('柳根花园与紫悦宸交界，环道、十字路、晨练场和花架�
   const {items,paths,centreline}=root.userData.gardenWalk;
   const [x0,z0]=westNeighbourImage('garden',540,350);
   assert.deepEqual(at(0,0),[x0,z0]);
+  const sources=site.streetLights.filter(p=>Math.hypot(p.x-x0,p.z-z0)<30);
+  assert.equal(sources.length,10);
+  for(const {x,z} of items.filter(p=>p.kind==='lamp')){
+   assert.equal(sources.filter(p=>Math.hypot(p.x-x0-x,p.z-z0-z)<.001).length,1);
+  }
+  const lenses=[],strips=[],position=new T.Vector3(),matrix=new T.Matrix4(),colour=new T.Color();
+  root.traverse(o=>{
+   if(!o.instanceColor)return;
+   for(let i=0;i<o.count;i++){
+    o.getColorAt(i,colour);
+    const tint=colour.getHex();
+    if(tint!==0xf5dfa7&&tint!==0xeed1a0)continue;
+    o.getMatrixAt(i,matrix);position.setFromMatrixPosition(matrix.premultiply(o.matrixWorld));
+    if(Math.hypot(position.x-x0,position.z-z0)<30)(tint===0xf5dfa7?lenses:strips).push(o.material);
+   }
+  });
+  assert.equal(lenses.length,10);assert.equal(strips.length,4);
+  site.setNight(true);
+  assert.ok(lenses.every(m=>m.userData.streetLamp&&m.emissiveIntensity>0));
+  assert.ok(strips.every(m=>!m.userData.streetLamp&&m.emissiveIntensity>0));
+  site.setNight(false);
+  assert.ok([...lenses,...strips].every(m=>m.emissiveIntensity===0));
   assert.equal(centreline.length,48);
   assert.deepEqual(centreline,block.lanes.find(q=>q.frame==='garden'&&q.points.length===49).points.slice(0,-1));
   for(const {x,z} of root.userData.neighbourhoodDetails.parking)assert.ok(Math.hypot(x-x0,z-z0)>32.1);

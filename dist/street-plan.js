@@ -59,6 +59,18 @@ export function createStreetPlans(roads){
 }
 
 const gestures=['look','stretch','wave','watch'];
+// Beijing minutes and relative turnout. Interpolate to avoid changing a whole
+// street at once. Night and the midday break have separate troughs.
+const turnout=[[0,.19],[120,.12],[300,.18],[420,.9],[480,1.25],[690,1.15],
+  [720,.65],[750,.5],[810,.5],[840,.65],[870,1.15],[1050,1.25],[1140,.95],
+  [1260,.55],[1380,.28],[1440,.19]];
+export function streetDensity(epoch){
+  if(!Number.isFinite(epoch))return 1;
+  const minute=((epoch/60000+480)%1440+1440)%1440;
+  const i=turnout.findIndex(([m])=>m>minute);
+  const [lo,a]=turnout[i-1],[hi,b]=turnout[i];
+  return a+(b-a)*(minute-lo)/(hi-lo);
+}
 function hash(text){
   let h=2166136261;
   for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
@@ -72,18 +84,24 @@ export function compilePlan(plan,shared=true){
   for(const [key,a,b,dx,dz,span,offset,count] of plan.paths){
     const seed=hash(key),speed=1.03+(seed%42)*.01;
     const travel=span/speed,rest=2.8,period=2*(travel+rest);
-    for(let k=0;k<count;k++){
+    for(let k=0;k<count+Math.ceil(count/4);k++){
       const id=key+'/'+k,h=hash(id);
-      people.push({id,a,b,dx,dz,offset,style:h%30,scale:.92+((h>>>8)%15)*.01,
-        span,travel,rest,speed,period,phase:period*((seed%997)/997+k/count),gesture:gestures[(h>>>16)%gestures.length]});
+      const extra=k>=count;
+      const rank=hash(id+'/turnout')/4294967296;
+      const threshold=extra?1+rank*Math.ceil(count/4)/count:rank;
+      const slot=extra?(k-count)*4+.5:k;
+      people.push({id,a,b,dx,dz,offset,threshold,style:h%30,scale:.92+((h>>>8)%15)*.01,
+        span,travel,rest,speed,period,phase:period*((seed%997)/997+slot/count),gesture:gestures[(h>>>16)%gestures.length]});
     }
   }
-  return (x,z,time)=>{
+  return (x,z,time,epoch)=>{
+    const density=streetDensity(epoch);
     // Everyone in a zone loads the union of the 38 m circles in it.
     // Neighbouring zones still agree on every NPC within both players' sight.
     const [cx,cz]=shared?streetZone(x,z):[x,z],pad=shared?zoneSize/2:0;
     const nearby=[];
     for(const r of people){
+      if(r.threshold>=density)continue;
       const {a,b,dx,dz,span,travel,rest,period,speed,phase}=r;
       const t=(time+phase)%period,leg=t%(travel+rest),out=t<travel+rest;
       const progress=Math.max(0,(leg-travel)/rest);
@@ -104,8 +122,8 @@ export function compilePlan(plan,shared=true){
 export function streetSchedule(roads){
   const planAt=createStreetPlans(roads);
   let plan,sample;
-  return (x,z,time)=>{
+  return (x,z,time,epoch)=>{
     if(!covers(plan,x,z)){plan=planAt(x,z);sample=compilePlan(plan,false);}
-    return sample(x,z,time);
+    return sample(x,z,time,epoch);
   };
 }

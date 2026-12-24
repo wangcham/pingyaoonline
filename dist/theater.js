@@ -172,6 +172,7 @@ export function addTheater(scene, legacyBox, namedBoard) {
    for(let n=0;n<12;n++)box(theater,'#a6aa9b',x-width*.35+n*width*.064,.20,72,.035,.018,.53);
   }
   const spotMaterial=new T.MeshStandardMaterial({color:'#ddd0ac',emissive:'#ffbd69',emissiveIntensity:0,roughness:.7}),spotGeo=new T.BoxGeometry(.32,.09,.2),spotPositions=[];
+  spotMaterial.userData.fixtureLens=true;
   for(let x=-39;x<=39;x+=6)spotPositions.push([x,.22,67.5]);
   const spots=new T.InstancedMesh(spotGeo,spotMaterial,spotPositions.length);spots.name='又见平遥墙脚照明';spotPositions.forEach(([x,y,z],i)=>{tileTransform.position.set(x,y,z);tileTransform.rotation.set(0,0,0);tileTransform.updateMatrix();spots.setMatrixAt(i,tileTransform.matrix);});theater.add(spots);
   batch.finish();trees.finish();const cladding=skin.finish();

@@ -119,8 +119,9 @@ export function createHeritageMaterials() {
   // UV unit. This repeat gives a 3.20 × 1.60 m tile (8 × 16 bricks).
   gateTexture.repeat.set(.625,.625);
   const gongjiBrick=material('#c5c1bb',{map:gateTexture,bumpMap:gateTexture,bumpScale:.027});
+  const weatherWall=agedWall.onBeforeCompile;
   gongjiBrick.onBeforeCompile=shader=>{
-    agedWall.onBeforeCompile(shader);
+    weatherWall(shader);
     shader.uniforms.northReturnMap={value:wallTexture};shader.uniforms.northReturnTint={value:agedWall.color};
     shader.fragmentShader='uniform sampler2D northReturnMap;\nuniform vec3 northReturnTint;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -165,6 +166,7 @@ export function createHeritageMaterials() {
     grass:material('#73815a'),field:material('#969771'),sand:material('#b3ae99'),
     leaves:material('#425c3c'),evergreen:material('#425b3e'),earth:material('#73674a'),bronze:material('#535e4b'),
     lantern:material('#ad3826',{emissive:'#f68a37',emissiveIntensity:0}),
+    paperLantern:material('#c8b98b',{name:'票号宫灯纸罩',emissive:'#ffbc61',emissiveIntensity:0}),
   };
 }
 

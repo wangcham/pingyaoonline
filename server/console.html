@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153f37">
+<title>联机管理 · 网上平遥</title>
+<link rel="stylesheet" href="/admin-entry.css">
+<link rel="stylesheet" href="/photos.css">
+<script type="module" src="/admin-entry.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="seal" aria-hidden="true">平遥</span><h1>联机管理</h1>
+  <span id="me"></span><a href="/walk.html">返回街区 ↗</a>
+</div></header>
+<main class="wrap">
+  <section id="metrics" aria-label="联机概况"></section>
+  <div class="bar"><span id="health"></span><button id="refresh">刷新数据</button></div>
+  <nav aria-label="管理栏目">
+    <button data-view="users" aria-pressed="true">用户与权限</button>
+    <button data-view="online">在线玩家</button>
+    <button data-view="review">昵称审核</button>
+    <button id="photo-review" aria-haspopup="dialog">地图反馈</button>
+    <button data-view="audit">操作日志</button>
+  </nav>
+  <p id="notice" role="status"></p>
+  <form id="filters" role="search">
+    <input type="search" aria-label="搜索账号、昵称或编号" placeholder="账号、昵称或编号" maxlength="64">
+    <select aria-label="筛选账号"><option value="">全部账号</option><option value="admin">管理员</option><option value="user">普通玩家</option><option value="banned">已封禁</option></select>
+    <button class="primary">搜索</button>
+  </form>
+  <div id="scope" hidden><span></span><button>全部日志</button></div>
+  <div id="rows"></div>
+  <div id="pager" hidden><button id="prev">上一页</button><span></span><button id="next">下一页</button></div>
+  <p id="hint"></p>
+</main>
+<dialog aria-labelledby="title">
+  <form id="confirm">
+    <h2 id="title"></h2>
+    <p id="description"></p>
+    <label hidden>封禁原因（玩家登录时可见）<input maxlength="120" autocomplete="off"></label>
+    <p role="alert"></p>
+    <div class="actions"><button type="button" autofocus>取消</button><button class="primary" type="submit">确认</button></div>
+  </form>
+</dialog>
+</body>
+</html>

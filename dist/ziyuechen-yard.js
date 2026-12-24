@@ -3,7 +3,7 @@ import {clearanceRect} from './road-clearance.js';
 // All coordinates are measured in the same local frame as the traced roofs.
 // Keep isolated records so each part of the compound can be checked on its own.
 export function createZiyuechenYard(site,ground){
- const {box,part,glass}=site;
+ const {box,part,fixtureGlass}=site;
  const pads=[],items=[],paths=[],cars=[],trees=[];
  const stone='#9b9a8e',slate='#515f5b',dark='#354947',cream='#d6d2c1',teak='#8c5d40';
  const slab=(x,z,w,d,t,y=.295,kind='paving',a=0)=>{
@@ -53,7 +53,7 @@ export function createZiyuechenYard(site,ground){
   part('stem',slate,x,2.411,z,.131,4.27,.131);
   part('stem',dark,x,.708,z,.295,.849,.295);
   box(dark,x,4.546,z,.543,.081,.537);
-  glass('#f1d697',x,4.839,z,.432,.54,.446);
+  site.lampGlass('#f1d697',x,4.839,z,.432,.54,.446);
   for(const k of [-1,1])for(const h of [-1,1])box(dark,x+.226*k,4.825,z+.223*h,.035,.533,.035);
   part('roof',dark,x,5.133,z,.702,.182,.703);
  }
@@ -101,7 +101,7 @@ export function createZiyuechenYard(site,ground){
    box(slate,x+k*3.423,3.397,z,.157,.252,5.142);
    box(dark,x+k*2.848,.605,z,.423,.571,2.359);
    for(let j=-2;j<=2;j++)box(teak,x+k*2.848+j*.121,.931,z,.109,.079,2.697);
-   glass('#fbdc9d',x,3.315,z+k*2.087,1.851,.087,.157);
+   fixtureGlass('#fbdc9d',x,3.315,z+k*2.087,1.851,.087,.157);
   }
   for(let j=-12;j<=12;j++){
    box('#946849',x+.329*j,3.704,z,.151,.216,5.246);
@@ -129,7 +129,7 @@ export function createZiyuechenYard(site,ground){
    }
   }
   box('#2e625c',x,2.804,z-.147,6.041,.177,1.308);
-  glass('#f3d6a6',x,2.677,z-.658,4.893,.052,.062);
+  fixtureGlass('#f3d6a6',x,2.677,z-.658,4.893,.052,.062);
   site.sign('自助取件',x,2.813,z-.806,1.246,.16,Math.PI,'#2e625c','#ecebd1');
  }
  function gamesTable(x,z){

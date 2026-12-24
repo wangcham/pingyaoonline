@@ -195,7 +195,12 @@ export function addMoatLandscape(scene){
     lenses.push([lamp[0],ground(...lamp)+1.36,lamp[1]]);
     const bin=local(-2.6,.18);furniture.box('#596b59',bin[0],.48,bin[1],.5,.85,.5,angle);furniture.box('#a7aa95',bin[0],.94,bin[1],.56,.08,.56,angle);
   }
-  surfaces.finish();bank.finish();furniture.finish();
+  // The planted strips share this batch with the walkway. Keep the
+  // original two turf shades per vertex and tag only the grass material.
+  for(const mesh of surfaces.finish().meshes){
+    if(mesh.name==='卫星判读地表-grass')mesh.material.userData.moatTurf=true;
+  }
+  bank.finish();furniture.finish();
   const updateTrees=createTreeDistanceLOD(root,trees.finish(),plan.trees,ground,chunkSize,p=>p.seed);
   const lightMaterial=new T.MeshStandardMaterial({color:'#e8d9b0',emissive:'#ffce83',emissiveIntensity:0}),lightMesh=new T.InstancedMesh(new T.BoxGeometry(.22,.17,.22),lightMaterial,lenses.length),matrix=new T.Matrix4();
   lenses.forEach((p,i)=>{matrix.makeTranslation(...p);lightMesh.setMatrixAt(i,matrix);});lightMesh.name='沿河低位灯';detail.add(lightMesh);

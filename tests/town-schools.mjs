@@ -25,6 +25,11 @@ for(const id of ['ninggu','yuebi']){
  assert.equal(street.shops.length,townShopPlots(site).length,'search stops must all have physical storefronts');
  assert.equal(street.stops.length,1);
  assert.ok(street.lamps.length>10&&street.trees.length>20&&street.scooters.length>=20);
+ assert.equal(controller.streetLights.length,street.lamps.length);
+ for(const [u,v] of street.lamps){
+  const [x,z]=schoolWorld(site,u,v);
+  assert.ok(controller.streetLights.some(p=>Math.abs(Math.hypot(p.x-x,p.z-z)-.73)<.001));
+ }
  const stops=schoolSiteStops.filter(s=>s.name.startsWith(site.name+' · '));
  for(const {eye:[x,y,z],target} of stops){
   assert.ok(x>west&&x<east&&z>north&&z<south&&y>1.6);

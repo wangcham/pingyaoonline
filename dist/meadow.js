@@ -30,3 +30,34 @@ export function plantMeadow(root,clumps){
  mesh.name='野草丛';mesh.userData.meadowClumps=true;mesh.receiveShadow=true;
  mesh.computeBoundingSphere();root.add(mesh);
 }
+
+export function landRandom(i,j){
+ let seed=Math.imul(i,73856093)^Math.imul(j,19349663);
+ return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+}
+
+// Keep both renderers on the original seeded ground pattern without
+// loading the county-wide occupancy mask in a streamed neighbourhood.
+export function meadowTexture(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+ const pen=canvas.getContext('2d'),rand=landRandom(6,39);
+ pen.fillStyle='#568345';pen.fillRect(0,0,1024,1024);
+ for(let y=0;y<1024;y+=128){
+  for(let x=0;x<1024;){
+   const w=Math.min(1024-x,64*(1+Math.floor(rand()*4)));
+   pen.fillStyle=['#548548','#689553','#5b914e','#74a45d','#578549','#6e9c55'][Math.floor(rand()*6)];
+   pen.fillRect(x+1,y+1,w-2,126);
+   pen.fillStyle='#34482a22';
+   if(rand()<.55)for(let u=4;u<w;u+=4)pen.fillRect(x+u,y+2,1,124);
+   else for(let v=4;v<128;v+=4)pen.fillRect(x+2,y+v,w-4,1);
+   x+=w;
+  }
+ }
+ for(let n=0;n<66000;n++){
+  pen.fillStyle=n%2?'#18371728':'#f6f4c722';
+  pen.fillRect(rand()*1024,rand()*1024,1+rand()*3,1+rand()*2);
+ }
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+ return map;
+}

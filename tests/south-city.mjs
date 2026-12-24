@@ -29,6 +29,22 @@ assert.ok(data.heightRecords.every(r=>r.estimated&&r.confidence<=.4&&r.heightSou
 assert.ok(data.drawnAlleys.length>1000,'interior alleys');assert.ok(data.forecourtSamples.length>500,'building aprons');
 let draws=0,triangles=0;scene.traverse(o=>{if(!o.isMesh)return;draws++;const g=o.geometry;assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));triangles+=(g.index?.count??g.attributes.position.count)/3*(o.count??1);});
 assert.ok(draws<20&&triangles<1500000,`${draws} draws ${triangles} triangles`);
+const fine=result.root.getObjectByName('卫星判读地表-fine-ground');
+const {index,attributes}=fine.geometry;
+const tone=new T.Color(),expectedColors={soil:0xa69b80,asphalt:0x94968b};
+const lengths={soil:0,asphalt:0};
+for(const {kind,start,count} of fine.userData.surfaceRanges){
+ assert.equal(start,lengths.soil+lengths.asphalt);
+ for(let i=start;i<start+count;i++){
+  const vertex=index.getX(i);
+  assert.equal(tone.fromBufferAttribute(attributes.color,vertex).getHex(),expectedColors[kind]);
+  assert.ok(Math.abs(attributes.uv.getX(vertex)*5-attributes.position.getX(vertex))<.001);
+  assert.ok(Math.abs(attributes.uv.getY(vertex)*5-attributes.position.getZ(vertex))<.001);
+ }
+ lengths[kind]+=count;
+}
+assert.ok(lengths.soil>0&&lengths.asphalt>0);
+assert.equal(lengths.soil+lengths.asphalt,index.count);
 function checkNightLighting(controller,expectSigns){
  const windows=new Set(),signs=new Set();
  controller.root.traverse(object=>{

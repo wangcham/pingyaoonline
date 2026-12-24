@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {firecrackerSound} from './street-audio.js';
+import {springDay} from './beijing-calendar.js';
 import {landscapeWalkingHeight} from './moat-terrain.js';
 
 const colors={'元旦':'#c75228','除夕':'#c42a24','春节':'#c42a24','元宵节':'#d93922',
@@ -9,6 +11,23 @@ const colors={'元旦':'#c75228','除夕':'#c42a24','春节':'#c42a24','元宵�
 // for every player. These are temporary decorations, never collision geometry.
 export function festivalLights(scene){
   let day='',spring,loading,night,lanterns;
+  const button=document.createElement('button');
+  button.type='button';button.hidden=true;button.textContent='爆竹声 · 关';
+  document.getElementById('friends')?.append(button);
+  let audio,crackle;
+  function mute(){
+    audio?.close().catch(()=>{});audio=crackle=null;
+    button.textContent='爆竹声 · 关';button.setAttribute('aria-pressed','false');
+  }
+  button.onclick=()=>{
+    if(audio){mute();return;}
+    try{
+      audio=new (globalThis.AudioContext||globalThis.webkitAudioContext)();
+      const gain=audio.createGain();gain.gain.value=.16;gain.connect(audio.destination);
+      crackle=firecrackerSound(audio,gain);audio.resume().catch(mute);
+      button.textContent='爆竹声 · 开';button.setAttribute('aria-pressed','true');
+    }catch{mute();button.textContent='声音不可用';}
+  };
   function build(){
     const group=new T.Group(),canvas=document.createElement('canvas');
     canvas.width=256;canvas.height=384;
@@ -48,18 +67,20 @@ export function festivalLights(scene){
         }
         if(lanterns)lanterns.group.visible=!!day;
       }
-      const springDay=['春节','除夕','元宵节'].includes(day);
-      if(springDay&&!spring&&!loading){
+      const active=springDay(day);
+      button.hidden=!active;
+      if(!active&&audio)mute();
+      if(active&&!spring&&!loading){
         loading=import('./spring-festival.js').then(({createSpringFestival})=>{
           spring=createSpringFestival(scene);
-          spring.setVisible(['春节','除夕','元宵节'].includes(day));spring.setNight(night);
+          spring.setVisible(springDay(day));spring.setNight(night);
         }).catch(error=>{loading=null;console.warn('节日街灯未加载',error);});
       }
-      spring?.setVisible(springDay);spring?.setNight(night);
+      spring?.setVisible(active);spring?.setNight(night);
     },
     update(camera,ms){
       if(!day)return;
-      spring?.update(camera);
+      spring?.update(camera,ms,crackle);
       const cx=Math.round(camera.position.x/56),cz=Math.round(camera.position.z/56);
       let i=0;
       for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++){

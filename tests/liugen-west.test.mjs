@@ -32,6 +32,45 @@ test('柳根花园西侧三排住宅，单元门可从巷道步行到达，车�
   for(const [kind,n] of Object.entries({parking:13,garden:48,bins:11,light:23,seat:14,shelter:7,planter:12})){
    assert.equal(fixtures.filter(q=>q.kind===kind).length,n,kind);
   }
+  const lenses=[],m=new T.Matrix4(),color=new T.Color();
+  const unmatched=new Set(site.streetLights);
+  let gardenLenses=0;
+  root.traverse(o=>{
+   if(!o.material?.userData.streetLamp)return;
+   for(let i=0;i<o.count;i++){
+    o.getColorAt(i,color);
+    if(color.getHex()===0xf5dfa7)gardenLenses++;
+    else if(color.getHex()!==0xf3d7a1)continue;
+    o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);
+    const p=new T.Vector3().setFromMatrixPosition(m);p.y-=.23;
+    const source=site.streetLights.find(q=>p.distanceTo(q)<.001);
+    assert.ok(unmatched.delete(source),'each path or residential lamp has a distinct source');
+    lenses.push(o.material);
+   }
+  });
+  assert.equal(gardenLenses,10);
+  assert.equal(lenses.length-gardenLenses,116);
+  assert.equal(unmatched.size,0);
+  assert.equal(lenses.length,site.streetLights.length);
+  for(const {u,v} of fixtures.filter(f=>f.kind==='light')){
+   const [x,z]=at(u,v);
+   assert.ok(site.streetLights.some(p=>Math.hypot(x-p.x,z-p.z)<.001));
+  }
+  const covered=[];
+  root.traverse(o=>{
+   if(!o.isInstancedMesh||!o.instanceColor)return;
+   for(let i=0;i<o.count;i++){
+    o.getColorAt(i,color);
+    if(color.getHex()===0xffe4b1)covered.push(o.material);
+   }
+  });
+  assert.ok(covered.length>=rows.flatMap(row=>row.doors).length);
+  site.setNight(true);
+  assert.ok(covered.every(m=>m.emissiveIntensity>0&&!m.userData.streetLamp));
+  assert.ok(lenses.every(m=>m.emissiveIntensity>0&&m.roughness===.35&&m.metalness===.16));
+  site.setNight(false);
+  assert.ok(covered.every(m=>m.emissiveIntensity===0));
+  assert.ok(lenses.every(m=>m.emissiveIntensity===0));
   const buildings=westNeighbourBlocks.flatMap(b=>b.buildings);
   for(const {ring} of [...lanes,...fixtures]){
    assert.ok(roads.clear(ring));

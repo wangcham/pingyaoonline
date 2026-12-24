@@ -1,39 +1,67 @@
-import {createHelicopter} from './helicopter.js';
-import {vehicles,vehicleById,nearDealer} from './fleet.js';
-import {createElectricBicycle} from './electric-bicycle.js';
+import {showroom,makeVehicle} from './showroom.js';
+import {vehicleById,nearDealer} from './fleet.js';
 import * as T from 'three';
-import {createCarModel} from './car-models.js';
 import {deliveryRoute,drawDeliveryLine} from './delivery-navigation.js';
 import {localMapPoint} from './street-life-rules.js';
 import {pickup,stopById,radius,dailyReward,dailyGoal,flavourSources} from './street-games.js';
 
 // Keep templates for remote bikes separate from the local bike and its live skeleton.
 const models=new Map(),remoteModels=new Map();
-function vehicleModel(id,modelsForView=models){
-  if(!modelsForView.has(id)){
-    const model=id==='helicopter'?createHelicopter():id==='sedan'?createCarModel('sedan'):
-      createElectricBicycle({cargo:id==='trike',paint:id==='trike'?0x23658a:0x81c0ac});
+function vehicleModel(id,paint,modelsForView=models){
+  const key=id+':'+(paint??0);
+  if(!modelsForView.has(key)){
+    const model=makeVehicle(id,paint);
     model.setRiderMounted?.(true);
-    modelsForView.set(id,model);
+    modelsForView.set(key,model);
   }
-  return modelsForView.get(id);
+  return modelsForView.get(key);
 }
 
-export const isBike=id=>id==='ebike'||id==='trike';
-export function peerVehicle(id,rider){
-  const root=vehicleModel(id,isBike(id)?remoteModels:models).root.clone();
-  if(!rider)return {root};
+export const isBike=id=>id==='ebike'||id==='trike'||id==='bicycle';
+// Drive each clone from its own interpolated motion. Project onto the
+// heading halfway through the turn so reverse motion unwinds the wheels.
+function wheelMotion(root,wheels,steering,radius,wheelbase,crank){
+  return (before,previousYaw)=>{
+    const yaw=root.rotation.y-previousYaw,a=previousYaw+yaw/2;
+    const distance=(before.x-root.position.x)*Math.sin(a)+(before.z-root.position.z)*Math.cos(a);
+    const steer=Math.abs(distance)<.001?0:T.MathUtils.clamp(Math.atan(wheelbase*yaw/distance),-.28,.28);
+    for(const wheel of wheels)wheel.rotation.x-=distance/radius;
+    for(const pivot of steering)pivot.rotation.y=steer;
+    if(crank)crank.rotation.x-=distance/1.05;
+  };
+}
+export function peerVehicle(id,rider,paint){
+  const root=vehicleModel(id,paint,remoteModels).root.clone();
+  if(id==='helicopter')return {root};
+  if(!rider){
+    const wheels=[],steering=[];
+    let rear;
+    root.traverse(part=>{
+      if(!part.userData.axle)return;
+      wheels.push(part);
+      if(part.userData.axle==='front')steering.push(part.parent);
+      else rear=part.parent;
+    });
+    const front=steering[0].position;
+    return {root,roll:wheelMotion(root,wheels,steering,front.y,rear.position.z-front.z)};
+  }
   const fork=root.getObjectByName('ebike-fork');
   const helmet=root.getObjectByName('ebike-helmet');
-  if(rider.helmetMount){
+  if(rider.helmetMount&&id!=='bicycle'){
     rider.helmetMount.add(helmet);helmet.position.set(0,0,0);
   }
   root.getObjectByName('ebike-rider').removeFromParent();
   root.add(rider.root);
-  rider.update(fork);
+  const crank=root.getObjectByName('自行车曲柄');
+  rider.update(fork,crank);
   const front=root.getObjectByName('ebike-front-wheel'),rear=root.getObjectByName('ebike-rear-wheel');
-  return {root,dispose:rider.dispose,update(dt,speed){
-    front.rotation.x-=speed*dt/.222;rear.rotation.x=front.rotation.x;
+  const wheels=[front,rear,root.getObjectByName('trike-right-wheel')].filter(Boolean);
+  const roll=wheelMotion(root,wheels,[fork],fork.position.y,rear.position.z-fork.position.z,crank);
+  let steering=fork.rotation.y,pedal=crank?.rotation.x;
+  return {root,roll,dispose:rider.dispose,update(){
+    if(steering===fork.rotation.y&&pedal===crank?.rotation.x)return;
+    steering=fork.rotation.y;pedal=crank?.rotation.x;
+    rider.update(fork,crank);
   }};
 }
 
@@ -54,42 +82,27 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
   };
   const signed=n=>(n>0?'+':'')+format(n);
   const dealer=el('dealer'),vehicleResult=el('vehicle-result');
-  let purchasing=null;
+  const shop=showroom({el,send});
   function renderVehicles(){
     const current=vehicleById.get(wallet.active);
-    el('ride').textContent=wallet.active==='helicopter'?'开直升机':wallet.active==='ebike'?'骑电驴':wallet.active==='trike'?'骑三轮':'开轿车';
+    el('ride').textContent=(isBike(current.id)?'骑':'开')+(current.id==='trike'?'三轮':current.name);
     el('garage-balance').textContent='可用金币  '+format(wallet.coins);
     el('go-ride').textContent='驾驶'+current.name+'出发';
-    el('vehicles').replaceChildren(...vehicles.map(v=>{
-      const owned=wallet.vehicles.includes(v.id),active=v.id===current.id;
-      const row=document.createElement('div'),title=text('b',v.name);
-      title.append(text('small',Math.round(v.speed*3.6)+' km/h · '+(!v.price?'初始赠送':owned?'已购入':v.price/10000+' 万金币')));
-      const short=v.price-wallet.coins;
-      const action=text('button',active?'使用中':owned?'换乘':short>0?'差 '+format(short):purchasing===v.id?'确认购买':'购买');
-      action.disabled=active||(!owned&&short>0);
-      action.onclick=()=>{
-        if(!owned&&purchasing!==v.id){
-          purchasing=v.id;vehicleResult.textContent='花 '+format(v.price)+' 金币购买'+v.name+'并换乘？';
-          renderVehicles();return;
-        }
-        action.disabled=true;purchasing=null;
-        send(owned?{equip:v.id}:{purchaseVehicle:v.id});
-      };
-      row.append(title,action);return row;
-    }));
+    if(dealer.open)shop.refresh(wallet);
   }
-  el('visit').onclick=()=>{reset();purchasing=null;vehicleResult.textContent='';send({visit:true});};
+  el('visit').onclick=()=>{reset();vehicleResult.textContent='';send({visit:true});};
   el('ride').onclick=()=>{reset();send({ride:true});};
   el('dealer-close').onclick=()=>dealer.close();
   el('go-ride').onclick=()=>{
     dealer.close();
     if(!trip)el('ride').click();
   };
-  dealer.onclose=reset;
+  dealer.onclose=()=>{shop.clear();reset();};
   function render(){
     renderVehicles();
-    el('wallet').textContent='资产'+format(wallet.coins)+'金币';
-    el('coins').textContent=format(wallet.coins);
+    const coins=format(wallet.coins);
+    el('wallet').replaceChildren('资产',text('span',coins+'金币'));
+    el('coins').textContent=coins;
     el('income').textContent='持有 '+wallet.assets.length+' 项 · 每单 +'+format(wallet.bonus);
     el('tabs').replaceChildren(...['学校','店铺','地标','我的','账本'].map(name=>{
       const b=text('button',name);b.setAttribute('aria-pressed',name===tab);
@@ -216,8 +229,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       render();
     }
     if(data.shop){
-      renderVehicles();
-      if(!dealer.open)dealer.showModal();
+      if(!dealer.open){shop.show(wallet);dealer.showModal();dealer.scrollTop=0;}
       else vehicleResult.textContent='已换乘'+vehicleById.get(wallet.active).name;
     }
     if(data.offer){
@@ -251,7 +263,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       if(destination){
         drop.position.set(destination.x,ground(destination.x,destination.z)+.12,destination.z);scene.add(drop);
       }else drop.removeFromParent();
-      reset();lastInput='';detachCar();car=vehicleModel(trip.vehicle);
+      reset();lastInput='';detachCar();car=vehicleModel(trip.vehicle,trip.race?0:wallet.paints?.[trip.vehicle]);
       if(isBike(trip.vehicle)){
         rider=bikeRider();
         car.setRiderMounted(true,rider);
@@ -328,16 +340,18 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       }
       return;
     }
-    const follow=trip.vehicle==='ebike'?5:7;
+    const follow=trip.vehicle==='ebike'||trip.vehicle==='bicycle'?5:7;
     camera.position.set(p.x+follow*x,p.y+(follow===5?2.7:3.5),p.z+follow*z);
     camera.lookAt(p.x-4*x,p.y+.75,p.z-4*z);
   }
   function dispose(){
     view.onclick=el('delivery-range').onclick=null;
-    dealer.onclose=null;el('vehicles').replaceChildren();
+    dealer.onclose=null;shop.dispose();
     ring.geometry.dispose();pin.geometry.dispose();gold.dispose();
     for(const id of ['wallet','taxi','market-close','orders-close','reroll','visit','ride','dealer-close','go-ride'])el(id).onclick=null;
     el('jobs').replaceChildren();
   }
-  return {receive,step,dispose,get goal(){return trip?.status==='driving'?{...stopById.get(trip.order.to),aircraft:trip.vehicle==='helicopter'}:null;},get driving(){return !!trip;},clear(){reset();park();market.close();orders.close();dealer.close();pending=false;}};
+  return {receive,step,dispose,get vehicle(){return trip?.vehicle;},get cockpit(){return cockpit;},
+    get garage(){return wallet?.vehicles??[];},get trip(){return trip;},get root(){return car?.root;},
+    get goal(){return trip?.status==='driving'?{...stopById.get(trip.order.to),aircraft:trip.vehicle==='helicopter'}:null;},get driving(){return !!trip;},clear(){reset();park();market.close();orders.close();dealer.close();pending=false;}};
 }

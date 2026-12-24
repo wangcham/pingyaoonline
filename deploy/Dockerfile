@@ -5,7 +5,7 @@ COPY --chmod=0644 package*.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund --fetch-retries=1 && npm cache clean --force
 COPY server/ ./server/
 COPY dist/ ./dist/
-COPY .mobile-cache/index.json .mobile-cache/far-v3.json .mobile-cache/*.gz ./.mobile-cache/
+COPY .mobile-cache/index.json .mobile-cache/far-v6.json .mobile-cache/*.gz ./.mobile-cache/
 COPY tests/ ./tests/
 RUN install -d -m 0700 -o node -g node /var/lib/pingyao
 ENV NODE_ENV=production DATA_DIR=/var/lib/pingyao PORT=4188

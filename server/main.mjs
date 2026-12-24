@@ -2,6 +2,7 @@ import {randomInt} from 'node:crypto';
 import {createServer} from 'node:http';
 import {networkInterfaces} from 'node:os';
 import {accounts} from './accounts.mjs';
+import {photoRoutes} from './photos.mjs';
 import {createEnvironment} from './environment.mjs';
 import {postgresConfig} from './database.mjs';
 import {openStore,openPostgres} from './store.mjs';
@@ -38,7 +39,7 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
     }
   }
   const manifest=new Set(JSON.parse(await readFile(new URL('index.json',cache),'utf8')));
-  const regions=new Set(JSON.parse(await readFile(new URL('far-v3.json',cache),'utf8')));
+  const regions=new Set(JSON.parse(await readFile(new URL('far-v6.json',cache),'utf8')));
   const compressed=new Map();
   const allowed=req=>{
     const ip=req.socket.remoteAddress;
@@ -52,6 +53,7 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
   const store=postgres?await openPostgres(postgres,key):openStore(database,key);
   const invite=named?'':inviteCode||String(randomInt(100000,1000000));
   const auth=accounts(store,production,inviteCode||invite,manualReview,{named,adminCode});
+  const photos=photoRoutes(auth,store);
   let phone,qr;
   const server=createServer(async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -66,15 +68,30 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
     try{
       const path=req.url.split('?')[0];
       if(path==='/api/session')return await auth.handle(req,res,end,site(req),clientIP(req),room.disconnect);
+      if(path==='/api/photos'||path.startsWith('/api/photos/'))return await photos(req,res,end,site(req),path);
       if(!['GET','HEAD'].includes(req.method))return end(405);
       if(path==='/healthz'){await store.ready();return end(200,'ok');}
       if(path==='/api/environment')return end(200,JSON.stringify(await environment()),'application/json');
-      if(path==='/api/admin/summary'||path==='/api/admin/details'){
+      if(path==='/admin/'||path.startsWith('/api/admin/')){
         const user=await auth.identify(req);
-        if(!user?.name||!await store.isAdmin(user.id))return end(403);
+        if(!user?.name||!await store.isAdmin(user.id))return end(403,'请先使用管理员账号登录','text/plain; charset=utf-8');
+        if(path==='/admin/'){
+          res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+          return end(200,await readFile(new URL('console.html',import.meta.url)),'text/html; charset=utf-8');
+        }
+        if(path==='/api/admin/users'||path==='/api/admin/audit'){
+          const params=new URL(req.url,site(req)).searchParams;
+          const before=Number(params.get('before')??2147483648),player=Number(params.get('player')??0);
+          const search=(params.get('search')??'').trim(),role=params.get('role')??'';
+          if(!Number.isInteger(before)||before<1||before>2147483648||!Number.isInteger(player)||player<0||player>2147483647||
+             search.length>64||search.includes('\0')||!['','admin','user','banned'].includes(role))return end(400);
+          const data=path==='/api/admin/users'?await store.adminUsers({before,search,role}):await store.adminHistory(player,before);
+          return end(200,JSON.stringify(data),'application/json');
+        }
         if(path==='/api/admin/details')return end(200,JSON.stringify({
-          online:room.roster(),pending:await store.pending(),events:await store.history()
+          self:user.id,name:user.name,online:await store.adminRoster(room.roster()),pending:await store.pending(),events:await store.history()
         }),'application/json');
+        if(path!=='/api/admin/summary')return end(404);
         const {players,peak,uptime,rejected}=room.stats();
         return end(200,JSON.stringify({online:players.length,peak,uptime,rejected}),'application/json');
       }
@@ -133,7 +150,7 @@ export async function start({lan=false,port=4188,origin='',inviteCode='',manualR
   }};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  try{await stat(new URL('index.json',cache));await stat(new URL('far-v3.json',cache));}catch{
+  try{await stat(new URL('index.json',cache));await stat(new URL('far-v6.json',cache));}catch{
     execFileSync(process.execPath,['--no-warnings','--experimental-loader','./scripts/three-loader.mjs','scripts/build-mobile.mjs'],{cwd:fileURLToPath(root),stdio:'inherit'});
   }
   {

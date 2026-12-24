@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {addPingyaoSchool} from '../dist/pingyao-school.js';
+import {createCitySeasons} from '../dist/seasons.js';
 import {schoolBuildings,schoolToWorld,worldToSchool,schoolBoundary,schoolLocalBoundary,schoolStops,isPingyaoSchoolParcel,schoolLandmarkRecord,schoolEntrance} from '../dist/pingyao-school-data.js';
 import {pointInRing} from '../dist/geography.js';
 import {localToGeographic,geographicToLocal} from '../dist/landmarks/coordinates.js';
@@ -83,7 +84,30 @@ campus.root.traverse(o=>{
 assert.ok(draws<130,`too many draw calls: ${draws}`);assert.ok(triangles<800000,`campus triangle budget exceeded: ${triangles}`);
 const camera=new T.PerspectiveCamera();const [x,z]=schoolToWorld(181,476);camera.position.set(x,3,z);
 campus.setNight(true);campus.update(camera,1000);const lights=campus.root.children.filter(o=>o.isPointLight);assert.equal(lights.length,3);assert.ok(lights.some(l=>l.visible));assert.ok(lights.every(l=>!l.castShadow));
-camera.position.set(-1800,3,120);campus.update(camera,1500);assert.ok(lights.every(l=>!l.visible));campus.setNight(false);assert.ok(lights.every(l=>l.intensity===0));
+const gardens=detail.facilities.filter(o=>o.kind==='garden-lamp');
+assert.equal(gardens.length,7);
+const northU=campus.root.userData.northEntrance.gate[0];
+let now=1000;
+for(const [u,v,y] of [[181,476,5.8],[northU-11,-7,5.04],[northU+11,-7,5.04],...gardens.map(g=>[g.u,g.v,2.82])]){
+ const [px,pz]=schoolToWorld(u,v);camera.position.set(px,2,pz);campus.update(camera,now+=300);
+ assert.ok(lights.some(l=>l.visible&&l.intensity>0&&l.position.distanceTo(new T.Vector3(u,y,v))<.001));
+}
+campus.setNight(false);assert.ok(lights.every(l=>!l.visible&&l.intensity===0));
+campus.setNight(true);camera.position.set(-1800,3,120);campus.update(camera,now+=300);assert.ok(lights.every(l=>!l.visible));campus.setNight(false);
+const seasons=createCitySeasons(scene,{shadowMap:{},domElement:{height:360}},camera);
+const lawns=campus.root.children.filter(o=>o.material?.userData.regionalTurf);
+assert.equal(lawns.length,2);
+assert.ok(lawns.some(o=>o.userData.schoolSurface==='grass'));
+assert.ok(lawns.some(o=>o.geometry.attributes.position.count===detail.gardens.length*6));
+const hardscape=campus.root.children.filter(o=>o.userData.schoolSurface&&o.userData.schoolSurface!=='grass');
+const fixed=hardscape.map(o=>o.material.color.getHex()),tints=new Set();
+for(const season of ['spring','autumn','winter','summer']){
+ seasons.setSeason(season);
+ assert.deepEqual(hardscape.map(o=>o.material.color.getHex()),fixed);
+ assert.ok(lawns[0].material.color.equals(lawns[1].material.color));
+ tints.add(lawns[0].material.color.toArray().join());
+}
+assert.equal(tints.size,4);assert.equal(lawns[0].material.color.getHex(),0xffffff);
 const manager=createLandmarkManager(scene);manager.registerExternal(schoolLandmarkRecord,campus.root,campus.dispose);manager.update(camera);
 // A real Three raycast from the entry must recognize the photo-referenced school wall.
 const [wallU,wallV]=schoolEntrance.wall;

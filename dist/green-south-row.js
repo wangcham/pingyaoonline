@@ -66,7 +66,7 @@ export function addGreenSouth(site,b,shopfronts){
   box('#37443c',x,2.762,f+.259,1.822,.303,.147);
   box('#958f80',x,3.215,f+.83,3.827,.207,1.761);
   box(green,x,3.279,f+1.733,3.981,.157,.126);
-  glass('#fae1af',x,3.074,f+1.218,.68,.055,.181);
+  site.fixtureGlass('#fae1af',...xyz(x,3.074,f+1.218),.68,.055,.181,yaw);
   for(let k=0;k<3;k++)box(k%2?'#93928a':'#aeaba1',x,.282+k*.068,f+1.078-k*.185,2.975,.132,1.51-k*.366);
   box('#424e48',x,1.678,f+.42,.119,.103,.041);
   box('#343a3b',x+1.375,1.603,f+.424,.194,.388,.047);
@@ -237,7 +237,7 @@ export function addGreenSouth(site,b,shopfronts){
    box(rail,u,2.849,v+k*1.386,8.715,.149,.091);
    for(let j=-7;j<=7;j++)box(j%2?'#6d8886':'#758e8c',u+j*.581,3.023,v+k*.791,.57,.084,1.605,0,k*.13);
    box('#d3d7ca',u,2.929,v+k*1.603,8.841,.147,.077);
-   glass('#d3dbbc',u+k*2.07,2.746,v,1.134,.068,.118);
+   site.fixtureGlass('#d3dbbc',...xyz(u+k*2.07,2.746,v),1.134,.068,.118,yaw);
    for(let j=0;j<3;j++){
     const x=u+k*(.872+j*1.136),[bx,bz]=at(x,v+.113*Math.cos(x));
     bikes.push({u:bx,v:bz,angle:yaw+Math.PI+.111*Math.sin(x),detail:true,side:'绿色都城',cover:j===1?k>0?'#794642':'#475369':null});
@@ -252,7 +252,7 @@ export function addGreenSouth(site,b,shopfronts){
   fixtures.push(ring(u,-.495,2.376,.992));
   part('stem',rail,u-.889,2.443,-.53,.113,4.426,.113);
   box(rail,u-.612,4.637,-.53,.714,.097,.106);
-  glass('#ffebbf',u-.338,4.558,-.53,.486,.119,.292);
+  site.lampGlass('#ffebbf',...xyz(u-.338,4.558,-.53),.486,.119,.292,yaw);
   for(const k of [-1,1]){
    const x=u+.297+k*.345,tone=k<0?'#316680':'#525f59';
    box(tone,x,.816,-.498,.603,1.035,.594);

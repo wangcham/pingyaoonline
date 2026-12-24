@@ -99,8 +99,12 @@ const heightContrastEye=regionalImagePoint('northeast',1000,80),heightContrastTa
 regionalStops.push({name:'楼高对比 · 平房、多层与高楼',keywords:'楼高 高度 平房 低矮 多层 高楼 高层',address:'东北片区 · 保留卫星判读的楼层差异，层数仍为估算',eye:[heightContrastEye[0],105,heightContrastEye[1]],target:[heightContrastTarget[0],10,heightContrastTarget[1]]});
 export function isRegionalSurveyArea(x,z,pad=0){const id=regionalSurfaceOwner(x,z);return regionalFrameContains(id,x,z,pad);}
 
-export function regionalDetailClear(ring){
- if(!regionalClearance.clear(ring)||regionalRawGround.some(g=>clearancePolygonsOverlap(ring,g.ring)))return false;
+export function regionalDetailClear(ring,underlyingLawn=null){
+ return regionalClearance.clear(ring)&&regionalParcelClear(ring,underlyingLawn);
+}
+
+export function regionalParcelClear(ring,underlyingLawn=null){
+ if(regionalRawGround.some(g=>!(g.kind==='green'&&g.id===underlyingLawn?.id)&&clearancePolygonsOverlap(ring,g.ring)))return false;
  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]),items=new Set();
  for(let x=Math.floor(Math.min(...xs)/80)*80;x<=Math.max(...xs);x+=80)for(let z=Math.floor(Math.min(...zs)/80)*80;z<=Math.max(...zs);z+=80)regionalOccupied.at(x+.1,z+.1).forEach(p=>items.add(p));
  return ![...items].some(p=>clearancePolygonsOverlap(ring,p.ring));

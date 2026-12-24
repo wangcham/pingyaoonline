@@ -81,6 +81,7 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
   }
   const fork=group(root,'ebike-fork',0,radius,-halfBase);
   const front=group(fork,'ebike-front-wheel'),rear=group(root,'ebike-rear-wheel',0,radius,halfBase);
+  let rightWheel;
   const stand=group(root,'ebike-centre-stand');
   const deck=group(root,'ebike-footboard'),seat=group(root,'ebike-seat');
   const crank=pedal?group(root,'自行车曲柄',0,.34,0):null;
@@ -146,9 +147,11 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     rod(fork,v(s*.064,.004,.004),v(s*.069,.146,.033),.021,.024,dark);
     rod(fork,v(s*.069,.142,.033),v(s*.068,.33,.086),.016,.016,silver);
     rod(fork,v(s*.068,.278,.073),v(s*.059,.386,.096),.023,.03,frame);
-    rod(root,v(s*.071,radius,halfBase),v(s*.114,.308,.166),.031,.045,dark);
-    rod(root,v(s*.081,.235,.618),v(s*.115,.493,.556),.012,.012,silver);
-    rod(root,v(s*.09,.333,.597),v(s*.115,.477,.561),.026,.028,dark);
+    if(!cargo){
+      rod(root,v(s*.071,radius,halfBase),v(s*.114,.308,.166),.031,.045,dark);
+      rod(root,v(s*.081,.235,.618),v(s*.115,.493,.556),.012,.012,silver);
+      rod(root,v(s*.09,.333,.597),v(s*.115,.477,.561),.026,.028,dark);
+    }
     rod(stand,v(s*.067,.23,.196),v(s*.12,.014,.29),.011,.011,dark);
     rod(stand,v(s*.12,.014,.258),v(s*.12,.014,.33),.012,.012,dark);
   }
@@ -210,20 +213,26 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
   plate.rotation.x=-.18;plate.position.set(0,.553,.859);root.add(plate);
 
   if(cargo){
-    // Open electric cargo trike, with the rear axle under the load.
-    const blue=0x23658a;
+    // The bed starts behind the pillion pad. Mount the rear hubs on the
+    // axle under the load, leaving the two-person scooter saddle clear.
+    const blue=paint;
+    root.name='货运三轮';
+    rear.position.set(-.46,radius,1.35);
     box(root,0,.32,1,.21,.12,1.25,dark);
-    disc(root,0,radius,1.21,.035,.93,dark);
-    box(root,0,.49,1.23,1.08,.09,1.25,blue);
+    disc(root,0,radius,1.35,.035,.93,dark);
+    box(root,0,.51,1.37,1.08,.09,.97,blue);
     for(const s of [-1,1]){
-      box(root,s*.51,.73,1.23,.055,.4,1.25,blue);
-      box(root,s*.51,.94,1.23,.07,.04,1.28,silver);
-      box(root,0,.73,1.23+s*.60,1.02,.4,.05,blue);
-      box(root,s*.37,.54,1.863,.21,.095,.025,0xe13a26);
+      rod(root,v(s*.10,.31,.31),v(s*.30,.412,1.18),.036,.036,dark);
+      rod(root,v(s*.31,radius,1.35),v(s*.31,.49,1.55),.034,.025,silver);
+      box(root,s*.31,.432,1.37,.075,.084,.92,dark);
+      box(root,s*.51,.75,1.37,.055,.4,.97,blue);
+      box(root,s*.51,.96,1.37,.07,.04,.99,silver);
+      box(root,0,.75,1.37+s*.46,1.02,.4,.05,blue);
+      box(root,s*.37,.54,1.863,.21,.095,.025,0xe13a26,0,taillight);
       box(root,s*.37,.72,1.863,.2,.045,.02,0xffefbf);
-      for(const z of [.71,1.23,1.75])box(root,s*.546,.73,z,.025,.4,.045,frame);
-      box(root,s*.22,.8,1.28,.414,.53,.83,s===1?0xcb9860:0xab744a);
-      box(root,s*.22,1.07,1.28,.062,.013,.83,0xf3d49c);
+      for(const z of [.96,1.37,1.78])box(root,s*.546,.75,z,.025,.4,.045,frame);
+      box(root,s*.22,.82,1.37,.414,.53,.83,s===1?0xcb9860:0xab744a);
+      box(root,s*.22,1.09,1.37,.062,.013,.83,0xf3d49c);
     }
     plate.position.set(0,.57,1.88);
   }
@@ -334,6 +343,12 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
     const mesh=new T.Mesh(geometry,material);mesh.castShadow=true;mesh.receiveShadow=true;
     mesh.userData.vehiclePart=true;parent.add(mesh);
   }
+  if(cargo){
+    rightWheel=rear.clone();
+    rightWheel.name='trike-right-wheel';
+    rightWheel.position.x=-rear.position.x;
+    root.add(rightWheel);
+  }
   // The original rider is modelled in bike coordinates. Pivot the shell at
   // the brim so the same mesh can move between the two head attachments.
   const helmetRim=v(0,1.605,.038);
@@ -362,6 +377,7 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
   let mounted=false,avatar=null;
   function update(speed,steer,braking,dt,night){
     front.rotation.x-=speed*dt/radius;rear.rotation.x=front.rotation.x;
+    if(rightWheel)rightWheel.rotation.x=front.rotation.x;
     fork.rotation.y=steer;
     if(crank)crank.rotation.x-=speed*dt/1.05;
     avatar?.update(fork,crank);

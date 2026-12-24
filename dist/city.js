@@ -63,7 +63,6 @@ import {isWestSiteParcel,westSiteSurveys} from './west-sites-data.js';
 import {isWestLinkStudy} from './west-link-survey.js';
 import {isYingxunPark} from './yingxun-park-data.js';
 import * as T from 'three';
-import {setWindowNight} from './building-lighting.js';
 import {isPingyaoSchoolParcel,schoolLandmarkRecord,schoolStops,schoolBoundary} from './pingyao-school-data.js';
 import {buildCity} from './model.js';
 import {mapData} from './map-data.js';
@@ -76,9 +75,10 @@ import {streetReviewStops} from './street-survey.js';
 import {atlasReviewStops} from './atlas-footprints.js';
 import {secondSchoolGateStop} from './second-school.js';
 import {sample, segments,pointInRing} from './geography.js';
-import {createDaySky,sceneClock} from './sky.js';
+import {applyWeatherSky,createDaySky,sceneClock} from './sky.js';
 import {createCityWeather,sceneWeatherProfiles} from './weather.js';
 import {createCitySeasons} from './seasons.js';
+import {beijingCalendar,springDay} from './beijing-calendar.js';
 import {createSpringFestival} from './spring-festival.js';
 import {stableDepthOptions,adaptiveRenderScale,adaptiveStreetRange} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
@@ -133,7 +133,7 @@ const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
 }));
 const travel=globalThis.pingyaoTravel;
 let mapStages=0;
-const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
+const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,setNight:setCityNight,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
   get('start').textContent=label;
   travel?.stage(label,12+Math.floor(65*++mapStages/(mapStages+15)));
 }});
@@ -148,8 +148,19 @@ const updateStaticTrees=createStaticTreeLOD(scene);
 const seasons=createCitySeasons(scene,renderer,camera);
 const weather=createCityWeather(scene,renderer,camera);
 const seasonSelect=get('season-select');
-seasonSelect.addEventListener('change',()=>{seasons.setSeason(seasonSelect.value);weather.refresh();weather.invalidate();});
-seasons.setSeason(seasonSelect.value||'summer');
+let calendarDate,localDay;
+function refreshDate(ms){
+  localDay=Math.floor((ms+28800000)/86400000);
+  calendarDate=beijingCalendar(ms);
+  if(seasonSelect.value==='auto')seasons.setSeason(calendarDate.season);
+}
+refreshDate(Date.now());
+seasonSelect.addEventListener('change',()=>{
+  seasons.setSeason(seasonSelect.value==='auto'?calendarDate.season:seasonSelect.value);
+  selectSceneTime(currentClock.minutes,beijingClock.checked);
+  weather.refresh();weather.invalidate();
+});
+if(seasonSelect.value!=='auto')seasons.setSeason(seasonSelect.value||'summer');
 let springFestival;
 let lightingRevision=0,pendingClock,currentClock,nightActive,baseSunIntensity=0;
 const sunDirection=new T.Vector3();
@@ -161,7 +172,11 @@ const beijingClock=get('beijing-clock');
 beijingClock.addEventListener('change',()=>{if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);});
 function selectSceneTime(minutes,synced=false){
   if(!synced)beijingClock.checked=false;
-  const clock=sceneClock(minutes);
+  // Season previews use the middle month. The automatic setting uses
+  // today's Beijing date, including when scrubbing the time slider.
+  const month={winter:0,spring:3,summer:6,autumn:9}[seasonSelect.value];
+  const date=month===undefined?localDay*86400000:Date.UTC(new Date(localDay*86400000).getUTCFullYear(),month,15);
+  const clock=sceneClock(minutes,date);
   timeInput.value=String(clock.minutes);
   timeInput.setAttribute('aria-valuetext',`${clock.clock} ${clock.period}`);
   timeValue.textContent=`${clock.clock} · ${clock.period}`;
@@ -169,21 +184,7 @@ function selectSceneTime(minutes,synced=false){
   pendingClock=clock;
 }
 function lighting(clock) {
-  const profile=weather.profile,tint=profile.tint?new T.Color(profile.tint):clock.horizon;
-  scene.background.copy(clock.horizon).lerp(tint,profile.clouds*.74);
-  scene.fog.color.copy(scene.background);
-
-  const uniforms=daySky.material.uniforms;
-  uniforms.horizon.value.copy(scene.background);
-  uniforms.zenith.value.copy(clock.zenith).lerp(tint,profile.clouds*.68);
-  uniforms.cloudLight.value.set(clock.night?'#465871':'#fffefb').lerp(tint,profile.clouds*.89);
-  uniforms.cloudShade.value.copy(clock.horizon).lerp(tint,profile.clouds*.88);
-  uniforms.solarDirection.value.copy(clock.direction);
-  uniforms.lunarDirection.value.copy(clock.moonDirection);
-  uniforms.solarColor.value.copy(clock.sunColor);
-  uniforms.solarGlow.value=(1-clock.nightBlend)*(1-profile.clouds*.96);
-  uniforms.skyNight.value=clock.nightBlend;
-  uniforms.cloudCover.value=profile.clouds;
+  const profile=weather.profile,tint=applyWeatherSky(scene,daySky,clock,profile);
   sky.color.set('#d9ebff').lerp(clock.horizon,.28).lerp(new T.Color('#9db7eb'),clock.nightBlend).lerp(tint,profile.clouds*.35);
   sky.groundColor.set('#77715f').lerp(new T.Color('#404c67'),clock.nightBlend);
   sky.intensity=clock.ambient*profile.ambient;
@@ -196,9 +197,7 @@ function lighting(clock) {
   ++lightingRevision;
   if(nightActive===clock.night)return;
   nightActive=clock.night;
-  if(lantern){lantern.emissive.set(nightActive?'#ff982f':'#000000');lantern.emissiveIntensity=3.4;}
-  for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,landmarkManager,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront,yingxunPark])controller.setNight(nightActive);
-  setWindowNight(scene,nightActive);
+  setCityNight(nightActive,landmarkManager);
   springFestival?.setNight(nightActive);
 }
 const selectedWeather=Object.keys(sceneWeatherProfiles).find(mode=>get(`weather-${mode}`)?.checked);
@@ -213,7 +212,7 @@ for(const mode of Object.keys(sceneWeatherProfiles)){
 }
 const festivalSelect=get('festival-select');
 const updateFestival=()=>{
-  const selected=festivalSelect.value==='spring';
+  const selected=festivalSelect.value==='spring'||(festivalSelect.value==='auto'&&springDay(calendarDate.festival));
   if(selected&&!springFestival){
     springFestival=createSpringFestival(scene);
     springFestival.setNight(nightActive);
@@ -311,7 +310,7 @@ function useSchoolAction(){
   if(!action)return;
   if(!action.inside){visitStreet(action.stop);return;}
   const stop=action.stop;
-  interior=buildSchoolInterior(stop,nightActive,weather.root.userData.mode,seasonSelect.value);
+  interior=buildSchoolInterior(stop,nightActive,weather.root.userData.mode,seasons.season);
   indoorGuide=createSchoolGuide(stop,schoolMap);
   schoolMapToggle.hidden=false;schoolBack.hidden=true;
   schoolBack.textContent=controlLabel('Esc','退出特写');
@@ -1434,7 +1433,11 @@ function updateStreetHUD(now,altitude){
 function withinTownWall(pos){return pointInRing(pos.x,pos.z,mapData.wall);}
 function render(now) {
   if(document.hidden)return;
-  const wallMs=beijingClock.checked?Date.now():null;
+  const realTime=Date.now(),wallMs=beijingClock.checked?realTime:null;
+  if(Math.floor((realTime+28800000)/86400000)!==localDay){
+    refreshDate(realTime);updateFestival();weather.refresh();
+    selectSceneTime(currentClock.minutes,beijingClock.checked);
+  }
   if(wallMs!==null){
     const minutes=pingyaoMinutes(wallMs);
     if(minutes!==currentClock.minutes)selectSceneTime(minutes,true);
@@ -1536,12 +1539,12 @@ function render(now) {
   walkingGates.update(camera.position,cars,Math.min(.15,Math.max(0,elapsed/1000)),trails.shuttleActive);
   pedestrianView.refresh(cars.driving);
   arterials.update(now/1000);
-  const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasonSelect.value==='winter',weather.profile.wet);
+  const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasons.season==='winter',weather.profile.wet);
   pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
   updateBikeTraffic(Math.max(0,Math.min(elapsed/1000,.15)),camera.position,Number(timeInput.value),entered,elapsed,junctionSignals);
   updateDepot(camera.position,entered);
   updatePurchases(now);
-  updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasonSelect.value);
+  updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasons.season);
   const streamingLand=updateLand(camera.position,nightActive);
   // Coalesce background tiles into the next scheduled shadow pass.
   if(landShadowDirty&&(!streamingLand||renderer.shadowMap.needsUpdate)){
@@ -1552,11 +1555,11 @@ function render(now) {
   updateAudience(dt,camera.position,currentClock.minutes,projection);
   if(updatePancakes(dt,camera.position,currentClock.minutes,entered)){characterPavement.invalidate();renderer.shadowMap.needsUpdate=true;}
   updateMeals(dt,camera.position,Number(timeInput.value),entered);
-  updateTourStations(dt,camera.position,entered,weather.profile.wet,festivalSelect.value==='spring',nightActive,weather.profile.snow);
+  updateTourStations(dt,camera.position,entered,weather.profile.wet,!!springFestival?.root.visible,nightActive,weather.profile.snow);
   updateStudents(Math.min(.15,Math.max(0,elapsed/1000)),camera.position,Number(timeInput.value),entered);
   updateStreetShadow();
   sun.intensity=baseSunIntensity+weather.flash(now);
-  springFestival?.update(camera);
+  springFestival?.update(camera,realTime,entered?streetAudio.crackle:null);
   waterfront.update(now);
   if(seasons.update(now,nightActive)){weather.refresh();weather.invalidate();renderer.shadowMap.needsUpdate=true;}
   weather.update(now,nightActive);

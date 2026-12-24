@@ -45,6 +45,13 @@ function stop(t,status){
   t.speed=t.steer=t.pedal=t.lift=0;t.status=status;
   if(t.fly)t.pitch=t.roll=0;
 }
+// A pursuit can start while the vehicle is moving. A paused simulation
+// alone would resume the old momentum when the head start ends.
+export function holdPosition(t,now){
+  stop(t,t.status);
+  t.holdFlight?.();
+  t.lastTick=now;t.inputAt=-Infinity;
+}
 // Only the server integrates throttle, reverse and steering in city coordinates.
 export function advance(t,now,blocked=()=>false){
   if(!['driving','roaming'].includes(t.status))return false;

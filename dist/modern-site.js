@@ -137,22 +137,41 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDe
     if(w>18&&d>12){box('#b6b4a6',u-w*.25,base+h+.9,v-d*.15,3.4,1.8,2.8);box('#87908c',u-w*.25,base+h+1.85,v-d*.15,3.7,.15,3.1);}
     return {...record,u,v,h,base};
   }
+  // Street fixtures use the original glazing finish without the random room occupancy mask.
+  const streetLights=[];
+  // Covered lights share the brightest glazing batch, without occupying a street light slot.
+  const fixtureGlass=(...args)=>glazing.part('window1.08',...args);
+  function lampGlass(color,u,y,v,w,h,d,angle=0){
+    glazing.part('lampHead',color,u,y,v,w,h,d,angle);
+    const [x,z]=siteToWorld(survey,u,v);
+    streetLights.push(new T.Vector3(x,y-.23,z));
+  }
   function lamp(u,v,height=5.5){
-    const base=ground(u,v);box('#5e625b',u,base+height/2,v,.13,height,.13);box('#d1c9a7',u,base+height,v,.8,.16,.36);
+    const base=ground(u,v);box('#5e625b',u,base+height/2,v,.13,height,.13);batch.part('lampHead','#d1c9a7',u,base+height,v,.8,.16,.36);
     const light=new T.PointLight('#ffe2ac',0,19,2);light.position.set(u,base+height-.15,v);light.visible=false;root.add(light);lights.push(light);
   }
   function finish(){
-    batch.finish();const g=glazing.finish();for(const m of g.children){m.material.roughness=.35;m.material.metalness=.16;}
+    const fixtures=batch.finish(),g=glazing.finish();for(const m of g.children){m.material.roughness=.35;m.material.metalness=.16;}
     const canopy=trees.finish(),eye=new T.Vector3();
     const updateTrees=treeDetail&&createTreeDistanceLOD(root,canopy,canopy.userData.treePositions,ground,
       treeDetail.size,undefined,{...treeDetail,anchored:true});
     root.updateMatrixWorld(true);let night=false,disposed=false;
-    const controller={root,record:null,setNight(value){night=value;setWindowNight(g,value);litMaterials.forEach(m=>m.emissiveIntensity=value?.35:0);lights.forEach(l=>{l.intensity=value?14:0;l.visible=value;});},
+    const controller={root,streetLights,record:null,setNight(value){night=value;setWindowNight(g,value);setWindowNight(fixtures,value);litMaterials.forEach(m=>m.emissiveIntensity=value?.35:0);lights.forEach(l=>{l.intensity=value?14:0;l.visible=value;});},
       update(camera){if(disposed)return;const near=Math.hypot(camera.position.x-survey.origin[0],camera.position.z-survey.origin[1])<220;lights.forEach(l=>l.visible=night&&near);
         if(updateTrees)return updateTrees(root.worldToLocal(eye.copy(camera.position)));
       },
-      dispose(){if(disposed)return;disposed=true;root.removeFromParent();const geometries=new Set(),materials=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
+      dispose(){
+        if(disposed)return;
+        disposed=true;root.removeFromParent();
+        const geometries=new Set(),materials=new Set();
+        root.traverse(o=>{
+          if(o.isInstancedMesh)o.dispose();
+          if(o.geometry)geometries.add(o.geometry);
+          if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));
+        });
+        geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());
+      }};
     return controller;
   }
-  return {root,box,glass,part:batch.part,line,surface,pad,sign,building,lamp,trees,ground,finish,local:p=>worldToSite(survey,...p)};
+  return {root,box,glass,lampGlass,fixtureGlass,part:batch.part,line,surface,pad,sign,building,lamp,trees,ground,finish,local:p=>worldToSite(survey,...p)};
 }

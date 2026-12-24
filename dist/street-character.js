@@ -773,6 +773,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     camera.lookAt(target);
   }
   startRig();
-  return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,ridingSkin,get firstPerson(){return firstPerson;},get avatarId(){return rig.id;},
+  return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,ridingSkin,get firstPerson(){return firstPerson;},
+    get headHeight(){return rig.avatar.position.y+rig.skin.geometry.boundingBox.max.y;},get avatarId(){return rig.id;},
     setNaiwa(enabled){return setAvatar(enabled?'naiwa':'traveller');},get isNaiwa(){return rig.id==='naiwa';}};
 }

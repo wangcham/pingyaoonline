@@ -2,14 +2,14 @@ import * as T from 'three';
 
 // Local -Z is the nose. The main shaft is above the footprint origin, with
 // the underside of the two skid shoes resting on the y=0 plane.
-export function createHelicopter(){
+export function createHelicopter(paint=0xb54330){
   const root=new T.Group(),eye=new T.Vector3(-.36,1.628,-.305);
   root.name='直升机';
   const shell=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,metalness:.16,roughness:.45});
   const glazing=new T.MeshStandardMaterial({color:0x9ec4c1,transparent:true,opacity:.32,
     side:T.DoubleSide,depthWrite:false,metalness:.08,roughness:.2});
   const lamp=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffe9c0});
-  const red=0xb54330,ivory=0xdfdfc8,ochre=0xd9a150,ink=0x233538,
+  const red=paint,ivory=0xdfdfc8,ochre=0xd9a150,ink=0x233538,
     gray=0x596568,metal=0xbac3bb,linen=0xa4957a,teal=0x296461;
   const up=new T.Vector3(0,1,0),tau=Math.PI*2;
   const v=(x,y,z)=>new T.Vector3(x,y,z);

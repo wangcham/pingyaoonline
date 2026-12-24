@@ -30,6 +30,7 @@ export function streetAuth(el,request,preview){
           error.textContent='两次输入的密码不一致';fields.confirmation.focus();return;
         }
         data.nickname=fields.nickname.value.trim();
+        if(!fields.adminCode.disabled&&fields.adminCode.value)data.adminCode=fields.adminCode.value;
       }
       busy=true;el('register').disabled=el('login').disabled=true;
       try{await request(data);}
@@ -48,6 +49,7 @@ export function streetAuth(el,request,preview){
     el('auth').hidden=!needsLogin;
     el('wardrobe').hidden=el('zoom').hidden=needsLogin;
     if(needsLogin){
+      register.elements.adminCode.parentElement.hidden=register.elements.adminCode.disabled=!account.canApply;
       for(const form of [login,register]){
         form.elements.code.required=account.inviteRequired;
         form.elements.code.parentElement.hidden=!account.inviteRequired;

@@ -17,7 +17,7 @@ export function marketRoadSegments(name,start,end){
   return cuts.slice(1).map((t,i)=>{const mid=a+(b-a)*(t+cuts[i])/2;return [at(cuts[i]),at(t),mid>=4.8&&mid<=21.5];});
 }
 
-function marketChiselledStone(){
+export function marketChiselledStone(){
   // A 2.24 × 1.52 metre tile. Narrow, irregular chisel marks run with the
   // street inside separately cut stone slabs; the slabs themselves are larger.
   const size=512,color=new Uint8Array(size*size*4),relief=new Uint8Array(size*size*4);
@@ -37,10 +37,10 @@ function marketChiselledStone(){
     tex.generateMipmaps=true;tex.anisotropy=4;tex.needsUpdate=true;return tex;
   }
   const mat=new T.MeshStandardMaterial({map:texture(color,true),bumpMap:texture(relief,false),bumpScale:.003,roughness:.92});
-  mat.name='市楼南口 · 顺纹凿面石板';return mat;
+  mat.name='市楼南口 · 顺纹凿面石板';mat.userData.marketPaving='market-stone';return mat;
 }
 
-function marketUtilityCovers(root,bands){
+export function marketCoverMaterial(){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=320;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#89877c';ctx.fillRect(0,0,512,320);
   for(const [d,color] of [[3,'#585a54'],[11,'#ada99b'],[18,'#757770'],[25,'#9b9b8f']]){
@@ -52,6 +52,11 @@ function marketUtilityCovers(root,bands){
   }
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const material=new T.MeshStandardMaterial({map:tex,roughness:.94});
+  material.userData.marketPaving='market-cover';
+  return material;
+}
+function marketUtilityCovers(root,bands){
+  const material=marketCoverMaterial();
   const covers=[[-1.35,17.55,.84,.51],[.32,17.78,.89,.58],[1.15,16.31,.79,.50]];
   const positions=[],uvs=[];
   for(const [u,v,w,d] of covers){
@@ -62,7 +67,7 @@ function marketUtilityCovers(root,bands){
       uvs.push(a,b);
     }
   }
-  if(!positions.length){material.dispose();tex.dispose();return;}
+  if(!positions.length){material.map.dispose();material.dispose();return;}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.computeVertexNormals();
   const mesh=new T.Mesh(g,material);mesh.name='市楼南口 · 三块嵌地矩形盖板';mesh.receiveShadow=true;root.add(mesh);

@@ -46,7 +46,7 @@ function triangle(a,b,c){
 const mat=new T.Matrix4(),bounds=new T.Box3(),a=new T.Vector3(),b=a.clone(),c=a.clone();
 scene.traverse(o=>{
  if(!o.isMesh)return;
- for(let p=o;p;p=p.parent)if(['护城河下切地形与县城地面','县城空地补景'].includes(p.name))return;
+ for(let p=o;p;p=p.parent)if(['护城河下切地形与县城地面','县城空地补景','惠济河岸、公园与村边补植'].includes(p.name))return;
  const g=o.geometry;
  if(o.isInstancedMesh){
   if(!g.boundingBox)g.computeBoundingBox();

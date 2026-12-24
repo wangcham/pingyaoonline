@@ -58,19 +58,18 @@ test('invite-only multiplayer, validated movement, presence and local dashboard'
     const packet=await joined;
     assert.equal(packet.players.length,n);
     assert.equal(packet.id,n);
+    assert.ok(!('city' in packet)&&!('games' in packet));
+    assert.ok(!('claimed' in packet.wallet)&&!('contribution' in packet.wallet));
     assert.ok(Number.isFinite(packet.clock));
     assert.deepEqual(packet.players.at(-1).slice(7,10),[5-n,n%2,n%3]);
     if(notice)assert.deepEqual((await notice).joined.slice(0,3),[n,n,2]);
     players.push(ws);
   }
   const [a,b,c]=players;
-  const signal=wait(b,'signal');
+  const signal=wait(b,'signal'),echo=wait(a,'signal');
   a.send(JSON.stringify({signal:2}));
   assert.deepEqual((await signal).signal,[1,2]);
-  const pin=wait(a,'games');
-  b.send(JSON.stringify({rally:true}));
-  const [px,pz]=spawnPoint(2);
-  assert.deepEqual((await pin).games.pins.map(p=>[p.id,p.x,p.z]),[[2,px,pz]]);
+  assert.deepEqual((await echo).signal,[1,2]);
   const allocation=wait(b,'offer');
   b.send(JSON.stringify({orders:true}));
   const {offer}=await allocation;
@@ -103,7 +102,7 @@ test('invite-only multiplayer, validated movement, presence and local dashboard'
   const left=wait(a,'left');b.close();
   assert.equal((await left).left,2);
   const afterLeave=await status();
-  assert.deepEqual(afterLeave.games.pins,[]);
+  assert.equal(afterLeave.players.length,3);
 
   const noChat=once(c,'close');c.send(JSON.stringify({text:'hello'}));
   assert.equal((await noChat)[0],1008);

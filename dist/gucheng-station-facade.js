@@ -123,7 +123,7 @@ export function addStationFacade(parent,world,angle){
  for(const n of [0,1,2]){const w=86+n*6;line([[192,147-w],[192+w,147],[192,147+w],[192-w,147],[192,147-w]]);}
  for(let i=-4;i<=4;i++)line([[192+i*5.8,243],[192+i*5.8,375-(i%2)*3]]);
  const knotTex=new T.CanvasTexture(knot);knotTex.colorSpace=T.SRGBColorSpace;
- const knotMat=new T.MeshStandardMaterial({map:knotTex,transparent:true,alphaTest:.4,roughness:.84});
+ const knotMat=new T.MeshStandardMaterial({map:knotTex,transparent:true,alphaTest:.4,roughness:.84,emissive:'#ff9692',emissiveMap:knotTex,emissiveIntensity:0});
  for(const u of [-31.5,31.5]){
   const knotMesh=new T.Mesh(new T.PlaneGeometry(5.12,5.37),knotMat);
   knotMesh.position.set(...local(u,11.35,-20.15));knotMesh.rotation.y=angle+Math.PI;knotMesh.name='站房石壁 · 盘长结';root.add(knotMesh);
@@ -154,5 +154,6 @@ export function addStationFacade(parent,world,angle){
  lenses.forEach(([x,y,z,d,h],i)=>{t.position.set(x,y,z);t.scale.set(d,h,d);t.updateMatrix();lamps.setMatrixAt(i,t.matrix);});
  lamps.computeBoundingSphere();lamps.name='站前多球花灯';root.add(lamps);
  batch.finish();const finish=skin.finish(),panelFinish=clad.finish(),sign=addStationRoofName(root,world,angle);
- return {root,setNight(value){sign.setNight(value);finish.setNight(value);panelFinish.setNight(value);lightMat.emissiveIntensity=value?1.35:0;}};
+ const mastLights=facadeMasts.map(([u,v])=>new T.Vector3(...local(u,10.35*mastHeightScale,v)));
+ return {root,mastLights,setNight(value){knotMat.emissiveIntensity=value?1.4:0;sign.setNight(value);finish.setNight(value);panelFinish.setNight(value);lightMat.emissiveIntensity=value?1.35:0;}};
 }
