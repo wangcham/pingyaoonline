@@ -88,7 +88,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
   dealer.onclose=reset;
   function render(){
     renderVehicles();
-    el('wallet').textContent='资产 · '+format(wallet.coins)+' 金';
+    el('wallet').textContent='资产'+format(wallet.coins)+'金币';
     el('coins').textContent=format(wallet.coins);
     el('income').textContent='持有 '+wallet.assets.length+' 项 · 每单 +'+format(wallet.bonus);
     el('tabs').replaceChildren(...['学校','店铺','地标','我的','账本'].map(name=>{
