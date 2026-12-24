@@ -54,7 +54,18 @@ docker compose -f deploy/compose.yaml up -d --wait db
 
 `POSTGRES_PASSWORD` 仅传给数据库容器。`PGPASSWORD` 供普通用户 `pingyao` 连接和迁移。数据库首次启动时执行 `init-db.sql` 创建该用户。已有数据卷不会重新执行初始化，修改配置文件也不会自动更改库内密码。妥善保管配置文件及其备份。
 
-默认本机构建标签为 `pingyao-online:local-pg`。如使用已发布且包含 PostgreSQL 支持的镜像，在配置中指定 `GAME_IMAGE`，将构建步骤换成 `docker compose -f deploy/compose.yaml pull game`。旧版 1.1.0-rc3 镜像不能用于这套配置。
+默认游戏镜像为 `wangcham/pingyao-online:1.1.0-rc4`。使用已发布镜像时，将构建步骤换成 `docker compose -f deploy/compose.yaml pull game`。旧版 1.1.0-rc3 镜像不能用于这套配置。多人联机采用账号模式，在线浏览可免登录。
+
+仅有 Docker 时，可以在空目录中提取部署文件。以下命令不会启动游戏。随后按本节配置独立的 `deploy/.env` 并拉取镜像，按下一节选择建库或导入存档。注册管理员需同时填写普通邀请码和管理员识别码，登录后访问 `/admin/`。无需继续注册管理员时清空 `ADMIN_APPLY_CODE` 并重建游戏容器，已注册管理员保留权限。
+
+```sh
+docker pull wangcham/pingyao-online:1.1.0-rc4
+container=$(docker create wangcham/pingyao-online:1.1.0-rc4)
+docker cp "$container:/opt/pingyao/deploy" ./deploy
+mkdir -p server
+docker cp "$container:/opt/pingyao/server/SAVES.md" ./server/SAVES.md
+docker rm "$container"
+```
 
 ### 2. 首次建库或迁移，二选一
 

@@ -180,6 +180,7 @@ if(location.pathname==='/browse'){
   document.querySelector('#help').textContent='方向键或 WASD 移动 · 空格上升 · Q 下降 · 鼠标转向';
   const nav=document.querySelector('header nav');
   nav.insertAdjacentHTML('afterbegin','<button id="return-home">返回首页</button><select id="quick-weather" aria-label="切换天气" hidden></select><button id="browse-settings" hidden>场景设置</button>');
+  nav.insertAdjacentHTML('beforeend','<details id="quick-time" hidden><summary title="调整场景时间">时间 <span id="quick-clock"></span></summary></details>');
   document.getElementById('return-home').onclick=()=>location.assign('/');
 }
 import('./city.js').catch(error => {

@@ -50,17 +50,18 @@ test('active precipitation overrides an overlapping cloudy report while storms r
   }
 });
 
-test('home offers a sightseeing guide and both game modes load with the branded carousel',async t=>{
+test('home links to each mode once and both modes load with the branded carousel',async t=>{
   const app=await start({port:0});
   t.after(()=>app.close());
   const home=await (await fetch(app.url+'/')).text();
   assert.match(home,/平遥online/);
   assert.match(home,/<h1>网上平遥<\/h1>/);
-  assert.match(home,/id="tour-open"/);
+  assert.doesNotMatch(home,/景点导览|tour-open/);
   assert.match(home,/在平遥和不在平遥的人们注意了，<br>是时候回来跌面了。/);
-  assert.match(home,/id="tour-open" href="\/walk.html"/);
   for(const path of ['/browse','/walk.html']){
+    assert.equal(home.split(`href="${path}"`).length-1,1,path);
     const page=await (await fetch(app.url+path)).text();
+    assert.equal(page.includes('id="quick-time"'),path==='/browse',path);
     assert.match(page,/href="\.\/travel\.css"/);
     const loader=page.indexOf('src="./travel.js"');
     assert.ok(loader>0&&loader<page.indexOf('<script type="module"'),path);

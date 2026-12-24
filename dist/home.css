@@ -19,9 +19,6 @@ h1{font:700 clamp(76px,8vw,147px)/1.16 "KaiTi","STKaiti","SimKai",var(--serif);l
 .hero .slogan{white-space:nowrap;margin:0 0 16px;font:700 min(5.3vw,clamp(16px,1.6vw,26px))/1.5 var(--serif);color:#843521;letter-spacing:.08em;opacity:1;text-shadow:0 1px 6px #fff3d8}
 .today{flex-wrap:wrap;row-gap:4px;background:#fff5dec9;padding:7px 10px;border-radius:5px}
 #weather-sync{font-size:.9em;letter-spacing:0}
-#tour-open{display:flex;align-items:center;gap:12px;margin-top:20px;color:#fff8ed;background:#8b321f;border-radius:24px;padding:12px 20px;font-size:15px;font-weight:700}
-#tour-open:hover{background:#702517}
-#tour-open span{font-size:18px;line-height:1}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2vw,36px)}
 a{color:inherit;text-decoration:none}
 .mode{gap:clamp(14px,1.6vw,32px);padding:clamp(22px,2.4vw,44px);border-radius:12px;box-shadow:0 10px 30px #65401118;transition:transform .2s,box-shadow .2s}
@@ -48,7 +45,6 @@ footer a:hover{text-decoration:underline}
  h1{font-size:clamp(55px,13.6vw,86px)}
  .hero .slogan{margin-bottom:8px;text-shadow:0 0 6px #fff4db,0 0 12px #fff4db}
  #weather-sync{width:100%}
- #tour-open{margin-top:10px}
  .today{font-size:13px;gap:.7em;background:#fff5dec9;padding:7px 10px;border-radius:5px;letter-spacing:0}
  .today span:not(:empty){padding-left:.7em}
  nav{grid-template-columns:1fr;gap:12px}.mode{gap:15px;padding:19px 16px}

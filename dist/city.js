@@ -165,6 +165,7 @@ let springFestival;
 let lightingRevision=0,pendingClock,currentClock,nightActive,baseSunIntensity=0;
 const sunDirection=new T.Vector3();
 const timeInput=get('scene-time'),timeValue=get('scene-time-value');
+const quickTime=browsing?get('quick-time'):null;
 scene.background=new T.Color();
 scene.fog=new T.FogExp2('#cae9ff',.00017);
 const adjustStreetRange=adaptiveStreetRange(camera,daySky,scene.fog);
@@ -180,6 +181,7 @@ function selectSceneTime(minutes,synced=false){
   timeInput.value=String(clock.minutes);
   timeInput.setAttribute('aria-valuetext',`${clock.clock} ${clock.period}`);
   timeValue.textContent=`${clock.clock} · ${clock.period}`;
+  if(quickTime)get('quick-clock').textContent=clock.clock;
   currentClock=clock;
   pendingClock=clock;
 }
@@ -644,7 +646,8 @@ function showExperience(){
   get('intro').hidden=true;
   if(browsing){
     get('quick-weather').value=get('weather-live')?.checked?'live':weather.root.userData.mode;
-    get('quick-weather').hidden=get('browse-settings').hidden=false;
+    quickTime.append(get('scene-clock'));
+    get('quick-weather').hidden=get('browse-settings').hidden=quickTime.hidden=false;
   }
   get('instruments').hidden=false;
   if(!cars.spec)cars.spawn(vehicleCatalog[0],camera.position,yaw,nightActive);
@@ -667,7 +670,11 @@ function returnToIntro(exitFullscreen=true){
   get('vehicle-notice').hidden=true;
   document.body.classList.toggle('entered',false);
   get('intro').hidden=false;
-  if(browsing)get('quick-weather').hidden=get('browse-settings').hidden=true;
+  if(browsing){
+    quickTime.open=false;
+    get('weather-tabs').before(get('scene-clock'));
+    get('quick-weather').hidden=get('browse-settings').hidden=quickTime.hidden=true;
+  }
   get('instruments').hidden=true;
   get('street-location').hidden=true;
   setFlying(false);
@@ -938,6 +945,13 @@ get('vehicle-action').addEventListener('click',toggleDriving);
 
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
+  if(quickTime?.open&&event.code==='Escape'){
+    event.preventDefault();
+    quickTime.open=false;
+    quickTime.querySelector('summary').focus();
+    return;
+  }
+  if(quickTime?.contains(event.target)&&(quickTime.open||event.code==='Space'||event.code==='Tab'))return;
   if(canMoveCamera()&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&
     !event.target?.closest?.('input, textarea, select, [contenteditable=true]')&&
     (event.code==='KeyB'||(interior&&['KeyH','KeyE','Escape'].includes(event.code)))){
@@ -1613,6 +1627,11 @@ if(browsing){
     applyLocalWeather();
   },unavailable)).catch(unavailable);
   quick.onchange=()=>{get('weather-'+quick.value).click();quick.blur();};
+  const closeTimeOutside=event=>{
+    if(quickTime.open&&!quickTime.contains(event.target))quickTime.open=false;
+  };
+  document.addEventListener('pointerdown',closeTimeOutside);
+  document.addEventListener('focusin',closeTimeOutside);
   get('browse-settings').onclick=()=>returnToIntro();
   get('start').textContent='继续浏览';
   showExperience();
