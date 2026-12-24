@@ -28,7 +28,7 @@ files = [root / name for name in [
     'dist/avatar/figure.glb', 'dist/avatar/naiwa-mobile.glb',
     'dist/vendor/THREE-LICENSE.txt', 'server/admin.html',
     'deploy/Caddyfile', 'deploy/pingyao.service', 'deploy/README.md',
-    'deploy/Dockerfile', 'deploy/compose.yaml', 'deploy/Caddyfile.docker',
+    'deploy/Dockerfile', 'deploy/compose.yaml', 'deploy/init-db.sql', 'deploy/Caddyfile.docker',
     'tests/nicknames.test.mjs', 'tests/live-session.mjs', 'tests/production.mjs', 'tests/street-games.test.mjs',
     'tests/taxi.test.mjs', 'tests/online-map.test.mjs', '.mobile-cache/index.json', '.mobile-cache/far-v3.json'
 ]]

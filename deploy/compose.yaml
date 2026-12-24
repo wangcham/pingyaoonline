@@ -1,5 +1,47 @@
 name: pingyao-online
+
+x-game-image: &game-image ${GAME_IMAGE:-pingyao-online:local-pg}
+x-pg: &pg
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: pingyao
+  PGUSER: pingyao
+  PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in deploy/.env}
+
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pingyao
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      GAME_DB_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/10-pingyao.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$GAME_DB_PASSWORD\" psql -h 127.0.0.1 -U pingyao -d pingyao -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  # Explicit one-off setup. Never create an empty schema on a normal restart.
+  migrate:
+    profiles: [tools]
+    image: *game-image
+    pull_policy: never
+    entrypoint: ["node", "server/migrate.mjs"]
+    environment: *pg
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
   proxy:
     image: caddy:2-alpine
     environment:
@@ -11,24 +53,28 @@ services:
       - certificates:/data
       - config:/config
     restart: unless-stopped
+
   game:
-    image: ${GAME_IMAGE:-wangcham/pingyao-online:1.1.0-rc3}
+    image: *game-image
     build:
       context: ..
       dockerfile: deploy/Dockerfile
     network_mode: service:proxy
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
+      <<: *pg
       NICKNAME_REVIEW: ${NICKNAME_REVIEW:-local}
       ADMIN_APPLY_CODE: ${ADMIN_APPLY_CODE:-}
       INVITE_CODE: ${INVITE_CODE:?Set INVITE_CODE in deploy/.env}
       PUBLIC_ORIGIN: https://${SITE:-localhost:18443}
-    volumes:
-      - players:/var/lib/pingyao
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
+
 volumes:
-  players:
+  pgdata:
   certificates:
   config:

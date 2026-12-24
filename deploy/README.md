@@ -4,15 +4,15 @@
 
 ### 管理员申请
 
-将独立的 `ADMIN_APPLY_CODE` 写入服务器的 `deploy/.env` 或 systemd 的 `/etc/pingyao.env`，重启服务或重建容器。公网请使用长随机口令，与普通邀请码分开保管。登录后从首页或角色页点击管理员申请，输入口令即可为当前账号开通只读联机统计。清空口令可关闭新申请，已授予的角色保留在 SQLite 的 administrators 表中。管理员无权访问本机运维页、邀请码或玩家存档。
+将独立的 `ADMIN_APPLY_CODE` 写入服务器的 `deploy/.env` 或 systemd 的 `/etc/pingyao.env`，重启服务或重建容器。公网请使用长随机口令，与普通邀请码分开保管。登录后从首页或角色页点击管理员申请，输入口令即可为当前账号开通联机统计和昵称审核权限。清空口令可关闭新申请，已授予的角色保留在数据库的 administrators 表中。管理员无权访问本机运维页、邀请码或玩家存档。
 
 本机体验可运行 `npm ci` 后设置 `LOCAL_ACCOUNTS=1`、`ADMIN_APPLY_CODE` 并运行 `npm start`，打开 http://127.0.0.1:4188/ 。局域网访客模式不申请管理员。发布包不含密钥。
 
 ## 联机服
 
-这是可单独部署的 Node.js 服务。发布包带联机客户端、角色、车辆、预生成街区、服务端和测试。按单机单进程、一个街区设计，数据库使用本地 SQLite。请使用 64 位 Linux 和支持 node:sqlite 的 Node.js 22.14 或更高版本。开发机验证版本为 22.14.0。需要 npm、systemd 和 Caddy。发布包不带账号、二维码、旧单机版或 node_modules。
+这是可单独部署的 Node.js 服务。发布包带联机客户端、角色、车辆、预生成街区、服务端和测试。按单机单进程、一个街区设计，公网服使用 PostgreSQL，本地预览可用 SQLite。请使用 64 位 Linux 和支持 node:sqlite 的 Node.js 22.14 或更高版本。开发机验证版本为 22.14.0。需要 npm、systemd 和 Caddy。发布包不带账号、二维码、旧单机版或 node_modules。
 
-## 1.1.0-rc3 邀请测试
+## 账号与邀请配置
 
 先在 deploy/.env 中设置 `INVITE_CODE`，取值为 4–32 位字母、数字、下划线或短横线。只放在服务器上。更改会让旧登录失效，已有存档不受影响。使用 systemd 时将同一项写入 /etc/pingyao.env，文件仅管理员可读。注册和登录均校验，已登录会话可以直接进入。
 
@@ -24,22 +24,80 @@
 
 如果需要先人工复核，再在 deploy/.env 设置 `NICKNAME_REVIEW=manual` 并重新创建游戏容器。管理员在容器内执行 `node server/review.mjs list` 查看申请，用 `node server/review.mjs approve 玩家编号 完整昵称` 批准，或将 approve 换为 reject 拒绝、revoke 撤销已生效的昵称。处理后玩家刷新并重新进街生效。已有玩家改名待审期间保留原昵称。
 
-## Docker 试运行
+## Docker Compose 部署
 
-从解压后的联机发布包根目录执行。源码仓库可先运行 `npm run build:mobile` 和 `python3 scripts/package-online.py` 生成发布包。使用 Docker Compose v2，本机无需另装 Node、systemd 或 Caddy。
+常驻三个容器。Caddy（`proxy`）只发布 HTTPS 端口，Node（`game`）与它共享网络并监听 127.0.0.1:4188。PostgreSQL 16（`db`）只在 Compose 网络内提供服务，数据写入 `pgdata` 命名卷。`migrate` 复用游戏镜像，仅在手动建库或迁移时运行。
+
+在解压后的新版发布包根目录执行下列命令，使用 Docker Compose v2。源码仓库需已有完整的 `.mobile-cache`，缺少时先按项目说明准备街区缓存。使用同一项目名和配置文件执行每一步。测试环境请另用 `-p` 项目名和 HTTPS 端口。
+
+### 1. 配置并构建
+
+在 `deploy/.env` 中保留原有 `INVITE_CODE`、域名及其他设置，增加两个独立随机密码。下面的命令仅用于首次设置两个数据库密码，已配置时跳过。全新站点还需按上文设置邀请码。
 
 ```sh
-docker compose -f deploy/compose.yaml up -d --build --wait
+umask 077
+touch deploy/.env
+chmod 600 deploy/.env
+if ! grep -Eq '^(POSTGRES_PASSWORD|PGPASSWORD)=' deploy/.env; then
+  printf '\nPOSTGRES_PASSWORD=%s\nPGPASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >> deploy/.env
+fi
+docker compose -f deploy/compose.yaml config --quiet
+docker compose -f deploy/compose.yaml build game
+docker compose -f deploy/compose.yaml up -d --wait db
+```
+
+`POSTGRES_PASSWORD` 仅传给数据库容器。`PGPASSWORD` 供普通用户 `pingyao` 连接和迁移。数据库首次启动时执行 `init-db.sql` 创建该用户。已有数据卷不会重新执行初始化，修改配置文件也不会自动更改库内密码。妥善保管配置文件及其备份。
+
+默认本机构建标签为 `pingyao-online:local-pg`。如使用已发布且包含 PostgreSQL 支持的镜像，在配置中指定 `GAME_IMAGE`，将构建步骤换成 `docker compose -f deploy/compose.yaml pull game`。旧版 1.1.0-rc3 镜像不能用于这套配置。
+
+### 2. 首次建库或迁移，二选一
+
+已有新版数据库时跳过整节。只有确认没有旧玩家数据的新站点才能执行空库初始化。
+
+```sh
+docker compose -f deploy/compose.yaml run --rm migrate --empty
+```
+
+从旧 SQLite 服升级时，先按 [存档迁移说明](../server/SAVES.md) 停写并备份，保留旧版 `players` 卷、原配置和镜像。旧 Compose 服可在**旧发布目录**用原项目名执行下列命令。它复制停服后的整个数据目录，保留可能存在的 WAL 文件，随后用本机 SQLite 生成独立备份。备份目录应位于仓库和发布目录之外。
+
+```sh
+umask 077
+backup_dir=$(mktemp -d "$HOME/pingyao-backup.XXXXXXXX")
+docker compose -f deploy/compose.yaml stop game &&
+docker compose -f deploy/compose.yaml cp game:/var/lib/pingyao/. "$backup_dir/" &&
+test -s "$backup_dir/players.sqlite" &&
+sqlite3 "$backup_dir/players.sqlite" ".backup '$backup_dir/import.sqlite'" &&
+sqlite3 "$backup_dir/import.sqlite" 'PRAGMA journal_mode=DELETE; PRAGMA integrity_check;'
+```
+
+确认输出为 `delete` 和 `ok`，再在同一个终端切换到**新版发布目录**，将备份以只读方式挂载。迁移程序在事务内核对每行数据。已存在 `pingyao` 模式时会拒绝再次导入。
+
+```sh
+docker compose -f deploy/compose.yaml run --rm --user "$(id -u):$(id -g)" \
+  -v "$backup_dir/import.sqlite:/backup.sqlite:ro" migrate --from /backup.sqlite
+docker compose -f deploy/compose.yaml exec -T db psql -U postgres -d pingyao \
+  -c 'SELECT count(*) AS players, sum(coins) AS coins FROM pingyao.players;'
+```
+
+核对账号数量、余额和迁移输出。失败时保留旧库排查，切勿改用空库初始化。
+
+### 3. 启动和日常运维
+
+```sh
+docker compose -f deploy/compose.yaml up -d --no-build --wait
 docker compose -f deploy/compose.yaml ps
 docker compose -f deploy/compose.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt ./test-ca.crt
 curl --cacert ./test-ca.crt -fsS https://localhost:18443/healthz
 ```
 
-默认仅绑定本机 127.0.0.1，使用生产账号流程。Caddy 给 localhost 签发本地证书，浏览器可能提示未受信任。上面的 curl 仅对这次请求使用本地 CA。Node 和 Caddy 共享容器网络，4188 保持在容器回环接口。不要单独映射游戏端口。会话和存档保存在 players 命名卷，证书保存在 certificates 命名卷。用 `docker compose -f deploy/compose.yaml down` 停服，保留项目名和命名卷即可继续使用原存档。不要同时运行下方 systemd 方案。
+默认仅绑定本机 127.0.0.1，最后两条命令用本地 CA 验证测试站，正常应返回 `ok`。独立服务器可在配置中设置 `SITE=实际域名`、`HTTPS_PORT=443` 和 `BIND_IP=服务器监听地址`。域名不含协议、路径或默认端口，Caddy 需能直接接收 443 端口连接。公网使用实际 HTTPS 域名验证。上线前核对原账号和存档、双设备互联及备份恢复。
 
-使用 Docker Hub 的多架构镜像时执行 `docker compose -f deploy/compose.yaml up -d --no-build --pull always --wait`。默认标签为 wangcham/pingyao-online:1.1.0-rc3。同时需要 caddy:2-alpine 镜像。
+常规停服使用 `docker compose -f deploy/compose.yaml down`，不要加 `-v`。重新启动时保留原项目名、数据库卷、证书卷和配置。更新前备份到受限目录，在隔离库中验证恢复，随后构建或拉取新镜像并执行上面的启动命令。不要同时运行 systemd 方案。
 
-在独立测试服务器使用自己的域名时，设定 `SITE=实际域名`、`HTTPS_PORT=443`、`BIND_IP=服务器监听地址`，SITE 不含协议、路径或默认端口。此配置只发布 HTTPS，Caddy 需要直接接收 443 端口的连接。测试和正式环境请用不同的 Compose 项目名（`-p`），防止复用测试数据。上线前在目标环境复测 HTTPS、两台设备互联、备份和恢复。
+```sh
+umask 077
+docker compose -f deploy/compose.yaml exec -T db pg_dump -U postgres -d pingyao -Fc > "$HOME/pingyao-$(date +%F-%H%M%S).dump"
+```
 
 ## systemd 公网部署
 
@@ -52,7 +110,7 @@ npm test
 npm run test:live
 ```
 
-3. 将 deploy/pingyao.service 和 deploy/Caddyfile 中的 play.example.org 换成同一个域名。PUBLIC_ORIGIN 使用 https 开头且末尾无斜杠。按服务器的 Node.js 安装位置更新 ExecStart，默认 /usr/bin/node。将站点块合并到 Caddy 配置中，保留原有站点。以下操作适用于 systemd 的 Caddy 服务。
+3. 在 /etc/pingyao.env 配置 PostgreSQL 连接和邀请码。先按 [存档迁移说明](../server/SAVES.md) 准备目标库，使用同一组连接参数运行迁移命令，确认模式已创建。将 deploy/pingyao.service 和 deploy/Caddyfile 中的 play.example.org 换成同一个域名。PUBLIC_ORIGIN 使用 https 开头且末尾无斜杠。按服务器的 Node.js 安装位置更新 ExecStart，默认 /usr/bin/node。将站点块合并到 Caddy 配置中，保留原有站点。以下操作适用于 systemd 的 Caddy 服务。
 
 ```sh
 sudo install -m 0644 deploy/pingyao.service /etc/systemd/system/pingyao.service
@@ -64,14 +122,7 @@ curl -fsS https://play.example.org/healthz
 ```
 
 4. 健康检查应返回 ok。使用两台设备分别注册，确认能互相看见、驾驶、购买、重新登录。公网模式禁用 /admin、/status 和 /qr。Caddy 需透传 WebSocket 升级，并覆盖客户端来源地址、主机和协议头。不要将游戏端口直接对外开放。不要使用 --lan 启动公网服务。
-5. 服务通过 systemd 的 StateDirectory 保存数据。查看日志用 `journalctl -u pingyao`。数据库文件为 /var/lib/pingyao/players.sqlite。用 SQLite 的在线备份命令定期备份到受限目录并验证恢复，例如以管理员身份执行下列命令。
-
-```sh
-umask 077
-sqlite3 /var/lib/pingyao/players.sqlite ".backup '/root/pingyao-$(date +%F-%H%M%S).sqlite'"
-```
-
-更新前先备份，停服后替换程序并重新安装依赖，保留数据目录。恢复时先停服并保留原库及其 -wal、-shm 文件的副本，在干净的数据目录中恢复备份，沿用原库属主和权限，再启动服务。不要让多个进程共用同一街区。
+5. 查看日志用 `journalctl -u pingyao`。定期使用 PostgreSQL 的 `pg_dump` 备份并验证恢复。更新前备份，停服后替换程序并重新安装依赖，保留数据库和连接配置。不要让多个进程共用同一街区。
 
 ## 游玩与验收
 

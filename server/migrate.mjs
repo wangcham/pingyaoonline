@@ -11,7 +11,8 @@ const columns={
   player_saves:'player snapshot saved', deliveries:'ticket player day', rewards:'player day',
   gifts:'ticket sender recipient day', audit:'id actor subject event created'
 };
-const legacy=Object.keys(columns).slice(0,8);
+// The rc3 SQLite schema predates administrators and the online state tables.
+const legacy=['players','nicknames','assets','garage','preferences','daily_routes','ledger'];
 export function inspectSource(db){
   if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok'||db.prepare('PRAGMA foreign_key_check').get())
     throw Error('Source failed integrity or foreign key checks');
