@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {registerNativeStreetLights} from './fixed-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {addStationRoofName} from './gucheng-station-sign.js';
@@ -155,5 +156,6 @@ export function addStationFacade(parent,world,angle){
  lamps.computeBoundingSphere();lamps.name='站前多球花灯';root.add(lamps);
  batch.finish();const finish=skin.finish(),panelFinish=clad.finish(),sign=addStationRoofName(root,world,angle);
  const mastLights=facadeMasts.map(([u,v])=>new T.Vector3(...local(u,10.35*mastHeightScale,v)));
+ registerNativeStreetLights(root,mastLights);
  return {root,mastLights,setNight(value){knotMat.emissiveIntensity=value?1.4:0;sign.setNight(value);finish.setNight(value);panelFinish.setNight(value);lightMat.emissiveIntensity=value?1.35:0;}};
 }

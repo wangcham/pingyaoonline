@@ -287,7 +287,7 @@ export function addXiguanRows(site,surface,cars,shopBays){
  const dessertLanes=addDessertCourt(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
  site.root.userData.dessert={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:dessertLanes,bikes:bikes.slice(dessertStart),estimated:true};
  const labels=binLabels(site.root,bins);labels.name='上西关街 · 院巷分类桶';
- const scooters=addParkedScooters(site.root,bikes,()=>.214);
+ const scooters=addParkedScooters(site.root,bikes,()=>.214,176);
  site.root.userData.rows={pads,fixtures,lanes,bikes:bikes.slice(0,firstBike),estimated:true};
  return {update:market.update,dispose(){labels.material.map.dispose();scooters.dispose();}};
 }

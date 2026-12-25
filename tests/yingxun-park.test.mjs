@@ -5,6 +5,33 @@ import {addYingxunGreenery,yingxunFountainStops} from '../dist/yingxun-greenery.
 import {planYingxunPlanting} from '../dist/yingxun-park-data.js';
 import {createTreeBatch,createTreeDistanceLOD} from '../dist/vegetation.js';
 import {westGroundHeight as ground} from '../dist/west-terrain.js';
+import {nearbyScenes} from '../dist/nearby-scenes.js';
+import {createCitySeasons} from '../dist/seasons.js';
+
+test('冬季首次加载迎薰公园时树冠与阴影同步，夜间喷泉灯保持点亮',t=>{
+  const scene=new T.Group(),camera=new T.PerspectiveCamera();
+  camera.position.set(310,2,860);
+  const climate=createCitySeasons(scene,{shadowMap:{},domElement:{height:480}},camera,{streamed:true});
+  const nearby=nearbyScenes(scene,ground);
+  const previous=globalThis.document,ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+  climate.setSeason('winter');
+  climate.update(1000,true);
+  nearby.setNight(true);
+  nearby.update(camera.position,1016,30,camera);
+  const park=scene.getObjectByName('迎薰门公园绿化'),crowns=[];
+  park.traverseVisible(o=>{if(o.userData.seasonFoliage)crowns.push(o);});
+  assert.ok(crowns.reduce((n,o)=>n+o.count,0)>3000);
+  for(const visible of [false,true,false]){
+    for(const o of crowns){
+      assert.equal(o.material.visible,visible);
+      assert.equal(o.customDepthMaterial.visible,visible);
+    }
+    assert.equal(park.getObjectByName('喷头地埋灯').visible,true);
+    climate.setSeason(visible?'winter':'summer');
+  }
+});
 
 test('迎薰公园分块切换保持树木坐标、树色、阴影与边界，停留时不重复上传',()=>{
   const ref=new T.Group(),plan=planYingxunPlanting(),chunkSize=180;
@@ -17,6 +44,22 @@ test('迎薰公园分块切换保持树木坐标、树色、阴影与边界，�
   let park;
   try{park=addYingxunGreenery(new T.Scene());}finally{globalThis.document=original;}
   assert.equal(park.getObjectByName('迎薰公园 · 双投口分类标识').count,4);
+  const beds=park.children.find(g=>g.name==='街区实例化建筑').children;
+  for(const [leaf,parts,perBed] of [[true,2,3],[false,3,5]]){
+    const group=beds.filter(m=>m.geometry.type==='IcosahedronGeometry'&&!!m.userData.seasonFoliage===leaf);
+    assert.equal(group.length,parts);
+    assert.equal(group.reduce((n,m)=>n+m.count,0),perBed*park.userData.flowerBeds);
+    for(const m of group){
+      assert.equal(m.material,group[0].material);
+      assert.ok(m.boundingSphere.radius<500);
+      const matrix=new T.Matrix4(),sphere=new T.Sphere();
+      for(let i=0;i<m.count;i++){
+        m.getMatrixAt(i,matrix);
+        sphere.copy(m.geometry.boundingSphere).applyMatrix4(matrix);
+        assert.ok(sphere.center.distanceTo(m.boundingSphere.center)+sphere.radius<=m.boundingSphere.radius+.0001);
+      }
+    }
+  }
   const packed=park.children.flatMap(g=>g.children.filter(m=>m.instanceMatrix?.usage===T.DynamicDrawUsage));
   assert.equal(packed.length,10);
   const point=new T.Vector3();

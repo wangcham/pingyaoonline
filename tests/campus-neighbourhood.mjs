@@ -47,5 +47,27 @@ for(const p of data.facades.filter(p=>p.hostId.startsWith('west-interior-'))){
  assert.equal(ray.intersectObject(oldBlocks,true).length,0,`existing courtyard wall blocks ${p.hostId} entrance`);
 }
 let meshes=0,triangles=0;root.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);}});assert(meshes<1800);assert.equal(root.userData.heightRecords.length,0,'no invented residential masses');
-const tiny=Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Array.isArray(v)?v.slice(0,1):v]));const sampleScene=new T.Scene(),controller=addCampusNeighbourhood(sampleScene,tiny);controller.setNight(true);let lit=0;controller.root.traverse(o=>{if(o.material?.emissiveIntensity>0)lit++;});assert(lit>0,'entrance lights respond to night');controller.setNight(false);controller.dispose();controller.dispose();assert.equal(sampleScene.children.length,0);
+const tiny=Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Array.isArray(v)?v.slice(0,1):v]));
+const sampleScene=new T.Scene(),controller=addCampusNeighbourhood(sampleScene,tiny);
+sampleScene.updateMatrixWorld(true);
+const glowing=[];
+controller.root.traverse(o=>{
+ if(o.material?.userData.fixtureLens||o.material?.userData.windowBrightness>0)glowing.push(o);
+});
+assert(glowing.some(o=>o.material.userData.fixtureLens),'door lamp');
+assert(glowing.some(o=>o.material.userData.windowBrightness>0),'room windows');
+const {x,z}=tiny.facades[0];
+for(const distance of [900,390,295,5,310,420,1500]){
+ controller.update({position:new T.Vector3(x+distance,2,z)});
+ controller.setNight(true);
+ const visible=new Set();
+ controller.root.traverseVisible(o=>visible.add(o));
+ for(const o of glowing){
+  assert(visible.has(o),'lamp or window hidden at '+distance);
+  assert.equal(o.material.emissiveIntensity,o.material.userData.windowBrightness??.8);
+ }
+ controller.setNight(false);
+ for(const o of glowing)assert.equal(o.material.emissiveIntensity,0);
+}
+controller.dispose();controller.dispose();assert.equal(sampleScene.children.length,0);
 console.log(`Neighbourhood: ${data.facades.length} residential faces, ${data.sidewalks.length} paving runs, ${data.links.length} entrance links, ${data.lanes.length} alley segments, ${data.details.length} fixtures; ${meshes} meshes / ${Math.round(triangles)} triangles. Buildings, streets, all school gates and shop aprons clear.`);

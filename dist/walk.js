@@ -3,15 +3,16 @@ import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
 import {segments,projectOnSegment,makeGrid} from './geography.js';
 import {createStreetPlayer,loadStreetAvatar,loadStreetModel} from './street-character.js';
 import {createSharedCrowd} from './shared-crowd.js';
-import {adaptiveRenderScale,stableDepthOptions} from './render-stability.js';
+import {adaptiveRenderScale,stableDepthOptions,warmStreetPrograms} from './render-stability.js';
 import {streetRange,flightRange} from './tile-grid.js';
 import {streamCity} from './mobile-tiles.js';
+import {trackStreetActors} from './fixed-lighting.js';
 import {createMeadowUnderlay} from './tile-finishes.js';
 import {avatars,genders,original,shirts,bottoms,faces,spawnPoint,validProfile} from './profiles.js';
 import {createDaySky} from './sky.js';
 import {streetAuth} from './street-auth.js';
 import {photoPanel,frameJPEG} from './photos.js';
-import {nearDealer} from './fleet.js';
+import {nearDealer,dealership} from './fleet.js';
 import {costume} from './costume.js';
 import {streetEnvironment} from './street-environment.js';
 import {createFlightPointer} from './flight-pointer.js';
@@ -71,10 +72,12 @@ const [asset,naiwa]=await Promise.all([
   tracked(loadStreetAvatar(),15),tracked(loadStreetModel({file:'naiwa-mobile.glb'}),23),tracked(balanced.load(0,0),28)
 ]);
 let city=balanced,originalMap;
+const updateActorLights=trackStreetActors(scene);
 const climate=streetEnvironment(scene,renderer,camera,el('climate'));
 async function prepareMap(){
   const detailed=el('quality-mode').value==='original';
-  if(detailed&&!originalMap){
+  const loadingOriginal=detailed&&!originalMap;
+  if(loadingOriginal){
     el('start').textContent='正在加载原版地图…';
     travel?.stage('正在加载原版地图…',15);
     el('note').textContent='首次加载需要一些时间，完成后会自动进入街区。';
@@ -95,6 +98,23 @@ async function prepareMap(){
   scene.background.set(detailed?originalMap.horizon:0xcae9ff);
   scene.fog.color.copy(scene.background);
   climate.activate(detailed?originalMap:{sky,sun:light,ambient,tiles:previewCity,setNight:balanced.setNight});
+  // The assigned slot and any restored position arrive after connection.
+  // Prepare the regular spawn while the loading screen is still up.
+  const [x,z]=spawnPoint(slot),origin={x,y:2,z};
+  travel?.stage('正在准备街区和灯光…',76);
+  climate.update(performance.now(),streetRange);
+  if(detailed){
+    while(!city.prepareLand(origin))await new Promise(resolve=>setTimeout(resolve,0));
+  }else{
+    // Keep the normal streaming and retry path available on a slow link.
+    const deadline=performance.now()+2500;
+    do{
+      city.update(origin,performance.now(),streetRange,camera);
+      if(city.entryReady)break;
+      await new Promise(resolve=>setTimeout(resolve,8));
+    }while(performance.now()<deadline);
+  }
+  if(loadingOriginal)warmStreetPrograms(renderer,scene,camera);
 }
 const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
 const pavement=(...args)=>city.pavement(...args);
@@ -202,6 +222,7 @@ function previewLogin(w,h,wide,box){
     camera.setViewOffset(w,h,wide?-box.right/2:0,wide?0:(h-height)/2,w,h);
     updateSky();
     balanced.preview(root.position,performance.now(),streetRange,camera);
+    updateActorLights(balanced.lighting,originalMap?.root);
     renderer.render(scene,camera);
   }finally{
     root.position.copy(position);
@@ -226,10 +247,12 @@ function preview(){
   camera.setViewOffset(w,h,wide?-box.right/2:0,wide?0:(h-areaHeight)/2,w,h);
   if(editing){
     studio.add(player.root);
+    updateActorLights(null);
     try{renderer.render(studio,camera);}finally{scene.add(player.root);}
   }else{
     if(city===originalMap)city.update(player.root.position,performance.now());
     else {updateSky();city.preview(player.root.position,performance.now(),streetRange,camera);}
+    updateActorLights(city.lighting,originalMap?.root);
     renderer.render(scene,camera);
   }
 }
@@ -386,6 +409,7 @@ el('photo-here').onclick=()=>{
   const round=n=>Math.round(n*10)/10;
   const viewpoint={x:round(camera.position.x),z:round(camera.position.z),heading};
   // WebGL discards the drawing buffer after presentation. Copy this frame immediately.
+  updateActorLights(city.lighting,originalMap?.root);
   renderer.render(scene,camera);
   photos.open({place:streetAt(player.root.position),viewpoint,shot:frameJPEG(canvas,1024)});
 };
@@ -510,6 +534,7 @@ async function enter(){
     el('start').textContent='加入街区';
   }
 }
+let prepareFlightUntil=0;
 function frame(now){
   if(document.hidden)return;
   if(!entered)return;
@@ -531,7 +556,13 @@ function frame(now){
   if(city===balanced)updateSky();
   const streetNow=session?.streetTime()*1000;
   const epoch=climate.update(now,range,streetNow);
-  city.update(player.root.position,now,range,camera,streetNow);
+  // A saved session can resume kilometres from the default spawn. Check
+  // the actual camera before releasing the loading screen on its first draw.
+  if(joining&&city===originalMap&&!city.prepareLand(camera.position,range))return;
+  const position=player.root.position;
+  if(city===balanced&&(flying||session.canBoardFlight||Math.hypot(position.x-dealership.x,position.z-dealership.z)<140))
+    prepareFlightUntil=now+8000;
+  city.update(position,now,range,camera,streetNow,now<prepareFlightUntil);
   if(now-stamp>400){
     stamp=now;
     const {x,z}=player.root.position;
@@ -539,6 +570,7 @@ function frame(now){
     el('visit').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
   }
   crowd.update(player.root.position,(streetNow??now)/1000,epoch);
+  updateActorLights(city.lighting,originalMap?.root);
   renderer.render(scene,camera);
   if(joining){
     joining=false;

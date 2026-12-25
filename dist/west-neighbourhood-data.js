@@ -117,7 +117,24 @@ shulinBlock.buildings=shulinBlock.buildings.map(b=>{
  const traced=shulinFrontageRecord(shulinBlock,b);
  return {...traced,query:createRingQuery(traced.ring)};
 });
-export function isWestNeighbourhood(x,z,pad=0){return westNeighbourBlocks.some(b=>b.query.contains(x,z,pad)||b.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)));}
+// Some outlying roofs are outside the nominal parcel. Include their own
+// query bounds when rejecting distant points and keep the exact edge tests.
+const westNeighbourQueries=westNeighbourBlocks.map(block=>{
+ const bounds=block.query.bounds.slice();
+ for(const {query} of block.buildings){
+  const [l,t,r,b]=query.bounds;
+  bounds[0]=Math.min(bounds[0],l);bounds[1]=Math.min(bounds[1],t);
+  bounds[2]=Math.max(bounds[2],r);bounds[3]=Math.max(bounds[3],b);
+ }
+ return {block,bounds};
+});
+export function isWestNeighbourhood(x,z,pad=0){
+ for(const {block,bounds} of westNeighbourQueries){
+  if(x<bounds[0]-pad||x>bounds[2]+pad||z<bounds[1]-pad||z>bounds[3]+pad)continue;
+  if(block.query.contains(x,z,pad)||block.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)))return true;
+ }
+ return false;
+}
 export function westNeighbourIntersects(ring){return westNeighbourBlocks.some(b=>clearancePolygonsOverlap(ring,b.boundary)||b.buildings.some(p=>clearancePolygonsOverlap(ring,p.ring)));}
 export const westNeighbourRecords=westNeighbourBlocks.map(s=>({id:s.id,name:s.name,position:s.focus,coordinate:localToGeographic(s.focus),crs:'WGS84',height:12,scale:1,view:[90,120,150],approximate:true,description:'整片住宅、沿街底商、楼间通道和绿化。地图标注“西城新区”，搜索西城小区亦可定位。',accuracy:s.accuracy,sources:[...new Set([s.source,...s.buildings.map(b=>b.footprintSource)])]}));
 export const westNeighbourStops=westNeighbourBlocks.map(s=>({name:`${s.name} · 街坊全景`,keywords:`西城小区 西城新区 紫悦城 紫悦宸 政务大厅 人民医院 ${s.name} 街坊 内部 绿化`,address:s.accuracy,eye:[s.focus[0]+80,190,s.focus[1]+190],target:[s.focus[0],0,s.focus[1]]}));

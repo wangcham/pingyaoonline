@@ -174,7 +174,6 @@ export function addPingnanFurniture(parent,fixtures) {
     const trees=createTreeBatch(group,{leafDensity:18});
     const bounds=new T.Box3();
     root.add(group);
-    const lampSupports=[];
     let parking=null;
     function record(kind,color) {
       transform.updateMatrix();
@@ -188,13 +187,13 @@ export function addPingnanFurniture(parent,fixtures) {
       record(kind,color);
     }
     const block=(color,...dimensions)=>shape('box',color,...dimensions);
-    function rod(color,a,b,width) {
+    function rod(color,a,b,width,kind='tube') {
       const start=new T.Vector3(...a),end=new T.Vector3(...b);
       const delta=end.clone().sub(start);
       transform.position.copy(start).add(end).multiplyScalar(.5);
       transform.scale.set(width,delta.length(),width);
       transform.quaternion.setFromUnitVectors(up,delta.normalize());
-      record('tube',color);
+      record(kind,color);
     }
     function streetTree(p,v) {
       const h=5.4+.27*(v%6);
@@ -295,14 +294,12 @@ export function addPingnanFurniture(parent,fixtures) {
       block('#e4ddbf',1.133,.824,0,.02,.105,.15);
     }
     function lamp() {
-      // The thin two-piece bracket and foot must survive the mobile trim filter.
-      const first=batches.get('tube')?.length??0;
-      shape('tube','#757d79',0,.095,0,.34,.19,.34);
-      shape('tube','#7e8987',0,2.92,0,.14,5.81,.14);
-      rod('#84908e',[0,5.62,0],[0,5.99,.66],.098);
-      rod('#87928f',[0,5.99,.66],[0,6.06,1.40],.074);
-      for(let j=first;j<batches.get('tube').length;j++)lampSupports.push(j);
-      block('#5d6868',0,6.04,1.45,.30,.13,.65);
+      // Keep the whole fixture together when nearby furniture is culled.
+      shape('lampTube','#757d79',0,.095,0,.34,.19,.34);
+      shape('lampTube','#7e8987',0,2.92,0,.14,5.81,.14);
+      rod('#84908e',[0,5.62,0],[0,5.99,.66],.098,'lampTube');
+      rod('#87928f',[0,5.99,.66],[0,6.06,1.40],.074,'lampTube');
+      shape('lampBox','#5d6868',0,6.04,1.45,.30,.13,.65);
       shape('light','#ffffff',0,5.972,1.48,.245,.022,.52);
     }
     function grate() {
@@ -444,7 +441,8 @@ export function addPingnanFurniture(parent,fixtures) {
     foliage.traverse(mesh=>{if(mesh.isMesh){treeResources.add(mesh.geometry);treeResources.add(mesh.material);}});
     if(parked.length)scooterGroups.push(addParkedScooters(group,parked,(x,z)=>elevations.get(x+','+z)));
     const color=new T.Color();
-    for(const [kind,items] of batches){
+    for(const [key,items] of batches){
+      const kind=key==='lampTube'?'tube':key==='lampBox'?'box':key;
       const [geometry,material]=types[kind];
       const mesh=new T.InstancedMesh(geometry,material,items.length);
       mesh.name='平南路街具 · '+kind;
@@ -457,9 +455,9 @@ export function addPingnanFurniture(parent,fixtures) {
         bike?.bind(mesh,index);
         mesh.setMatrixAt(index,matrix);mesh.setColorAt(index,color.set(shade));
       }
-      if(kind==='tube'&&lampSupports.length)mesh.userData.lampSupports=lampSupports;
+      if(key==='lampTube')mesh.userData.lampSupports=items.map((_,i)=>i);
       mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();
-      group.add(mesh);
+      (kind==='light'||key!==kind?root:group).add(mesh);
     }
     bounds.expandByScalar(7);
     views.push({group,bounds});

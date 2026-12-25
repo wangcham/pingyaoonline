@@ -15,6 +15,10 @@ export function streetEnvironment(scene,renderer,camera,label){
   const seasonRigs=new WeakMap();
   let skyRig,seasons,report,received,minute,night,sunlight=0,reportDay;
   const dayIndex=ms=>Math.floor((ms+28800000)/86400000);
+  function showTime(data){
+    const {clock,season,weather:description}=describe(data);
+    label.textContent=clock.slice(-5)+' · '+season+' · '+description;
+  }
   function receive(data){
     if(data.source==='fallback'&&report?.observed&&data.time-report.observed<3600000){
       data={...data,mode:report.mode,temperature:report.temperature,observed:report.observed,source:'cached'};
@@ -23,9 +27,9 @@ export function streetEnvironment(scene,renderer,camera,label){
     reportDay=dayIndex(data.time);
     received=performance.now();
     minute=null;
-    const {clock,season,weather:description}=describe(data);
-    label.textContent=clock.slice(-5)+' · '+season+' · '+description;
-    label.title=(data.synced?'北京时间':'服务器时钟')+' · '+(data.source==='fallback'?'暂用晴天':'Open-Meteo');
+    showTime(data);
+    const source=data.deviceClock?'设备时钟（北京时间）':data.synced?'北京时间':'服务器时钟';
+    label.title=source+' · '+(data.source==='fallback'?'暂用晴天':'Open-Meteo');
   }
   function lighting(clock){
     const {sky,sun,ambient,setClock}=skyRig;
@@ -51,6 +55,12 @@ export function streetEnvironment(scene,renderer,camera,label){
   return {
     receive,
     activate(rig){
+      // The world snapshot comes after the slot handshake. Use the device
+      // epoch in Beijing time until the first synchronized report arrives.
+      if(!report){
+        const time=Date.now();
+        receive({time,mode:'clear',source:'fallback',deviceClock:true,...beijingCalendar(time)});
+      }
       skyRig=rig;
       const map=rig.root??rig.tiles;
       if(!seasonRigs.has(map))seasonRigs.set(map,createCitySeasons(map,renderer,camera,{streamed:!!rig.tiles}));
@@ -60,19 +70,18 @@ export function streetEnvironment(scene,renderer,camera,label){
     },
     update(now,range,streetNow){
       if(!report||!skyRig)return;
-      const elapsed=Number.isFinite(streetNow)?streetNow-report.at:performance.now()-received;
+      const elapsed=Number.isFinite(streetNow)&&Number.isFinite(report.at)?streetNow-report.at:performance.now()-received;
       const time=report.time+elapsed;
       // Do not wait for the next weather snapshot at Beijing midnight.
       if(dayIndex(time)!==reportDay){
         reportDay=dayIndex(time);
         report={...report,...beijingCalendar(time)};
-        const {clock,season,weather:description}=describe({...report,time});
-        label.textContent=clock.slice(-5)+' · '+season+' · '+description;
         minute=null;
       }
       const current=Math.floor(time/60000+480)%1440;
       if(minute!==current){
         minute=current;
+        showTime({...report,time});
         lighting(sceneClock(current,time));
       }
       scene.fog.near=report.mode==='fog'?12:range*.32;

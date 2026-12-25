@@ -35,13 +35,16 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  }
  const root=new T.Group();root.name='七校周边街道与住宅细节';scene.add(root);
  const batch=createUrbanBatch(root,{chunkSize:140}),skin=createCommerceMaterials(root,{chunkSize:140}),chunks=new Map();
+ // Windows and lamp lenses stay in the scene beyond the street furniture
+ // cutoff. Batch sixteen adjacent cells together, retaining each room level.
+ const windows=createUrbanBatch(root,{chunkSize:560}),lamps=createCommerceMaterials(root,{chunkSize:560});
  function surface(p,color,y,kind='paving'){
   const key=Math.floor(p.x/140)+':'+Math.floor(p.z/140);if(!chunks.has(key)){const g=new T.Group();g.name='街区铺装分块';root.add(g);chunks.set(key,createSurveySurfaces(g));}chunks.get(key).polygon(p.ring,color,y,kind);
  }
  function tools(p){const c=Math.cos(p.angle||0),s=Math.sin(p.angle||0),base=p.base??westGroundHeight(p.x,p.z),at=(u,y,v)=>[p.x+u*c+v*s,base+y,p.z-u*s+v*c];return {
  box:(color,u,y,v,w,h,d)=>batch.box(color,...at(u,y,v),w,h,d,p.angle||0),
- tex:(kind,color,u,y,v,w,h,d)=>kind==='glass'?batch.box(color,...at(u,y,v),w,h,d,p.angle||0):skin.box(kind,color,...at(u,y,v),w,h,d,p.angle||0),
- window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
+ tex:(kind,color,u,y,v,w,h,d)=>kind==='glass'?batch.box(color,...at(u,y,v),w,h,d,p.angle||0):(kind==='lamp'?lamps:skin).box(kind,color,...at(u,y,v),w,h,d,p.angle||0),
+ window:(color,u,y,v,w,h,d)=>windows.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
  const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
  const lanes=data.lanes.map(p=>yiyuanEastLane(hasGarden?gardenWestLane(p):p));
@@ -169,13 +172,14 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
  }
  for(const surfaces of chunks.values())surfaces.finish();batch.finish();const materials=skin.finish(),meshes=[];
  root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
+ const glass=windows.finish(),lenses=lamps.finish();
  root.userData={details,facades:data.facades,sidewalks,links,lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
  const garden=hasGarden?addShuguangGardenFront(root):null;
  const streetLife=includeSchoolStreets?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
  return {root,streetLights:streetLife?.streetLights??[],
    setNight(value){
-     materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
+     materials.setNight(value);lenses.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
    },
    update(camera){
      let changed=streetLife?.update(camera)??false;
@@ -191,9 +195,12 @@ export function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIn
      if(disposed)return;
      disposed=true;
      streetLife?.dispose();
+     lenses.dispose();
+     meshes.push(...glass.children);
      garden?.root.traverse(o=>{if(o.isMesh)meshes.push(o);});
      const gs=new Set(),ms=new Set(),ts=new Set();
      for(const mesh of meshes){
+       if(mesh.isInstancedMesh)mesh.dispose();
        gs.add(mesh.geometry);
        for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
          ms.add(material);

@@ -17,18 +17,44 @@ export function meadowGeometry(){
  return geo;
 }
 
-export function plantMeadow(root,clumps){
- if(!clumps.length)return;
+const meadowColors=['#85b449','#68983d','#9db753','#608f41','#82ac58'].map(hex=>new T.Color(hex));
+
+// An open-land tile can hold 4096 clumps. Keep one reusable staging buffer
+// per active builder, then copy only the live matrices to the tile's own mesh.
+export function createMeadowBatch(){
+ let matrices=new Float32Array(16*256),count=0;
+ function add(x,y,z,w,h,angle){
+  const i=16*count++;
+  if(i===matrices.length){
+   const larger=new Float32Array(i*2);larger.set(matrices);matrices=larger;
+  }
+  const c=Math.cos(angle)*w,s=Math.sin(angle)*w;
+  matrices[i]=c;matrices[i+2]=-s;matrices[i+5]=h;matrices[i+8]=s;
+  matrices[i+10]=c;matrices[i+12]=x;matrices[i+13]=y;matrices[i+14]=z;matrices[i+15]=1;
+ }
+ function finish(root){
+  if(!count)return;
+  const mesh=meadowMesh(count);
+  mesh.instanceMatrix.array.set(matrices.subarray(0,count*16));
+  mesh.computeBoundingSphere();root.add(mesh);count=0;
+ }
+ return {add,finish};
+}
+
+function meadowMesh(count){
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  material.userData.weatherPermeable=true;
- const mesh=new T.InstancedMesh(meadowGeometry(),material,clumps.length);
- const matrix=new T.Matrix4(),color=new T.Color(),size=new T.Vector3();
- clumps.forEach(([x,y,z,w,h,angle],i)=>{
-  mesh.setMatrixAt(i,matrix.makeRotationY(angle).scale(size.set(w,h,w)).setPosition(x,y,z));
-  mesh.setColorAt(i,color.set(['#85b449','#68983d','#9db753','#608f41','#82ac58'][i%5]));
- });
+ const mesh=new T.InstancedMesh(meadowGeometry(),material,count);
+ for(let i=0;i<count;i++)mesh.setColorAt(i,meadowColors[i%5]);
  mesh.name='野草丛';mesh.userData.meadowClumps=true;mesh.receiveShadow=true;
- mesh.computeBoundingSphere();root.add(mesh);
+ return mesh;
+}
+
+export function plantMeadow(root,clumps){
+ if(!clumps.length)return;
+ const batch=createMeadowBatch();
+ for(const clump of clumps)batch.add(...clump);
+ batch.finish(root);
 }
 
 export function landRandom(i,j){

@@ -52,7 +52,14 @@ for(const night of [true,false,true]){
  }
 }
 const camera={position:{x:-1875,y:2,z:128.7}};let turns=0,maxSlice=0;
-while(staged.status.ready<staged.status.total&&turns<10000){const start=performance.now();staged.update(camera,turns*16);maxSlice=Math.max(maxSlice,performance.now()-start);turns++;}
+const removed=staged.groups.map(g=>g.proxy.uuid),changed=new Set();
+function checkChanged(root){
+ assert.ok(root.parent&&root.visible,'pavement must see the visible group while still attached');
+ changed.add(root.uuid);
+}
+while(staged.status.ready<staged.status.total&&turns<10000){const start=performance.now();staged.update(camera,turns*16,checkChanged);maxSlice=Math.max(maxSlice,performance.now()-start);turns++;}
+assert.ok(removed.every(id=>changed.has(id)),'retired district geometry reported');
+assert.ok(staged.groups.every(g=>changed.has(g.detail.root.uuid)),'installed detail reported');
 assert.equal(staged.status.failed,0);assert.equal(staged.status.ready,staged.status.total);assert.equal(recordsHash(scene),fullHash,'no duplicate or missing building records after swap');assert.deepEqual(digest(scene),fullGeometry,'progressive loading retains complete geometry');
 assert.ok(staged.groups.every(g=>!g.proxy&&g.detail.root.parent===g.root));
 assert.equal(pendingInstances.size,0,'temporary lamps and building buffers retire with their district');

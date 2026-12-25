@@ -1,7 +1,7 @@
 import {xiguanRoofCandidates,xiguanRouteRoads,xiguanSchoolGround,xiguanBusinessReferences,xiguanImage,isXiguanCore} from './xiguan-corridor-data.js';
 import {geographicToLocal,localToGeographic} from './landmarks/coordinates.js';
 import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road-clearance.js';
-import {segments,sample,projectOnSegment,pointInRing} from './geography.js';
+import {segments,sample,projectOnSegment,pointInRing,makeGrid} from './geography.js';
 import {citySurfaceRoads} from './city-extension.js';
 import {createRegionalLayout,regionalOpenGround,regionalAlleys} from './regional-survey.js';
 import {createWestLinkLayout,westLinkOpenGround,westLinkAlleys} from './west-link-survey.js';
@@ -135,9 +135,17 @@ export function xiguanNamedFaceReserved(p){return xiguanNamedShops.some(q=>Math.
 // The original commerce planner owns x >= -2200. Supply only its western gap.
 export const xiguanWestFrontages=xiguanFrontages.filter(p=>p.x< -2200&&!xiguanNamedFaceReserved(p));
 export function xiguanBuildingIntersects(ring){return xiguanBuildings.some(p=>clearancePolygonsOverlap(ring,p.ring));}
+// Query the final adjusted rows, including the split entrance row. At any
+// rotation the sum of the padded half-extents bounds both world axes.
+const xiguanBuildingGrid=makeGrid(80);
+for(const p of xiguanBuildings){
+ const r=(p.w+p.d)/2+32;
+ xiguanBuildingGrid.add(p,p.x-r,p.z-r,p.x+r,p.z+r);
+}
 export function isXiguanBuilding(x,z,pad=0,preserveInfillSeed=false){
  const inside=p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;};
- return xiguanBuildings.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
+ const candidates=pad<=16?xiguanBuildingGrid.at(x,z):xiguanBuildings;
+ return candidates.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
 }
 
 export const xiguanShopStops=xiguanNamedShops.map(p=>({name:p.name,keywords:'西城 绿色都城 上西关街 店面',address:p.address+' · 门面近似',eye:[p.x+Math.sin(p.angle)*8,3,p.z+Math.cos(p.angle)*8],target:[p.x,2.5,p.z]}));

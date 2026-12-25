@@ -9,7 +9,7 @@ import {isYingxunPark} from './yingxun-park-data.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
 import {westGroundHeight} from './west-terrain.js';
-import {stableDetailVisibility} from './render-stability.js';
+import {createLitDetailVisibility} from './render-stability.js';
 
 export const ringCommerceStops=[
  {name:'城外店面 · 东城沿街',keywords:'城外 店面 店铺 主干道 罗哲文路 东门',address:'罗哲文路 · 沿街铺面与生活商业',eye:[367,3.1,-143],target:[387,2.1,-158]},
@@ -155,6 +155,6 @@ export function addRingCommerce(scene,records,additionalShops=[],{reserved=()=>f
  }
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  root.userData={shops,refinedRoads,streetFixtures,people:0,estimated:true,source:'Mapped roads and existing building footprints; illustrative local trades, not surveyed tenant names'};
- const center=new T.Vector3();
- return {root,setNight(v){materials.setNight(v);signMaterial.emissiveIntensity=v?.55:0;},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const visible=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,220,280);if(visible!==m.visible){m.visible=visible;changed=true;}}return changed;}};
+ const visibility=createLitDetailVisibility(meshes,220,280);
+ return {root,setNight(v){materials.setNight(v);signMaterial.emissiveIntensity=v?.55:0;visibility.syncLights(v);},update:visibility.update};
 }

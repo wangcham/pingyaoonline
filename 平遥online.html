@@ -17,9 +17,9 @@ body.entered .brand{display:none}
 body.entered #quick-weather:not([hidden]),body.entered #browse-settings:not([hidden]),body.entered #return-home{display:inline-block!important}
 header nav{margin-left:auto}
 .seal{display:grid;align-content:center;text-align:center;width:38px;height:43px;background:#9e452f;color:#fffbe9;font-size:.85rem;line-height:1.08;border:3px double #e9b99a;letter-spacing:0}
-button{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;background:#1d2922dc;cursor:pointer;padding:.65rem .85rem;border-radius:4px;pointer-events:auto}
-button:hover,button[aria-pressed=true]{background:#4b5040;border-color:#f3e7cc}
-button:focus-visible,a:focus-visible{outline:2px solid #ffce8a;outline-offset:4px}
+button,#quick-time summary{font:inherit;font-size:.88rem;color:inherit;border:1px solid #f3e7cc56;background:#1d2922dc;cursor:pointer;padding:.65rem .85rem;border-radius:4px;pointer-events:auto}
+button:hover,button[aria-pressed=true],#quick-time summary:hover,#quick-time[open] summary{background:#4b5040;border-color:#f3e7cc}
+button:focus-visible,a:focus-visible,#quick-time summary:focus-visible{outline:2px solid #ffce8a;outline-offset:4px}
 button:disabled{opacity:.65;cursor:wait}
 #intro{position:absolute;top:50%;transform:translateY(-50%);left:clamp(24px,7vw,110px);width:min(37rem,90%);pointer-events:none;text-shadow:0 2px 20px #15221b}
 body:not(.entered) main::after{content:"";position:absolute;inset:0;z-index:-0;pointer-events:none;background:linear-gradient(90deg,#17201bdc 0%,#18211ca0 25%,transparent 67%)}
@@ -96,6 +96,17 @@ header{z-index:3}nav button{white-space:nowrap}
 .season-festival-row select{flex:1;min-width:0}
 body.entered #scene-settings{display:none}
 #scene-clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+body.entered header nav:has(#quick-time){max-width:100%}
+#quick-time{position:relative;pointer-events:auto}
+#quick-time summary{white-space:nowrap;list-style:none}
+#quick-time summary::-webkit-details-marker{display:none}
+#quick-time summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 9px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#quick-time[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+#quick-clock{color:#ffdaa2;font-variant-numeric:tabular-nums}
+#quick-time #scene-clock{position:absolute;right:0;top:calc(100% + 8px);width:min(332px,100vw - 28px);padding:14px;gap:10px;font-size:.86rem;border:1px solid #f3e7cc56;border-radius:8px;background:#1d2922;box-shadow:0 8px 28px #10191150}
+#quick-time label,#quick-time input{cursor:pointer}
+#quick-time #beijing-clock{vertical-align:middle;accent-color:#ffc67d}
+@media(max-width:1100px){#quick-time summary{font-size:.78rem;padding:.5rem}}
 #weather-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border:0;padding:0;margin:0;min-width:0}
 #weather-tabs:has(#weather-live){grid-template-columns:repeat(6,1fr)}
 #weather-tabs legend{padding:0;margin:0 0 5px}
@@ -186,6 +197,13 @@ body.wrecked #touch{display:none!important}
  #street-location{top:122px}
 }
 @media(pointer:fine) and (max-width:740px){#vehicle-bar #vehicle-open kbd{display:inline-block}}
+/* Let the browsing toolbar wrap above the vehicle buttons on narrow screens. */
+@media(max-width:1100px){
+ body.entered:not(.scene-fullscreen) main:has(#quick-time){display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+ body.entered:not(.scene-fullscreen) header:has(#quick-time){position:relative;width:100%;padding-bottom:0}
+ body.entered:not(.scene-fullscreen) header:has(#quick-time) ~ :is(#vehicle-bar,#street-location){position:relative;top:auto}
+ body.entered:not(.scene-fullscreen) header:has(#quick-time) ~ #street-location{order:1}
+}
 
 /* Keep the directory and its search field together at the top of the sheet. */
 #street-dialog{overscroll-behavior:contain}
@@ -613,6 +631,7 @@ if(location.pathname==='/browse'){
   document.querySelector('#help').textContent='方向键或 WASD 移动 · 空格上升 · Q 下降 · 鼠标转向';
   const nav=document.querySelector('header nav');
   nav.insertAdjacentHTML('afterbegin','<button id="return-home">返回首页</button><select id="quick-weather" aria-label="切换天气" hidden></select><button id="browse-settings" hidden>场景设置</button>');
+  nav.insertAdjacentHTML('beforeend','<details id="quick-time" hidden><summary title="调整场景时间">时间 <span id="quick-clock"></span></summary></details>');
   document.getElementById('return-home').onclick=()=>location.assign('/');
 }
 import('three').then(async T => {
@@ -1812,18 +1831,44 @@ function meadowGeometry(){
  return geo;
 }
 
-function plantMeadow(root,clumps){
- if(!clumps.length)return;
+const meadowColors=['#85b449','#68983d','#9db753','#608f41','#82ac58'].map(hex=>new T.Color(hex));
+
+// An open-land tile can hold 4096 clumps. Keep one reusable staging buffer
+// per active builder, then copy only the live matrices to the tile's own mesh.
+function createMeadowBatch(){
+ let matrices=new Float32Array(16*256),count=0;
+ function add(x,y,z,w,h,angle){
+  const i=16*count++;
+  if(i===matrices.length){
+   const larger=new Float32Array(i*2);larger.set(matrices);matrices=larger;
+  }
+  const c=Math.cos(angle)*w,s=Math.sin(angle)*w;
+  matrices[i]=c;matrices[i+2]=-s;matrices[i+5]=h;matrices[i+8]=s;
+  matrices[i+10]=c;matrices[i+12]=x;matrices[i+13]=y;matrices[i+14]=z;matrices[i+15]=1;
+ }
+ function finish(root){
+  if(!count)return;
+  const mesh=meadowMesh(count);
+  mesh.instanceMatrix.array.set(matrices.subarray(0,count*16));
+  mesh.computeBoundingSphere();root.add(mesh);count=0;
+ }
+ return {add,finish};
+}
+
+function meadowMesh(count){
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  material.userData.weatherPermeable=true;
- const mesh=new T.InstancedMesh(meadowGeometry(),material,clumps.length);
- const matrix=new T.Matrix4(),color=new T.Color(),size=new T.Vector3();
- clumps.forEach(([x,y,z,w,h,angle],i)=>{
-  mesh.setMatrixAt(i,matrix.makeRotationY(angle).scale(size.set(w,h,w)).setPosition(x,y,z));
-  mesh.setColorAt(i,color.set(['#85b449','#68983d','#9db753','#608f41','#82ac58'][i%5]));
- });
+ const mesh=new T.InstancedMesh(meadowGeometry(),material,count);
+ for(let i=0;i<count;i++)mesh.setColorAt(i,meadowColors[i%5]);
  mesh.name='野草丛';mesh.userData.meadowClumps=true;mesh.receiveShadow=true;
- mesh.computeBoundingSphere();root.add(mesh);
+ return mesh;
+}
+
+function plantMeadow(root,clumps){
+ if(!clumps.length)return;
+ const batch=createMeadowBatch();
+ for(const clump of clumps)batch.add(...clump);
+ batch.finish(root);
 }
 
 function landRandom(i,j){
@@ -1867,21 +1912,37 @@ const signalColors=[0xff3325,0xffbd19,0x10fb7a,0x393e3f];
 
 // Rows are grouped in red, amber, green order for each facing direction.
 // The mobile tile exporter also uses this ordering to animate the lenses.
-function createSignalLamps(root,lamps){
+function createSignalLamps(root,lamps,cellSize=0){
+ const geometry=new T.SphereGeometry(.186,10,6),material=new T.MeshBasicMaterial();
+ const m=new T.Matrix4(),v=new T.Vector3(1,1,.43);
  const heads=lamps.map((rows,axis)=>{
-  const mesh=new T.InstancedMesh(new T.SphereGeometry(.186,10,6),new T.MeshBasicMaterial(),rows.length);
-  const m=new T.Matrix4(),v=new T.Vector3(1,1,.43);
-  rows.forEach(([x,y,z,a],i)=>mesh.setMatrixAt(i,m.makeRotationY(a).scale(v).setPosition(x,y,z)));
-  mesh.userData.signalAxis=axis;mesh.name='三色交通信号';root.add(mesh);return mesh;
+  // Keep each complete stack together even at a grid edge. Only the
+  // camera frustum can reject a batch, never an extra distance threshold.
+  const cells=new Map();
+  for(let i=0;i<rows.length;i+=3){
+   const [x,,z]=rows[i];
+   const key=cellSize?Math.floor(x/cellSize)+','+Math.floor(z/cellSize):'all';
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(...rows.slice(i,i+3));
+  }
+  return Array.from(cells.values(),entries=>{
+   const mesh=new T.InstancedMesh(geometry,material,entries.length);
+   entries.forEach(([x,y,z,a],i)=>mesh.setMatrixAt(i,m.makeRotationY(a).scale(v).setPosition(x,y,z)));
+   mesh.computeBoundingSphere();
+   mesh.userData.signalAxis=axis;mesh.name='三色交通信号';root.add(mesh);return mesh;
+  });
  });
- const colors=signalColors.map(c=>new T.Color(c));
+ const colors=signalColors.map(c=>new T.Color(c)),active=[];
  function update(seconds){
-  heads.forEach((mesh,axis)=>{
+  heads.forEach((meshes,axis)=>{
    const k=arterialPhase(seconds,axis);
-   if(mesh.userData.active===k||!mesh.count)return;
-   mesh.userData.active=k;
-   for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,colors[i%3===k?k:3]);
-   mesh.instanceColor.needsUpdate=true;
+   if(active[axis]===k)return;
+   active[axis]=k;
+   for(const mesh of meshes){
+    mesh.userData.active=k;
+    for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,colors[i%3===k?k:3]);
+    mesh.instanceColor.needsUpdate=true;
+   }
   });
  }
  update(0);return update;
@@ -4428,7 +4489,24 @@ shulinBlock.buildings=shulinBlock.buildings.map(b=>{
  const traced=shulinFrontageRecord(shulinBlock,b);
  return {...traced,query:createRingQuery(traced.ring)};
 });
-function isWestNeighbourhood(x,z,pad=0){return westNeighbourBlocks.some(b=>b.query.contains(x,z,pad)||b.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)));}
+// Some outlying roofs are outside the nominal parcel. Include their own
+// query bounds when rejecting distant points and keep the exact edge tests.
+const westNeighbourQueries=westNeighbourBlocks.map(block=>{
+ const bounds=block.query.bounds.slice();
+ for(const {query} of block.buildings){
+  const [l,t,r,b]=query.bounds;
+  bounds[0]=Math.min(bounds[0],l);bounds[1]=Math.min(bounds[1],t);
+  bounds[2]=Math.max(bounds[2],r);bounds[3]=Math.max(bounds[3],b);
+ }
+ return {block,bounds};
+});
+function isWestNeighbourhood(x,z,pad=0){
+ for(const {block,bounds} of westNeighbourQueries){
+  if(x<bounds[0]-pad||x>bounds[2]+pad||z<bounds[1]-pad||z>bounds[3]+pad)continue;
+  if(block.query.contains(x,z,pad)||block.buildings.some(p=>Math.abs(x-p.x)<p.w+p.d+pad&&Math.abs(z-p.z)<p.w+p.d+pad&&p.query.contains(x,z,pad)))return true;
+ }
+ return false;
+}
 function westNeighbourIntersects(ring){return westNeighbourBlocks.some(b=>clearancePolygonsOverlap(ring,b.boundary)||b.buildings.some(p=>clearancePolygonsOverlap(ring,p.ring)));}
 const westNeighbourRecords=westNeighbourBlocks.map(s=>({id:s.id,name:s.name,position:s.focus,coordinate:localToGeographic(s.focus),crs:'WGS84',height:12,scale:1,view:[90,120,150],approximate:true,description:'整片住宅、沿街底商、楼间通道和绿化。地图标注“西城新区”，搜索西城小区亦可定位。',accuracy:s.accuracy,sources:[...new Set([s.source,...s.buildings.map(b=>b.footprintSource)])]}));
 const westNeighbourStops=westNeighbourBlocks.map(s=>({name:`${s.name} · 街坊全景`,keywords:`西城小区 西城新区 紫悦城 紫悦宸 政务大厅 人民医院 ${s.name} 街坊 内部 绿化`,address:s.accuracy,eye:[s.focus[0]+80,190,s.focus[1]+190],target:[s.focus[0],0,s.focus[1]]}));
@@ -4596,6 +4674,32 @@ const westSiteRecords=[tiansenSurvey,thirdSchoolSurvey].map((s,i)=>{
     sources:[s.source,...(s.gateSource?[s.gateSource]:['https://www.openstreetmap.org/'])]};
 });
 
+
+// Start linking the shared building and lighting programs while the CPU is
+// still preparing street traffic, hit testing and the avatar. Never reparent
+// a live mesh or allocate a second copy of its geometry or instance data.
+function warmStreetPrograms(renderer,scene,camera){
+  if(!renderer.compile||!renderer.extensions?.has('KHR_parallel_shader_compile'))return 0;
+  const samples=new T.Group(),seen=new Set();
+  scene.traverseVisible(object=>{
+    if(!object.isMesh||object.isSkinnedMesh||object.morphTargetInfluences)return;
+    const {material,geometry}=object;
+    if(!material?.visible||Array.isArray(material))return;
+    if(!material.isMeshStandardMaterial&&!material.isMeshLambertMaterial&&!material.isMeshPhongMaterial)return;
+    const key=[material.type,material.customProgramCacheKey(),material.side,material.vertexColors,
+      !!geometry.attributes.color,!!object.isInstancedMesh,!!object.instanceColor,material.flatShading,
+      !!material.map,!!material.emissiveMap,!!material.bumpMap,!!material.normalMap,
+      !!material.alphaTest,material.fog,material.transparent,material.forceSinglePass].join('|');
+    if(seen.has(key))return;
+    seen.add(key);
+    const sample=object.isInstancedMesh?new T.InstancedMesh(geometry,material,0):new T.Mesh(geometry,material);
+    if(object.instanceColor)sample.instanceColor=object.instanceColor;
+    samples.add(sample);
+  });
+  if(samples.children.length)renderer.compile(samples,camera,scene);
+  return samples.children.length;
+}
+
 // r180 calls this option "reversedDepthBuffer". Never enable both depth modes.
 function stableDepthOptions(context) {
   // Reversing a 24-bit integer buffer alone does not give floating-point precision.
@@ -4606,6 +4710,36 @@ function stableDepthOptions(context) {
 
 function stableDetailVisibility(visible,distance,enter,leave) {
   return visible?distance<leave:distance<enter;
+}
+
+// Keep original illuminated geometry in the normal camera frustum all
+// night. Track the daylight distance state separately so a stationary
+// sunrise restores the same detail even inside the hysteresis band.
+function createLitDetailVisibility(meshes,enter,leave){
+  const center=new T.Vector3();
+  const entries=meshes.map(mesh=>({mesh,near:mesh.visible,lit:false}));
+  const emits=mat=>mat?.emissiveIntensity>0&&mat.emissive&&
+    (mat.emissive.r>0||mat.emissive.g>0||mat.emissive.b>0);
+  function syncLights(night){
+    for(const item of entries){
+      const {mesh}=item,m=mesh.material;
+      item.lit=!!(night&&(Array.isArray(m)?m.some(emits):emits(m)));
+      mesh.visible=item.near||item.lit;
+    }
+  }
+  function update(camera){
+    let changed=false;
+    for(const item of entries){
+      const {mesh}=item;
+      const sphere=mesh.isInstancedMesh?mesh.boundingSphere:mesh.geometry.boundingSphere;
+      center.copy(sphere.center).applyMatrix4(mesh.matrixWorld);
+      item.near=stableDetailVisibility(item.near,camera.position.distanceTo(center)-sphere.radius,enter,leave);
+      const visible=item.near||item.lit;
+      if(mesh.visible!==visible){mesh.visible=visible;changed=true;}
+    }
+    return changed;
+  }
+  return {syncLights,update};
 }
 
 function adaptiveRenderScale(maximum,onChange,{minimumRatio=.7}={}){
@@ -6554,7 +6688,7 @@ function drawNeighbourhoodCorner(batch,site,tree){
  }
 }
 
-const {openLandClear,fieldMaterial,landPatch,buildLandTile,createOpenLand}=(()=>{
+const {openLandClear,fieldMaterial,landPatch,reviewedHomes,residentialRoofThickness,courtyardRoofRise,buildLandTile,createOpenLand}=(()=>{
 
 // The mask includes buildings, paving, road shoulders, tree crowns and rail.
 let landMask;
@@ -6612,8 +6746,23 @@ function landPatch(i,j){
  return {x,z,kind,urban,clear,rand};
 }
 const corners=new Map(neighbourhoodCorners.map(p=>[p.x+','+p.z,p]));
-function buildLandTile(i,j,include=null,includeShrub=null){
- const clumps=[],seasonTrees=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
+// The detailed and streamed clients share this list. Local centre X/Z,
+// atlas row, source id and original storeys (default 2). See the parcel
+// checks in scripts/reviewed-homes.mjs before adding a location.
+const reviewedHomes=[
+ [2052,60,1374,'6993'],[1932,204,1118,'7195'],
+ [2244,-156,1393,'6839'],[1812,324,1098,'7354'],
+ [1020,-1260,1754,'6092'],
+ [780,-1740,76,'5673'],[1044,-1332,1770,'6013'],
+ [1188,1020,948,'8107',4],[1548,-108,1358,'6870',3],
+ [1236,1188,863,'8759'],[1284,1380,863,'8759'],
+ [1260,1428,863,'8759'],[-612,-924,1913,'11808',3],
+ [-900,-852,2056,'11943'],[-4020,6300,4995,'22937',1]
+];
+const residentialRoofThickness=.28;
+const courtyardRoofRise=1.6;
+function buildLandTile(i,j,include=null,includeShrub=null,meadow=createMeadowBatch(),{packWindows=false}={}){
+ const seasonTrees=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight,packWindows});
  for(let a=0;a<8;a++)for(let b=0;b<8;b++){
   const p=landPatch(i*8+a,j*8+b);if(!p||include&&!include(p))continue;
   const {x,z,kind,rand,urban,clear}=p;
@@ -6636,7 +6785,7 @@ function buildLandTile(i,j,include=null,includeShrub=null){
     if(x+u>-587&&x+u<-493&&z+v>2528&&z+v<2588)continue;
     if(!openLandClear(x+u,z+v,1.1))continue;
     if(k%6===0&&(!includeShrub||includeShrub(p,x+u,z+v)))batch.part('foliage','#567b42',x+u,.18,z+v,1.5,.82,1.32);
-    for(let n=0;n<4;n++)clumps.push([x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28]);
+    for(let n=0;n<4;n++)meadow.add(x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28);
    }
    if(urban||rand()<.36)tree(0,0);
    if(clear)for(const u of [-7,7])for(const v of [-6,6])if(rand()<.57)tree(u,v);
@@ -6660,7 +6809,7 @@ function buildLandTile(i,j,include=null,includeShrub=null){
   box(col,0,h/2,-3,17,h,9);
   box('#716f6b',0,.42,-3,17.1,.85,9.1);
   if(low){
-   batch.part('roof','#555755',x,h,z-3,10,1.6,18,Math.PI/2);
+   batch.part('roof','#555755',x,h,z-3,10,courtyardRoofRise,18,Math.PI/2);
    for(const side of [-1,1]){
     box('#85817a',side*8.4,.93,5.6,.29,1.86,8);
     box('#85817a',side*5.2,.93,9.5,6.65,1.86,.3);
@@ -6668,7 +6817,7 @@ function buildLandTile(i,j,include=null,includeShrub=null){
    }
    box('#494d4c',0,2.44,9.5,4.45,.25,1.05);
   }else{
-   box('#656d6e',0,h+.14,-3,17.4,.28,9.4);
+   box('#656d6e',0,h+residentialRoofThickness/2,-3,17.4,residentialRoofThickness,9.4);
    box('#949794',-4,h+.86,-3,3.4,1.47,3);
    box('#a6a7a3',0,2.62,2.25,3.6,.21,1.65);
   }
@@ -6687,26 +6836,143 @@ function buildLandTile(i,j,include=null,includeShrub=null){
    tree(side*6.3,6);
   }
  }
- batch.finish().userData.seasonTrees=seasonTrees;plantMeadow(root,clumps);return root;
+ batch.finish().userData.seasonTrees=seasonTrees;meadow.finish(root);return root;
+}
+// A detailed block can replace its night-only counterpart between dusk
+// and dawn. Detached batches will miss the next scene-wide clock update.
+function detachNightBlock(group){
+ if(!group?.parent)return;
+ setWindowNight(group,false);
+ group.removeFromParent();
+}
+function releaseLandBlock(group){
+ const resources=new Set();
+ group.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.userData.windowBrightness!==undefined)o.material.emissiveIntensity=0;
+  resources.add(o.geometry);resources.add(o.material);
+  if(o.customDepthMaterial)resources.add(o.customDepthMaterial);
+  o.dispose?.();
+ });
+ resources.forEach(r=>r.dispose());
+ group.removeFromParent();
+}
+
+// Within the camera's street range an existing residential block can still
+// be visible after the detailed 5x5 area has moved on. Prepare its original
+// houses and yards incrementally during the day, outside the scene. Reuse
+// the same group through successive evening and morning transitions.
+function prepareDistantHomes(root,lighting,blocks,preloadRange){
+ const cache=new Map(),queue=[],meadow=createMeadowBatch();
+ let lastX=Infinity,lastZ=Infinity,lastRange=0;
+ const edge=(i,j,pos)=>Math.hypot(Math.max(0,Math.abs(pos.x-i*192-96)-96),
+                                 Math.max(0,Math.abs(pos.z-j*192-96)-96));
+ function mount(key,group,night,tiles){
+  if(!group)return;
+  if(!night||tiles.has(key)){detachNightBlock(group);return;}
+  if(!group.parent){setWindowNight(group,true);root.add(group);}
+ }
+ function update(pos,range,night,tiles,resync){
+  if(!range&&!lastRange)return;
+  if(range!==lastRange||Math.hypot(pos.x-lastX,pos.z-lastZ)>=48){
+   lastX=pos.x;lastZ=pos.z;lastRange=range;
+   // The flight camera extends its fog plane in a single frame. Build
+   // that extra ring ahead of time, but leave it out of the street scene.
+   const reach=Math.max(range,preloadRange);
+   for(const [key,entry] of cache){
+    const d=edge(entry.i,entry.j,pos);
+    if(!range||d>reach+240){
+     if(entry.group)releaseLandBlock(entry.group);
+     cache.delete(key);
+    }else{
+     const active=d<=range+(entry.active?240:128);
+     if(active!==entry.active){
+      entry.active=active;
+      mount(key,entry.group,night&&active,tiles);
+     }
+    }
+   }
+   queue.length=0;
+   const cx=Math.floor(pos.x/192),cz=Math.floor(pos.z/192);
+   const span=range?Math.ceil((reach+128)/192):0;
+   for(let i=cx-span;i<=cx+span;i++)for(let j=cz-span;j<=cz+span;j++){
+    const key=i+','+j;
+    if(cache.has(key))continue;
+    const d=edge(i,j,pos);
+    // At high altitude the detailed ring contains only the centre tile.
+    // Keep the inner neighbours available too. mount() prevents duplicates.
+    if(d<=reach+128)
+     queue.push({i,j,key,active:d<=range+128,priority:d+(tiles.has(key)?range:0)});
+   }
+   queue.sort((a,b)=>b.priority-a.priority);
+  }
+  if(resync)for(const [key,{group,active}] of cache)mount(key,group,night&&active,tiles);
+  if(!queue.length)return;
+  const start=performance.now();
+  for(let n=0;n<8&&queue.length;n++){
+   const {i,j,key,active}=queue.pop(),reserved=blocks.get(key)?.cells;
+   const include=p=>(p.kind==='residential'||p.kind==='yard')&&!reserved?.has(p.x+','+p.z);
+   const group=buildLandTile(i,j,include,null,meadow,{packWindows:true});
+   const populated=group.children[0].children.length>0;
+   cache.set(key,{i,j,active,group:populated?group:null});
+   if(populated){
+    lighting?.bind(group);
+    mount(key,group,night&&active,tiles);
+   }
+   if(performance.now()-start>=2)break;
+  }
+ }
+ return {update,get pending(){return queue.length;},replace(key){detachNightBlock(cache.get(key)?.group);}};
+}
+
+// Prebuild the same complete, seeded parcels for lit street corners and
+// reviewed houses. Mount these only while the full block is absent at
+// night. No duplicate surfaces, extra trees or floating window lights.
+function prepareNightParcels(scene,lighting,preloadRange){
+ const root=new T.Group(),groups=new Map(),blocks=new Map();
+ root.name='街角与住宅夜景';root.userData.seasonStream=true;scene.add(root);
+ for(const [x,z] of [...reviewedHomes,...neighbourhoodCorners.map(p=>[p.x,p.z])]){
+  const i=Math.floor(x/192),j=Math.floor(z/192),key=i+','+j;
+  if(!blocks.has(key))blocks.set(key,{i,j,cells:new Set()});
+  blocks.get(key).cells.add(x+','+z);
+ }
+ for(const [key,{i,j,cells}] of blocks){
+  const group=buildLandTile(i,j,p=>cells.has(p.x+','+p.z));
+  lighting?.bind(group);
+  groups.set(key,group);
+ }
+ const distant=prepareDistantHomes(root,lighting,blocks,preloadRange);
+ return {
+  update:distant.update,
+  get pending(){return distant.pending;},
+  sync(tiles,night){
+   for(const [key,group] of groups){
+    if(!night||tiles.has(key)){detachNightBlock(group);continue;}
+    // The global dawn pass may have dimmed this group before detaching it.
+    if(!group.parent){setWindowNight(group,true);root.add(group);}
+   }
+  },
+  replace(key){detachNightBlock(groups.get(key));distant.replace(key);}
+ };
 }
 // Stream by 192 m block, never allocate an entire county of detailed meshes.
-function createOpenLand(scene,onChange=()=>{}){
- const root=new T.Group(),tiles=new Map();root.name='县城空地补景';scene.add(root);
+function createOpenLand(scene,onChange=()=>{},lighting,preloadRange=0){
+ const root=new T.Group(),tiles=new Map();root.name='县城空地补景';
+ root.userData.seasonStream=true;scene.add(root);
  let previousNight,prevI,prevJ,prevRadius;
- const pending=[];
+ const pending=[],meadow=createMeadowBatch(),parcels=prepareNightParcels(scene,lighting,preloadRange);
  function changed(i,j,group){
   if(group.children[0].children.length)onChange(i*192,j*192,192);
  }
- return (pos,night)=>{
-  if(night!==previousNight){setWindowNight(root,night);previousNight=night;}
+ function update(pos,night,range=0){
+  const clockChanged=night!==previousNight;
+  if(clockChanged){setWindowNight(root,night);previousNight=night;}
   const i=Math.floor(pos.x/192),j=Math.floor(pos.z/192),radius=pos.y>1400?0:2;
   let removed=false;
   if(i!==prevI||j!==prevJ||radius!==prevRadius){
    prevI=i;prevJ=j;prevRadius=radius;
    for(const [key,tile] of tiles)if(Math.max(Math.abs(tile.i-i),Math.abs(tile.j-j))>radius+1){
-    const resources=new Set();
-    tile.root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);o.dispose?.();}});
-    resources.forEach(r=>r.dispose());root.remove(tile.root);tiles.delete(key);
+    releaseLandBlock(tile.root);tiles.delete(key);
     changed(tile.i,tile.j,tile.root);removed=true;
    }
    // Queue once per crossing. Prioritize the nearest edge of each block,
@@ -6720,14 +6986,29 @@ function createOpenLand(scene,onChange=()=>{}){
    }
    pending.sort((a,b)=>Number(a.center)-Number(b.center)||b.d-a.d);
   }
+  if(clockChanged||removed)parcels.sync(tiles,night);
+  parcels.update(pos,range,night,tiles,clockChanged||removed);
   if(!pending.length)return removed;
-  const {x,z,key}=pending.pop(),group=buildLandTile(x,z);
+  const {x,z,key}=pending.pop(),group=buildLandTile(x,z,null,null,meadow);
+  lighting?.bind(group);
+  parcels.replace(key);
   setWindowNight(group,night);root.add(group);tiles.set(key,{root:group,i:x,j:z});
   changed(x,z,group);return true;
+ }
+ // Only the entry screen drains both queues. Normal play still streams
+ // one nearby block and a small slice of the distant ring per frame.
+ update.prepare=(pos,night,range)=>{
+  const start=performance.now();
+  do{
+   update(pos,night,range);
+   if(!pending.length&&!parcels.pending)return true;
+  }while(performance.now()-start<6);
+  return false;
  };
+ return update;
 }
 
-return {openLandClear,fieldMaterial,landPatch,buildLandTile,createOpenLand};})();
+return {openLandClear,fieldMaterial,landPatch,reviewedHomes,residentialRoofThickness,courtyardRoofRise,buildLandTile,createOpenLand};})();
 
 const moatTerrainGroundHeight=(x,z)=>westGroundHeight(x,z)+moatGroundOffset(x,z)+huijiBedOffset(x,z);
 function landscapeWalkingHeight(x,z,feetY){
@@ -7330,6 +7611,259 @@ function paintBikePlate(ctx,number,x=0,y=0){
   ctx.font='bold 62px monospace';ctx.fillText(number,x+128,y+94);
 }
 
+const {registerEveningLight,updateInteriorLight,collectEveningLights,registerFixtures,registerNativeStreetLights,indexFixtures,collectFixtures,prepareFixedLighting,createFixtureLighting,trackStreetActors}=(()=>{
+
+// Controllers can also be used alone (e.g. detail previews). In a complete
+// city, collect their original fixture positions before the first frame.
+const emitters=new WeakMap();
+const eveningLights=new WeakMap(),indexedEveningLights=new WeakMap();
+// Shop interiors retain their separate daytime controls. At night they
+// participate in the same world-space index as street and courtyard lights.
+function registerEveningLight(light,power){
+  eveningLights.set(light,{power,dayPower:light.intensity});
+}
+function updateInteriorLight(light,night,near){
+  const day=indexedEveningLights.get(light);
+  // Keep the original point light for stand-alone detail previews. On the
+  // full map its layer is disabled so travelling cannot change shader count.
+  light.visible=night?!day:near;
+  if(day)day.w=!night&&near?light.distance:0;
+}
+function collectEveningLights(root){
+  const fixtures=[];
+  root.traverse(o=>{
+    if(eveningLights.has(o))fixtures.push({position:o.getWorldPosition(new T.Vector3()),
+      radius:o.distance,color:o.color,...eveningLights.get(o),decay:o.decay,dayLight:o});
+  });
+  return fixtures;
+}
+function registerFixtures(lights,positions){
+  lights.forEach((light,i)=>emitters.set(light,i===0?positions:[]));
+}
+// These positions are already world coordinates. The full city passes them
+// to the street controller, while streamed campuses own their own fixtures.
+const nativeStreetLights=new WeakMap();
+function registerNativeStreetLights(root,points){
+  nativeStreetLights.set(root,points);
+}
+
+// Each 16 m cell indexes every lamp whose sphere reaches the cell, including
+// light from neighbouring cells. The index is independent of the camera.
+function indexFixtures(fixtures){
+  const rows=new Map(),colors=new Map();
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,count=0;
+  for(const {position:{x,y,z},radius,power,color,decay=2} of fixtures){
+    if(!colors.has(color))colors.set(color,new T.Color(color));
+    const tint=colors.get(color);
+    const entry=[x,y,z,radius,tint.r*power,tint.g*power,tint.b*power,decay];
+    for(let j=Math.floor((z-radius)/16);j<=Math.floor((z+radius)/16);j++){
+      for(let i=Math.floor((x-radius)/16);i<=Math.floor((x+radius)/16);i++){
+        const dx=Math.max(0,Math.abs(x-i*16-8)-8),dz=Math.max(0,Math.abs(z-j*16-8)-8);
+        if(dx*dx+dz*dz>=radius*radius)continue;
+        left=Math.min(left,i);right=Math.max(right,i);
+        top=Math.min(top,j);bottom=Math.max(bottom,j);
+        if(!rows.has(j))rows.set(j,new Map());
+        const row=rows.get(j);
+        if(!row.has(i))row.set(i,[]);
+        row.get(i).push(entry);
+        count++;
+      }
+    }
+  }
+  if(!rows.size)return null;
+  const width=right-left+1,height=bottom-top+1;
+  const cells=new Float32Array(width*height*2);
+  const entries=new Float32Array(Math.ceil(count/512)*4096);
+  let cursor=0;
+  for(const [j,row] of rows)for(const [i,list] of row){
+    const offset=((j-top)*width+i-left)*2;
+    cells[offset]=cursor/4;cells[offset+1]=list.length;
+    for(const item of list){entries.set(item,cursor);cursor+=8;}
+  }
+  return {left,top,width,height,cells,entries};
+}
+
+const declarations=`
+uniform highp sampler2D streetCells;
+uniform highp sampler2D streetSources;
+uniform vec2 streetOrigin;
+uniform bool streetNight;
+#if STREET_INTERIORS > 0
+uniform vec4 interiorPositions[STREET_INTERIORS];
+uniform vec4 interiorColors[STREET_INTERIORS];
+#endif
+`;
+// Native Three.js BRDF, colour and source falloff. Unlike a variable
+// NUM_POINT_LIGHTS, moving between streets never recompiles these shaders.
+const direct=`
+#if defined( RE_Direct )
+if(streetNight){
+  vec3 streetWorld = cameraPosition + geometryPosition * mat3(viewMatrix);
+  ivec2 cell = ivec2(floor(streetWorld.xz / 16.0) - streetOrigin);
+  if(all(greaterThanEqual(cell,ivec2(0))) && all(lessThan(cell,textureSize(streetCells,0)))){
+    ivec2 span = ivec2(texelFetch(streetCells,cell,0).rg);
+    for(int f=0; f<span.y; ++f){
+      int index = span.x + f*2;
+      ivec2 uvLamp = ivec2(index % 1024,index / 1024);
+      vec4 lamp = texelFetch(streetSources,uvLamp,0);
+      vec3 ray = lamp.xyz - streetWorld;
+      float d2 = dot(ray,ray);
+      if(d2 >= lamp.w*lamp.w || d2 < 0.000001)continue;
+      float d = sqrt(d2);
+      directLight.direction = mat3(viewMatrix) * (ray/d);
+      #ifndef USE_CLEARCOAT
+        if(dot(geometryNormal,directLight.direction)<=0.0)continue;
+      #endif
+      vec4 source = texelFetch(streetSources,uvLamp+ivec2(1,0),0);
+      directLight.color = source.rgb * getDistanceAttenuation(d,lamp.w,source.w);
+      directLight.visible = true;
+      RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+    }
+  }
+}
+#if STREET_INTERIORS > 0
+else {
+  for(int i=0; i<STREET_INTERIORS; ++i){
+    vec4 lamp=interiorPositions[i];
+    if(lamp.w<=0.0)continue;
+    vec3 ray=mat3(viewMatrix)*(lamp.xyz-cameraPosition)-geometryPosition;
+    float d2=dot(ray,ray);
+    if(d2>=lamp.w*lamp.w||d2<0.000001)continue;
+    float d=sqrt(d2);
+    vec4 source=interiorColors[i];
+    directLight.direction=ray/d;
+    directLight.color=source.rgb*getDistanceAttenuation(d,lamp.w,source.w);
+    directLight.visible=true;
+    RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+  }
+}
+#endif
+#endif
+`;
+
+function collectFixtures(root,native=false){
+  root.updateWorldMatrix(true,true);
+  const fixtures=[];
+  root.traverse(o=>{
+    if(native&&nativeStreetLights.has(o)){
+      for(const position of nativeStreetLights.get(o))fixtures.push({position,radius:24,color:new T.Color('#ffda94'),power:75});
+    }
+    if(!emitters.has(o))return;
+    for(const p of emitters.get(o)){
+      const position=new T.Vector3(p.x,p.y,p.z).applyMatrix4(o.parent.matrixWorld);
+      fixtures.push({position,radius:o.distance,color:o.color,power:p.power});
+    }
+  });
+  return fixtures;
+}
+function prepareFixedLighting(root){
+  const lighting=createFixtureLighting(collectFixtures(root).concat(collectEveningLights(root)));
+  if(!lighting)return;
+  lighting.bind(root,true);
+  return lighting;
+}
+
+function createFixtureLighting(fixtures){
+  const grid=indexFixtures(fixtures);
+  if(!grid)return;
+  const {width,height,entries,cells,left,top}=grid;
+  const texture=(array,w,h,format)=>{
+    const map=new T.DataTexture(array,w,h,format,T.FloatType);
+    map.needsUpdate=true;
+    return map;
+  };
+  const uniforms={
+    streetCells:{value:texture(cells,width,height,T.RGFormat)},
+    streetSources:{value:texture(entries,1024,entries.length/4096,T.RGBAFormat)},
+    streetOrigin:{value:new T.Vector2(left,top)},streetNight:{value:false}
+  };
+  const interiors=fixtures.filter(p=>p.dayLight);
+  if(interiors.length){
+    const positions=[],colors=[];
+    for(const {dayLight:light,dayPower,position:p,decay} of interiors){
+      const day=new T.Vector4(p.x,p.y,p.z,light.visible?light.distance:0);
+      const tint=light.color.clone().multiplyScalar(dayPower);
+      positions.push(day);colors.push(new T.Vector4(tint.r,tint.g,tint.b,decay));
+      indexedEveningLights.set(light,day);
+    }
+    uniforms.interiorPositions={value:positions};
+    uniforms.interiorColors={value:colors};
+  }
+  const bind=fixtureBinder(uniforms,interiors.length);
+  return {bind,uniforms,count:fixtures.length,setNight(value){uniforms.streetNight.value=value;}};
+}
+function fixtureBinder(uniforms,interiorCount,observe){
+  const prepared=new WeakSet();
+  function bind(group,replacePools=false){
+    group.traverse(o=>{
+      if(observe&&!o.isMesh&&!o.isBone)o.addEventListener('childadded',observe);
+      if(replacePools&&emitters.has(o))o.layers.disableAll();
+      if(replacePools&&indexedEveningLights.has(o))o.layers.disableAll();
+      if(!o.isMesh)return;
+      for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+        if(!(mat.isMeshStandardMaterial||mat.isMeshLambertMaterial||mat.isMeshPhongMaterial)||prepared.has(mat))continue;
+        prepared.add(mat);
+        const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+        mat.onBeforeCompile=function(shader,renderer){
+          compile.call(this,shader,renderer);
+          // A streamed emissive material can inherit the base finish's hook.
+          // Its own uniforms still belong to this scene.
+          const inherited=!!shader.uniforms.streetCells;
+          Object.assign(shader.uniforms,uniforms);
+          if(inherited)return;
+          shader.fragmentShader='#define STREET_INTERIORS '+interiorCount+'\n'+declarations+shader.fragmentShader.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n'+direct);
+        };
+        const suffix=':fixed-streets:'+interiorCount;
+        mat.customProgramCacheKey=()=>key.endsWith(suffix)?key:key+suffix;
+        mat.needsUpdate=true;
+      }
+    });
+  }
+  return bind;
+}
+
+// Actors are assembled after the static world and can acquire riders or
+// replacement outfits later. Visit new subtrees once, just before rendering.
+// Multiplayer can switch maps without replacing the player or its materials.
+function trackStreetActors(scene){
+  const pending=new Set(),enqueue=event=>pending.add(event.child);
+  scene.addEventListener('childadded',enqueue);
+  const dark=[new T.Vector4(0,0,0,0)];
+  const uniforms={
+    streetCells:{value:null},streetSources:{value:null},streetOrigin:{value:new T.Vector2()},
+    streetNight:{value:false},interiorPositions:{value:dark},interiorColors:{value:dark}
+  };
+  const bind=fixtureBinder(uniforms,1,enqueue);
+  let previous;
+  return function updateActors(lighting,world){
+    const source=lighting?.uniforms;
+    if(!source){
+      uniforms.streetNight.value=false;
+      uniforms.interiorPositions.value=dark;
+      // Older tile caches have no index. Do not retain departed peers.
+      for(const child of pending)if(!child.parent)pending.delete(child);
+      previous=null;
+      return;
+    }
+    if(source!==previous){
+      for(const key of ['streetCells','streetSources','streetOrigin'])uniforms[key].value=source[key].value;
+      // Only the bakery counter has a separate daytime source.
+      uniforms.interiorPositions.value=source.interiorPositions?.value??dark;
+      uniforms.interiorColors.value=source.interiorColors?.value??dark;
+      previous=source;
+    }
+    uniforms.streetNight.value=source.streetNight.value;
+    for(const child of pending){
+      if(child===world||!child.parent)continue;
+      let ancestor=child.parent;
+      while(ancestor&&ancestor!==scene&&!pending.has(ancestor))ancestor=ancestor.parent;
+      if(ancestor===scene)bind(child);
+    }
+    pending.clear();
+  };
+}
+
+return {registerEveningLight,updateInteriorLight,collectEveningLights,registerFixtures,registerNativeStreetLights,indexFixtures,collectFixtures,prepareFixedLighting,createFixtureLighting,trackStreetActors};})();
 
 function createSilkLanternShade(){
  // Ribbed silk shades have a broad shoulder and a narrow foot.
@@ -7349,6 +7883,18 @@ function createWindowMaterial(options={},level=1){
   material.userData.windowBrightness=level;
   return material;
 }
+// Retain each original room's light level in a single instanced draw.
+function createPackedWindowMaterial(options){
+  const material=createWindowMaterial(options);
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float roomLevel; varying float paneLight;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\npaneLight=roomLevel;');
+    shader.fragmentShader='varying float paneLight;\n'+shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=paneLight;');
+  };
+  material.customProgramCacheKey=()=> 'survey-packed-panes';
+  return material;
+}
 // Regional districts and streamed village tiles share the same original
 // glass, frame and room-light mask. One batch owns at most four materials.
 function createSurveyWindowBatch(){
@@ -7362,12 +7908,31 @@ function createSurveyWindowBatch(){
   for(const [x,y,w,h] of [[5,5,56,36],[66,5,57,36],[5,45,56,46],[66,45,57,46]])gc.fillRect(x,y,w,h);
   const glowMap=new T.CanvasTexture(glow);glowMap.colorSpace=T.SRGBColorSpace;
   const materials=new Map(),geometry=new T.PlaneGeometry(1,1),transform=new T.Object3D();
-  let night=false;
+  let night=false,packedMaterial;
   function setNight(value){
+    if(night===value)return;
     night=value;
     for(const [level,mat] of materials)mat.emissiveIntensity=value?level:0;
+    if(packedMaterial)packedMaterial.emissiveIntensity=Number(night);
   }
-  function add(root,windows){
+  function add(root,windows,pack=false){
+    if(pack&&windows.length){
+      // Keep full precision for the original survey, including oblique panes.
+      const geo=geometry.clone(),levels=new Float32Array(windows.length);
+      const pane=new T.InstancedMesh(geo,packedGlass(),windows.length);
+      windows.forEach((p,i)=>{
+        levels[i]=p.level??windowLightLevel(p.x,p.y,p.z);
+        transform.position.set(p.x,p.y,p.z);
+        transform.rotation.set(0,p.angle,0);
+        transform.scale.set(p.w,p.h,1);
+        transform.updateMatrix();
+        pane.setMatrixAt(i,transform.matrix);
+      });
+      geo.setAttribute('roomLevel',new T.InstancedBufferAttribute(levels,1));
+      pane.name='街坊住宅窗灯';
+      pane.computeBoundingSphere();pane.receiveShadow=true;root.add(pane);
+      return;
+    }
     const windowGroups=new Map();
     for(const p of windows){
       const level=p.level??windowLightLevel(p.x,p.y,p.z);
@@ -7392,7 +7957,29 @@ function createSurveyWindowBatch(){
       pane.computeBoundingSphere();pane.receiveShadow=true;root.add(pane);
     }
   }
-  return {add,setNight};
+  // Streamed blocks already carry the room level in hundredths. Keep that
+  // value per instance so one draw can use all four levels and the same mask.
+  function packedGlass(){
+    if(!packedMaterial){
+      packedMaterial=createPackedWindowMaterial({map:texture,roughness:.43,metalness:.06,emissiveMap:glowMap});
+      packedMaterial.emissiveIntensity=Number(night);
+    }
+    return packedMaterial;
+  }
+  function addPacked(root,panes){
+    const geo=geometry.clone(),levels=new Float32Array(panes.length/7);
+    const mesh=new T.InstancedMesh(geo,packedGlass(),levels.length);
+    mesh.name='街坊住宅窗灯';mesh.receiveShadow=true;
+    for(let i=0,j=0;i<panes.length;i+=7,j++){
+      const w=panes[i+3]/1000,h=panes[i+4]/1000,a=panes[i+5]/1e6,c=Math.cos(a),s=Math.sin(a);
+      transform.matrix.set(c*w,0,s,panes[i]/1000, 0,h,0,panes[i+1]/1000, -s*w,0,c,panes[i+2]/1000, 0,0,0,1);
+      mesh.setMatrixAt(j,transform.matrix);
+      levels[j]=panes[i+6]/100;
+    }
+    geo.setAttribute('roomLevel',new T.InstancedBufferAttribute(levels,1));
+    mesh.computeBoundingSphere();root.add(mesh);
+  }
+  return {add,addPacked,setNight};
 }
 
 function setWindowNight(root,night){
@@ -7409,10 +7996,11 @@ function createLanternLighting(root,positions){
   const lights=Array.from({length:4},()=>{
     const light=new T.PointLight('#ffc778',0,16,2);light.name='古城灯笼近景暖光';light.visible=false;root.add(light);return light;
   });
+  registerFixtures(lights,positions.map(({x,y,z})=>({x,y,z,power:32})));
   let night=false,lastUpdate=-Infinity;
   const nearest=Array(4).fill(null),distances=new Float64Array(4);
   return {setNight(value){night=value;lastUpdate=-Infinity;for(const light of lights){light.visible=false;light.intensity=0;}},update(camera,now){
-    if(!night||now-lastUpdate<200)return;lastUpdate=now;
+    if(!lights[0].layers.mask||!night||now-lastUpdate<200)return;lastUpdate=now;
     nearest.fill(null);distances.fill(900);
     for(const p of positions){const distance=camera.position.distanceToSquared(p);if(distance>=distances[3])continue;
       let slot=3;while(slot>0&&distance<distances[slot-1]){distances[slot]=distances[slot-1];nearest[slot]=nearest[slot-1];slot--;}
@@ -7423,15 +8011,36 @@ function createLanternLighting(root,positions){
 }
 
 
+// Both clients use the same extruded eaves, ridge and local rotation.
+function createCourtyardRoof(){
+  const shape=new T.Shape();
+  shape.moveTo(-.5,0);shape.lineTo(-.4,.08);shape.lineTo(0,1);shape.lineTo(.4,.08);shape.lineTo(.5,0);shape.closePath();
+  const geo=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});
+  geo.translate(0,0,-.5);geo.rotateY(Math.PI/2);
+  return geo;
+}
+
 // Shared geometries and instanced colors keep thousands of courtyards inexpensive.
-function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,shapes={}}={}) {
-  const shape=new T.Shape();shape.moveTo(-.5,0);shape.lineTo(-.4,.08);shape.lineTo(0,1);shape.lineTo(.4,.08);shape.lineTo(.5,0);shape.closePath();
-  const roof=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});roof.translate(0,0,-.5);roof.rotateY(Math.PI/2);
-  const geometries={...shapes,box:new T.BoxGeometry(1,1,1),roof,globe:new T.IcosahedronGeometry(.5,1),stem:new T.CylinderGeometry(.42,.5,1,7)};
+function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,shapes={},packWindows=false,boxSplit=null,partGroup=null}={}) {
+  // Only construct the geometries actually used by this block. Keep
+  // ownership local so streaming a block out can still dispose its resources.
+  const geometries=new Map();
+  function geometry(kind){
+    if(geometries.has(kind))return geometries.get(kind);
+    let geo;
+    if(kind==='box')geo=new T.BoxGeometry(1,1,1);
+    else if(kind==='globe')geo=new T.IcosahedronGeometry(.5,1);
+    else if(kind==='stem')geo=new T.CylinderGeometry(.42,.5,1,7);
+    else if(kind==='roof')geo=createCourtyardRoof();
+    else geo=shapes[kind];
+    geometries.set(kind,geo);return geo;
+  }
   const batches=new Map();
   let parking=null;
   function part(kind,color,x,y,z,w,h,d,angle=0,pitch=0,roll=0){
-    const base=kind==='window'?'window'+windowLightLevel(x,y,z):kind,key=chunkSize?`${base}:${Math.floor(x/chunkSize)}:${Math.floor(z/chunkSize)}`:base;
+    const base=kind==='window'&&!packWindows?'window'+windowLightLevel(x,y,z):kind;
+    const key=chunkSize?`${base}:${Math.floor(x/chunkSize)}:${Math.floor(z/chunkSize)}`:
+      boxSplit&&kind==='box'?'box:'+boxSplit(x,z):partGroup?base+':'+partGroup(kind,x,z):base;
     if(!batches.has(key))batches.set(key,[]);
     const item={color,x,y,z,w,h,d,angle};
     if(parking)item.parking=parking;
@@ -7443,20 +8052,30 @@ function createUrbanBatch(scene,{paving=null,ground=()=>0,chunkSize=0,shapes={}}
   function lampFitting(...args){part(...args).lampFitting=true;}
   return {part,box,lampFitting,trackBike(slot){parking=slot;},window:(...args)=>part('window',...args),finish(){
     const root=new T.Group(),transform=new T.Object3D(),color=new T.Color();root.name='街区实例化建筑';
-    const materialCache=new Map();
+    const materialCache=new Map(),palette=new Map();
     for(const [key,items] of batches){
       const kind=key.split(':')[0];
+      if(kind==='window'&&!materialCache.has(kind))materialCache.set(kind,createPackedWindowMaterial({color:'#ffffff'}));
       if(!materialCache.has(kind))materialCache.set(kind,kind==='lampHead'?createWindowMaterial({emissive:'#ffe2ac',roughness:.9},2):kind==='lantern'?createWindowMaterial({color:'#ffffff',emissive:'#ff982f'},1.5):kind.startsWith('window')?createWindowMaterial({color:'#ffffff'},Number(kind.slice(6))):kind==='paving'?paving:new T.MeshStandardMaterial({color:'#ffffff',roughness:kind==='roof'?.94:.9}));
       const mat=materialCache.get(kind);
       if(kind==='lampHead')mat.userData.streetLamp=true;
-      const mesh=new T.InstancedMesh(geometries[kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind==='lampHead'||kind.startsWith('window')?'box':kind],mat,items.length);
+      const mesh=new T.InstancedMesh(geometry(kind==='lantern'||kind==='foliage'?'globe':kind==='paving'||kind==='lampHead'||kind.startsWith('window')?'box':kind),mat,items.length);
+      if(kind==='window'){
+        const levels=Float32Array.from(items,p=>windowLightLevel(p.x,p.y,p.z));
+        mesh.geometry=mesh.geometry.clone();
+        mesh.geometry.setAttribute('roomLevel',new T.InstancedBufferAttribute(levels,1));
+      }
       if(kind==='foliage')mesh.userData.seasonFoliage=true;
       if(kind==='lantern')mesh.userData.lantern=true;
       items.forEach((p,i)=>{
         if(p.lampFitting)(mesh.userData.lampSupports??=[]).push(i);
         p.parking?.bind(mesh,i);
         transform.position.set(p.x,p.y+ground(p.x,p.z),p.z);transform.scale.set(p.w,p.h,p.d);transform.rotation.set(p.pitch??0,p.angle,p.roll??0,'YXZ');transform.updateMatrix();
-        mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,color.set(p.color));
+        mesh.setMatrixAt(i,transform.matrix);
+        if(typeof p.color==='string'){
+          if(!palette.has(p.color))palette.set(p.color,new T.Color(p.color));
+          mesh.setColorAt(i,palette.get(p.color));
+        }else mesh.setColorAt(i,color.set(p.color));
       });
       if(chunkSize)mesh.userData.chunkId=key.split(':').slice(1).join(':');
       mesh.castShadow=kind!=='paving';mesh.receiveShadow=true;mesh.computeBoundingSphere();root.add(mesh);
@@ -8422,6 +9041,7 @@ function addPingyaoSchool(scene){
   const detailSkin=skin.finish();
   detailSkin.meshes.forEach(m=>m.name=m.name.replace('生活街区材质','平遥中学校园材质'));
   const points=Array.from({length:3},()=>{const p=new T.PointLight('#ffda9d',0,24,2);p.castShadow=false;p.visible=false;root.add(p);return p;});
+  registerFixtures(points,lamps.map(([x,y,z,power])=>({x,y,z,power})));
   let night=false,lastUpdate=-Infinity,disposed=false;
   return {root,setNight(value){
     materials.cornice.emissiveIntensity=value?2.75:0;
@@ -8429,7 +9049,7 @@ function addPingyaoSchool(scene){
     night=value;detailSkin.setNight(value);materials.glow.emissiveIntensity=value?2.2:0;lightParts.forEach(m=>m.emissiveIntensity=value?.8:0);
     if(!value)points.forEach(p=>{p.visible=false;p.intensity=0;});lastUpdate=-Infinity;
   },update(camera,now){
-    if(disposed||now-lastUpdate<250)return;lastUpdate=now;
+    if(disposed||!points[0].layers.mask||now-lastUpdate<250)return;lastUpdate=now;
     const local=root.worldToLocal(camera.position.clone());
     const nearest=night&&local.y<75?lamps.map(p=>({p,d:Math.hypot(p[0]-local.x,p[2]-local.z)})).filter(p=>p.d<50).sort((a,b)=>a.d-b.d).slice(0,3):[];
     points.forEach((light,i)=>{const p=nearest[i]?.p;light.visible=!!p;light.intensity=p?.[3]??0;if(p)light.position.fromArray(p);});
@@ -8446,10 +9066,10 @@ function addPingyaoSchool(scene){
 
 
 // Shared rendering only; each site's footprint, massing and entrances are data-driven.
-function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDetail=null,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
+function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,boxSplit=null,packWindows=false,treeDetail=null,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
   const root=new T.Group();root.name=survey.name;root.position.set(survey.origin[0],0,survey.origin[1]);root.rotation.y=survey.angle;
   scene.add(root);
-  const batch=createUrbanBatch(root,{chunkSize}),glazing=createUrbanBatch(root,{chunkSize}),lights=[],litMaterials=[],textures=new Set();
+  const batch=createUrbanBatch(root,{chunkSize,boxSplit}),glazing=createUrbanBatch(root,{chunkSize,packWindows}),lights=[],litMaterials=[],textures=new Set();
   const heightRecords=[];root.userData.heightRecords=heightRecords;root.userData.survey=survey;
   const ground=(u,v)=>westGroundHeight(...siteToWorld(survey,u,v));
   const trees=createTreeBatch(root,{ground,leafDensity,chunkSize:treeDetail?.size??chunkSize,wholeTrees:!!treeDetail});
@@ -8578,6 +9198,7 @@ function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDetail=nu
   }
   // Street fixtures use the original glazing finish without the random room occupancy mask.
   const streetLights=[];
+  registerNativeStreetLights(root,streetLights);
   // Covered lights share the brightest glazing batch, without occupying a street light slot.
   const fixtureGlass=(...args)=>glazing.part('window1.08',...args);
   function lampGlass(color,u,y,v,w,h,d,angle=0){
@@ -8588,6 +9209,7 @@ function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDetail=nu
   function lamp(u,v,height=5.5){
     const base=ground(u,v);box('#5e625b',u,base+height/2,v,.13,height,.13);batch.part('lampHead','#d1c9a7',u,base+height,v,.8,.16,.36);
     const light=new T.PointLight('#ffe2ac',0,19,2);light.position.set(u,base+height-.15,v);light.visible=false;root.add(light);lights.push(light);
+    registerFixtures([light],[{x:u,y:base+height-.15,z:v,power:14}]);
   }
   function finish(){
     const fixtures=batch.finish(),g=glazing.finish();for(const m of g.children){m.material.roughness=.35;m.material.metalness=.16;}
@@ -11912,8 +12534,15 @@ function addOutletsContext(scene){
 // Detailed surfaces and furniture share instanced batches. All positions are
 // measured in the site's local metre frame; no second GCJ transform at render.
 const civicPublicClearance=createRoadClearance(civicPublicRoads);
-function addCivicSite(scene,survey){
- const s=createModernSite(scene,survey,survey.kind==='outlets'?{surfaceMaterialFactory:(color,kind)=>schoolGroundMaterial(color,kind==='pavers'?'paving':kind),surfaceScale:schoolSurfaceScale}:{}),{box,glass,part,line,pad,sign,trees}=s;
+function addCivicSite(scene,survey,{packWindows=false}={}){
+ // The shopping street runs along local Z for 410 metres. Splitting its
+ // opaque detail into four bands costs the three draws saved by glazing.
+ const options=survey.kind==='outlets'?{
+  surfaceMaterialFactory:(color,kind)=>schoolGroundMaterial(color,kind==='pavers'?'paving':kind),
+  surfaceScale:schoolSurfaceScale,packWindows,
+  boxSplit:packWindows?((u,v)=>v< -100?0:v<0?1:v<100?2:3):null
+ }:{};
+ const s=createModernSite(scene,survey,options),{box,glass,part,line,pad,sign,trees}=s;
  const image=p=>civicLocal(survey,p),polygon=p=>p.map(image),masses=[],detailRecords={trees:[],parking:[],furniture:[],lanes:[],green:[]};
  const greenSurfaces=createSurveySurfaces(s.root,{ground:s.ground});
  const boundary=survey.boundary.map(s.local),localLanes=survey.lanes.map(l=>({...l,points:polygon(l.points)}));
@@ -12317,13 +12946,18 @@ const showParkedScooters=true;
 
 // Instanced parked electric scooters, metre scale. Parking rows are authored
 // separately so this helper cannot place a vehicle across an entrance or road.
-function addParkedScooters(root,placements,ground=()=>0){
+function addParkedScooters(root,placements,ground=()=>0,chunkSize=0){
  if(!showParkedScooters)return {meshes:[],dispose(){}};
  const geometries={box:new T.BoxGeometry(1,1,1),wheel:new T.TorusGeometry(.22,.055,5,12),hub:new T.CylinderGeometry(.13,.13,.07,10)};
- const parts={box:[],wheel:[],hub:[]},mat=new T.MeshStandardMaterial({vertexColors:false,roughness:.74,metalness:.12});
- let slot;
+ const chunks=new Map(),mat=new T.MeshStandardMaterial({vertexColors:false,roughness:.74,metalness:.12});
+ let slot,parts;
  function piece(kind,col,p,x,y,z,w,h,d,pitch=0){const c=Math.cos(p.angle),sn=Math.sin(p.angle);parts[kind].push({slot,col,x:p.u+x*c+z*sn,y:ground(p.u,p.v)+y,z:p.v-x*sn+z*c,w,h,d,a:p.angle,pitch});}
  for(const [i,p]of placements.entries()){
+  // Keep every part on the same bike in one block. Use the original row
+  // index for colour, licence plate and accessories even at block edges.
+  const key=chunkSize?Math.floor(p.u/chunkSize)+':'+Math.floor(p.v/chunkSize):'all';
+  if(!chunks.has(key))chunks.set(key,{box:[],wheel:[],hub:[]});
+  parts=chunks.get(key);
   const seed=Math.abs(Math.round(p.u*137+p.v*211+i*31));
   const color=['#7a9299','#ab5c51','#d1c9b5','#4b565c','#73856c','#adb2b1'][seed%6];
   slot=parkedBike('ebike',p.u,ground(p.u,p.v),p.v,p.angle+Math.PI,color);
@@ -12373,7 +13007,7 @@ function addParkedScooters(root,placements,ground=()=>0){
   for(const side of [-1,1])piece('box','#4d5e56',p,side*.21,.97,.55,.025,.28,.28);
  }
  const m=new T.Object3D(),col=new T.Color(),meshes=[];
- for(const [kind,items]of Object.entries(parts)){
+ for(const block of chunks.values())for(const [kind,items]of Object.entries(block)){
   const mesh=new T.InstancedMesh(geometries[kind],mat,items.length);mesh.name=`沿街电动车-${kind}`;
   items.forEach((p,i)=>{p.slot.bind(mesh,i);m.position.set(p.x,p.y,p.z);m.rotation.set(kind==='hub'?0:p.pitch,kind==='wheel'?p.a+Math.PI/2:p.a,kind==='hub'?Math.PI/2:0,'YXZ');m.scale.set(p.w,p.h,p.d);m.updateMatrix();mesh.setMatrixAt(i,m.matrix);mesh.setColorAt(i,col.set(p.col));});mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);meshes.push(mesh);
  }
@@ -14739,8 +15373,8 @@ function licunSurveyedVerge(x,z){
 }
 
 
-function addWestLinkDistrict(scene,{extraReserved=()=>false,excludeRoof=()=>false}={}){
-  return addSurveyDistrict(scene,{name:'平遥二中至三中街坊',layout:()=>{const layout=createWestLinkLayout();return {...layout,roofs:layout.roofs.filter(p=>!excludeRoof(p.ring))};},survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
+function addWestLinkDistrict(scene,{extraReserved=()=>false,excludeRoof=()=>false,packWindows=true}={}){
+  return addSurveyDistrict(scene,{packWindows,name:'平遥二中至三中街坊',layout:()=>{const layout=createWestLinkLayout();return {...layout,roofs:layout.roofs.filter(p=>!excludeRoof(p.ring))};},survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
 }
 function addSurveyDistrict(scene,config){
   const steps=createSurveyDistrictSteps(scene,config);let result;
@@ -14766,6 +15400,9 @@ function addSurveyShedRoof(batch,p,eave,withDetails=false){
     batch.box('#78868b',p.x+offset*Math.sin(angle),eave+.035,p.z+offset*Math.cos(angle),length,.12,.12,angle);
   }
 }
+// The district lamp pass runs before interactive streaming. Its filtered
+// road segments also drive the sidewalks. Occupancy is still tested live.
+const regionalLampRoads=new WeakMap();
 function surveyRoads(config){
   const isWestLinkStudy=config.contains;
   return (config.roads??mapData.roads).filter(([type])=>!['path','footway','pedestrian'].includes(type)).flatMap(road=>segments(road[3]).map(line=>({road,line,width:road[1],name:road[2],customBridge:huijiRoadRun(road,line)===null})))
@@ -14775,12 +15412,12 @@ function surveyRoads(config){
 // identical for full districts and the mobile tile export.
 function surveySidewalkPlan(config,inRoof=config.isOccupied){
   const {contains:isWestLinkStudy,reserved:isWestSiteParcel}=config;
-  const roads=surveyRoads(config);
+  const roads=regionalLampRoads.get(config)??surveyRoads(config);
   const roadNeighbourGrid=makeGrid(80);
   for(const item of roads){const {line,width}=item,pad=width/2+8;roadNeighbourGrid.add(item,Math.min(line.start[0],line.end[0])-pad,Math.min(line.start[1],line.end[1])-pad,Math.max(line.start[0],line.end[0])+pad,Math.max(line.start[1],line.end[1])+pad);}
   function* draw({line,width,customBridge},dx,dz,surfaces,accept){
     for(let d=2;!customBridge&&d<line.length;d+=3){
-      if(Math.floor((d-2)/3)%96===0)yield;
+      if(Math.floor((d-2)/3)%24===0)yield;
       const [x,z]=sample(line,d/line.length);
       for(const side of [-1,1]){
         const px=x-dz*(width/2+1.3)*side,pz=z+dx*(width/2+1.3)*side;
@@ -14826,7 +15463,9 @@ function installSurveyLights(root,lampHeads){
 function addRegionalLamps(root,config){
   const batch=createUrbanBatch(root),heads=[];
   if(config.streetFurniture){
-    for(const {line,width,customBridge} of surveyRoads(config)){
+    const roads=surveyRoads(config);
+    regionalLampRoads.set(config,roads);
+    for(const {line,width,customBridge} of roads){
       if(customBridge||width<6)continue;
       const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
       surveyLamps(config,line,width,dx,dz,config.isOccupied,batch.box,heads);
@@ -14874,7 +15513,7 @@ function drawSurveyFacade(p,r,base,box,windows){
         local(box,'#576668',du,1.12,dv,1.3,2.24,.12,a);
         local(box,'#93978f',du,2.46,dv,2.3,.16,1.1,a);
         if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
-      }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
+      }else windows?.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
       // Projecting window cages above the photographed Shuguang shops.
       if((cornerHost||eastHost)&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
         const trim=(i+floor)%2?'#ebe5d9':'#d5d2c8',y0=y-hh*.5;
@@ -14933,16 +15572,25 @@ function surveyTrackLayers(area){
 // the mobile exporter needs only a subset of the district.
 function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
   const {openGround:westLinkOpenGround,contains:isWestLinkStudy,roadClear:westLinkRoadClear,reserved:isWestSiteParcel}=config;
-  const planting=[];
+  const planting=[],spacing=config.treeSeparation??10,neighbours=makeGrid(32),lanes=makeGrid(32);
+  function plant(p){
+    planting.push(p);
+    neighbours.add(p,p.x-spacing,p.z-spacing,p.x+spacing,p.z+spacing);
+  }
+  for(const {a,b,width} of drawnAlleys){
+    const limit=width/2+3,line={start:a,end:b,length:Math.hypot(b[0]-a[0],b[1]-a[1])};
+    lanes.add({line,limit},Math.min(a[0],b[0])-limit,Math.min(a[1],b[1])-limit,
+      Math.max(a[0],b[0])+limit,Math.max(a[1],b[1])+limit);
+  }
   function freeTree(x,z){return !licunSurveyedVerge(x,z)&&isWestLinkStudy(x,z)&&!isWestSiteParcel(x,z,4)&&!inRoof(x,z,4)&&westLinkRoadClear(x,z,2.5)&&
     !westLinkOpenGround.some(p=>p.kind!=='green'&&pointInRing(x,z,p.ring))&&
-    !drawnAlleys.some(({a,b,width})=>projectOnSegment([x,z],{start:a,end:b,length:Math.hypot(b[0]-a[0],b[1]-a[1])}).distance<width/2+3)&&
-    planting.every(p=>Math.hypot(p.x-x,p.z-z)>(config.treeSeparation??10));}
+    !lanes.at(x,z).some(({line,limit})=>projectOnSegment([x,z],line).distance<limit)&&
+    neighbours.at(x,z).every(p=>Math.hypot(p.x-x,p.z-z)>spacing);}
   function row({name,width,line},dx,dz){
     // No second tree row is added to the existing Shuncheng detailed road module.
     if(name.includes('顺城')||width<6)return;
     for(let d=12;d<line.length;d+=(config.treeSpacing??28)){const [x,z]=sample(line,d/line.length);for(const side of [-1,1]){
-      const px=x-dz*(width/2+5)*side,pz=z+dx*(width/2+5)*side;if(freeTree(px,pz))planting.push({x:px,z:pz,height:6.8,crown:4.6,base:.16});
+      const px=x-dz*(width/2+5)*side,pz=z+dx*(width/2+5)*side;if(freeTree(px,pz))plant({x:px,z:pz,height:6.8,crown:4.6,base:.16});
     }}
   }
   function* visible(){
@@ -14950,7 +15598,7 @@ function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
     // sparse rows follow the open spaces between roofs, never the north fields.
     for(const area of westLinkOpenGround.filter(p=>p.kind==='green')){
       const xs=area.ring.map(p=>p[0]),zs=area.ring.map(p=>p[1]);
-      for(let x=Math.min(...xs)+5;x<Math.max(...xs);x+=18)for(let z=Math.min(...zs)+5;z<Math.max(...zs);z+=18)if(pointInRing(x,z,area.ring)&&freeTree(x,z))planting.push({x,z,height:6.1,crown:5.5,base:.08});
+      for(let x=Math.min(...xs)+5;x<Math.max(...xs);x+=18)for(let z=Math.min(...zs)+5;z<Math.max(...zs);z+=18)if(pointInRing(x,z,area.ring)&&freeTree(x,z))plant({x,z,height:6.1,crown:5.5,base:.08});
     }
     // Resolve spacing before dropping trees in the channel, so bank trees retain
     // their exact locations and the stable indices used by the crown generator.
@@ -14967,7 +15615,7 @@ function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
 function* createSurveyDistrictSteps(scene,config){
   const {layout:createWestLinkLayout,survey:westLinkSurvey,openGround:westLinkOpenGround}=config;
   const root=new T.Group();root.name=config.name;scene.add(root);
-  const batch=createUrbanBatch(root,{chunkSize:config.chunkSize??0}),surfaces=createSurveySurfaces(root,{batchFineGround:config.batchFineGround}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize:config.chunkSize??0});
+  const batch=createUrbanBatch(root,{chunkSize:config.chunkSize??0,boxSplit:config.boxSplit}),surfaces=createSurveySurfaces(root,{batchFineGround:config.batchFineGround}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize:config.chunkSize??0});
   const {roofs,omitted}=createWestLinkLayout(),heightRecords=[],windows=[],lampHeads=[];
   const roofGrid=makeGrid(80);
   for(const p of roofs){const xs=p.ring.map(v=>v[0]),zs=p.ring.map(v=>v[1]);roofGrid.add(p,Math.min(...xs)-8,Math.min(...zs)-8,Math.max(...xs)+8,Math.max(...zs)+8);}
@@ -14977,7 +15625,7 @@ function* createSurveyDistrictSteps(scene,config){
     const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;
     return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;
   });
-  const forecourtSamples=[],courtyardRecords=[];let completedRoofs=0;
+  const forecourtSamples=[],courtyardRecords=[];
   for(const p of roofs){
     const {x,z,w,d,angle,kind}=p,c=Math.cos(angle),s=Math.sin(angle);
     const base=Math.max(...p.ring.map(([x,z])=>westGroundHeight(x,z)))+.08;
@@ -15018,7 +15666,7 @@ function* createSurveyDistrictSteps(scene,config){
     // One textured quad per recessed framed window (two triangles), backed by
     // actual walls/sills/entrances. Keeps long apartment rows inexpensive.
     addXuefuApartmentFront(p,storey,(...args)=>local(box,...args));
-    drawSurveyFacade(p,r,base,box,windows);
+    drawSurveyFacade(p,r,base,box,config.preloadedWindows?null:windows);
     for(const {corners,wx,wz,u,v,tint,height:lift,yard} of surveyAprons(p,r,config,inRoof)){
       if(yard){
         for(const side of [-1,1]){local(box,'#96958a',u+side*5.4,.85,v,.16,1.7,4.2);local(box,'#aaa99b',u+side*5.4,1.73,v,.22,.1,4.3);}
@@ -15030,7 +15678,9 @@ function* createSurveyDistrictSteps(scene,config){
       }else forecourtSamples.push([wx,wz]);
       surfaces.polygon(corners,tint,lift,'paving');
     }
-    if(++completedRoofs%8===0)yield;
+    // A single long residential row can have many apron and entry checks.
+    // Let the regional scheduler inspect its time budget after each roof.
+    yield;
   }
   for(const area of westLinkOpenGround){
     if(area.kind==='sports'){
@@ -15077,7 +15727,7 @@ function* createSurveyDistrictSteps(scene,config){
     visiblePlanting.push(p);trees.tree(p,i);if(i%16===0)yield;
   }
   const treeRoot=trees.finish();yield;surfaces.finish();yield;batch.finish();yield;
-  createSurveyWindowBatch().add(root,windows);
+  if(!config.preloadedWindows)createSurveyWindowBatch().add(root,windows,config.packWindows);
   const lamps=installSurveyLights(root,lampHeads);
   root.userData={...root.userData,heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:visiblePlanting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting:visiblePlanting,courtyardRecords,lampCount:lampHeads.length};
   return {root,treeRoot,streetLights:lamps.streetLights,setNight(value){setWindowNight(root,value);lamps.setNight(value);}};
@@ -15713,11 +16363,15 @@ const southCityStops=[
  ...changyuanShopStops,
 ];
 
-function addSouthCity(scene,shunchengLayout){
+// Separate the north and south ends of the 2.4 km corridor and divide
+// its dense middle at the street. Packing the four room levels into one
+// window batch leaves the same number of draws for the full district.
+const southSection=(x,z)=>z<1650?0:z>=2420?3:x< -350?1:2;
+function addSouthCity(scene,shunchengLayout,{packWindows=false}={}){
  const layout=createSouthCityLayout();
  const roofs=shunchengLayout?layout.roofs.filter(p=>!shunchengLayout.intersects(p.ring)):layout.roofs;
  const district=addSurveyDistrict(scene,{name:'南城连续街坊 · 柳根街至南外环',layout:()=>({...layout,roofs}),survey:southCitySurvey,openGround:southCityOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:southCityAlleys,contains:(x,z,pad)=>!shunchengLayout?.contains(x,z,pad)&&isSouthCityStudy(x,z,pad),roadClear:southCityRoadClear,reserved:(x,z,pad)=>shunchengLayout?.contains(x,z,pad)||isSchoolSite(x,z,pad)||isSouthLandmark(x,z,pad)||isChangyuanShopParcel(x,z,.2),useRaster:false,treeSpacing:44,treeSeparation:18,
-  batchFineGround:true});
+  batchFineGround:true,packWindows,boxSplit:packWindows?southSection:null});
  const shops=addChangyuanShopRow(district.root),setDistrictNight=district.setNight;
  district.setNight=value=>{setDistrictNight(value);shops.setNight(value);};
  return district;
@@ -15846,7 +16500,10 @@ function furnishYingxunFountain(fountain){
 function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
   const chunkSize=180;
-  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8),clipFace:liugenGroundPieces}),paths=createSurveySurfaces(root,{clipFace:liugenGroundPieces}),batch=createUrbanBatch(root,{ground:westGroundHeight}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
+  // Split the kilometre of flowers into three bands and their foliage into
+  // two. Keep the benches together and reuse the original seasonal materials.
+  const partGroup=(kind,x)=>kind==='globe'?(x< -250?0:x<130?1:2):Number(kind==='foliage'&&x<100);
+  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8),clipFace:liugenGroundPieces}),paths=createSurveySurfaces(root,{clipFace:liugenGroundPieces}),batch=createUrbanBatch(root,{ground:westGroundHeight,partGroup}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
   surfaces.polygon(yingxunParkBoundary,'#768060',.012,'grass',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#aea99e',p.name==='东侧圆形广场'?.194:.055,'paving');
   let pathSegments=0,flowerBeds=0;
@@ -18052,8 +18709,12 @@ function isWestInteriorStudy(x,z,radius=0){
 }
 
 
-function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout){
-  const batch=createUrbanBatch(scene);
+function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout,{packWindows=false}={}){
+  // The block spans almost a kilometre. Trading the four window draws for
+  // one leaves four independently culled wall groups at the same draw cost.
+  // The tile exporter still receives its original per-brightness materials.
+  const boxSplit=(x,z)=>Number(x< -1500)+2*Number(z<250);
+  const batch=createUrbanBatch(scene,{packWindows,boxSplit:packWindows?boxSplit:null});
   const storefrontSigns=[];
   let buildings=0,houseNumber=0;const heightRecords=[];
   for(const p of layout.plots){
@@ -18374,9 +19035,13 @@ function addWestStreetExperience(scene){
   root.userData={estimated:true,lamps:plan.lamps.length,bicycleBays:plan.bikeBays.length,activeLightBudget:lights.length};
   // Only collect fixtures whose reach overlaps this camera cell. The four
   // existing point lights are shared across the entire loaded road network.
-  const reach=65,sources=makeGrid(reach);
+  const reach=65,sources=makeGrid(reach),fixtures=[];
+  registerFixtures(lights,fixtures);
   function registerStreetLights(points){
-    for(const p of points)sources.add(p,p.x-reach,p.z-reach,p.x+reach,p.z+reach);
+    for(const p of points){
+      sources.add(p,p.x-reach,p.z-reach,p.x+reach,p.z+reach);
+      fixtures.push({x:p.x,y:p.y,z:p.z,power:75});
+    }
     lastUpdate=-Infinity;
   }
   registerStreetLights(plan.lamps.map(p=>new T.Vector3(...p.light)));
@@ -18387,7 +19052,7 @@ function addWestStreetExperience(scene){
     signs.forEach(material=>{material.emissiveIntensity=value?.65:0;});
     for(const light of lights){light.visible=false;light.intensity=0;}
   },update(camera,now){
-    if(!night||now-lastUpdate<200)return;lastUpdate=now;
+    if(!lights[0].layers.mask||!night||now-lastUpdate<200)return;lastUpdate=now;
     const nearby=[];
     for(const p of sources.at(camera.position.x,camera.position.z)){
       const d=camera.position.distanceToSquared(p);
@@ -24154,11 +24819,16 @@ function addWuyuBookshopFront(w,box,tex,sign){
  sign(0,3.28,.405,w-.04,.87,1,895);
 }
 
-function addCampusCommerce(scene,named=campusCommerceShops){
+function addCampusCommerce(scene,named=campusCommerceShops,{signsOnly=false}={}){
  named=named.map(dessertProjection).map(agencyProjection).map(southProjection);
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
  const root=new T.Group();root.name='校园周边实名商铺';scene.add(root);
- const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
+ // The streamed version already has the shop shells. Custom fronts still
+ // calculate their own sign layout, but need no second geometry batch.
+ const skip={box(){},part(){},quad(){}};
+ const solid=signsOnly?skip:createUrbanBatch(root,{chunkSize:120});
+ const skin=signsOnly?skip:createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']});
+ const labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
  // Shared atlases retain readable Chinese names without 100 canvas textures.
  for(let start=0;start<shops.length;start+=32){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
@@ -24209,7 +24879,8 @@ function addCampusCommerce(scene,named=campusCommerceShops){
  }
  let nextNeutralTone=named.filter(p=>!p.replacedNeutralBays).length;
  const dedicatedCornerMaterials=[];
- const yiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ')?addYiyuanStationeryRow(root):null;
+ const hasYiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ');
+ const yiyuanRow=hasYiyuanRow&&!signsOnly?addYiyuanStationeryRow(root):null;
  if(yiyuanRow)dedicatedCornerMaterials.push(yiyuanRow.material,yiyuanRow.eastMaterial);
  for(const [index,p] of shops.entries()){
   let toneIndex=index;
@@ -24217,8 +24888,9 @@ function addCampusCommerce(scene,named=campusCommerceShops){
    nextNeutralTone+=p.precedingMergedBays??0;
    toneIndex=nextNeutralTone++;
   }
-  if(yiyuanRow&&yiyuanRetailIds.has(p.id)){details.push(yiyuanRow.details.get(p.id));continue;}
+  if(hasYiyuanRow&&yiyuanRetailIds.has(p.id)){if(yiyuanRow)details.push(yiyuanRow.details.get(p.id));continue;}
   if(yonganCornerRole(p.id)){
+   if(signsOnly)continue;
    const corner=addYonganCornerShop(root,p);dedicatedCornerMaterials.push(corner.material);details.push(corner.detail);continue;
   }
   const c=Math.cos(p.angle),s=Math.sin(p.angle),at=(u,y,v)=>[p.x+u*c+v*s,p.base+y,p.z-u*s+v*c];
@@ -24227,7 +24899,7 @@ function addCampusCommerce(scene,named=campusCommerceShops){
   const door=f.door==='center'?0:f.door==='left'?-w*.29:w*.29,dw=f.doorFraction?w*f.doorFraction:Math.min(1.5,w*.25),display=f.door==='left'?w*.19:f.door==='center'?-w*.33:-w*.19,displayW=f.door==='center'?w*.27:w*.46;
   const chunleiFlank=isChunleiFlank(p.id);
   const grocerRole=chunleiGrocerRole(p.id);
-  if(p.id===chunleiNoodleId||isXuefuShop(p.id)||isShuanglinMarket(p.id)||grocerRole){
+  if(!signsOnly&&(p.id===chunleiNoodleId||isXuefuShop(p.id)||isShuanglinMarket(p.id)||grocerRole)){
    let h;
    if(p.id===chunleiNoodleId){addChunleiNoodleShell(p,box,tex);h=6.85;}
    else if(isXuefuShop(p.id)){addXuefuShopShell(p,box,tex);h=4.15;}
@@ -24235,7 +24907,7 @@ function addCampusCommerce(scene,named=campusCommerceShops){
    else{addChunleiGrocerShell(p,grocerRole,box,tex,at,skin.quad);h=6.54;}
    const center=at(0,0,-p.depth/2);
    heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d:p.depth,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:p.levels,levels:p.levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.45});
-  }else if(p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
+  }else if(!signsOnly&&p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
    const changhelin=p.id===changhelinPoi;
    const d=p.depth,levels=p.levels,h=3.8+(levels-1)*3.05,wall=f.upperWall??(p.school==='pingyao'?['#caa17e','#c0b7a4','#b4826f'][toneIndex%3]:p.school==='experimental'?'#b38b72':['#c5b9a4','#b5a997','#c2b8aa'][toneIndex%3]);
    tex('plaster',wall,0,h/2,-d/2,w,h,d);box('#8b8778',0,.14,-d/2,w,.28,d);
@@ -24340,6 +25012,8 @@ function addCampusCommerce(scene,named=campusCommerceShops){
    if(frontDetail)details.push({id:p.id,role:p.role,facadePhotoReviewed:true,verifiedPhotoName:p.verifiedPhotoName,...frontDetail});
    continue;
   }
+  if(p.id!==wukaDessertPoi)signQuad(0,3.28,.467,w-.16,.82);
+  if(signsOnly)continue;
   tex(p.school==='experimental'?'brick':'stone',f.wall??'#bbb5a5',0,1.9,.12,w,3.8,.23);
   box('#d3cbb9',0,.10,.48,w,.16,.86);tex('paving','#c7c1ad',0,.035,.78,w,.045,1.15);
   box('#353e3a',display,1.43,.27,displayW+.14,2.39,.2);tex('glass','#596f70',display,1.43,front,displayW,2.25,.045);
@@ -24377,7 +25051,6 @@ function addCampusCommerce(scene,named=campusCommerceShops){
   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-  signQuad(0,3.28,.467,w-.16,.82);
   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
@@ -24462,12 +25135,13 @@ function addCampusCommerce(scene,named=campusCommerceShops){
  }
  // Printed labels share a mesh across doors. Only the frames and walls should block walking.
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
+ if(signsOnly)return {root};
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  if(yiyuanRow)heightRecords.push(...yiyuanRow.records);
  root.userData={shops:yiyuanRow?named.map(surveyedYiyuanShop):named,infill,details:details.filter(p=>!p.id.startsWith('context-')||p.verifiedPhotoName),heightRecords,people:0,estimated:true,photoReviewed:details.filter(p=>p.facadePhotoReviewed).length};
  signMaterials.push(...dedicatedCornerMaterials);
- const center=new T.Vector3();let disposed=false;
- return {root,setNight(v){materials.setNight(v);for(const m of signMaterials)m.emissiveIntensity=v?.65:0;},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const show=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,350,430);if(show!==m.visible){m.visible=show;changed=true;}}return changed;},dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set(atlases);root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const value of Object.values(m))if(value?.isTexture)ts.add(value);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
+ const visibility=createLitDetailVisibility(meshes,350,430);let disposed=false;
+ return {root,setNight(v){materials.setNight(v);for(const m of signMaterials)m.emissiveIntensity=v?.65:0;visibility.syncLights(v);},update:visibility.update,dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set(atlases);root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const value of Object.values(m))if(value?.isTexture)ts.add(value);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
 }
 
 
@@ -24615,8 +25289,8 @@ function addRingCommerce(scene,records,additionalShops=[],{reserved=()=>false}={
  }
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  root.userData={shops,refinedRoads,streetFixtures,people:0,estimated:true,source:'Mapped roads and existing building footprints; illustrative local trades, not surveyed tenant names'};
- const center=new T.Vector3();
- return {root,setNight(v){materials.setNight(v);signMaterial.emissiveIntensity=v?.55:0;},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const visible=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,220,280);if(visible!==m.visible){m.visible=visible;changed=true;}}return changed;}};
+ const visibility=createLitDetailVisibility(meshes,220,280);
+ return {root,setNight(v){materials.setNight(v);signMaterial.emissiveIntensity=v?.55:0;visibility.syncLights(v);},update:visibility.update};
 }
 
 
@@ -24652,10 +25326,11 @@ const stationFieldZones=[
  {id:'rail-south-fields',ring:stationTrace([[439,1124],[1084,758],[1157,868],[758,1199],[376,1199]])},
  {id:'west-fields',ring:stationTrace([[20,754],[155,764],[184,898],[113,1024],[20,1063]])},
 ];
+const stationGroundQueries=[...stationParking,...stationGreenZones,...stationFieldZones].map(p=>createRingQuery(p.ring));
 function stationDetailedParcel(x,z,pad=0){
  const [u,v]=stationLocal(x,z);
  if(Math.abs(u)<242+pad&&v> -76-pad&&v<65+pad)return true;
- return [...stationParking,...stationGreenZones,...stationFieldZones].some(p=>pointInRing(x,z,p.ring)||pad>0&&segments([...p.ring,p.ring[0]]).some(e=>projectOnSegment([x,z],e).distance<pad));
+ return stationGroundQueries.some(q=>q.contains(x,z,Math.max(0,pad)));
 }
 const stationDetailStops=[
  {name:'平遥古城高铁站 · 站房近景',keywords:'平遥古城站 高铁站 站房 进站 台阶',address:'站名、灰瓦屋顶、双侧高台与入口细节',eye:[...stationWorld(0,-94).slice(0,1),7,stationWorld(0,-94)[1]],target:[stationSite.center[0],10,stationSite.center[1]]},
@@ -36066,7 +36741,7 @@ function addXiguanRows(site,surface,cars,shopBays){
  const dessertLanes=addDessertCourt(site,{surface,garden,seat,pole,bin,cycleRack,bays,mark,pad});
  site.root.userData.dessert={pads:pads.splice(firstPad),fixtures:fixtures.splice(firstFixture),lanes:dessertLanes,bikes:bikes.slice(dessertStart),estimated:true};
  const labels=binLabels(site.root,bins);labels.name='上西关街 · 院巷分类桶';
- const scooters=addParkedScooters(site.root,bikes,()=>.214);
+ const scooters=addParkedScooters(site.root,bikes,()=>.214,176);
  site.root.userData.rows={pads,fixtures,lanes,bikes:bikes.slice(0,firstBike),estimated:true};
  return {update:market.update,dispose(){labels.material.map.dispose();scooters.dispose();}};
 }
@@ -36139,6 +36814,7 @@ function pastryShop(site,glass){
  pastryCards(site);
  // Keep one warm light inside the shop, separate from the street light pool.
  const glow=new T.PointLight('#ffd59c',12,5.78,1.72);
+ registerEveningLight(glow,22);
  glow.name='今度烘焙 · 柜台暖光';glow.position.set(x,3.352,29.351);
  glow.visible=false;site.root.add(glow);
  const cream='#d7ccba',frame='#534638';
@@ -36284,7 +36960,9 @@ function displayWindow(site,p,glass){
 }
 
 function addYonganNorth(scene,shopBays){
- const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{leafDensity:14,treeDetail:{size:76,enter:89,leave:117}});
+ // The side streets span over a kilometre. Bound their original instances
+ // by block so an off-screen row doesn't draw with the nearest storefront.
+ const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{chunkSize:176,leafDensity:14,treeDetail:{size:76,enter:89,leave:117}});
  const {box,part,root,trees}=site,pads=[],fixtures=[],bins=[],bikes=[];
  const glass=new T.MeshStandardMaterial({color:'#a1c7d4',roughness:.24,transparent:true,opacity:.116,depthWrite:false,side:T.DoubleSide});
  const surface=createSurveySurfaces(root,{ground:site.ground}),cars=createShunchengParking(root,site.ground);
@@ -36396,12 +37074,18 @@ function addYonganNorth(scene,shopBays){
  const scooters=addParkedScooters(root,bikes,()=>.222),ground=surface.finish(),controller=site.finish();
  let disposed=false;
  const lightPosition=glow.getWorldPosition(new T.Vector3());
+ let night=false,nearCounter=false;
+ function updateCounterLight(){
+  if(!disposed)updateInteriorLight(glow,night,nearCounter);
+ }
  return {...controller,update(camera){
-  glow.visible=!disposed&&camera.position.distanceToSquared(lightPosition)<38*38;
+  nearCounter=camera.position.distanceToSquared(lightPosition)<38*38;
+  updateCounterLight();
   if(!disposed)rows.update(camera);
   return controller.update(camera);
  },setNight(value){
-  controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
+  night=value;controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
+  updateCounterLight();
  },dispose(){
   if(disposed)return;disposed=true;rows.dispose();labels.material.map.dispose();scooters.dispose();ground.dispose();controller.dispose();
  }};
@@ -36495,7 +37179,7 @@ function isStreetDetailParcel(x,z,radius) {
   return streetDetailCircles.some(([px,pz,size])=>Math.hypot(x-px,z-pz)<size+radius);
 }
 
-function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
+function addStreetDetails(scene,shunchengLayout,shopBays=[],blockOptions) {
   const bulk = new T.BoxGeometry(1,1,1);
   const materialsByColor = new Map();
   function box(group,color,x,y,z,w,h,d,rotation=0) {
@@ -36546,7 +37230,7 @@ function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
   const theater=addTheater(scene,box,namedBoard);
   addWestDistrict(scene,box,namedBoard,shunchengLayout?.intersects);
   addWestGreenery(scene);
-  addWestBlocks(scene,undefined,namedBoard,shunchengLayout);
+  addWestBlocks(scene,undefined,namedBoard,shunchengLayout,blockOptions);
   const shunchengLights=addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
   const gallery=shunchengLayout&&addShunchengGallery(scene,shunchengLayout.buildings);
   const hotel=shunchengLayout&&addCourtyardHotel(scene,shunchengLayout.buildings);
@@ -37867,10 +38551,12 @@ function createArchitecture(materials,{enclosedGables=false,compactCaps=false,ba
   const buckets=new Map(),boxGeo=new T.BoxGeometry(1,1,1),columnGeo=new T.CylinderGeometry(.46,.5,1,10),sphereGeo=new T.SphereGeometry(1,10,7);
   const report={halls:[],plaques:[],trees:0,lanterns:0,people:0};
   const transform=new T.Object3D();
-  function unindex(geometry){
-    if(!geometry.index)return geometry.clone();
-    if(!compactCaps||geometry.type!=='CylinderGeometry'||geometry.parameters.openEnded||
-       geometry.parameters.thetaLength<Math.PI*2-1e-7||geometry.attributes.color)return geometry.toNonIndexed();
+  const point=new T.Vector3(),normal=new T.Vector3(),normalMatrix=new T.Matrix3();
+  let columnIndices;
+  function drawIndices(geometry){
+    if(!geometry.index||!compactCaps||geometry.type!=='CylinderGeometry'||geometry.parameters.openEnded||
+       geometry.parameters.thetaLength<Math.PI*2-1e-7||geometry.attributes.color)return geometry.index?.array;
+    if(geometry===columnGeo&&columnIndices)return columnIndices;
     // The native cylinder has N triangles radiating to identical planar cap
     // centres. The original rim, normals and UVs span the same face in N-2.
     const result=[],index=geometry.index;
@@ -37883,26 +38569,48 @@ function createArchitecture(materials,{enclosedGables=false,compactCaps=false,ba
       for(let i=g.start;i<g.start+g.count;i+=3)rim.push(index.getX(i+(top?0:1)));
       for(let i=1;i<rim.length-1;i++)result.push(rim[0],rim[top?i:i+1],rim[top?i+1:i]);
     }
-    const indexed=geometry.clone();indexed.clearGroups();indexed.setIndex(result);
-    const copy=indexed.toNonIndexed();indexed.dispose();return copy;
+    if(geometry===columnGeo)columnIndices=result;
+    return result;
+  }
+  function reserve(bucket,size,pigment){
+    if(size<=bucket.capacity)return;
+    bucket.capacity=Math.max(256,size,bucket.capacity*2);
+    function grow(source,width){
+      const target=new Float32Array(bucket.capacity*width);
+      if(source)target.set(source);
+      return target;
+    }
+    bucket.position=grow(bucket.position,3);
+    bucket.normal=grow(bucket.normal,3);
+    bucket.uv=grow(bucket.uv,2);
+    if(pigment)bucket.colors=grow(bucket.colors,3);
   }
   function add(geometry,material,position=[0,0,0],scale=[1,1,1],yaw=0,fine=false,preserveUV=false) {
     transform.position.set(...position);transform.scale.set(...scale);transform.rotation.set(0,yaw,0);transform.updateMatrix();
-    const geo=unindex(geometry);geo.applyMatrix4(transform.matrix);
+    normalMatrix.getNormalMatrix(transform.matrix);
+    const indices=drawIndices(geometry);
     // Several architectural roles share the same actual finish on the wall.
     const key=(materials[material]?.uuid??material)+':'+fine;
-    if(!buckets.has(key)) buckets.set(key,{material,fine,position:[],normal:[],uv:[]});
-    const b=buckets.get(key),p=geo.attributes.position,n=geo.attributes.normal;
-    const pigment=basePigments[material]??materials[material]?.userData.defaultPigment,color=geo.attributes.color;
-    if(pigment)b.colors??=[];
-    for(let i=0;i<p.count;i++) {
-      const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
-      b.position.push(x,y,z);b.normal.push(nx,ny,nz);
-      if(pigment)b.colors.push(...(color?[color.getX(i),color.getY(i),color.getZ(i)]:[pigment.r,pigment.g,pigment.b]));
+    if(!buckets.has(key)) buckets.set(key,{material,fine,count:0,capacity:0});
+    const b=buckets.get(key),{position:p,normal:n,uv,color}=geometry.attributes;
+    const pigment=basePigments[material]??materials[material]?.userData.defaultPigment;
+    // Expand directly into the final batch instead of copying a geometry per
+    // ornament. Read back Float32 values for exactly the original UV seams.
+    const count=indices?.length??p.count;
+    reserve(b,b.count+count,pigment);
+    for(let j=0;j<count;j++) {
+      const i=indices?indices[j]:j,k=b.count++,v=3*k;
+      point.fromBufferAttribute(p,i).applyMatrix4(transform.matrix).toArray(b.position,v);
+      normal.fromBufferAttribute(n,i).applyNormalMatrix(normalMatrix).toArray(b.normal,v);
+      if(pigment){
+        b.colors[v]=color?color.getX(i):pigment.r;
+        b.colors[v+1]=color?color.getY(i):pigment.g;
+        b.colors[v+2]=color?color.getZ(i):pigment.b;
+      }
       // Meter-scaled UVs avoid stretching bricks along the long wall segments.
-      b.uv.push(...(preserveUV?[geo.attributes.uv.getX(i),geo.attributes.uv.getY(i)]:[(Math.abs(nx)>.7?z:x)/2,(Math.abs(ny)>.7?z:y)/1]));
+      b.uv[k*2]=preserveUV?uv.getX(i):(Math.abs(b.normal[v])>.7?b.position[v+2]:b.position[v])/2;
+      b.uv[k*2+1]=preserveUV?uv.getY(i):Math.abs(b.normal[v+1])>.7?b.position[v+2]:b.position[v+1];
     }
-    geo.dispose();
   }
   function box(mat,x,y,z,w,h,d,yaw=0,fine=false){if(mat==='window')mat='window'+windowLightLevel(x,y,z);add(boxGeo,mat,[x,y,z],[w,h,d],yaw,fine);}
   function column(x,y,z,height,radius=.22,mat='red',fine=false){add(columnGeo,mat,[x,y+height/2,z],[radius*2,height,radius*2],0,fine);}
@@ -38080,12 +38788,13 @@ function createArchitecture(materials,{enclosedGables=false,compactCaps=false,ba
     const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),g=new T.ShapeGeometry(shape);g.rotateX(-Math.PI/2);add(g,mat,[0,y,0]);g.dispose();
   }
   function finish() {
-    for(const {material,fine,position,normal,uv,colors} of buckets.values()) {
+    for(const {material,fine,position,normal,uv,colors,count} of buckets.values()) {
       if(!materials[material])throw new Error('Unknown heritage material: '+material);
       const g=new T.BufferGeometry();
-      g.setAttribute('position',new T.Float32BufferAttribute(position,3));
-      if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-      g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      g.setAttribute('position',new T.Float32BufferAttribute(position.subarray(0,count*3),3));
+      if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors.subarray(0,count*3),3));
+      g.setAttribute('normal',new T.Float32BufferAttribute(normal.subarray(0,count*3),3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(uv.subarray(0,count*2),2));
       g.computeBoundingSphere();
       const mesh=new T.Mesh(g,materials[material]);mesh.castShadow=!['paving','water'].includes(material);mesh.receiveShadow=true;
       if(material==='leaves')mesh.userData.seasonFoliage=true;
@@ -40879,7 +41588,16 @@ function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     };
     mat.customProgramCacheKey=()=>cacheKey+':amber-'+wall;
   }
-  let disposed=false;
+  let disposed=false,night=false;
+  // Fine meshes are batched by material. Keep the original lamp batches at
+  // night without drawing all the carved wood and roof relief at a distance.
+  const fixture=({material:m})=>m===materials.lantern||m===materials.paperLantern||
+    m===materials.sign||m?.userData.windowBrightness>0;
+  function syncDetail(entry){
+    if(!entry.trim)return;
+    entry.object.userData.detail.visible=entry.near||night;
+    for(const child of entry.trim)child.visible=entry.near||!night;
+  }
   function load(id) {
     if(disposed)throw new Error('LandmarkManager is disposed');
     if(entries.has(id))return entries.get(id);
@@ -40889,7 +41607,13 @@ function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     if(id!=='wall'){object.position.set(record.position[0],0,record.position[1]);object.rotation.y=record.rotation;}
     object.scale.setScalar(record.scale);object.traverse(child=>{child.userData.landmarkId=id;});
     scene.add(object);object.updateMatrixWorld(true);
-    const entry={record,object};entries.set(id,entry);onChange();return entry;
+    const entry={record,object},detail=object.userData.detail;
+    if(detail?.children.some(fixture)){
+      entry.near=detail.visible;
+      entry.trim=detail.children.filter(child=>child.visible&&!fixture(child));
+      syncDetail(entry);
+    }
+    entries.set(id,entry);onChange();return entry;
   }
   function unload(id) {
     const entry=entries.get(id);if(!entry)return;
@@ -40898,14 +41622,18 @@ function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.delete(id);onChange();
   }
   function update(camera) {
-    for(const {record,object} of entries.values()) {
+    for(const entry of entries.values()) {
+      const {record,object}=entry;
       const distance=Math.hypot(camera.position.x-record.position[0],camera.position.z-record.position[1],camera.position.y);
       // Separate entry/exit distances prevent toggling repeatedly near one threshold.
       const detail=object.userData.detail;
       if(!detail)continue;
-      detail.visible=record.id==='wall'
-        ?stableDetailVisibility(detail.visible,camera.position.y,160,200)
-        :stableDetailVisibility(detail.visible,distance,235,285);
+      const wasNear=entry.near??detail.visible;
+      const near=record.id==='wall'
+        ?stableDetailVisibility(wasNear,camera.position.y,160,200)
+        :stableDetailVisibility(wasNear,distance,235,285);
+      if(!entry.trim)detail.visible=near;
+      else if(near!==wasNear){entry.near=near;syncDetail(entry);}
     }
   }
   function pick(camera,ndc) {
@@ -40932,6 +41660,8 @@ function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.set(record.id,{record,object,dispose:release});onChange();
   }
   return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
+    night=enabled;
+    for(const entry of entries.values())syncDetail(entry);
     materials.lantern.emissiveIntensity=enabled?1.65:0;
     materials.paperLantern.emissiveIntensity=enabled?1.45:0;
     materials.sign.emissiveIntensity=enabled?.65:0;
@@ -41704,7 +42434,8 @@ function maskSurveySurface(area,cutters){
  return {...area,cover:pieces};
 }
 
-function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false,registerStreetLights}={}){
+function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false,registerStreetLights,onInstall,preloadWindows=false}={}){
+ const glass=progressive&&preloadWindows?createSurveyWindowBatch():null;
  const layout=createRegionalLayout(),groups=[],farGeometry=new T.IcosahedronGeometry(.5,1),farMaterial=new T.MeshStandardMaterial({color:'#70815b',roughness:1});
  let night=false,nextUpdate=0,active=null;
  const status={total:0,ready:0,failed:0};
@@ -41721,23 +42452,36 @@ function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false,reg
   geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
  }
  function shell(roofs,root){
-  const batch=createUrbanBatch(root,{chunkSize:500}),records=[];
+  const batch=createUrbanBatch(root,{chunkSize:500}),records=[],windows=[];
   for(const p of roofs){
    const r=resolveSurveyBuildingRecord(p,false),{x,z,w,d,angle,kind}=p,h=r.height-(kind==='shed'?1.1:.55),base=Math.max(...p.ring.map(v=>westGroundHeight(...v)))+.08,c=Math.cos(angle),s=Math.sin(angle);
    records.push(r);const box=(color,u,y,v,ww,hh,dd)=>batch.box(color,x+u*c+v*s,base+y,z-u*s+v*c,ww,hh,dd,angle);
    const paint=p.wallColor??(kind==='residential'?'#b7b4a3':kind==='public'?'#c8b991':kind==='shed'?'#b2b4a7':['#b9b1a0','#b9ae9a','#c0bba8'][p.id.length%3]);
    box('#88867a',0,-.08,0,w+.2,.4,d+.2);box(paint,0,h/2,0,w,h,d);
    addXuefuApartmentFront(p,h/r.floors,box);
+   if(glass)drawSurveyFacade(p,r,base,()=>{},windows);
    if(kind==='shed')addSurveyShedRoof(batch,p,base+h);
    else{box(p.roofColor,0,h+.08,0,w+.22,.16,d+.22);for(const side of [-1,1]){box('#aaa99a',0,h+.35,side*(d/2-.08),w,.45,.16);box('#aaa99a',side*(w/2-.08),h+.35,0,.16,.45,d);}if(w>30&&r.floors>2)box('#aaa99b',w*.22,h+.5,-d*.18,3.3,.8,2.4);}
   }
+  // Panes belong to the permanent parent, so a proxy swap never darkens
+  // a block or uploads a second copy of its window transforms.
+  glass?.add(root,windows);
   const proxy=batch.finish();proxy.name='建筑主体 · 细节准备中';root.userData.heightRecords=records;return proxy;
  }
- function install(g,d){
+ function install(g,d,onGeometryChange){
   const trees=d.root.userData.planting,far=new T.InstancedMesh(farGeometry,farMaterial,trees.length),transform=new T.Object3D();
   far.userData.seasonFoliage=true;
   trees.forEach((p,i)=>{transform.position.set(p.x,westGroundHeight(p.x,p.z)+(p.base??0)+p.height*.72,p.z);transform.scale.set(p.crown,p.height*.56,p.crown);transform.rotation.set(0,i*2.4,0);transform.updateMatrix();far.setMatrixAt(i,transform.matrix);});far.computeBoundingSphere();far.name='远景树冠';far.visible=false;d.root.add(far);
-  if(g.proxy){disposeProxy(g.proxy);g.proxy=null;delete d.root.userData.heightRecords;g.root.add(d.root);}
+  // Bind the lighting to both near and distant crowns before their
+  // seasonal materials inherit the shader hooks on attachment.
+  onInstall?.(d.root);
+  if(g.proxy){
+   // Check both sets in their attached world transforms. Removed geometry
+   // can affect a cached pavement sample even when the new street does not.
+   onGeometryChange?.(g.proxy);
+   disposeProxy(g.proxy);g.proxy=null;delete d.root.userData.heightRecords;g.root.add(d.root);
+   onGeometryChange?.(d.root);
+  }
   Object.assign(g,{detail:d,far,treeRoot:d.treeRoot,near:true,state:'ready',iterator:null,staging:null});d.setNight(night);status.ready++;
   // The initial lamps left with their proxy. Reuse their registered sources.
   if(!g.initialLamps)registerStreetLights?.(d.streetLights);
@@ -41749,7 +42493,8 @@ function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false,reg
   const contains=(x,z,pad=0)=>regionalFrameContains(frame.id,x,z,pad)&&regionalSurfaceOwner(x,z)===frame.id;
   const config={name:`全城街坊 · ${regionalNames[frame.id]}`,layout:()=>({roofs,omitted:layout.omitted.filter(p=>p.id.startsWith(`regional-${frame.id}-`))}),survey:regionalSurvey,openGround:ground,alleys:regionalAlleys,contains,roadClear:regionalRoadClear,reserved:regionalReserved,useRaster:false,roads:citySurfaceRoads,treeSpacing:55,treeSeparation:22,chunkSize:500,fieldTextureOnly:true,courtyardWalls:true,streetFurniture:true,detailClear:regionalDetailClear,isOccupied:regionalInRoof};
   const g={config,center:regionalImagePoint(frame.id,640,360),state:'pending',iterator:null,proxy:null};
-  if(progressive){g.root=new T.Group();g.root.name=config.name;scene.add(g.root);g.root.userData.survey=regionalSurvey;g.proxy=shell(roofs,g.root);}
+  config.preloadedWindows=!!glass;
+  if(progressive){g.root=new T.Group();g.root.name=config.name;g.root.userData.seasonStream=true;scene.add(g.root);g.root.userData.survey=regionalSurvey;g.proxy=shell(roofs,g.root);}
   else{const d=addSurveyDistrict(scene,config);g.root=d.root;install(g,d);}
   groups.push(g);
  }
@@ -41765,21 +42510,24 @@ function addRegionalDistricts(scene,{progressive=false,excludeRoof=()=>false,reg
    registerStreetLights?.(g.initialLamps.streetLights);
   }
  }
- return {groups,status,prepareLamps,setNight(value){night=value;groups.forEach(g=>(g.detail??g.initialLamps)?.setNight(value));},retryFailed(){
+ return {groups,status,prepareLamps,setNight(value){night=value;glass?.setNight(value);groups.forEach(g=>(g.detail??g.initialLamps)?.setNight(value));},retryFailed(){
   for(const g of groups)if(g.state==='failed'){g.state='pending';status.failed--;}
- },update(camera,now){
+ },update(camera,now,onGeometryChange){
   let changed=false;
   if(progressive&&status.ready+status.failed<status.total){
    if(!active){active=groups.filter(g=>g.state==='pending').sort((a,b)=>distance(a,camera)-distance(b,camera))[0]??null;
     if(active){active.state='building';active.staging=new T.Group();active.iterator=createSurveyDistrictSteps(active.staging,active.config);}}
    if(active){const end=performance.now()+3;
-    try{do{const result=active.iterator.next();if(result.done){install(active,result.value);changed=true;active=null;break;}}while(performance.now()<end);}
+    try{do{const result=active.iterator.next();if(result.done){install(active,result.value,onGeometryChange);changed=true;active=null;break;}}while(performance.now()<end);}
     catch(error){console.error('街区细节加载失败',active.config.name,error);active.state='failed';status.failed++;active.iterator=null;if(active.staging)disposeProxy(active.staging);active.staging=null;active=null;}
    }
   }
   if(now>=nextUpdate){nextUpdate=now+250;
    for(const g of groups){if(!g.detail)continue;const d=distance(g,camera),near=g.near?d<1900:d<1500;
-    if(near===g.near)continue;g.near=near;g.treeRoot.visible=near;g.far.visible=!near;changed=true;
+    if(near===g.near)continue;
+    onGeometryChange?.(g.near?g.treeRoot:g.far);
+    g.near=near;g.treeRoot.visible=near;g.far.visible=!near;changed=true;
+    onGeometryChange?.(near?g.treeRoot:g.far);
    }
   }
   return changed;
@@ -42083,6 +42831,7 @@ function addStationFacade(parent,world,angle){
  lamps.computeBoundingSphere();lamps.name='站前多球花灯';root.add(lamps);
  batch.finish();const finish=skin.finish(),panelFinish=clad.finish(),sign=addStationRoofName(root,world,angle);
  const mastLights=facadeMasts.map(([u,v])=>new T.Vector3(...local(u,10.35*mastHeightScale,v)));
+ registerNativeStreetLights(root,mastLights);
  return {root,mastLights,setNight(value){knotMat.emissiveIntensity=value?1.4:0;sign.setNight(value);finish.setNight(value);panelFinish.setNight(value);lightMat.emissiveIntensity=value?1.35:0;}};
 }
 
@@ -45524,8 +46273,8 @@ function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=oldTownFr
  for(const mesh of lanternGroup.children){mesh.material.emissive.set('#ff852a');mesh.material.emissiveIntensity=0;lampMaterials.push(mesh.material);}
  root.userData.streetDetailReport=report;
  const fineMeshes=[];fineRoot.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();fineMeshes.push(o);}});
- const center=new T.Vector3(),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
- return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));for(const [mat,level] of wash)mat.emissiveIntensity=value?level:0;lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);},
+ const visibility=createLitDetailVisibility(fineMeshes,150,190),lastDetailCamera=new T.Vector3(Infinity,Infinity,Infinity);
+ return {root,report,setNight(value){controllers.forEach(c=>c.setNight(value));for(const [mat,level] of wash)mat.emissiveIntensity=value?level:0;lampMaterials.forEach(m=>m.emissiveIntensity=value?(m===signMaterial?.75:1.65):0);setWindowNight(root,value);lanternLighting.setNight(value);visibility.syncLights(value);},
   update(camera,now=performance.now()){lanternLighting.update(camera,now);if(camera.position.distanceToSquared(lastDetailCamera)<.25)return false;lastDetailCamera.copy(camera.position);let changed=false;
     for(const mesh of lanternGroup.children){
       const sphere=mesh.boundingSphere;
@@ -45533,7 +46282,7 @@ function addOldTownStreetDetails(scene,{courtyardLanterns=[],frontages=oldTownFr
       const detailed=stableDetailVisibility(mesh.geometry===shade,distance,180,225);
       mesh.geometry=detailed?shade:distantShade;
     }
-    for(const m of fineMeshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const distance=camera.position.distanceTo(center)-sphere.radius,visible=stableDetailVisibility(m.visible,distance,150,190);if(visible!==m.visible){m.visible=visible;changed=true;}}for(const site of [templeRoot,mijiaRoot,wenmiaoScreen]){const detail=site.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(site.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}}return changed;},
+    changed=visibility.update(camera);for(const site of [templeRoot,mijiaRoot,wenmiaoScreen]){const detail=site.userData.detail,visible=stableDetailVisibility(detail.visible,camera.position.distanceTo(site.position),220,260);if(visible!==detail.visible){detail.visible=visible;changed=true;}}return changed;},
   dispose(){const geos=new Set([shade,distantShade]),mats=new Set(),maps=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material)mats.add(o.material);});Object.values(heritageMaterials).forEach(m=>mats.add(m));for(const m of mats){for(const k of ['map','bumpMap','emissiveMap'])if(m[k])maps.add(m[k]);m.dispose();}maps.forEach(t=>t.dispose());geos.forEach(g=>g.dispose());root.removeFromParent();},
  };
 }
@@ -46638,7 +47387,6 @@ function addPingnanFurniture(parent,fixtures) {
     const trees=createTreeBatch(group,{leafDensity:18});
     const bounds=new T.Box3();
     root.add(group);
-    const lampSupports=[];
     let parking=null;
     function record(kind,color) {
       transform.updateMatrix();
@@ -46652,13 +47400,13 @@ function addPingnanFurniture(parent,fixtures) {
       record(kind,color);
     }
     const block=(color,...dimensions)=>shape('box',color,...dimensions);
-    function rod(color,a,b,width) {
+    function rod(color,a,b,width,kind='tube') {
       const start=new T.Vector3(...a),end=new T.Vector3(...b);
       const delta=end.clone().sub(start);
       transform.position.copy(start).add(end).multiplyScalar(.5);
       transform.scale.set(width,delta.length(),width);
       transform.quaternion.setFromUnitVectors(up,delta.normalize());
-      record('tube',color);
+      record(kind,color);
     }
     function streetTree(p,v) {
       const h=5.4+.27*(v%6);
@@ -46759,14 +47507,12 @@ function addPingnanFurniture(parent,fixtures) {
       block('#e4ddbf',1.133,.824,0,.02,.105,.15);
     }
     function lamp() {
-      // The thin two-piece bracket and foot must survive the mobile trim filter.
-      const first=batches.get('tube')?.length??0;
-      shape('tube','#757d79',0,.095,0,.34,.19,.34);
-      shape('tube','#7e8987',0,2.92,0,.14,5.81,.14);
-      rod('#84908e',[0,5.62,0],[0,5.99,.66],.098);
-      rod('#87928f',[0,5.99,.66],[0,6.06,1.40],.074);
-      for(let j=first;j<batches.get('tube').length;j++)lampSupports.push(j);
-      block('#5d6868',0,6.04,1.45,.30,.13,.65);
+      // Keep the whole fixture together when nearby furniture is culled.
+      shape('lampTube','#757d79',0,.095,0,.34,.19,.34);
+      shape('lampTube','#7e8987',0,2.92,0,.14,5.81,.14);
+      rod('#84908e',[0,5.62,0],[0,5.99,.66],.098,'lampTube');
+      rod('#87928f',[0,5.99,.66],[0,6.06,1.40],.074,'lampTube');
+      shape('lampBox','#5d6868',0,6.04,1.45,.30,.13,.65);
       shape('light','#ffffff',0,5.972,1.48,.245,.022,.52);
     }
     function grate() {
@@ -46908,7 +47654,8 @@ function addPingnanFurniture(parent,fixtures) {
     foliage.traverse(mesh=>{if(mesh.isMesh){treeResources.add(mesh.geometry);treeResources.add(mesh.material);}});
     if(parked.length)scooterGroups.push(addParkedScooters(group,parked,(x,z)=>elevations.get(x+','+z)));
     const color=new T.Color();
-    for(const [kind,items] of batches){
+    for(const [key,items] of batches){
+      const kind=key==='lampTube'?'tube':key==='lampBox'?'box':key;
       const [geometry,material]=types[kind];
       const mesh=new T.InstancedMesh(geometry,material,items.length);
       mesh.name='平南路街具 · '+kind;
@@ -46921,9 +47668,9 @@ function addPingnanFurniture(parent,fixtures) {
         bike?.bind(mesh,index);
         mesh.setMatrixAt(index,matrix);mesh.setColorAt(index,color.set(shade));
       }
-      if(kind==='tube'&&lampSupports.length)mesh.userData.lampSupports=lampSupports;
+      if(key==='lampTube')mesh.userData.lampSupports=items.map((_,i)=>i);
       mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();
-      group.add(mesh);
+      (kind==='light'||key!==kind?root:group).add(mesh);
     }
     bounds.expandByScalar(7);
     views.push({group,bounds});
@@ -47333,13 +48080,16 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
  }
  const root=new T.Group();root.name='七校周边街道与住宅细节';scene.add(root);
  const batch=createUrbanBatch(root,{chunkSize:140}),skin=createCommerceMaterials(root,{chunkSize:140}),chunks=new Map();
+ // Windows and lamp lenses stay in the scene beyond the street furniture
+ // cutoff. Batch sixteen adjacent cells together, retaining each room level.
+ const windows=createUrbanBatch(root,{chunkSize:560}),lamps=createCommerceMaterials(root,{chunkSize:560});
  function surface(p,color,y,kind='paving'){
   const key=Math.floor(p.x/140)+':'+Math.floor(p.z/140);if(!chunks.has(key)){const g=new T.Group();g.name='街区铺装分块';root.add(g);chunks.set(key,createSurveySurfaces(g));}chunks.get(key).polygon(p.ring,color,y,kind);
  }
  function tools(p){const c=Math.cos(p.angle||0),s=Math.sin(p.angle||0),base=p.base??westGroundHeight(p.x,p.z),at=(u,y,v)=>[p.x+u*c+v*s,base+y,p.z-u*s+v*c];return {
  box:(color,u,y,v,w,h,d)=>batch.box(color,...at(u,y,v),w,h,d,p.angle||0),
- tex:(kind,color,u,y,v,w,h,d)=>kind==='glass'?batch.box(color,...at(u,y,v),w,h,d,p.angle||0):skin.box(kind,color,...at(u,y,v),w,h,d,p.angle||0),
- window:(color,u,y,v,w,h,d)=>batch.window(color,...at(u,y,v),w,h,d,p.angle||0),
+ tex:(kind,color,u,y,v,w,h,d)=>kind==='glass'?batch.box(color,...at(u,y,v),w,h,d,p.angle||0):(kind==='lamp'?lamps:skin).box(kind,color,...at(u,y,v),w,h,d,p.angle||0),
+ window:(color,u,y,v,w,h,d)=>windows.window(color,...at(u,y,v),w,h,d,p.angle||0),
  part:(kind,color,u,y,v,w,h,d)=>batch.part(kind,color,...at(u,y,v),w,h,d,p.angle||0),at};}
  const hasGarden=data.places?.some(p=>p.id==='B0FFFEV70N'),sidewalks=[],details=[];
  const lanes=data.lanes.map(p=>yiyuanEastLane(hasGarden?gardenWestLane(p):p));
@@ -47467,13 +48217,14 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
  }
  for(const surfaces of chunks.values())surfaces.finish();batch.finish();const materials=skin.finish(),meshes=[];
  root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
+ const glass=windows.finish(),lenses=lamps.finish();
  root.userData={details,facades:data.facades,sidewalks,links,lanes,estimated:true,source:'Amap public POIs and photos, existing satellite-traced footprints',heightRecords:[]};
  const garden=hasGarden?addShuguangGardenFront(root):null;
  const streetLife=includeSchoolStreets?addSchoolStreetLife(root):null;
  const center=new T.Vector3();let disposed=false;
  return {root,streetLights:streetLife?.streetLights??[],
    setNight(value){
-     materials.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
+     materials.setNight(value);lenses.setNight(value);setWindowNight(root,value);streetLife?.setNight(value);garden?.setNight(value);
    },
    update(camera){
      let changed=streetLife?.update(camera)??false;
@@ -47489,9 +48240,12 @@ function addCampusNeighbourhood(scene,data=campusNeighbourhoodData,roofIntersect
      if(disposed)return;
      disposed=true;
      streetLife?.dispose();
+     lenses.dispose();
+     meshes.push(...glass.children);
      garden?.root.traverse(o=>{if(o.isMesh)meshes.push(o);});
      const gs=new Set(),ms=new Set(),ts=new Set();
      for(const mesh of meshes){
+       if(mesh.isInstancedMesh)mesh.dispose();
        gs.add(mesh.geometry);
        for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
          ms.add(material);
@@ -47624,9 +48378,17 @@ function xiguanNamedFaceReserved(p){return xiguanNamedShops.some(q=>Math.hypot(p
 // The original commerce planner owns x >= -2200. Supply only its western gap.
 const xiguanWestFrontages=xiguanFrontages.filter(p=>p.x< -2200&&!xiguanNamedFaceReserved(p));
 function xiguanBuildingIntersects(ring){return xiguanBuildings.some(p=>clearancePolygonsOverlap(ring,p.ring));}
+// Query the final adjusted rows, including the split entrance row. At any
+// rotation the sum of the padded half-extents bounds both world axes.
+const xiguanBuildingGrid=makeGrid(80);
+for(const p of xiguanBuildings){
+ const r=(p.w+p.d)/2+32;
+ xiguanBuildingGrid.add(p,p.x-r,p.z-r,p.x+r,p.z+r);
+}
 function isXiguanBuilding(x,z,pad=0,preserveInfillSeed=false){
  const inside=p=>{const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;};
- return xiguanBuildings.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
+ const candidates=pad<=16?xiguanBuildingGrid.at(x,z):xiguanBuildings;
+ return candidates.some(inside)||(preserveInfillSeed&&(yonganReplacedRows.some(inside)||xinhuaOldRows.some(inside)));
 }
 
 const xiguanShopStops=xiguanNamedShops.map(p=>({name:p.name,keywords:'西城 绿色都城 上西关街 店面',address:p.address+' · 门面近似',eye:[p.x+Math.sin(p.angle)*8,3,p.z+Math.cos(p.angle)*8],target:[p.x,2.5,p.z]}));
@@ -48752,7 +49514,7 @@ function addArterials(scene,runs){
  const foliage=batch.finish();
  foliage.userData.treePositions=treePositions;
  for(const mesh of foliage.children)if(mesh.geometry.type==='IcosahedronGeometry')mesh.userData.seasonFoliage=true;
- const update=createSignalLamps(root,lamps);
+ const update=createSignalLamps(root,lamps,1280);
  stats.roads=[...stats.roads];root.userData.arterials=stats;
  return {root,update,stats};
 }
@@ -48796,7 +49558,18 @@ atlasReviewStops.push({name:'玉皇庙 · 建筑轮廓',eye:[-3800,24,-1490],tar
 
 // One indexed mesh per spatial tile. Concave roofs and courtyards use the
 // original polygon rings; there is no rectangular proxy or individual draw.
+// Source identifiers can repeat. Pin each reviewed contour to both its
+// local row and its remote id, and keep the original selection unchanged.
+// Exclude the small returns on paths, bare ground and field margins where
+// independent overhead imagery does not corroborate the inferred roof.
+const reviewedGaps=new Map([[528,'7438'],[4619,'10457'],[6361,'17072'],[6639,'19924']]);
+function addReviewedGaps(scene){
+  return drawFootprints(scene,(index,id,visible)=>!visible&&reviewedGaps.get(index)===id,'遥感补建 · 2026-12-24');
+}
 function addAtlasFootprints(scene,replacedSourceIds=new Set()){
+  return drawFootprints(scene,(_,id,visible)=>visible&&!replacedSourceIds.has(id),'全城遥感建筑轮廓');
+}
+function drawFootprints(scene,include,name){
   const root=new T.Group(),tiles=new Map(),records=[];
   const wallColor=new T.Color(),roofColor=new T.Color();
   const walls=['#b7ad9e','#bdb7aa','#c3baac','#aea99b'];
@@ -48806,7 +49579,7 @@ function addAtlasFootprints(scene,replacedSourceIds=new Set()){
     tile.positions.push(x,y,z);tile.normals.push(nx,ny,nz);tile.colors.push(color.r,color.g,color.b);
   }
   for(const [index,[sourceId,heightDm,visible,packed]] of atlasFootprintRows.entries()){
-    if(!visible||replacedSourceIds.has(sourceId))continue;
+    if(!include(index,sourceId,visible))continue;
     // The outer boundary is CCW in XZ; holes run in the opposite direction.
     const contours=packed.map((flat,i)=>{
       const ring=unpackAtlasRing(flat);
@@ -48845,7 +49618,7 @@ function addAtlasFootprints(scene,replacedSourceIds=new Set()){
     const mesh=new T.Mesh(geometry,material);mesh.name='卫星建筑分块 '+key;
     mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
   }
-  root.name='全城遥感建筑轮廓';root.userData={heightRecords:records,survey:atlasSource};scene.add(root);
+  root.name=name;root.userData={heightRecords:records,survey:atlasSource};scene.add(root);
   return root;
 }
 
@@ -51251,7 +52024,7 @@ function addFringeDetail(scene,reserved=[]){
 }
 
 
-async function buildCity(scene,{onProgress=()=>{}}={}) {
+async function buildCity(scene,{onProgress=()=>{},fixedLighting=false}={}) {
   const shunchengLayout=createShunchengLayout();
   const commerceBuildings=[];
   const windowBatch=createUrbanBatch(scene,{ground:westGroundHeight,chunkSize:180});
@@ -51596,23 +52369,24 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   }
   await checkpoint('正在准备下西关街…');
   const heightInventory=new T.Group();heightInventory.name='普通沿街建筑高度记录';heightInventory.userData.heightRecords=ordinaryHeightRecords;scene.add(heightInventory);
-  const streetLighting=addStreetDetails(scene,shunchengLayout,xiguanNamedShops);
+  const streetLighting=addStreetDetails(scene,shunchengLayout,xiguanNamedShops,{packWindows:fixedLighting});
   await checkpoint('正在准备校园与公共建筑…');
   const school=addPingyaoSchool(scene);
   const westSites=[addTiansen(scene,shunchengLayout.intersects),addPingyaoThirdSchool(scene)];
   for(const site of schoolSites){await checkpoint(`正在准备${site.name}与周边街坊…`);westSites.push(addSchoolSite(scene,site));}
-  for(const site of civicSiteSurveys){await checkpoint(`正在准备${site.name}…`);westSites.push(addCivicSite(scene,site));}
+  for(const site of civicSiteSurveys){await checkpoint(`正在准备${site.name}…`);westSites.push(addCivicSite(scene,site,{packWindows:fixedLighting}));}
   for(const block of westNeighbourBlocks){await checkpoint(`正在准备${block.name}…`);westSites.push(await addWestNeighbourhood(scene,block,checkpoint));}
   await checkpoint('正在准备西城街坊…');
-  const westLink=addWestLinkDistrict(scene,{extraReserved:(x,z,pad)=>isXiguanBuilding(x,z,pad)||shunchengLayout.contains(x,z,pad),excludeRoof:shunchengLayout.intersects});
+  const westLink=addWestLinkDistrict(scene,{packWindows:fixedLighting,extraReserved:(x,z,pad)=>isXiguanBuilding(x,z,pad)||shunchengLayout.contains(x,z,pad),excludeRoof:shunchengLayout.intersects});
   await checkpoint('正在准备绿色都城、西关小学与永安街…');
   const xiguanCorridor=addXiguanCorridor(scene);westSites.push(xiguanCorridor);
   for(const site of westSites)if(site.streetLights?.length)streetLighting.registerStreetLights(site.streetLights);
   await checkpoint('正在准备南城街坊…');
-  const southCity=addSouthCity(scene,shunchengLayout);
+  const southCity=addSouthCity(scene,shunchengLayout,{packWindows:fixedLighting});
   const southLandmarks=addSouthLandmarks(scene);
   await checkpoint('正在准备其他片区…');
-  const regionalCity=addRegionalDistricts(scene,{progressive:true,excludeRoof:shunchengLayout.intersects,registerStreetLights:streetLighting.registerStreetLights});
+  let lighting;
+  const regionalCity=addRegionalDistricts(scene,{progressive:true,preloadWindows:fixedLighting,excludeRoof:shunchengLayout.intersects,registerStreetLights:streetLighting.registerStreetLights,onInstall:root=>lighting?.bind(root)});
   addXiangheVillageCourt(scene);
   addNorthGateHotel(scene);
   addGuanyunFactoryGate(scene);
@@ -51676,8 +52450,12 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
   addShunchengLife(scene,shunchengEdges);
   addShunchengVerges(scene,[...shunchengEdges,...atlasBuildings.userData.heightRecords.map(p=>p.ring),
     ...schoolSites.map(p=>p.boundary),...mapData.buildings.map(b=>b[2])]);
+  // Add surveyed infill last, without changing any original placement decisions.
+  addReviewedGaps(scene);
   // One list for the standalone scene, the online original and tile capture.
+  if(fixedLighting)lighting=prepareFixedLighting(scene);
   function setNight(value,landmarks){
+    lighting?.setNight(value);
     const lantern=materials.get('#ffbc63');
     if(lantern){lantern.emissive.set(value?'#ff982f':'#000000');lantern.emissiveIntensity=3.4;}
     for(const controller of [streetLighting,school,...westSites,westLink,southCity,...southLandmarks,
@@ -51685,7 +52463,7 @@ async function buildCity(scene,{onProgress=()=>{}}={}) {
       campusCommerce,campusNeighbourhood,waterfront,yingxunPark])controller.setNight(value);
     setWindowNight(scene,value);
   }
-  return {setNight,arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
+  return {setNight,lighting,arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,lantern:materials.get('#ffbc63'),gates,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront};
 }
 
 
@@ -52720,6 +53498,10 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   }
  }
  function prepare(o){
+  // Ground blocks and newly installed district details are added to
+  // permanent containers, not directly to the map. Three's childadded
+  // event does not bubble. Only watch the containers that stream them.
+  if(o.userData.seasonStream)o.addEventListener('childadded',prepareBlock);
   if(!o.isMesh)return;
   tintMeadow(o);
   if(Array.isArray(o.material))o.material.forEach(surface);
@@ -52728,7 +53510,14 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  }
  // Completed tiles and live landmark groups can arrive between the clock
  // update and render. Apply the active foliage and ground colours immediately.
- if(streamed)scene.addEventListener('childadded',({child})=>child.traverse(prepare));
+ function syncFoliage(mesh){
+  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=season!=='winter';
+ }
+ // A prebuilt parcel can miss a season change while its full tile is active.
+ function prepareBlock({child}){child.traverse(o=>{prepare(o);syncFoliage(o);});}
+ scene.addEventListener('childadded',event=>{
+  if(streamed||event.child.userData.seasonStream)prepareBlock(event);
+ });
  function refresh(){
   for(const entry of sourceRoots.values())entry.present=false;
   scene.traverse(o=>{
@@ -52821,9 +53610,7 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   setSeason(value){
    if(!Object.hasOwn(sceneSeasons,value))value='summer';season=value;
    wind.value=value==='spring'?1:value==='autumn'?.65:0;autumn.value=value==='autumn'?1:0;freshness.value=value==='summer'?1:value==='spring'?1.7:0;
-   refresh();scene.traverse(mesh=>{
-    if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=value!=='winter';
-   });
+   refresh();scene.traverse(syncFoliage);
    leaves.visible=value==='autumn';if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
    renderer.shadowMap.needsUpdate=true;
   },
@@ -52882,9 +53669,44 @@ function createPavementSampler(scene,terrain) {
     const z0=Math.max(area.min.z,Math.min(az,bz)-3),z1=Math.min(area.max.z,Math.max(az,bz)+3);
     if(x0<=x1&&z0<=z1)carEdges.add({ax,az,bx,bz},x0,z0,x1,z1);
   }
+  // Large road and campus meshes span far beyond the pedestrian query.
+  // Keep consecutive triangles together so their original order, normals,
+  // stair bases and car-edge intersections survive every cache rebuild.
+  const batches=new WeakMap(),batchSize=32*3,point=new T.Vector3();
+  function triangleBounds(geometry,position,index,count){
+    const buffer=position.isInterleavedBufferAttribute?position.data:position;
+    if(buffer.usage!==T.StaticDrawUsage||(index&&index.usage!==T.StaticDrawUsage))return null;
+    const prior=batches.get(geometry);
+    if(prior&&prior.position===position&&prior.index===index&&prior.count===count&&
+       prior.version===buffer.version&&prior.indexVersion===index?.version)return prior.boxes;
+    const boxes=[];
+    for(let start=0;start<count;start+=batchSize){
+      const box=new T.Box3(),end=Math.min(start+batchSize,count);
+      for(let i=start;i<end;i++){
+        point.fromBufferAttribute(position,index?index.getX(i):i);
+        box.expandByPoint(point);
+      }
+      boxes.push(box);
+    }
+    batches.set(geometry,{position,index,count,version:buffer.version,indexVersion:index?.version,boxes});
+    return boxes;
+  }
+  // For an affine transform each axis reaches its extrema at the matching
+  // box corners. Preserve the exact multiply/add order of Vector3.applyMatrix4.
+  function transformBounds(box,transform){
+    const e=transform.elements,{min,max}=box;
+    if(e[3]||e[7]||e[11]||e[15]!==1||box.isEmpty())return bounds.copy(box).applyMatrix4(transform);
+    for(let i=0;i<3;i++){
+      const x0=e[i]*min.x,x1=e[i]*max.x,y0=e[i+4]*min.y,y1=e[i+4]*max.y;
+      const z0=e[i+8]*min.z,z1=e[i+8]*max.z;
+      bounds.min.setComponent(i,Math.min(x0,x1)+Math.min(y0,y1)+Math.min(z0,z1)+e[i+12]);
+      bounds.max.setComponent(i,Math.max(x0,x1)+Math.max(y0,y1)+Math.max(z0,z1)+e[i+12]);
+    }
+    return bounds;
+  }
   function cacheGeometry(geometry,transform,isStair=false,hasDetailedCollider=false){
     if(!geometry.boundingBox)geometry.computeBoundingBox();
-    if(!bounds.copy(geometry.boundingBox).applyMatrix4(transform).intersectsBox(area))return;
+    if(!transformBounds(geometry.boundingBox,transform).intersectsBox(area))return;
     const bottom=bounds.min.y;
     // Small opaque fixtures (trunks, tree guards, bins, benches) are absent
     // from the building inventory. Cache their bounds alongside pavement.
@@ -52896,7 +53718,13 @@ function createPavementSampler(scene,terrain) {
     }
     const {position}=geometry.attributes,index=geometry.index;
     const count=index?index.count:position.count;
+    const boxes=count>=1536?triangleBounds(geometry,position,index,count):null;
     for(let i=0;i<count;i+=3){
+      if(boxes&&i%batchSize===0&&
+         !transformBounds(boxes[i/batchSize],transform).expandByScalar(1e-6).intersectsBox(area)){
+        i+=batchSize-3;
+        continue;
+      }
       a.fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(transform);
       b.fromBufferAttribute(position,index?index.getX(i+1):i+1).applyMatrix4(transform);
       c.fromBufferAttribute(position,index?index.getX(i+2):i+2).applyMatrix4(transform);
@@ -52913,16 +53741,48 @@ function createPavementSampler(scene,terrain) {
     }
   }
   const localArea=new T.Box3(),inverse=new T.Matrix4();
+  // Queries never leave the current square without first rebuilding it.
+  // Use the same world grid lines and insertion order as makeGrid, with
+  // numeric offsets for the small subset of cells in this square.
+  function localGrid(size){
+    const left=Math.floor(area.min.x/size),right=Math.floor(area.max.x/size);
+    const top=Math.floor(area.min.z/size),bottom=Math.floor(area.max.z/size);
+    const stride=right-left+1,items=[];
+    return {
+      add(item,minX,minZ,maxX,maxZ){
+        const endX=Math.min(right,Math.floor(maxX/size)),endZ=Math.min(bottom,Math.floor(maxZ/size));
+        const startX=Math.max(left,Math.floor(minX/size)),startZ=Math.max(top,Math.floor(minZ/size));
+        for(let j=startZ;j<=endZ;j++){
+          const row=(j-top)*stride-left;
+          for(let i=startX;i<=endX;i++)(items[row+i]??=[]).push(item);
+        }
+      },
+      at(x,z){
+        const i=Math.floor(x/size),j=Math.floor(z/size);
+        if(i<left||i>right||j<top||j>bottom)return [];
+        return items[(j-top)*stride+i-left]??[];
+      }
+    };
+  }
   function collect(x,z,base,extent=8){
     radius=extent;
-    centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
-    carEdges=makeGrid(3);bumperY=base+.78;
+    centerX=x;centerZ=z;bumperY=base+.78;
     area.min.set(x-radius,base-5,z-radius);area.max.set(x+radius,base+5,z+radius);
-    scene.traverseVisible(mesh=>{
-      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.meadowClumps||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
-      mesh.updateWorldMatrix(true,false);
+    cells=localGrid(2);stairs=localGrid(2);obstacles=localGrid(2);carEdges=localGrid(3);
+    visitGeometry(scene,cacheGeometry);
+  }
+  // Use the same transformed instance extents for cache construction and
+  // streamed changes. A district may span streets far beyond its centre.
+  function visitGeometry(root,visit){
+    root.traverseVisible(mesh=>{
+      if(centerX===Infinity)return;
+      const eligible=mesh.isMesh&&!mesh.isSkinnedMesh&&!mesh.userData.meadowClumps&&!mesh.userData.vehiclePart&&!mesh.material.transparent&&mesh.material.depthWrite!==false;
+      // traverseVisible visits parents first. Only the traversal root
+      // needs to refresh ancestors outside this subtree.
+      if(eligible||mesh.children.length)mesh.updateWorldMatrix(mesh===root,false);
+      if(!eligible)return;
       const isStair=mesh.userData.walkableStairs===true;
-      if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
+      if(!mesh.isInstancedMesh){visit(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
       if(!mesh.boundingSphere)mesh.computeBoundingSphere();
       if(!area.intersectsSphere(sphere.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld)))return;
       // Reject distant instances in batch space before building a world
@@ -52942,7 +53802,8 @@ function createPavementSampler(scene,terrain) {
         const rz=Math.abs(m[k+2])*ex+Math.abs(m[k+6])*ey+Math.abs(m[k+10])*ez;
         if(m[k+14]+rz<lo.z||m[k+14]-rz>hi.z)continue;
         mesh.getMatrixAt(i,matrix);
-        cacheGeometry(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
+        visit(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
+        if(centerX===Infinity)return;
       }
     });
   }
@@ -52985,6 +53846,13 @@ function createPavementSampler(scene,terrain) {
     return obstacles.at(x,z).some(b=>x>b.min.x-.15&&x<b.max.x+.15&&z>b.min.z-.15&&z<b.max.z+.15&&y>b.min.y-.15&&y<b.max.y+.15);
   };
   sample.invalidate=()=>{centerX=Infinity;centerZ=Infinity;};
+  sample.invalidateObject=root=>{
+    if(centerX===Infinity)return;
+    visitGeometry(root,(geometry,transform)=>{
+      if(!geometry.boundingBox)geometry.computeBoundingBox();
+      if(transformBounds(geometry.boundingBox,transform).intersectsBox(area))sample.invalidate();
+    });
+  };
   sample.invalidateRegion=(x,z,size)=>{
     if(centerX+radius>=x&&centerX-radius<=x+size&&centerZ+radius>=z&&centerZ-radius<=z+size)sample.invalidate();
   };
@@ -63383,7 +64251,7 @@ const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
 }));
 const travel=globalThis.pingyaoTravel;
 let mapStages=0;
-const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,setNight:setCityNight,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
+const {lighting:fixedLights,arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,setNight:setCityNight,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{fixedLighting:true,onProgress:label=>{
   get('start').textContent=label;
   travel?.stage(label,12+Math.floor(65*++mapStages/(mapStages+15)));
 }});
@@ -63391,6 +64259,7 @@ travel?.stage('正在加载街景…',80);
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
+fixedLights?.bind(scene);
 const updateShow=createYingxunShow(landmarkManager.entries.get('wall').object);
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
 for(const site of westSites)landmarkManager.registerExternal(site.record,site.root,site.dispose);
@@ -63415,6 +64284,7 @@ let springFestival;
 let lightingRevision=0,pendingClock,currentClock,nightActive,baseSunIntensity=0;
 const sunDirection=new T.Vector3();
 const timeInput=get('scene-time'),timeValue=get('scene-time-value');
+const quickTime=browsing?get('quick-time'):null;
 scene.background=new T.Color();
 scene.fog=new T.FogExp2('#cae9ff',.00017);
 const adjustStreetRange=adaptiveStreetRange(camera,daySky,scene.fog);
@@ -63430,6 +64300,7 @@ function selectSceneTime(minutes,synced=false){
   timeInput.value=String(clock.minutes);
   timeInput.setAttribute('aria-valuetext',`${clock.clock} ${clock.period}`);
   timeValue.textContent=`${clock.clock} · ${clock.period}`;
+  if(quickTime)get('quick-clock').textContent=clock.clock;
   currentClock=clock;
   pendingClock=clock;
 }
@@ -63456,6 +64327,7 @@ if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);
 else selectSceneTime(Number(timeInput.value||840));
 lighting(pendingClock);
 pendingClock=null;
+warmStreetPrograms(renderer,scene,camera);
 for(const mode of Object.keys(sceneWeatherProfiles)){
  const option=get(`weather-${mode}`);
  option?.addEventListener('change',()=>{if(option.checked){weather.setMode(mode);pendingClock=currentClock;}});
@@ -63606,6 +64478,7 @@ function renderInterior(dt){
   renderer.render(roomScene,view);
 }
 const streetAssets=Object.fromEntries(await assetsReady);
+const updateActorLights=trackStreetActors(scene);
 const shunchengFootprints=createShunchengLayout();
 const characterBuildings=mapData.buildings.filter(b=>!isTheaterAnnex(b)&&
   b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding&&!shunchengFootprints.intersects(b[2]))
@@ -63650,13 +64523,16 @@ const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestri
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
 let landShadowDirty=false;
+// Keep the original residential windows ready throughout the street
+// camera's minimum range, independently of the moving detail tiles.
+const residentialRange=1350;
 const updateLand=createOpenLand(scene,(x,z,size)=>{
   characterPavement.invalidateRegion(x,z,size);
   const pos=camera.position;
   const distance=Math.max(Math.abs(pos.x-x-size/2),Math.abs(pos.z-z-size/2))-size/2;
   if(distance<360||pos.y>=150)landShadowDirty=true;
   if(distance<55)renderer.shadowMap.needsUpdate=true;
-});
+},fixedLights);
 const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPavement,pedestrianView);
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
@@ -63894,7 +64770,8 @@ function showExperience(){
   get('intro').hidden=true;
   if(browsing){
     get('quick-weather').value=get('weather-live')?.checked?'live':weather.root.userData.mode;
-    get('quick-weather').hidden=get('browse-settings').hidden=false;
+    quickTime.append(get('scene-clock'));
+    get('quick-weather').hidden=get('browse-settings').hidden=quickTime.hidden=false;
   }
   get('instruments').hidden=false;
   if(!cars.spec)cars.spawn(vehicleCatalog[0],camera.position,yaw,nightActive);
@@ -63917,7 +64794,11 @@ function returnToIntro(exitFullscreen=true){
   get('vehicle-notice').hidden=true;
   document.body.classList.toggle('entered',false);
   get('intro').hidden=false;
-  if(browsing)get('quick-weather').hidden=get('browse-settings').hidden=true;
+  if(browsing){
+    quickTime.open=false;
+    get('weather-tabs').before(get('scene-clock'));
+    get('quick-weather').hidden=get('browse-settings').hidden=quickTime.hidden=true;
+  }
   get('instruments').hidden=true;
   get('street-location').hidden=true;
   setFlying(false);
@@ -64188,6 +65069,13 @@ get('vehicle-action').addEventListener('click',toggleDriving);
 
 get('capture-retry').addEventListener('click',()=>flightPointer.requestCapture());
 window.addEventListener('keydown',event => {
+  if(quickTime?.open&&event.code==='Escape'){
+    event.preventDefault();
+    quickTime.open=false;
+    quickTime.querySelector('summary').focus();
+    return;
+  }
+  if(quickTime?.contains(event.target)&&(quickTime.open||event.code==='Space'||event.code==='Tab'))return;
   if(canMoveCamera()&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&
     !event.target?.closest?.('input, textarea, select, [contenteditable=true]')&&
     (event.code==='KeyB'||(interior&&['KeyH','KeyE','Escape'].includes(event.code)))){
@@ -64624,7 +65512,7 @@ function updateMap() {
     mapContext.textAlign='left';
   }else mapContext.fillText(cars.driving?'驾驶 · 400米':'步行 · 220米',7,153);
 }
-let shadowRegion='';
+let shadowRegion='',sunWasDark=false;
 const shadowRight=new T.Vector3(),shadowUp=new T.Vector3(),shadowCenter=new T.Vector3();
 function updateStreetShadow(){
   const {x,y,z}=camera.position;
@@ -64773,7 +65661,7 @@ function render(now) {
   school.update(camera,now);
   westSites.forEach(site=>site.update(camera,now));
   southLandmarks.forEach(site=>site.update(camera));
-  if(regionalCity.update(camera,now)){characterPavement.invalidate();weather.refresh();renderer.shadowMap.needsUpdate=true;}
+  if(regionalCity.update(camera,now,characterPavement.invalidateObject)){weather.refresh();renderer.shadowMap.needsUpdate=true;}
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;
@@ -64795,7 +65683,7 @@ function render(now) {
   updateDepot(camera.position,entered);
   updatePurchases(now);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasons.season);
-  const streamingLand=updateLand(camera.position,nightActive);
+  const streamingLand=updateLand(camera.position,nightActive,residentialRange);
   // Coalesce background tiles into the next scheduled shadow pass.
   if(landShadowDirty&&(!streamingLand||renderer.shadowMap.needsUpdate)){
     renderer.shadowMap.needsUpdate=true;
@@ -64815,6 +65703,12 @@ function render(now) {
   weather.update(now,nightActive);
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
   if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
+  // Keep the shadow shader and its first map. Skip redraws with no sunlight
+  // and refresh before rendering the first frame of daylight or lightning.
+  if(sun.intensity===0&&sun.shadow.map)renderer.shadowMap.needsUpdate=false;
+  else if(sunWasDark)renderer.shadowMap.needsUpdate=true;
+  sunWasDark=sun.intensity===0;
+  updateActorLights(fixedLights);
   renderer.render(scene,camera);
   if(awaitingFirstView){
     awaitingFirstView=false;
@@ -64823,6 +65717,12 @@ function render(now) {
   if(entered)trails.update(canvas);
 }
 travel?.stage('正在绘制画面…',95);
+// Settle the spawn neighbourhood during loading. Subsequent frames keep
+// the incremental streaming budget, including when the clock changes.
+while(!updateLand.prepare(camera.position,nightActive,residentialRange)){
+  await new Promise(resolve=>setTimeout(resolve,0));
+}
+updateActorLights(fixedLights);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
   await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
@@ -64863,6 +65763,11 @@ if(browsing){
     applyLocalWeather();
   },unavailable)).catch(unavailable);
   quick.onchange=()=>{get('weather-'+quick.value).click();quick.blur();};
+  const closeTimeOutside=event=>{
+    if(quickTime.open&&!quickTime.contains(event.target))quickTime.open=false;
+  };
+  document.addEventListener('pointerdown',closeTimeOutside);
+  document.addEventListener('focusin',closeTimeOutside);
   get('browse-settings').onclick=()=>returnToIntro();
   get('start').textContent='继续浏览';
   showExperience();

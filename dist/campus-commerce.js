@@ -2,7 +2,7 @@ import * as T from 'three';
 import {campusCommerceShops,campusCommerceInfill} from './campus-commerce-data.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createCommerceMaterials} from './local-commerce-materials.js';
-import {stableDetailVisibility} from './render-stability.js';
+import {createLitDetailVisibility} from './render-stability.js';
 import {wukaDessertPoi,isXiguanShopPair,paintXiguanShopSign,addXiguanShopFront} from './xiguan-shop-pair.js';
 import {addCourierSides} from './shuguang-tea.js';
 import {southProjection,isSouthShop,southSign,addSouthShop} from './shuguang-south.js';
@@ -137,11 +137,16 @@ function addWuyuBookshopFront(w,box,tex,sign){
  sign(0,3.28,.405,w-.04,.87,1,895);
 }
 
-export function addCampusCommerce(scene,named=campusCommerceShops){
+export function addCampusCommerce(scene,named=campusCommerceShops,{signsOnly=false}={}){
  named=named.map(dessertProjection).map(agencyProjection).map(southProjection);
  const infill=campusCommerceInfill.filter(p=>named.some(q=>q.school===p.school)),shops=[...named,...infill];
  const root=new T.Group();root.name='校园周边实名商铺';scene.add(root);
- const solid=createUrbanBatch(root,{chunkSize:120}),skin=createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']}),labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
+ // The streamed version already has the shop shells. Custom fronts still
+ // calculate their own sign layout, but need no second geometry batch.
+ const skip={box(){},part(){},quad(){}};
+ const solid=signsOnly?skip:createUrbanBatch(root,{chunkSize:120});
+ const skin=signsOnly?skip:createCommerceMaterials(root,{chunkSize:120,decorativeKinds:['lamp','glass']});
+ const labels=new Map(),atlases=[],signMaterials=[],heightRecords=[],details=[];
  // Shared atlases retain readable Chinese names without 100 canvas textures.
  for(let start=0;start<shops.length;start+=32){
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const ctx=canvas.getContext('2d');
@@ -192,7 +197,8 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
  }
  let nextNeutralTone=named.filter(p=>!p.replacedNeutralBays).length;
  const dedicatedCornerMaterials=[];
- const yiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ')?addYiyuanStationeryRow(root):null;
+ const hasYiyuanRow=named.some(p=>p.id==='B0FFHXN5TV')&&named.some(p=>p.id==='B0FFH6GBNZ');
+ const yiyuanRow=hasYiyuanRow&&!signsOnly?addYiyuanStationeryRow(root):null;
  if(yiyuanRow)dedicatedCornerMaterials.push(yiyuanRow.material,yiyuanRow.eastMaterial);
  for(const [index,p] of shops.entries()){
   let toneIndex=index;
@@ -200,8 +206,9 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    nextNeutralTone+=p.precedingMergedBays??0;
    toneIndex=nextNeutralTone++;
   }
-  if(yiyuanRow&&yiyuanRetailIds.has(p.id)){details.push(yiyuanRow.details.get(p.id));continue;}
+  if(hasYiyuanRow&&yiyuanRetailIds.has(p.id)){if(yiyuanRow)details.push(yiyuanRow.details.get(p.id));continue;}
   if(yonganCornerRole(p.id)){
+   if(signsOnly)continue;
    const corner=addYonganCornerShop(root,p);dedicatedCornerMaterials.push(corner.material);details.push(corner.detail);continue;
   }
   const c=Math.cos(p.angle),s=Math.sin(p.angle),at=(u,y,v)=>[p.x+u*c+v*s,p.base+y,p.z-u*s+v*c];
@@ -210,7 +217,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   const door=f.door==='center'?0:f.door==='left'?-w*.29:w*.29,dw=f.doorFraction?w*f.doorFraction:Math.min(1.5,w*.25),display=f.door==='left'?w*.19:f.door==='center'?-w*.33:-w*.19,displayW=f.door==='center'?w*.27:w*.46;
   const chunleiFlank=isChunleiFlank(p.id);
   const grocerRole=chunleiGrocerRole(p.id);
-  if(p.id===chunleiNoodleId||isXuefuShop(p.id)||isShuanglinMarket(p.id)||grocerRole){
+  if(!signsOnly&&(p.id===chunleiNoodleId||isXuefuShop(p.id)||isShuanglinMarket(p.id)||grocerRole)){
    let h;
    if(p.id===chunleiNoodleId){addChunleiNoodleShell(p,box,tex);h=6.85;}
    else if(isXuefuShop(p.id)){addXuefuShopShell(p,box,tex);h=4.15;}
@@ -218,7 +225,7 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    else{addChunleiGrocerShell(p,grocerRole,box,tex,at,skin.quad);h=6.54;}
    const center=at(0,0,-p.depth/2);
    heightRecords.push({id:'campus-retail-'+p.id,name:p.name+' · 沿街铺房',x:center[0],z:center[2],w,d:p.depth,angle:p.angle,ring:p.ring,base:p.base,height:h,floors:p.levels,levels:p.levels,buildingType:'commercial',estimated:true,footprintEstimated:true,heightSource:'photo-context-approximation',confidence:.45});
-  }else if(p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
+  }else if(!signsOnly&&p.newBuilding&&!isDessertRow(p.id)&&!isAgencyRow(p.id)&&p.id!==kaikaiPoi){
    const changhelin=p.id===changhelinPoi;
    const d=p.depth,levels=p.levels,h=3.8+(levels-1)*3.05,wall=f.upperWall??(p.school==='pingyao'?['#caa17e','#c0b7a4','#b4826f'][toneIndex%3]:p.school==='experimental'?'#b38b72':['#c5b9a4','#b5a997','#c2b8aa'][toneIndex%3]);
    tex('plaster',wall,0,h/2,-d/2,w,h,d);box('#8b8778',0,.14,-d/2,w,.28,d);
@@ -323,6 +330,8 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
    if(frontDetail)details.push({id:p.id,role:p.role,facadePhotoReviewed:true,verifiedPhotoName:p.verifiedPhotoName,...frontDetail});
    continue;
   }
+  if(p.id!==wukaDessertPoi)signQuad(0,3.28,.467,w-.16,.82);
+  if(signsOnly)continue;
   tex(p.school==='experimental'?'brick':'stone',f.wall??'#bbb5a5',0,1.9,.12,w,3.8,.23);
   box('#d3cbb9',0,.10,.48,w,.16,.86);tex('paving','#c7c1ad',0,.035,.78,w,.045,1.15);
   box('#353e3a',display,1.43,.27,displayW+.14,2.39,.2);tex('glass','#596f70',display,1.43,front,displayW,2.25,.045);
@@ -360,7 +369,6 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
   box('#aea38d',0,3.28,.28,w,.97,.28);box(p.tone,0,3.28,.435,w-.10,.87,.05);
   if(f.signStyle==='box')for(const u of [-w/2+.09,w/2-.09])box(p.tone,u,1.71,.39,.18,3.32,.44);
   if(f.signStyle==='lightbox'){box(p.tone,0,3.28,.28,w,.96,.28);for(const y of [2.83,3.73])tex('lamp',p.ink,0,y,.49,w-.06,.035,.04);}
-  signQuad(0,3.28,.467,w-.16,.82);
   box('#776e5d',0,3.79,.47,w,.1,.66);tex('lamp','#f5d8a1',0,3.73,.60,w*.76,.045,.07);
   for(const u of [-w*.37,w*.37]){box('#686b60',u,3.58,.62,.06,.29,.38);tex('lamp','#e8d7ad',u,3.52,.79,.21,.06,.14);}
   if(f.awning!==false&&['food','bakery','drinks'].includes(p.role)){
@@ -445,10 +453,11 @@ export function addCampusCommerce(scene,named=campusCommerceShops){
  }
  // Printed labels share a mesh across doors. Only the frames and walls should block walking.
  for(const b of labels.values()){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();const mesh=new T.Mesh(g,signMaterials[b.atlas]);mesh.name='校园周边店铺 · 实名门头';mesh.userData.hasDetailedCollider=true;root.add(mesh);}
+ if(signsOnly)return {root};
  solid.finish();const materials=skin.finish(),meshes=[];root.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingSphere();meshes.push(o);}});
  if(yiyuanRow)heightRecords.push(...yiyuanRow.records);
  root.userData={shops:yiyuanRow?named.map(surveyedYiyuanShop):named,infill,details:details.filter(p=>!p.id.startsWith('context-')||p.verifiedPhotoName),heightRecords,people:0,estimated:true,photoReviewed:details.filter(p=>p.facadePhotoReviewed).length};
  signMaterials.push(...dedicatedCornerMaterials);
- const center=new T.Vector3();let disposed=false;
- return {root,setNight(v){materials.setNight(v);for(const m of signMaterials)m.emissiveIntensity=v?.65:0;},update(camera){let changed=false;for(const m of meshes){const sphere=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;center.copy(sphere.center).applyMatrix4(m.matrixWorld);const show=stableDetailVisibility(m.visible,camera.position.distanceTo(center)-sphere.radius,350,430);if(show!==m.visible){m.visible=show;changed=true;}}return changed;},dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set(atlases);root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const value of Object.values(m))if(value?.isTexture)ts.add(value);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
+ const visibility=createLitDetailVisibility(meshes,350,430);let disposed=false;
+ return {root,setNight(v){materials.setNight(v);for(const m of signMaterials)m.emissiveIntensity=v?.65:0;visibility.syncLights(v);},update:visibility.update,dispose(){if(disposed)return;disposed=true;const gs=new Set(),ms=new Set(),ts=new Set(atlases);root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);for(const value of Object.values(m))if(value?.isTexture)ts.add(value);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());root.removeFromParent();}};
 }

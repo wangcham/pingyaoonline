@@ -98,6 +98,16 @@ test('平南路和艺苑街的暖光位于原挑臂灯下，日间灯罩恢复�
   assert.equal(lenses.length,lamps.length);
   street.setNight(true);
   assert.ok(lenses.every(m=>m.emissiveIntensity>0));
+  for(const distance of [800,470,370,2,420,500,1400]){
+   street.update({position:new T.Vector3(lamps[0].x+distance,2,lamps[0].z)});
+   let visible=0,parts=0;
+   street.root.traverseVisible(mesh=>{
+    if(mesh.material?.userData.streetLamp)visible+=mesh.count;
+    if(mesh.isInstancedMesh)parts+=mesh.count;
+   });
+   assert.equal(visible,lamps.length);
+   assert.equal(parts,6*lamps.length,'each lens retains its housing, bracket, mast and foot');
+  }
   street.setNight(false);
   assert.ok(lenses.every(m=>m.emissiveIntensity===0&&m.color.getHex()===0xf5e5c7));
  }finally{street.dispose();}

@@ -167,7 +167,7 @@ export function addArterials(scene,runs){
  const foliage=batch.finish();
  foliage.userData.treePositions=treePositions;
  for(const mesh of foliage.children)if(mesh.geometry.type==='IcosahedronGeometry')mesh.userData.seasonFoliage=true;
- const update=createSignalLamps(root,lamps);
+ const update=createSignalLamps(root,lamps,1280);
  stats.roads=[...stats.roads];root.userData.arterials=stats;
  return {root,update,stats};
 }

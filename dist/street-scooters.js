@@ -6,13 +6,18 @@ export const showParkedScooters=true;
 
 // Instanced parked electric scooters, metre scale. Parking rows are authored
 // separately so this helper cannot place a vehicle across an entrance or road.
-export function addParkedScooters(root,placements,ground=()=>0){
+export function addParkedScooters(root,placements,ground=()=>0,chunkSize=0){
  if(!showParkedScooters)return {meshes:[],dispose(){}};
  const geometries={box:new T.BoxGeometry(1,1,1),wheel:new T.TorusGeometry(.22,.055,5,12),hub:new T.CylinderGeometry(.13,.13,.07,10)};
- const parts={box:[],wheel:[],hub:[]},mat=new T.MeshStandardMaterial({vertexColors:false,roughness:.74,metalness:.12});
- let slot;
+ const chunks=new Map(),mat=new T.MeshStandardMaterial({vertexColors:false,roughness:.74,metalness:.12});
+ let slot,parts;
  function piece(kind,col,p,x,y,z,w,h,d,pitch=0){const c=Math.cos(p.angle),sn=Math.sin(p.angle);parts[kind].push({slot,col,x:p.u+x*c+z*sn,y:ground(p.u,p.v)+y,z:p.v-x*sn+z*c,w,h,d,a:p.angle,pitch});}
  for(const [i,p]of placements.entries()){
+  // Keep every part on the same bike in one block. Use the original row
+  // index for colour, licence plate and accessories even at block edges.
+  const key=chunkSize?Math.floor(p.u/chunkSize)+':'+Math.floor(p.v/chunkSize):'all';
+  if(!chunks.has(key))chunks.set(key,{box:[],wheel:[],hub:[]});
+  parts=chunks.get(key);
   const seed=Math.abs(Math.round(p.u*137+p.v*211+i*31));
   const color=['#7a9299','#ab5c51','#d1c9b5','#4b565c','#73856c','#adb2b1'][seed%6];
   slot=parkedBike('ebike',p.u,ground(p.u,p.v),p.v,p.angle+Math.PI,color);
@@ -62,7 +67,7 @@ export function addParkedScooters(root,placements,ground=()=>0){
   for(const side of [-1,1])piece('box','#4d5e56',p,side*.21,.97,.55,.025,.28,.28);
  }
  const m=new T.Object3D(),col=new T.Color(),meshes=[];
- for(const [kind,items]of Object.entries(parts)){
+ for(const block of chunks.values())for(const [kind,items]of Object.entries(block)){
   const mesh=new T.InstancedMesh(geometries[kind],mat,items.length);mesh.name=`沿街电动车-${kind}`;
   items.forEach((p,i)=>{p.slot.bind(mesh,i);m.position.set(p.x,p.y,p.z);m.rotation.set(kind==='hub'?0:p.pitch,kind==='wheel'?p.a+Math.PI/2:p.a,kind==='hub'?Math.PI/2:0,'YXZ');m.scale.set(p.w,p.h,p.d);m.updateMatrix();mesh.setMatrixAt(i,m.matrix);mesh.setColorAt(i,col.set(p.col));});mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);meshes.push(mesh);
  }

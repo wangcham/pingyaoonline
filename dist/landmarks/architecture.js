@@ -176,10 +176,12 @@ export function createArchitecture(materials,{enclosedGables=false,compactCaps=f
   const buckets=new Map(),boxGeo=new T.BoxGeometry(1,1,1),columnGeo=new T.CylinderGeometry(.46,.5,1,10),sphereGeo=new T.SphereGeometry(1,10,7);
   const report={halls:[],plaques:[],trees:0,lanterns:0,people:0};
   const transform=new T.Object3D();
-  function unindex(geometry){
-    if(!geometry.index)return geometry.clone();
-    if(!compactCaps||geometry.type!=='CylinderGeometry'||geometry.parameters.openEnded||
-       geometry.parameters.thetaLength<Math.PI*2-1e-7||geometry.attributes.color)return geometry.toNonIndexed();
+  const point=new T.Vector3(),normal=new T.Vector3(),normalMatrix=new T.Matrix3();
+  let columnIndices;
+  function drawIndices(geometry){
+    if(!geometry.index||!compactCaps||geometry.type!=='CylinderGeometry'||geometry.parameters.openEnded||
+       geometry.parameters.thetaLength<Math.PI*2-1e-7||geometry.attributes.color)return geometry.index?.array;
+    if(geometry===columnGeo&&columnIndices)return columnIndices;
     // The native cylinder has N triangles radiating to identical planar cap
     // centres. The original rim, normals and UVs span the same face in N-2.
     const result=[],index=geometry.index;
@@ -192,26 +194,48 @@ export function createArchitecture(materials,{enclosedGables=false,compactCaps=f
       for(let i=g.start;i<g.start+g.count;i+=3)rim.push(index.getX(i+(top?0:1)));
       for(let i=1;i<rim.length-1;i++)result.push(rim[0],rim[top?i:i+1],rim[top?i+1:i]);
     }
-    const indexed=geometry.clone();indexed.clearGroups();indexed.setIndex(result);
-    const copy=indexed.toNonIndexed();indexed.dispose();return copy;
+    if(geometry===columnGeo)columnIndices=result;
+    return result;
+  }
+  function reserve(bucket,size,pigment){
+    if(size<=bucket.capacity)return;
+    bucket.capacity=Math.max(256,size,bucket.capacity*2);
+    function grow(source,width){
+      const target=new Float32Array(bucket.capacity*width);
+      if(source)target.set(source);
+      return target;
+    }
+    bucket.position=grow(bucket.position,3);
+    bucket.normal=grow(bucket.normal,3);
+    bucket.uv=grow(bucket.uv,2);
+    if(pigment)bucket.colors=grow(bucket.colors,3);
   }
   function add(geometry,material,position=[0,0,0],scale=[1,1,1],yaw=0,fine=false,preserveUV=false) {
     transform.position.set(...position);transform.scale.set(...scale);transform.rotation.set(0,yaw,0);transform.updateMatrix();
-    const geo=unindex(geometry);geo.applyMatrix4(transform.matrix);
+    normalMatrix.getNormalMatrix(transform.matrix);
+    const indices=drawIndices(geometry);
     // Several architectural roles share the same actual finish on the wall.
     const key=(materials[material]?.uuid??material)+':'+fine;
-    if(!buckets.has(key)) buckets.set(key,{material,fine,position:[],normal:[],uv:[]});
-    const b=buckets.get(key),p=geo.attributes.position,n=geo.attributes.normal;
-    const pigment=basePigments[material]??materials[material]?.userData.defaultPigment,color=geo.attributes.color;
-    if(pigment)b.colors??=[];
-    for(let i=0;i<p.count;i++) {
-      const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);
-      b.position.push(x,y,z);b.normal.push(nx,ny,nz);
-      if(pigment)b.colors.push(...(color?[color.getX(i),color.getY(i),color.getZ(i)]:[pigment.r,pigment.g,pigment.b]));
+    if(!buckets.has(key)) buckets.set(key,{material,fine,count:0,capacity:0});
+    const b=buckets.get(key),{position:p,normal:n,uv,color}=geometry.attributes;
+    const pigment=basePigments[material]??materials[material]?.userData.defaultPigment;
+    // Expand directly into the final batch instead of copying a geometry per
+    // ornament. Read back Float32 values for exactly the original UV seams.
+    const count=indices?.length??p.count;
+    reserve(b,b.count+count,pigment);
+    for(let j=0;j<count;j++) {
+      const i=indices?indices[j]:j,k=b.count++,v=3*k;
+      point.fromBufferAttribute(p,i).applyMatrix4(transform.matrix).toArray(b.position,v);
+      normal.fromBufferAttribute(n,i).applyNormalMatrix(normalMatrix).toArray(b.normal,v);
+      if(pigment){
+        b.colors[v]=color?color.getX(i):pigment.r;
+        b.colors[v+1]=color?color.getY(i):pigment.g;
+        b.colors[v+2]=color?color.getZ(i):pigment.b;
+      }
       // Meter-scaled UVs avoid stretching bricks along the long wall segments.
-      b.uv.push(...(preserveUV?[geo.attributes.uv.getX(i),geo.attributes.uv.getY(i)]:[(Math.abs(nx)>.7?z:x)/2,(Math.abs(ny)>.7?z:y)/1]));
+      b.uv[k*2]=preserveUV?uv.getX(i):(Math.abs(b.normal[v])>.7?b.position[v+2]:b.position[v])/2;
+      b.uv[k*2+1]=preserveUV?uv.getY(i):Math.abs(b.normal[v+1])>.7?b.position[v+2]:b.position[v+1];
     }
-    geo.dispose();
   }
   function box(mat,x,y,z,w,h,d,yaw=0,fine=false){if(mat==='window')mat='window'+windowLightLevel(x,y,z);add(boxGeo,mat,[x,y,z],[w,h,d],yaw,fine);}
   function column(x,y,z,height,radius=.22,mat='red',fine=false){add(columnGeo,mat,[x,y+height/2,z],[radius*2,height,radius*2],0,fine);}
@@ -389,12 +413,13 @@ export function createArchitecture(materials,{enclosedGables=false,compactCaps=f
     const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),g=new T.ShapeGeometry(shape);g.rotateX(-Math.PI/2);add(g,mat,[0,y,0]);g.dispose();
   }
   function finish() {
-    for(const {material,fine,position,normal,uv,colors} of buckets.values()) {
+    for(const {material,fine,position,normal,uv,colors,count} of buckets.values()) {
       if(!materials[material])throw new Error('Unknown heritage material: '+material);
       const g=new T.BufferGeometry();
-      g.setAttribute('position',new T.Float32BufferAttribute(position,3));
-      if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-      g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      g.setAttribute('position',new T.Float32BufferAttribute(position.subarray(0,count*3),3));
+      if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors.subarray(0,count*3),3));
+      g.setAttribute('normal',new T.Float32BufferAttribute(normal.subarray(0,count*3),3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(uv.subarray(0,count*2),2));
       g.computeBoundingSphere();
       const mesh=new T.Mesh(g,materials[material]);mesh.castShadow=!['paving','water'].includes(material);mesh.receiveShadow=true;
       if(material==='leaves')mesh.userData.seasonFoliage=true;

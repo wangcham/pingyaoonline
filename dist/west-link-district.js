@@ -23,8 +23,8 @@ import {tollPlazaReserved} from './pingyao-toll-plaza.js';
 import {liugenReplacesRoadside} from './liugen-underpass.js';
 import {yonganReserved} from './yongan-crossing.js';
 
-export function addWestLinkDistrict(scene,{extraReserved=()=>false,excludeRoof=()=>false}={}){
-  return addSurveyDistrict(scene,{name:'平遥二中至三中街坊',layout:()=>{const layout=createWestLinkLayout();return {...layout,roofs:layout.roofs.filter(p=>!excludeRoof(p.ring))};},survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
+export function addWestLinkDistrict(scene,{extraReserved=()=>false,excludeRoof=()=>false,packWindows=true}={}){
+  return addSurveyDistrict(scene,{packWindows,name:'平遥二中至三中街坊',layout:()=>{const layout=createWestLinkLayout();return {...layout,roofs:layout.roofs.filter(p=>!excludeRoof(p.ring))};},survey:westLinkSurvey,openGround:westLinkOpenGround.filter(g=>!schoolSiteIntersects(g.ring)),alleys:westLinkAlleys,contains:(x,z,pad=0)=>!extraReserved(x,z,pad)&&isWestLinkStudy(x,z,pad)&&!isSchoolSite(x,z,pad)&&!isQixiangBlock(x,z,3),roadClear:westLinkRoadClear,reserved:(x,z,pad=0)=>extraReserved(x,z,pad)||isSchoolSite(x,z,pad)||isWestSiteParcel(x,z,pad)||isQixiangBlock(x,z,pad+3)});
 }
 export function addSurveyDistrict(scene,config){
   const steps=createSurveyDistrictSteps(scene,config);let result;
@@ -50,6 +50,9 @@ export function addSurveyShedRoof(batch,p,eave,withDetails=false){
     batch.box('#78868b',p.x+offset*Math.sin(angle),eave+.035,p.z+offset*Math.cos(angle),length,.12,.12,angle);
   }
 }
+// The district lamp pass runs before interactive streaming. Its filtered
+// road segments also drive the sidewalks. Occupancy is still tested live.
+const regionalLampRoads=new WeakMap();
 function surveyRoads(config){
   const isWestLinkStudy=config.contains;
   return (config.roads??mapData.roads).filter(([type])=>!['path','footway','pedestrian'].includes(type)).flatMap(road=>segments(road[3]).map(line=>({road,line,width:road[1],name:road[2],customBridge:huijiRoadRun(road,line)===null})))
@@ -59,12 +62,12 @@ function surveyRoads(config){
 // identical for full districts and the mobile tile export.
 export function surveySidewalkPlan(config,inRoof=config.isOccupied){
   const {contains:isWestLinkStudy,reserved:isWestSiteParcel}=config;
-  const roads=surveyRoads(config);
+  const roads=regionalLampRoads.get(config)??surveyRoads(config);
   const roadNeighbourGrid=makeGrid(80);
   for(const item of roads){const {line,width}=item,pad=width/2+8;roadNeighbourGrid.add(item,Math.min(line.start[0],line.end[0])-pad,Math.min(line.start[1],line.end[1])-pad,Math.max(line.start[0],line.end[0])+pad,Math.max(line.start[1],line.end[1])+pad);}
   function* draw({line,width,customBridge},dx,dz,surfaces,accept){
     for(let d=2;!customBridge&&d<line.length;d+=3){
-      if(Math.floor((d-2)/3)%96===0)yield;
+      if(Math.floor((d-2)/3)%24===0)yield;
       const [x,z]=sample(line,d/line.length);
       for(const side of [-1,1]){
         const px=x-dz*(width/2+1.3)*side,pz=z+dx*(width/2+1.3)*side;
@@ -110,7 +113,9 @@ function installSurveyLights(root,lampHeads){
 export function addRegionalLamps(root,config){
   const batch=createUrbanBatch(root),heads=[];
   if(config.streetFurniture){
-    for(const {line,width,customBridge} of surveyRoads(config)){
+    const roads=surveyRoads(config);
+    regionalLampRoads.set(config,roads);
+    for(const {line,width,customBridge} of roads){
       if(customBridge||width<6)continue;
       const dx=(line.end[0]-line.start[0])/line.length,dz=(line.end[1]-line.start[1])/line.length;
       surveyLamps(config,line,width,dx,dz,config.isOccupied,batch.box,heads);
@@ -158,7 +163,7 @@ export function drawSurveyFacade(p,r,base,box,windows){
         local(box,'#576668',du,1.12,dv,1.3,2.24,.12,a);
         local(box,'#93978f',du,2.46,dv,2.3,.16,1.1,a);
         if(kind==='lowrise'||kind==='commercial')local(box,['#586961','#92725d','#586e7a'][i%3],du,2.8,dv,Math.min(4,bay*.94),.62,.22,a);
-      }else windows.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
+      }else windows?.push({x:x+u*c+v*s,y:base+y,z:z-u*s+v*c,w:ww,h:hh,angle:angle+a});
       // Projecting window cages above the photographed Shuguang shops.
       if((cornerHost||eastHost)&&face===0&&floor>0&&i%3!==0&&(i+floor)%3!==0){
         const trim=(i+floor)%2?'#ebe5d9':'#d5d2c8',y0=y-hh*.5;
@@ -217,16 +222,25 @@ export function surveyTrackLayers(area){
 // the mobile exporter needs only a subset of the district.
 export function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
   const {openGround:westLinkOpenGround,contains:isWestLinkStudy,roadClear:westLinkRoadClear,reserved:isWestSiteParcel}=config;
-  const planting=[];
+  const planting=[],spacing=config.treeSeparation??10,neighbours=makeGrid(32),lanes=makeGrid(32);
+  function plant(p){
+    planting.push(p);
+    neighbours.add(p,p.x-spacing,p.z-spacing,p.x+spacing,p.z+spacing);
+  }
+  for(const {a,b,width} of drawnAlleys){
+    const limit=width/2+3,line={start:a,end:b,length:Math.hypot(b[0]-a[0],b[1]-a[1])};
+    lanes.add({line,limit},Math.min(a[0],b[0])-limit,Math.min(a[1],b[1])-limit,
+      Math.max(a[0],b[0])+limit,Math.max(a[1],b[1])+limit);
+  }
   function freeTree(x,z){return !licunSurveyedVerge(x,z)&&isWestLinkStudy(x,z)&&!isWestSiteParcel(x,z,4)&&!inRoof(x,z,4)&&westLinkRoadClear(x,z,2.5)&&
     !westLinkOpenGround.some(p=>p.kind!=='green'&&pointInRing(x,z,p.ring))&&
-    !drawnAlleys.some(({a,b,width})=>projectOnSegment([x,z],{start:a,end:b,length:Math.hypot(b[0]-a[0],b[1]-a[1])}).distance<width/2+3)&&
-    planting.every(p=>Math.hypot(p.x-x,p.z-z)>(config.treeSeparation??10));}
+    !lanes.at(x,z).some(({line,limit})=>projectOnSegment([x,z],line).distance<limit)&&
+    neighbours.at(x,z).every(p=>Math.hypot(p.x-x,p.z-z)>spacing);}
   function row({name,width,line},dx,dz){
     // No second tree row is added to the existing Shuncheng detailed road module.
     if(name.includes('顺城')||width<6)return;
     for(let d=12;d<line.length;d+=(config.treeSpacing??28)){const [x,z]=sample(line,d/line.length);for(const side of [-1,1]){
-      const px=x-dz*(width/2+5)*side,pz=z+dx*(width/2+5)*side;if(freeTree(px,pz))planting.push({x:px,z:pz,height:6.8,crown:4.6,base:.16});
+      const px=x-dz*(width/2+5)*side,pz=z+dx*(width/2+5)*side;if(freeTree(px,pz))plant({x:px,z:pz,height:6.8,crown:4.6,base:.16});
     }}
   }
   function* visible(){
@@ -234,7 +248,7 @@ export function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
     // sparse rows follow the open spaces between roofs, never the north fields.
     for(const area of westLinkOpenGround.filter(p=>p.kind==='green')){
       const xs=area.ring.map(p=>p[0]),zs=area.ring.map(p=>p[1]);
-      for(let x=Math.min(...xs)+5;x<Math.max(...xs);x+=18)for(let z=Math.min(...zs)+5;z<Math.max(...zs);z+=18)if(pointInRing(x,z,area.ring)&&freeTree(x,z))planting.push({x,z,height:6.1,crown:5.5,base:.08});
+      for(let x=Math.min(...xs)+5;x<Math.max(...xs);x+=18)for(let z=Math.min(...zs)+5;z<Math.max(...zs);z+=18)if(pointInRing(x,z,area.ring)&&freeTree(x,z))plant({x,z,height:6.1,crown:5.5,base:.08});
     }
     // Resolve spacing before dropping trees in the channel, so bank trees retain
     // their exact locations and the stable indices used by the crown generator.
@@ -251,7 +265,7 @@ export function surveyTreePlan(config,drawnAlleys,inRoof=config.isOccupied){
 export function* createSurveyDistrictSteps(scene,config){
   const {layout:createWestLinkLayout,survey:westLinkSurvey,openGround:westLinkOpenGround}=config;
   const root=new T.Group();root.name=config.name;scene.add(root);
-  const batch=createUrbanBatch(root,{chunkSize:config.chunkSize??0}),surfaces=createSurveySurfaces(root,{batchFineGround:config.batchFineGround}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize:config.chunkSize??0});
+  const batch=createUrbanBatch(root,{chunkSize:config.chunkSize??0,boxSplit:config.boxSplit}),surfaces=createSurveySurfaces(root,{batchFineGround:config.batchFineGround}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize:config.chunkSize??0});
   const {roofs,omitted}=createWestLinkLayout(),heightRecords=[],windows=[],lampHeads=[];
   const roofGrid=makeGrid(80);
   for(const p of roofs){const xs=p.ring.map(v=>v[0]),zs=p.ring.map(v=>v[1]);roofGrid.add(p,Math.min(...xs)-8,Math.min(...zs)-8,Math.max(...xs)+8,Math.max(...zs)+8);}
@@ -261,7 +275,7 @@ export function* createSurveyDistrictSteps(scene,config){
     const c=Math.cos(p.angle),s=Math.sin(p.angle),dx=x-p.x,dz=z-p.z;
     return Math.abs(dx*c-dz*s)<p.w/2+pad&&Math.abs(dx*s+dz*c)<p.d/2+pad;
   });
-  const forecourtSamples=[],courtyardRecords=[];let completedRoofs=0;
+  const forecourtSamples=[],courtyardRecords=[];
   for(const p of roofs){
     const {x,z,w,d,angle,kind}=p,c=Math.cos(angle),s=Math.sin(angle);
     const base=Math.max(...p.ring.map(([x,z])=>westGroundHeight(x,z)))+.08;
@@ -302,7 +316,7 @@ export function* createSurveyDistrictSteps(scene,config){
     // One textured quad per recessed framed window (two triangles), backed by
     // actual walls/sills/entrances. Keeps long apartment rows inexpensive.
     addXuefuApartmentFront(p,storey,(...args)=>local(box,...args));
-    drawSurveyFacade(p,r,base,box,windows);
+    drawSurveyFacade(p,r,base,box,config.preloadedWindows?null:windows);
     for(const {corners,wx,wz,u,v,tint,height:lift,yard} of surveyAprons(p,r,config,inRoof)){
       if(yard){
         for(const side of [-1,1]){local(box,'#96958a',u+side*5.4,.85,v,.16,1.7,4.2);local(box,'#aaa99b',u+side*5.4,1.73,v,.22,.1,4.3);}
@@ -314,7 +328,9 @@ export function* createSurveyDistrictSteps(scene,config){
       }else forecourtSamples.push([wx,wz]);
       surfaces.polygon(corners,tint,lift,'paving');
     }
-    if(++completedRoofs%8===0)yield;
+    // A single long residential row can have many apron and entry checks.
+    // Let the regional scheduler inspect its time budget after each roof.
+    yield;
   }
   for(const area of westLinkOpenGround){
     if(area.kind==='sports'){
@@ -361,7 +377,7 @@ export function* createSurveyDistrictSteps(scene,config){
     visiblePlanting.push(p);trees.tree(p,i);if(i%16===0)yield;
   }
   const treeRoot=trees.finish();yield;surfaces.finish();yield;batch.finish();yield;
-  createSurveyWindowBatch().add(root,windows);
+  if(!config.preloadedWindows)createSurveyWindowBatch().add(root,windows,config.packWindows);
   const lamps=installSurveyLights(root,lampHeads);
   root.userData={...root.userData,heightRecords,approximate:true,survey:westLinkSurvey,roofCount:roofs.length,omitted,treeCount:visiblePlanting.length,drawnAlleys,curbSamples:curbs,forecourtSamples,planting:visiblePlanting,courtyardRecords,lampCount:lampHeads.length};
   return {root,treeRoot,streetLights:lamps.streetLights,setNight(value){setWindowNight(root,value);lamps.setNight(value);}};

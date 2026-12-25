@@ -148,6 +148,31 @@ for(const d of controller.root.userData.details){
 let meshes=0,triangles=0;controller.root.traverse(o=>{if(!o.isMesh)return;meshes++;assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));if(o.isInstancedMesh)assert.ok(Array.from(o.instanceMatrix.array).every(Number.isFinite));triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);});
 const sign=controller.root.getObjectByName('校园周边店铺 · 实名门头');controller.setNight(true);assert.ok(sign.material.emissiveIntensity>.5);controller.setNight(false);assert.equal(sign.material.emissiveIntensity,0);
 controller.update({position:new T.Vector3(20000,1000,20000)});assert.ok(controller.root.children.every(o=>!o.isMesh||!o.visible));
+controller.setNight(true);
+assert.ok(sign.visible,'night restores the existing sign without moving the camera');
+controller.update({position:new T.Vector3(8000,20,8000)});
+controller.root.traverse(m=>{
+ if(m.isMesh&&m.material.emissiveIntensity>0&&m.material.emissive?.getHex())assert.ok(m.visible,m.name);
+});
+controller.setNight(false);assert.ok(!sign.visible);
 const p=campusCommerceShops[0];controller.update({position:new T.Vector3(p.x,3,p.z)});assert.ok(controller.root.children.some(o=>o.isMesh&&o.visible));
 controller.dispose();controller.dispose();assert.equal(scene.children.length,0);
+// Streaming groups shops by school, so each group has its own atlas indices.
+for(const school of new Set(campusCommerceShops.map(p=>p.school))){
+ const group=campusCommerceShops.filter(p=>p.school===school);
+ const full=addCampusCommerce(new T.Group(),group);
+ const streamed=addCampusCommerce(new T.Group(),group,{signsOnly:true});
+ function labels(root){
+  const maps=new Map();
+  return root.children.filter(o=>o.name===sign.name).map(({geometry,material})=>{
+   const {map,emissiveMap,emissive,roughness}=material;
+   assert.equal(map,emissiveMap);
+   if(!maps.has(map))maps.set(map,maps.size);
+   const {position,normal,uv}=geometry.attributes;
+   return [maps.get(map),map.image.width,map.image.height,emissive.getHex(),roughness,position.array,normal.array,uv.array];
+  });
+ }
+ assert.deepEqual(labels(streamed.root),labels(full.root),school);
+ full.dispose();
+}
 console.log(`Campus commerce: ${campusCommerceShops.length} real names, 7 schools, ${meshes} spatial meshes, ${Math.round(triangles)} triangles; roads, gates, name uniqueness, night, LOD and cleanup passed.`);

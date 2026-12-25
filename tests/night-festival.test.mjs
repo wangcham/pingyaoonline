@@ -6,11 +6,12 @@ import {beijingCalendar,springDay} from '../dist/beijing-calendar.js';
 import {festivalFireworks} from '../dist/festival-fireworks.js';
 import {distantTile} from '../scripts/distant-tiles.mjs';
 import {streamCity} from '../dist/mobile-tiles.js';
+import {createSurveyWindowBatch} from '../dist/building-lighting.js';
 import {applyFinishes,createMeadowUnderlay,sharedFinish} from '../dist/tile-finishes.js';
 import {createCitySeasons} from '../dist/seasons.js';
 import {createCityWeather} from '../dist/weather.js';
 import {addFringeDetail} from '../dist/fringe-detail.js';
-import {buildLandTile} from '../dist/open-land.js';
+import {buildLandTile,createOpenLand} from '../dist/open-land.js';
 import {landmarkRecords} from '../dist/landmarks/data.js';
 
 test('Beijing new year changes at midnight and does not repeat in a leap month',()=>{
@@ -84,12 +85,95 @@ test('firework trajectories are shared and bounded, strings crackle locally, day
   assert.equal(root.getObjectByName('爆竹火星').geometry.drawRange.count,0);
 });
 
-test('distant LOD remaps foliage and light indices after small objects are culled',()=>{
+test('distant LOD preserves small emitters and remaps foliage after unlit trim is culled',()=>{
   const cube=n=>[0,0,n,0,0,0,n,0,0,0,n,0,0,0];
   const face=n=>[0,0,0,0,n,0,0,0,n,0];
-  const d=distantTile({parts:[...cube(10),...cube(3000),...cube(4000)],ground:[...face(15),...face(5000)],
-    leaves:[2],glow:[0,112,1,765],litFaces:[1,123]});
-  assert.deepEqual(d.glow,[0,765]);assert.deepEqual(d.leaves,[1]);assert.deepEqual(d.litFaces,[0,123]);
+  const d=distantTile({parts:[...cube(10),...cube(25),...cube(3000),...cube(4000)],ground:[...face(15),...face(20),...face(5000)],
+    leaves:[3],glow:[1,112,2,765],litFaces:[1,987,2,123],lanternParts:[1],lanterns:[0,0,0],
+    panes:[10,20,30,400,600,0,90],plazaLanterns:new Array(16).fill(1)});
+  assert.deepEqual(d.glow,[0,112,1,765]);assert.deepEqual(d.leaves,[2]);assert.deepEqual(d.litFaces,[0,987,1,123]);
+  assert.deepEqual(d.lanternParts,[0]);assert.deepEqual(d.lanterns,[0,0,0]);
+  assert.equal(d.panes[6],90);assert.equal(d.plazaLanterns.length,16);
+});
+
+test('one streamed pane batch keeps survey transforms, occupancy and the shared day/night switch',t=>{
+  const previous=globalThis.document;
+  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
+  const glass=createSurveyWindowBatch(),source=new T.Group(),block=new T.Group();
+  const data=[0,72,90,108].flatMap((level,i)=>[-50123+i*6000,3200,13579,1480,925,812424-i*1250000,level]);
+  const windows=[];
+  for(let i=0;i<data.length;i+=7){
+    windows.push({x:data[i]/1000,y:data[i+1]/1000,z:data[i+2]/1000,w:data[i+3]/1000,
+      h:data[i+4]/1000,angle:data[i+5]/1e6,level:data[i+6]/100});
+  }
+  glass.setNight(true);glass.add(source,windows);glass.addPacked(block,data);
+  assert.equal(source.children.length,4);assert.equal(block.children.length,1);
+  const original=new T.Group();
+  glass.add(original,windows,true);
+  assert.equal(original.children.length,1);
+  source.children.forEach((pane,i)=>assert.deepEqual(original.children[0].instanceMatrix.array.subarray(i*16,i*16+16),pane.instanceMatrix.array));
+  assert.deepEqual(original.children[0].geometry.attributes.roomLevel.array,block.children[0].geometry.attributes.roomLevel.array);
+  assert.equal(original.children[0].material,block.children[0].material);
+  const mesh=block.children[0],m=new T.Matrix4(),ref=new T.Matrix4();
+  assert.equal(mesh.material.emissiveMap,source.children[0].material.emissiveMap);
+  assert.equal(mesh.material.map,source.children[0].material.map);
+  source.children.forEach((pane,i)=>{
+    pane.getMatrixAt(0,ref);mesh.getMatrixAt(i,m);
+    assert.ok(m.equals(ref),'same transform, including rotations in both directions');
+    assert.equal(mesh.geometry.attributes.roomLevel.getX(i),Math.fround(pane.material.emissiveIntensity));
+  });
+  const shader={...T.ShaderLib.standard,uniforms:{}};
+  mesh.material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader,/paneLight=roomLevel/);
+  assert.match(shader.fragmentShader,/totalEmissiveRadiance\*=paneLight/);
+  assert.equal(mesh.material.emissiveIntensity,1);
+  glass.setNight(false);assert.equal(mesh.material.emissiveIntensity,0);
+  glass.setNight(true);assert.equal(mesh.material.emissiveIntensity,1);
+});
+
+test('small lamps stay on across the 55 m detail and 95 m district boundaries',async t=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(),city=streamCity(scene,()=>{});
+  const empty={ground:[],parts:[],walls:[]};
+  const lamp={...empty,parts:[0,0xbbccdd,350,0,0,0,80,0,0,0,200,-5235000,4400,-3231300],glow:[0,0x643219]};
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async()=>url.includes('/far_-10_-10?')?
+    {'-30_-30':distantTile(lamp)}:url.includes('/far_')?{}:url.includes('/-30_-30?')?lamp:empty}));
+  city.setNight(true);
+  camera.position.set(-5235,2,-3231.3);
+  city.update(camera.position,0,300,camera);
+  await new Promise(r=>setImmediate(r));
+  for(const edgeDistance of [0,52,58,90,99,120,78,37]){
+    camera.position.x=-5235+56+edgeDistance;
+    city.update(camera.position,100+edgeDistance,300,camera);
+    const lamps=[];
+    scene.traverseVisible(o=>{if(o.geometry?.attributes.nightColor)lamps.push(o);});
+    assert.equal(lamps.length,1,'exactly one emitter at '+edgeDistance+' m from block edge');
+    assert.equal(lamps[0].parent.name==='远景 -30_-30',edgeDistance>=95);
+    const shader={...T.ShaderLib.lambert,uniforms:{}};
+    lamps[0].material.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.tileNight.value,1);
+    assert.deepEqual([...lamps[0].geometry.attributes.nightColor.array],[1,.5,.25]);
+  }
+});
+
+test('a deferred block is built when the viewer moves within range and retires on departure',async t=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(),city=streamCity(scene,()=>{});
+  const empty={ground:[],parts:[],walls:[]};
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async()=>url.includes('/far_-10_-10?')?
+    {'-29_-29':empty,'-30_-30':empty}:url.includes('/far_')?{}:empty}));
+  camera.position.set(-5235,1.8,-3231.3);
+  city.update(camera.position,0,20,camera);
+  await new Promise(r=>setImmediate(r));
+  city.update(camera.position,16,20,camera);
+  assert.ok(scene.getObjectByName('远景 -30_-30'));
+  assert.equal(scene.getObjectByName('远景 -29_-29'),undefined);
+  camera.position.x+=50;camera.position.z+=50;
+  city.update(camera.position,32,20,camera);
+  assert.ok(scene.getObjectByName('远景 -29_-29'));
+  camera.position.x-=900;
+  city.update(camera.position,48,20,camera);
+  assert.equal(scene.getObjectByName('远景 -29_-29'),undefined);
+  assert.equal(scene.getObjectByName('远景 -30_-30'),undefined);
 });
 
 test('Shuncheng crowns retain their original subdivisions across streaming and leaf fall',async t=>{
@@ -297,6 +381,55 @@ test('meadow gaps use the same world texture and seasonal colour without hiding 
   assert.equal(base.material.color.getHex(),0xffffff);
 });
 
+test('full city blocks respect winter on arrival, with no one-second flash or lost windows',()=>{
+  // Browser and original multiplayer create their season controller on
+  // opposite sides of the land streamer. Both load nested block groups.
+  for(const early of [false,true]){
+    const scene=new T.Group(),camera=new T.PerspectiveCamera();
+    let update=early?createOpenLand(scene):null;
+    const seasons=createCitySeasons(scene,{shadowMap:{},domElement:{height:360}},camera);
+    seasons.setSeason('winter');seasons.update(0);
+    update??=createOpenLand(scene);
+    update({x:2052,y:2,z:60},true);
+    const root=scene.getObjectByName('县城空地补景'),crowns=[],windows=[];
+    root.traverse(o=>{
+      if(o.userData.seasonFoliage)crowns.push(o);
+      if(o.material?.userData.windowBrightness>0)windows.push(o);
+    });
+    assert.ok(crowns.length&&windows.length);
+    for(const m of crowns){
+      assert.equal(m.material.visible,false);
+      assert.equal(m.customDepthMaterial.visible,false);
+    }
+    for(const m of windows)assert.equal(m.material.emissiveIntensity,m.material.userData.windowBrightness);
+    seasons.setSeason('summer');
+    for(const m of crowns)assert.ok(m.material.visible&&m.customDepthMaterial.visible);
+    let disposed=0;
+    crowns[0].customDepthMaterial.addEventListener('dispose',()=>disposed++);
+    update({x:-2500,y:2,z:-700},false);
+    assert.equal(disposed,1);
+  }
+});
+
+test('night parcels rejoin with the season that changed while detached',()=>{
+  const scene=new T.Group(),update=createOpenLand(scene);
+  const seasons=createCitySeasons(scene,{shadowMap:{},domElement:{height:360}},new T.PerspectiveCamera());
+  const far={x:-3500,y:2,z:3000};
+  for(const season of ['summer','winter','spring']){
+    update(far,false);
+    seasons.setSeason(season);
+    update(far,true);
+    let count=0;
+    scene.getObjectByName('街角与住宅夜景').traverse(o=>{
+      if(!o.userData.seasonFoliage)return;
+      count++;
+      assert.equal(o.material.visible,season!=='winter');
+      assert.equal(o.customDepthMaterial.visible,season!=='winter');
+    });
+    assert.ok(count>0);
+  }
+});
+
 test('streamed foliage, shadows and grass match winter before the first render',()=>{
   const scene=new T.Group(),camera=new T.PerspectiveCamera();
   const seasons=createCitySeasons(scene,{shadowMap:{},domElement:{height:360}},camera,{streamed:true});
@@ -357,6 +490,26 @@ test('the original bank and temple lanterns follow the clock across streaming an
   assert.equal(panels.material.emissive.getHex(),0,'unlit ivory panels keep their daylight pigment');
   assert.ok([...lights].some(m=>m.emissiveIntensity===1.65));
   assert.ok([...lights].some(m=>m.emissiveIntensity===.65));
+  const detail=bank.userData.detail,original=detail.children.filter(o=>o.visible);
+  const lamps=original.filter(o=>o===paper||o.material.emissiveIntensity===1.65||o.material.emissiveIntensity===.65);
+  const visible=()=>detail.children.filter(o=>bank.visible&&detail.visible&&o.visible);
+  function move(distance){
+    camera.position.set(bank.position.x+distance,2,bank.position.z);
+    city.preview(camera.position,0,720,camera);
+  }
+  move(450);
+  assert.ok(lamps.length>=2&&lamps.length<original.length);
+  assert.deepEqual(visible(),lamps);
+  move(260);
+  assert.deepEqual(visible(),lamps,'lit shades do not pull the rest of the detail into the hysteresis band');
+  city.setNight(false);
+  assert.equal(detail.visible,false);
+  city.setNight(true);
+  assert.deepEqual(visible(),lamps,'stationary dusk');
+  move(220);
+  assert.deepEqual(visible(),original);
+  move(260);
+  assert.deepEqual(visible(),original);
   city.setNight(false);
   assert.ok([...lights].every(m=>m.emissiveIntensity===0));
   assert.equal(paper.material.color.getHex(),0xc8b98b);
@@ -366,6 +519,24 @@ test('the original bank and temple lanterns follow the clock across streaming an
   assert.ok([...lights].every(m=>m.emissiveIntensity>0));
   visit('zhenguo');
   assert.equal(temple.parent,null);
+  camera.position.copy(temple.position);
+  camera.position.x-=1120;
+  city.preview(camera.position,0,720,camera,1120);
+  const prepared=scene.children.find(o=>o.userData.landmarkId==='shuanglin');
+  assert.ok(prepared&&!prepared.visible,'flight-only temple stays out of the street view');
+  city.setNight(false);
+  city.setNight(true);
+  assert.equal(prepared.visible,false);
+  city.preview(camera.position,0,1120,camera);
+  assert.ok(prepared.visible&&prepared.parent===scene);
+  const lit=[];
+  prepared.traverseVisible(o=>{if(o.material?.emissiveIntensity===1.65)lit.push(o);});
+  assert.ok(lit.length,'temple lanterns are lit on the first flight frame');
+  city.preview(camera.position,0,720,camera,1120);
+  assert.equal(prepared.visible,false);
+  camera.position.x-=500;
+  city.preview(camera.position,0,720,camera);
+  assert.equal(prepared.parent,null);
   assert.notEqual(visit('rishengchang'),bank);
 });
 

@@ -1,5 +1,5 @@
 import {geographicToLocal} from './landmarks/coordinates.js';
-import {pointInRing,segments,projectOnSegment} from './geography.js';
+import {createRingQuery} from './geography.js';
 
 export const stationSite={center:[-3374.5090819982133,5481.490794573612],plaza:[-3466.0448282564284,5308.535690413239],angle:.5,width:116,depth:39,height:16.9};
 export function stationWorld(u,v){const p=stationSite,c=Math.cos(p.angle),s=Math.sin(p.angle);return [p.center[0]+u*c+v*s,p.center[1]-u*s+v*c];}
@@ -33,10 +33,11 @@ export const stationFieldZones=[
  {id:'rail-south-fields',ring:stationTrace([[439,1124],[1084,758],[1157,868],[758,1199],[376,1199]])},
  {id:'west-fields',ring:stationTrace([[20,754],[155,764],[184,898],[113,1024],[20,1063]])},
 ];
+const stationGroundQueries=[...stationParking,...stationGreenZones,...stationFieldZones].map(p=>createRingQuery(p.ring));
 export function stationDetailedParcel(x,z,pad=0){
  const [u,v]=stationLocal(x,z);
  if(Math.abs(u)<242+pad&&v> -76-pad&&v<65+pad)return true;
- return [...stationParking,...stationGreenZones,...stationFieldZones].some(p=>pointInRing(x,z,p.ring)||pad>0&&segments([...p.ring,p.ring[0]]).some(e=>projectOnSegment([x,z],e).distance<pad));
+ return stationGroundQueries.some(q=>q.contains(x,z,Math.max(0,pad)));
 }
 export const stationDetailStops=[
  {name:'平遥古城高铁站 · 站房近景',keywords:'平遥古城站 高铁站 站房 进站 台阶',address:'站名、灰瓦屋顶、双侧高台与入口细节',eye:[...stationWorld(0,-94).slice(0,1),7,stationWorld(0,-94)[1]],target:[stationSite.center[0],10,stationSite.center[1]]},

@@ -144,6 +144,10 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   }
  }
  function prepare(o){
+  // Ground blocks and newly installed district details are added to
+  // permanent containers, not directly to the map. Three's childadded
+  // event does not bubble. Only watch the containers that stream them.
+  if(o.userData.seasonStream)o.addEventListener('childadded',prepareBlock);
   if(!o.isMesh)return;
   tintMeadow(o);
   if(Array.isArray(o.material))o.material.forEach(surface);
@@ -152,7 +156,14 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  }
  // Completed tiles and live landmark groups can arrive between the clock
  // update and render. Apply the active foliage and ground colours immediately.
- if(streamed)scene.addEventListener('childadded',({child})=>child.traverse(prepare));
+ function syncFoliage(mesh){
+  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=season!=='winter';
+ }
+ // A prebuilt parcel can miss a season change while its full tile is active.
+ function prepareBlock({child}){child.traverse(o=>{prepare(o);syncFoliage(o);});}
+ scene.addEventListener('childadded',event=>{
+  if(streamed||event.child.userData.seasonStream)prepareBlock(event);
+ });
  function refresh(){
   for(const entry of sourceRoots.values())entry.present=false;
   scene.traverse(o=>{
@@ -245,9 +256,7 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   setSeason(value){
    if(!Object.hasOwn(sceneSeasons,value))value='summer';season=value;
    wind.value=value==='spring'?1:value==='autumn'?.65:0;autumn.value=value==='autumn'?1:0;freshness.value=value==='summer'?1:value==='spring'?1.7:0;
-   refresh();scene.traverse(mesh=>{
-    if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=value!=='winter';
-   });
+   refresh();scene.traverse(syncFoliage);
    leaves.visible=value==='autumn';if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
    renderer.shadowMap.needsUpdate=true;
   },

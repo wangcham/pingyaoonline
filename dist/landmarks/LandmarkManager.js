@@ -36,7 +36,16 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     };
     mat.customProgramCacheKey=()=>cacheKey+':amber-'+wall;
   }
-  let disposed=false;
+  let disposed=false,night=false;
+  // Fine meshes are batched by material. Keep the original lamp batches at
+  // night without drawing all the carved wood and roof relief at a distance.
+  const fixture=({material:m})=>m===materials.lantern||m===materials.paperLantern||
+    m===materials.sign||m?.userData.windowBrightness>0;
+  function syncDetail(entry){
+    if(!entry.trim)return;
+    entry.object.userData.detail.visible=entry.near||night;
+    for(const child of entry.trim)child.visible=entry.near||!night;
+  }
   function load(id) {
     if(disposed)throw new Error('LandmarkManager is disposed');
     if(entries.has(id))return entries.get(id);
@@ -46,7 +55,13 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     if(id!=='wall'){object.position.set(record.position[0],0,record.position[1]);object.rotation.y=record.rotation;}
     object.scale.setScalar(record.scale);object.traverse(child=>{child.userData.landmarkId=id;});
     scene.add(object);object.updateMatrixWorld(true);
-    const entry={record,object};entries.set(id,entry);onChange();return entry;
+    const entry={record,object},detail=object.userData.detail;
+    if(detail?.children.some(fixture)){
+      entry.near=detail.visible;
+      entry.trim=detail.children.filter(child=>child.visible&&!fixture(child));
+      syncDetail(entry);
+    }
+    entries.set(id,entry);onChange();return entry;
   }
   function unload(id) {
     const entry=entries.get(id);if(!entry)return;
@@ -55,14 +70,18 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.delete(id);onChange();
   }
   function update(camera) {
-    for(const {record,object} of entries.values()) {
+    for(const entry of entries.values()) {
+      const {record,object}=entry;
       const distance=Math.hypot(camera.position.x-record.position[0],camera.position.z-record.position[1],camera.position.y);
       // Separate entry/exit distances prevent toggling repeatedly near one threshold.
       const detail=object.userData.detail;
       if(!detail)continue;
-      detail.visible=record.id==='wall'
-        ?stableDetailVisibility(detail.visible,camera.position.y,160,200)
-        :stableDetailVisibility(detail.visible,distance,235,285);
+      const wasNear=entry.near??detail.visible;
+      const near=record.id==='wall'
+        ?stableDetailVisibility(wasNear,camera.position.y,160,200)
+        :stableDetailVisibility(wasNear,distance,235,285);
+      if(!entry.trim)detail.visible=near;
+      else if(near!==wasNear){entry.near=near;syncDetail(entry);}
     }
   }
   function pick(camera,ndc) {
@@ -89,6 +108,8 @@ export function createLandmarkManager(scene,{onChange=()=>{}}={}) {
     entries.set(record.id,{record,object,dispose:release});onChange();
   }
   return {entries,load,unload,update,pick,dispose,registerExternal,setNight(enabled){
+    night=enabled;
+    for(const entry of entries.values())syncDetail(entry);
     materials.lantern.emissiveIntensity=enabled?1.65:0;
     materials.paperLantern.emissiveIntensity=enabled?1.45:0;
     materials.sign.emissiveIntensity=enabled?.65:0;

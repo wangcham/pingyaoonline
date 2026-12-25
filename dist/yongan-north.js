@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {registerEveningLight,updateInteriorLight} from './fixed-lighting.js';
 import {addXiguanRows} from './xiguan-rows.js';
 import {bakeryCounter,bakeryMenu} from './bakery-basket.js';
 import {xinhuaResidence} from './xinhua-residence.js';
@@ -75,6 +76,7 @@ function pastryShop(site,glass){
  pastryCards(site);
  // Keep one warm light inside the shop, separate from the street light pool.
  const glow=new T.PointLight('#ffd59c',12,5.78,1.72);
+ registerEveningLight(glow,22);
  glow.name='今度烘焙 · 柜台暖光';glow.position.set(x,3.352,29.351);
  glow.visible=false;site.root.add(glow);
  const cream='#d7ccba',frame='#534638';
@@ -220,7 +222,9 @@ function displayWindow(site,p,glass){
 }
 
 export function addYonganNorth(scene,shopBays){
- const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{leafDensity:14,treeDetail:{size:76,enter:89,leave:117}});
+ // The side streets span over a kilometre. Bound their original instances
+ // by block so an off-screen row doesn't draw with the nearest storefront.
+ const site=createModernSite(scene,{name:'永安北路 · 上西关街口',origin,angle,estimated:true},{chunkSize:176,leafDensity:14,treeDetail:{size:76,enter:89,leave:117}});
  const {box,part,root,trees}=site,pads=[],fixtures=[],bins=[],bikes=[];
  const glass=new T.MeshStandardMaterial({color:'#a1c7d4',roughness:.24,transparent:true,opacity:.116,depthWrite:false,side:T.DoubleSide});
  const surface=createSurveySurfaces(root,{ground:site.ground}),cars=createShunchengParking(root,site.ground);
@@ -332,12 +336,18 @@ export function addYonganNorth(scene,shopBays){
  const scooters=addParkedScooters(root,bikes,()=>.222),ground=surface.finish(),controller=site.finish();
  let disposed=false;
  const lightPosition=glow.getWorldPosition(new T.Vector3());
+ let night=false,nearCounter=false;
+ function updateCounterLight(){
+  if(!disposed)updateInteriorLight(glow,night,nearCounter);
+ }
  return {...controller,update(camera){
-  glow.visible=!disposed&&camera.position.distanceToSquared(lightPosition)<38*38;
+  nearCounter=camera.position.distanceToSquared(lightPosition)<38*38;
+  updateCounterLight();
   if(!disposed)rows.update(camera);
   return controller.update(camera);
  },setNight(value){
-  controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
+  night=value;controller.setNight(value);setWindowNight(root,value);glow.intensity=value?22:12;
+  updateCounterLight();
  },dispose(){
   if(disposed)return;disposed=true;rows.dispose();labels.material.map.dispose();scooters.dispose();ground.dispose();controller.dispose();
  }};

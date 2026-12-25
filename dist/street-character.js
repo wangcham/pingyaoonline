@@ -42,9 +42,44 @@ export function createPavementSampler(scene,terrain) {
     const z0=Math.max(area.min.z,Math.min(az,bz)-3),z1=Math.min(area.max.z,Math.max(az,bz)+3);
     if(x0<=x1&&z0<=z1)carEdges.add({ax,az,bx,bz},x0,z0,x1,z1);
   }
+  // Large road and campus meshes span far beyond the pedestrian query.
+  // Keep consecutive triangles together so their original order, normals,
+  // stair bases and car-edge intersections survive every cache rebuild.
+  const batches=new WeakMap(),batchSize=32*3,point=new T.Vector3();
+  function triangleBounds(geometry,position,index,count){
+    const buffer=position.isInterleavedBufferAttribute?position.data:position;
+    if(buffer.usage!==T.StaticDrawUsage||(index&&index.usage!==T.StaticDrawUsage))return null;
+    const prior=batches.get(geometry);
+    if(prior&&prior.position===position&&prior.index===index&&prior.count===count&&
+       prior.version===buffer.version&&prior.indexVersion===index?.version)return prior.boxes;
+    const boxes=[];
+    for(let start=0;start<count;start+=batchSize){
+      const box=new T.Box3(),end=Math.min(start+batchSize,count);
+      for(let i=start;i<end;i++){
+        point.fromBufferAttribute(position,index?index.getX(i):i);
+        box.expandByPoint(point);
+      }
+      boxes.push(box);
+    }
+    batches.set(geometry,{position,index,count,version:buffer.version,indexVersion:index?.version,boxes});
+    return boxes;
+  }
+  // For an affine transform each axis reaches its extrema at the matching
+  // box corners. Preserve the exact multiply/add order of Vector3.applyMatrix4.
+  function transformBounds(box,transform){
+    const e=transform.elements,{min,max}=box;
+    if(e[3]||e[7]||e[11]||e[15]!==1||box.isEmpty())return bounds.copy(box).applyMatrix4(transform);
+    for(let i=0;i<3;i++){
+      const x0=e[i]*min.x,x1=e[i]*max.x,y0=e[i+4]*min.y,y1=e[i+4]*max.y;
+      const z0=e[i+8]*min.z,z1=e[i+8]*max.z;
+      bounds.min.setComponent(i,Math.min(x0,x1)+Math.min(y0,y1)+Math.min(z0,z1)+e[i+12]);
+      bounds.max.setComponent(i,Math.max(x0,x1)+Math.max(y0,y1)+Math.max(z0,z1)+e[i+12]);
+    }
+    return bounds;
+  }
   function cacheGeometry(geometry,transform,isStair=false,hasDetailedCollider=false){
     if(!geometry.boundingBox)geometry.computeBoundingBox();
-    if(!bounds.copy(geometry.boundingBox).applyMatrix4(transform).intersectsBox(area))return;
+    if(!transformBounds(geometry.boundingBox,transform).intersectsBox(area))return;
     const bottom=bounds.min.y;
     // Small opaque fixtures (trunks, tree guards, bins, benches) are absent
     // from the building inventory. Cache their bounds alongside pavement.
@@ -56,7 +91,13 @@ export function createPavementSampler(scene,terrain) {
     }
     const {position}=geometry.attributes,index=geometry.index;
     const count=index?index.count:position.count;
+    const boxes=count>=1536?triangleBounds(geometry,position,index,count):null;
     for(let i=0;i<count;i+=3){
+      if(boxes&&i%batchSize===0&&
+         !transformBounds(boxes[i/batchSize],transform).expandByScalar(1e-6).intersectsBox(area)){
+        i+=batchSize-3;
+        continue;
+      }
       a.fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(transform);
       b.fromBufferAttribute(position,index?index.getX(i+1):i+1).applyMatrix4(transform);
       c.fromBufferAttribute(position,index?index.getX(i+2):i+2).applyMatrix4(transform);
@@ -73,16 +114,48 @@ export function createPavementSampler(scene,terrain) {
     }
   }
   const localArea=new T.Box3(),inverse=new T.Matrix4();
+  // Queries never leave the current square without first rebuilding it.
+  // Use the same world grid lines and insertion order as makeGrid, with
+  // numeric offsets for the small subset of cells in this square.
+  function localGrid(size){
+    const left=Math.floor(area.min.x/size),right=Math.floor(area.max.x/size);
+    const top=Math.floor(area.min.z/size),bottom=Math.floor(area.max.z/size);
+    const stride=right-left+1,items=[];
+    return {
+      add(item,minX,minZ,maxX,maxZ){
+        const endX=Math.min(right,Math.floor(maxX/size)),endZ=Math.min(bottom,Math.floor(maxZ/size));
+        const startX=Math.max(left,Math.floor(minX/size)),startZ=Math.max(top,Math.floor(minZ/size));
+        for(let j=startZ;j<=endZ;j++){
+          const row=(j-top)*stride-left;
+          for(let i=startX;i<=endX;i++)(items[row+i]??=[]).push(item);
+        }
+      },
+      at(x,z){
+        const i=Math.floor(x/size),j=Math.floor(z/size);
+        if(i<left||i>right||j<top||j>bottom)return [];
+        return items[(j-top)*stride+i-left]??[];
+      }
+    };
+  }
   function collect(x,z,base,extent=8){
     radius=extent;
-    centerX=x;centerZ=z;cells=makeGrid(2);stairs=makeGrid(2);obstacles=makeGrid(2);
-    carEdges=makeGrid(3);bumperY=base+.78;
+    centerX=x;centerZ=z;bumperY=base+.78;
     area.min.set(x-radius,base-5,z-radius);area.max.set(x+radius,base+5,z+radius);
-    scene.traverseVisible(mesh=>{
-      if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.userData.meadowClumps||mesh.userData.vehiclePart||mesh.material.transparent||mesh.material.depthWrite===false)return;
-      mesh.updateWorldMatrix(true,false);
+    cells=localGrid(2);stairs=localGrid(2);obstacles=localGrid(2);carEdges=localGrid(3);
+    visitGeometry(scene,cacheGeometry);
+  }
+  // Use the same transformed instance extents for cache construction and
+  // streamed changes. A district may span streets far beyond its centre.
+  function visitGeometry(root,visit){
+    root.traverseVisible(mesh=>{
+      if(centerX===Infinity)return;
+      const eligible=mesh.isMesh&&!mesh.isSkinnedMesh&&!mesh.userData.meadowClumps&&!mesh.userData.vehiclePart&&!mesh.material.transparent&&mesh.material.depthWrite!==false;
+      // traverseVisible visits parents first. Only the traversal root
+      // needs to refresh ancestors outside this subtree.
+      if(eligible||mesh.children.length)mesh.updateWorldMatrix(mesh===root,false);
+      if(!eligible)return;
       const isStair=mesh.userData.walkableStairs===true;
-      if(!mesh.isInstancedMesh){cacheGeometry(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
+      if(!mesh.isInstancedMesh){visit(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
       if(!mesh.boundingSphere)mesh.computeBoundingSphere();
       if(!area.intersectsSphere(sphere.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld)))return;
       // Reject distant instances in batch space before building a world
@@ -102,7 +175,8 @@ export function createPavementSampler(scene,terrain) {
         const rz=Math.abs(m[k+2])*ex+Math.abs(m[k+6])*ey+Math.abs(m[k+10])*ez;
         if(m[k+14]+rz<lo.z||m[k+14]-rz>hi.z)continue;
         mesh.getMatrixAt(i,matrix);
-        cacheGeometry(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
+        visit(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
+        if(centerX===Infinity)return;
       }
     });
   }
@@ -145,6 +219,13 @@ export function createPavementSampler(scene,terrain) {
     return obstacles.at(x,z).some(b=>x>b.min.x-.15&&x<b.max.x+.15&&z>b.min.z-.15&&z<b.max.z+.15&&y>b.min.y-.15&&y<b.max.y+.15);
   };
   sample.invalidate=()=>{centerX=Infinity;centerZ=Infinity;};
+  sample.invalidateObject=root=>{
+    if(centerX===Infinity)return;
+    visitGeometry(root,(geometry,transform)=>{
+      if(!geometry.boundingBox)geometry.computeBoundingBox();
+      if(transformBounds(geometry.boundingBox,transform).intersectsBox(area))sample.invalidate();
+    });
+  };
   sample.invalidateRegion=(x,z,size)=>{
     if(centerX+radius>=x&&centerX-radius<=x+size&&centerZ+radius>=z&&centerZ-radius<=z+size)sample.invalidate();
   };

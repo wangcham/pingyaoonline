@@ -37,7 +37,18 @@ atlasReviewStops.push({name:'玉皇庙 · 建筑轮廓',eye:[-3800,24,-1490],tar
 
 // One indexed mesh per spatial tile. Concave roofs and courtyards use the
 // original polygon rings; there is no rectangular proxy or individual draw.
+// Source identifiers can repeat. Pin each reviewed contour to both its
+// local row and its remote id, and keep the original selection unchanged.
+// Exclude the small returns on paths, bare ground and field margins where
+// independent overhead imagery does not corroborate the inferred roof.
+const reviewedGaps=new Map([[528,'7438'],[4619,'10457'],[6361,'17072'],[6639,'19924']]);
+export function addReviewedGaps(scene){
+  return drawFootprints(scene,(index,id,visible)=>!visible&&reviewedGaps.get(index)===id,'遥感补建 · 2026-12-24');
+}
 export function addAtlasFootprints(scene,replacedSourceIds=new Set()){
+  return drawFootprints(scene,(_,id,visible)=>visible&&!replacedSourceIds.has(id),'全城遥感建筑轮廓');
+}
+function drawFootprints(scene,include,name){
   const root=new T.Group(),tiles=new Map(),records=[];
   const wallColor=new T.Color(),roofColor=new T.Color();
   const walls=['#b7ad9e','#bdb7aa','#c3baac','#aea99b'];
@@ -47,7 +58,7 @@ export function addAtlasFootprints(scene,replacedSourceIds=new Set()){
     tile.positions.push(x,y,z);tile.normals.push(nx,ny,nz);tile.colors.push(color.r,color.g,color.b);
   }
   for(const [index,[sourceId,heightDm,visible,packed]] of atlasFootprintRows.entries()){
-    if(!visible||replacedSourceIds.has(sourceId))continue;
+    if(!include(index,sourceId,visible))continue;
     // The outer boundary is CCW in XZ; holes run in the opposite direction.
     const contours=packed.map((flat,i)=>{
       const ring=unpackAtlasRing(flat);
@@ -86,6 +97,6 @@ export function addAtlasFootprints(scene,replacedSourceIds=new Set()){
     const mesh=new T.Mesh(geometry,material);mesh.name='卫星建筑分块 '+key;
     mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
   }
-  root.name='全城遥感建筑轮廓';root.userData={heightRecords:records,survey:atlasSource};scene.add(root);
+  root.name=name;root.userData={heightRecords:records,survey:atlasSource};scene.add(root);
   return root;
 }

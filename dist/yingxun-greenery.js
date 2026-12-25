@@ -134,7 +134,10 @@ function furnishYingxunFountain(fountain){
 export function addYingxunGreenery(scene){
   const root=new T.Group();root.name='迎薰门公园绿化';scene.add(root);
   const chunkSize=180;
-  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8),clipFace:liugenGroundPieces}),paths=createSurveySurfaces(root,{clipFace:liugenGroundPieces}),batch=createUrbanBatch(root,{ground:westGroundHeight}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
+  // Split the kilometre of flowers into three bands and their foliage into
+  // two. Keep the benches together and reuse the original seasonal materials.
+  const partGroup=(kind,x)=>kind==='globe'?(x< -250?0:x<130?1:2):Number(kind==='foliage'&&x<100);
+  const surfaces=createSurveySurfaces(root,{ground:moatTerrainGroundHeight,maxEdge:16,refineNear:(x,z)=>isMoatCorridor(x,z,8),clipFace:liugenGroundPieces}),paths=createSurveySurfaces(root,{clipFace:liugenGroundPieces}),batch=createUrbanBatch(root,{ground:westGroundHeight,partGroup}),trees=createTreeBatch(root,{ground:westGroundHeight,leafDensity:12,park:true,chunkSize});
   surfaces.polygon(yingxunParkBoundary,'#768060',.012,'grass',yingxunPonds);
   for(const p of yingxunClearings)surfaces.polygon(p.ring,p.name.includes('停车')?'#96998c':'#aea99e',p.name==='东侧圆形广场'?.194:.055,'paving');
   let pathSegments=0,flowerBeds=0;

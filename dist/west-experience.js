@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {registerFixtures} from './fixed-lighting.js';
 import {mapData} from './map-data.js';
 import {segments,sample,projectOnSegment,makeGrid} from './geography.js';
 import {planWestFrontages} from './west-corridor.js';
@@ -95,9 +96,13 @@ export function addWestStreetExperience(scene){
   root.userData={estimated:true,lamps:plan.lamps.length,bicycleBays:plan.bikeBays.length,activeLightBudget:lights.length};
   // Only collect fixtures whose reach overlaps this camera cell. The four
   // existing point lights are shared across the entire loaded road network.
-  const reach=65,sources=makeGrid(reach);
+  const reach=65,sources=makeGrid(reach),fixtures=[];
+  registerFixtures(lights,fixtures);
   function registerStreetLights(points){
-    for(const p of points)sources.add(p,p.x-reach,p.z-reach,p.x+reach,p.z+reach);
+    for(const p of points){
+      sources.add(p,p.x-reach,p.z-reach,p.x+reach,p.z+reach);
+      fixtures.push({x:p.x,y:p.y,z:p.z,power:75});
+    }
     lastUpdate=-Infinity;
   }
   registerStreetLights(plan.lamps.map(p=>new T.Vector3(...p.light)));
@@ -108,7 +113,7 @@ export function addWestStreetExperience(scene){
     signs.forEach(material=>{material.emissiveIntensity=value?.65:0;});
     for(const light of lights){light.visible=false;light.intensity=0;}
   },update(camera,now){
-    if(!night||now-lastUpdate<200)return;lastUpdate=now;
+    if(!lights[0].layers.mask||!night||now-lastUpdate<200)return;lastUpdate=now;
     const nearby=[];
     for(const p of sources.at(camera.position.x,camera.position.z)){
       const d=camera.position.distanceToSquared(p);

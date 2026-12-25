@@ -4,6 +4,7 @@ import * as T from 'three';
 import {bakeryCounter,bakeryMenu,basketStart,bakeryPick,newBakeryBasket} from '../dist/bakery-basket.js';
 import {xinhuaResidence} from '../dist/xinhua-residence.js';
 import {addYonganNorth} from '../dist/yongan-north.js';
+import {collectEveningLights,prepareFixedLighting} from '../dist/fixed-lighting.js';
 import {createTownTrails} from '../dist/town-trails.js';
 
 const transform=new T.Matrix4().makeRotationY(xinhuaResidence.angle)
@@ -52,7 +53,7 @@ test('每一轮都有多种解法，超额或不足时允许放回，单品不�
  assert.ok(basket.status(null).done);
 });
 
-test('价签合并为一次绘制，近处开灯，远处关灯，挑战不影响经营或拍照',()=>{
+test('价签合并为一次绘制，白天保留局部照明，夜间柜台灯常亮，挑战不影响经营或拍照',()=>{
  const original=globalThis.document;
  const ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>{})});
  const element=()=>({classList:{add(){},remove(){},toggle(){}},getContext:()=>ctx,addEventListener(k,fn){this[k]=fn;},replaceChildren(){},appendChild(){}});
@@ -64,6 +65,39 @@ test('价签合并为一次绘制，近处开灯，远处关灯，挑战不影�
   shop.update(camera);assert.equal(light.visible,false);
   camera.position.copy(start);shop.update(camera);assert.equal(light.visible,true);
   shop.setNight(false);const day=light.intensity;shop.setNight(true);assert.ok(light.intensity>day);
+  camera.position.set(0,0,0);shop.update(camera);assert.equal(light.visible,true);
+  const [counter]=collectEveningLights(scene);
+  assert.ok(counter.position.distanceTo(light.getWorldPosition(new T.Vector3()))<1e-6);
+  assert.deepEqual([counter.power,counter.radius,counter.decay],[22,5.78,1.72]);
+  const grid=prepareFixedLighting(scene);
+  grid.setNight(true);shop.setNight(true);
+  const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+  cards.material.onBeforeCompile(shader);
+  const {streetNight,streetSources}=shader.uniforms;
+  const [counterDay]=shader.uniforms.interiorPositions.value;
+  assert.equal(shader.uniforms.interiorColors.value[0].x,day);
+  assert.equal(shader.uniforms.interiorColors.value[0].w,1.72);
+  assert.equal(light.layers.mask,0);
+  const cacheKey=cards.material.customProgramCacheKey();
+  assert.equal(streetNight.value,true);
+  assert.ok(streetSources.value.image.data.includes(Math.fround(1.72)));
+  for(const distance of [450,39,37,2,41,1500]){
+   camera.position.copy(counter.position);camera.position.x+=distance;
+   shop.update(camera);
+   assert.equal(light.visible,false,'the indexed light must not be doubled');
+   assert.equal(streetNight.value,true);
+  }
+  grid.setNight(false);shop.setNight(false);assert.equal(streetNight.value,false);
+  assert.equal(light.visible,false);
+  for(const distance of [39,37,1,38,42,330,2]){
+   camera.position.copy(counter.position);camera.position.x+=distance;
+   shop.update(camera);
+   assert.equal(counterDay.w,distance<38?5.78:0);
+   assert.equal(light.layers.mask,0);
+   assert.equal(cards.material.customProgramCacheKey(),cacheKey);
+  }
+  camera.position.copy(start);shop.update(camera);assert.equal(light.visible,true);
+  assert.equal(light.intensity,day);
   const dom={},get=id=>dom[id]??=element();
   const business={job:{id:1},cash:12},visits=[];
   const trails=createTownTrails(get,camera,{},stop=>{

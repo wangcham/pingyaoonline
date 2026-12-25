@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {registerFixtures} from './fixed-lighting.js';
 import {schoolBuildings,schoolLocalBoundary,schoolToWorld,schoolAngle,pingyaoSchoolSurvey,schoolEntrance,schoolNorthEntrance} from './pingyao-school-data.js';
 import {createTreeBatch} from './vegetation.js';
 import {resolveBuildingHeight} from './building-heights.js';
@@ -487,6 +488,7 @@ export function addPingyaoSchool(scene){
   const detailSkin=skin.finish();
   detailSkin.meshes.forEach(m=>m.name=m.name.replace('生活街区材质','平遥中学校园材质'));
   const points=Array.from({length:3},()=>{const p=new T.PointLight('#ffda9d',0,24,2);p.castShadow=false;p.visible=false;root.add(p);return p;});
+  registerFixtures(points,lamps.map(([x,y,z,power])=>({x,y,z,power})));
   let night=false,lastUpdate=-Infinity,disposed=false;
   return {root,setNight(value){
     materials.cornice.emissiveIntensity=value?2.75:0;
@@ -494,7 +496,7 @@ export function addPingyaoSchool(scene){
     night=value;detailSkin.setNight(value);materials.glow.emissiveIntensity=value?2.2:0;lightParts.forEach(m=>m.emissiveIntensity=value?.8:0);
     if(!value)points.forEach(p=>{p.visible=false;p.intensity=0;});lastUpdate=-Infinity;
   },update(camera,now){
-    if(disposed||now-lastUpdate<250)return;lastUpdate=now;
+    if(disposed||!points[0].layers.mask||now-lastUpdate<250)return;lastUpdate=now;
     const local=root.worldToLocal(camera.position.clone());
     const nearest=night&&local.y<75?lamps.map(p=>({p,d:Math.hypot(p[0]-local.x,p[2]-local.z)})).filter(p=>p.d<50).sort((a,b)=>a.d-b.d).slice(0,3):[];
     points.forEach((light,i)=>{const p=nearest[i]?.p;light.visible=!!p;light.intensity=p?.[3]??0;if(p)light.position.fromArray(p);});

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {registerFixtures,registerNativeStreetLights} from './fixed-lighting.js';
 import {setWindowNight} from './building-lighting.js';
 import {createUrbanBatch} from './urban-batch.js';
 import {createTreeBatch,createTreeDistanceLOD} from './vegetation.js';
@@ -7,10 +8,10 @@ import {westGroundHeight} from './west-terrain.js';
 import {siteToWorld,worldToSite} from './west-sites-data.js';
 
 // Shared rendering only; each site's footprint, massing and entrances are data-driven.
-export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDetail=null,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
+export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,boxSplit=null,packWindows=false,treeDetail=null,surfaceMaterialFactory=null,surfaceScale=()=>2.4,surfaceSegmentLength=0}={}){
   const root=new T.Group();root.name=survey.name;root.position.set(survey.origin[0],0,survey.origin[1]);root.rotation.y=survey.angle;
   scene.add(root);
-  const batch=createUrbanBatch(root,{chunkSize}),glazing=createUrbanBatch(root,{chunkSize}),lights=[],litMaterials=[],textures=new Set();
+  const batch=createUrbanBatch(root,{chunkSize,boxSplit}),glazing=createUrbanBatch(root,{chunkSize,packWindows}),lights=[],litMaterials=[],textures=new Set();
   const heightRecords=[];root.userData.heightRecords=heightRecords;root.userData.survey=survey;
   const ground=(u,v)=>westGroundHeight(...siteToWorld(survey,u,v));
   const trees=createTreeBatch(root,{ground,leafDensity,chunkSize:treeDetail?.size??chunkSize,wholeTrees:!!treeDetail});
@@ -139,6 +140,7 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDe
   }
   // Street fixtures use the original glazing finish without the random room occupancy mask.
   const streetLights=[];
+  registerNativeStreetLights(root,streetLights);
   // Covered lights share the brightest glazing batch, without occupying a street light slot.
   const fixtureGlass=(...args)=>glazing.part('window1.08',...args);
   function lampGlass(color,u,y,v,w,h,d,angle=0){
@@ -149,6 +151,7 @@ export function createModernSite(scene,survey,{leafDensity=32,chunkSize=0,treeDe
   function lamp(u,v,height=5.5){
     const base=ground(u,v);box('#5e625b',u,base+height/2,v,.13,height,.13);batch.part('lampHead','#d1c9a7',u,base+height,v,.8,.16,.36);
     const light=new T.PointLight('#ffe2ac',0,19,2);light.position.set(u,base+height-.15,v);light.visible=false;root.add(light);lights.push(light);
+    registerFixtures([light],[{x:u,y:base+height-.15,z:v,power:14}]);
   }
   function finish(){
     const fixtures=batch.finish(),g=glazing.finish();for(const m of g.children){m.material.roughness=.35;m.material.metalness=.16;}

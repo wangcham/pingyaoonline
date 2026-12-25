@@ -1,4 +1,4 @@
-import {landRandom,meadowTexture,plantMeadow} from './meadow.js';
+import {landRandom,meadowTexture,createMeadowBatch} from './meadow.js';
 import {neighbourhoodCorners,drawNeighbourhoodCorner} from './neighbourhood-corners.js';
 import * as T from 'three';
 import {setWindowNight} from './building-lighting.js';
@@ -66,8 +66,23 @@ export function landPatch(i,j){
  return {x,z,kind,urban,clear,rand};
 }
 const corners=new Map(neighbourhoodCorners.map(p=>[p.x+','+p.z,p]));
-export function buildLandTile(i,j,include=null,includeShrub=null){
- const clumps=[],seasonTrees=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight});
+// The detailed and streamed clients share this list. Local centre X/Z,
+// atlas row, source id and original storeys (default 2). See the parcel
+// checks in scripts/reviewed-homes.mjs before adding a location.
+export const reviewedHomes=[
+ [2052,60,1374,'6993'],[1932,204,1118,'7195'],
+ [2244,-156,1393,'6839'],[1812,324,1098,'7354'],
+ [1020,-1260,1754,'6092'],
+ [780,-1740,76,'5673'],[1044,-1332,1770,'6013'],
+ [1188,1020,948,'8107',4],[1548,-108,1358,'6870',3],
+ [1236,1188,863,'8759'],[1284,1380,863,'8759'],
+ [1260,1428,863,'8759'],[-612,-924,1913,'11808',3],
+ [-900,-852,2056,'11943'],[-4020,6300,4995,'22937',1]
+];
+export const residentialRoofThickness=.28;
+export const courtyardRoofRise=1.6;
+export function buildLandTile(i,j,include=null,includeShrub=null,meadow=createMeadowBatch(),{packWindows=false}={}){
+ const seasonTrees=[],root=new T.Group(),batch=createUrbanBatch(root,{ground:westGroundHeight,packWindows});
  for(let a=0;a<8;a++)for(let b=0;b<8;b++){
   const p=landPatch(i*8+a,j*8+b);if(!p||include&&!include(p))continue;
   const {x,z,kind,rand,urban,clear}=p;
@@ -90,7 +105,7 @@ export function buildLandTile(i,j,include=null,includeShrub=null){
     if(x+u>-587&&x+u<-493&&z+v>2528&&z+v<2588)continue;
     if(!openLandClear(x+u,z+v,1.1))continue;
     if(k%6===0&&(!includeShrub||includeShrub(p,x+u,z+v)))batch.part('foliage','#567b42',x+u,.18,z+v,1.5,.82,1.32);
-    for(let n=0;n<4;n++)clumps.push([x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28]);
+    for(let n=0;n<4;n++)meadow.add(x+u+weed()- .5,-.135,z+v+weed()-.5,.66+weed()*.6,.28+weed()*.58,weed()*6.28);
    }
    if(urban||rand()<.36)tree(0,0);
    if(clear)for(const u of [-7,7])for(const v of [-6,6])if(rand()<.57)tree(u,v);
@@ -114,7 +129,7 @@ export function buildLandTile(i,j,include=null,includeShrub=null){
   box(col,0,h/2,-3,17,h,9);
   box('#716f6b',0,.42,-3,17.1,.85,9.1);
   if(low){
-   batch.part('roof','#555755',x,h,z-3,10,1.6,18,Math.PI/2);
+   batch.part('roof','#555755',x,h,z-3,10,courtyardRoofRise,18,Math.PI/2);
    for(const side of [-1,1]){
     box('#85817a',side*8.4,.93,5.6,.29,1.86,8);
     box('#85817a',side*5.2,.93,9.5,6.65,1.86,.3);
@@ -122,7 +137,7 @@ export function buildLandTile(i,j,include=null,includeShrub=null){
    }
    box('#494d4c',0,2.44,9.5,4.45,.25,1.05);
   }else{
-   box('#656d6e',0,h+.14,-3,17.4,.28,9.4);
+   box('#656d6e',0,h+residentialRoofThickness/2,-3,17.4,residentialRoofThickness,9.4);
    box('#949794',-4,h+.86,-3,3.4,1.47,3);
    box('#a6a7a3',0,2.62,2.25,3.6,.21,1.65);
   }
@@ -141,26 +156,143 @@ export function buildLandTile(i,j,include=null,includeShrub=null){
    tree(side*6.3,6);
   }
  }
- batch.finish().userData.seasonTrees=seasonTrees;plantMeadow(root,clumps);return root;
+ batch.finish().userData.seasonTrees=seasonTrees;meadow.finish(root);return root;
+}
+// A detailed block can replace its night-only counterpart between dusk
+// and dawn. Detached batches will miss the next scene-wide clock update.
+function detachNightBlock(group){
+ if(!group?.parent)return;
+ setWindowNight(group,false);
+ group.removeFromParent();
+}
+function releaseLandBlock(group){
+ const resources=new Set();
+ group.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.userData.windowBrightness!==undefined)o.material.emissiveIntensity=0;
+  resources.add(o.geometry);resources.add(o.material);
+  if(o.customDepthMaterial)resources.add(o.customDepthMaterial);
+  o.dispose?.();
+ });
+ resources.forEach(r=>r.dispose());
+ group.removeFromParent();
+}
+
+// Within the camera's street range an existing residential block can still
+// be visible after the detailed 5x5 area has moved on. Prepare its original
+// houses and yards incrementally during the day, outside the scene. Reuse
+// the same group through successive evening and morning transitions.
+function prepareDistantHomes(root,lighting,blocks,preloadRange){
+ const cache=new Map(),queue=[],meadow=createMeadowBatch();
+ let lastX=Infinity,lastZ=Infinity,lastRange=0;
+ const edge=(i,j,pos)=>Math.hypot(Math.max(0,Math.abs(pos.x-i*192-96)-96),
+                                 Math.max(0,Math.abs(pos.z-j*192-96)-96));
+ function mount(key,group,night,tiles){
+  if(!group)return;
+  if(!night||tiles.has(key)){detachNightBlock(group);return;}
+  if(!group.parent){setWindowNight(group,true);root.add(group);}
+ }
+ function update(pos,range,night,tiles,resync){
+  if(!range&&!lastRange)return;
+  if(range!==lastRange||Math.hypot(pos.x-lastX,pos.z-lastZ)>=48){
+   lastX=pos.x;lastZ=pos.z;lastRange=range;
+   // The flight camera extends its fog plane in a single frame. Build
+   // that extra ring ahead of time, but leave it out of the street scene.
+   const reach=Math.max(range,preloadRange);
+   for(const [key,entry] of cache){
+    const d=edge(entry.i,entry.j,pos);
+    if(!range||d>reach+240){
+     if(entry.group)releaseLandBlock(entry.group);
+     cache.delete(key);
+    }else{
+     const active=d<=range+(entry.active?240:128);
+     if(active!==entry.active){
+      entry.active=active;
+      mount(key,entry.group,night&&active,tiles);
+     }
+    }
+   }
+   queue.length=0;
+   const cx=Math.floor(pos.x/192),cz=Math.floor(pos.z/192);
+   const span=range?Math.ceil((reach+128)/192):0;
+   for(let i=cx-span;i<=cx+span;i++)for(let j=cz-span;j<=cz+span;j++){
+    const key=i+','+j;
+    if(cache.has(key))continue;
+    const d=edge(i,j,pos);
+    // At high altitude the detailed ring contains only the centre tile.
+    // Keep the inner neighbours available too. mount() prevents duplicates.
+    if(d<=reach+128)
+     queue.push({i,j,key,active:d<=range+128,priority:d+(tiles.has(key)?range:0)});
+   }
+   queue.sort((a,b)=>b.priority-a.priority);
+  }
+  if(resync)for(const [key,{group,active}] of cache)mount(key,group,night&&active,tiles);
+  if(!queue.length)return;
+  const start=performance.now();
+  for(let n=0;n<8&&queue.length;n++){
+   const {i,j,key,active}=queue.pop(),reserved=blocks.get(key)?.cells;
+   const include=p=>(p.kind==='residential'||p.kind==='yard')&&!reserved?.has(p.x+','+p.z);
+   const group=buildLandTile(i,j,include,null,meadow,{packWindows:true});
+   const populated=group.children[0].children.length>0;
+   cache.set(key,{i,j,active,group:populated?group:null});
+   if(populated){
+    lighting?.bind(group);
+    mount(key,group,night&&active,tiles);
+   }
+   if(performance.now()-start>=2)break;
+  }
+ }
+ return {update,get pending(){return queue.length;},replace(key){detachNightBlock(cache.get(key)?.group);}};
+}
+
+// Prebuild the same complete, seeded parcels for lit street corners and
+// reviewed houses. Mount these only while the full block is absent at
+// night. No duplicate surfaces, extra trees or floating window lights.
+function prepareNightParcels(scene,lighting,preloadRange){
+ const root=new T.Group(),groups=new Map(),blocks=new Map();
+ root.name='街角与住宅夜景';root.userData.seasonStream=true;scene.add(root);
+ for(const [x,z] of [...reviewedHomes,...neighbourhoodCorners.map(p=>[p.x,p.z])]){
+  const i=Math.floor(x/192),j=Math.floor(z/192),key=i+','+j;
+  if(!blocks.has(key))blocks.set(key,{i,j,cells:new Set()});
+  blocks.get(key).cells.add(x+','+z);
+ }
+ for(const [key,{i,j,cells}] of blocks){
+  const group=buildLandTile(i,j,p=>cells.has(p.x+','+p.z));
+  lighting?.bind(group);
+  groups.set(key,group);
+ }
+ const distant=prepareDistantHomes(root,lighting,blocks,preloadRange);
+ return {
+  update:distant.update,
+  get pending(){return distant.pending;},
+  sync(tiles,night){
+   for(const [key,group] of groups){
+    if(!night||tiles.has(key)){detachNightBlock(group);continue;}
+    // The global dawn pass may have dimmed this group before detaching it.
+    if(!group.parent){setWindowNight(group,true);root.add(group);}
+   }
+  },
+  replace(key){detachNightBlock(groups.get(key));distant.replace(key);}
+ };
 }
 // Stream by 192 m block, never allocate an entire county of detailed meshes.
-export function createOpenLand(scene,onChange=()=>{}){
- const root=new T.Group(),tiles=new Map();root.name='县城空地补景';scene.add(root);
+export function createOpenLand(scene,onChange=()=>{},lighting,preloadRange=0){
+ const root=new T.Group(),tiles=new Map();root.name='县城空地补景';
+ root.userData.seasonStream=true;scene.add(root);
  let previousNight,prevI,prevJ,prevRadius;
- const pending=[];
+ const pending=[],meadow=createMeadowBatch(),parcels=prepareNightParcels(scene,lighting,preloadRange);
  function changed(i,j,group){
   if(group.children[0].children.length)onChange(i*192,j*192,192);
  }
- return (pos,night)=>{
-  if(night!==previousNight){setWindowNight(root,night);previousNight=night;}
+ function update(pos,night,range=0){
+  const clockChanged=night!==previousNight;
+  if(clockChanged){setWindowNight(root,night);previousNight=night;}
   const i=Math.floor(pos.x/192),j=Math.floor(pos.z/192),radius=pos.y>1400?0:2;
   let removed=false;
   if(i!==prevI||j!==prevJ||radius!==prevRadius){
    prevI=i;prevJ=j;prevRadius=radius;
    for(const [key,tile] of tiles)if(Math.max(Math.abs(tile.i-i),Math.abs(tile.j-j))>radius+1){
-    const resources=new Set();
-    tile.root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);o.dispose?.();}});
-    resources.forEach(r=>r.dispose());root.remove(tile.root);tiles.delete(key);
+    releaseLandBlock(tile.root);tiles.delete(key);
     changed(tile.i,tile.j,tile.root);removed=true;
    }
    // Queue once per crossing. Prioritize the nearest edge of each block,
@@ -174,9 +306,24 @@ export function createOpenLand(scene,onChange=()=>{}){
    }
    pending.sort((a,b)=>Number(a.center)-Number(b.center)||b.d-a.d);
   }
+  if(clockChanged||removed)parcels.sync(tiles,night);
+  parcels.update(pos,range,night,tiles,clockChanged||removed);
   if(!pending.length)return removed;
-  const {x,z,key}=pending.pop(),group=buildLandTile(x,z);
+  const {x,z,key}=pending.pop(),group=buildLandTile(x,z,null,null,meadow);
+  lighting?.bind(group);
+  parcels.replace(key);
   setWindowNight(group,night);root.add(group);tiles.set(key,{root:group,i:x,j:z});
   changed(x,z,group);return true;
+ }
+ // Only the entry screen drains both queues. Normal play still streams
+ // one nearby block and a small slice of the distant ring per frame.
+ update.prepare=(pos,night,range)=>{
+  const start=performance.now();
+  do{
+   update(pos,night,range);
+   if(!pending.length&&!parcels.pending)return true;
+  }while(performance.now()-start<6);
+  return false;
  };
+ return update;
 }

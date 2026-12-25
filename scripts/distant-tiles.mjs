@@ -1,9 +1,14 @@
 import {regionAt,regionKey} from '../dist/tile-grid.js';
 
 // Preserve the original transforms, colours, elevations and road triangles.
-// Skip lettering, lamps, grass blades, small trim and collision-only records.
-export function distantTile({ground,parts,glow=[],litFaces=[],leaves=[],fineCrowns,groveParts,meadowFaces=[],finishes,uv,streetSlabs=[],yardSlabs=[]},keepLane=null){
+// Keep illuminated parts even when smaller than the normal trim threshold.
+export function distantTile({ground,parts,glow=[],litFaces=[],leaves=[],fineCrowns,groveParts,meadowFaces=[],finishes,uv,streetSlabs=[],yardSlabs=[],lanternParts=[],lanterns,plazaLanterns,panes,homes},keepLane=null){
   const result={parts:[],ground:[]};
+  const shaped=new Set(lanternParts);
+  if(lanterns?.length)result.lanterns=lanterns;
+  if(plazaLanterns?.length)result.plazaLanterns=plazaLanterns;
+  if(panes?.length)result.panes=panes;
+  if(homes)result.homes=homes;
   const fields=finishes?.['survey-field']??[],banks=finishes?.['moat-turf']??[],parks=finishes?.['park-turf']??[];
   const green=finishes?.['regional-green']??[];
   // Carry only the road mask into the distant colour batch. It needs no
@@ -17,9 +22,10 @@ export function distantTile({ground,parts,glow=[],litFaces=[],leaves=[],fineCrow
     if(parts[i]>=4)continue;
     const length=k=>Math.hypot(parts[i+k],parts[i+k+1],parts[i+k+2]);
     const x=length(2),y=length(5),z=length(8);
-    if(groveParts?.includes(i/14))(result.groveParts??=[]).push(result.parts.length/14);
-    else if(Math.max(x*y,y*z,z*x)<3500000&&Math.max(x,y,z)<6500)continue;
     while(glow[lamp]<i/14)lamp+=2;
+    if(groveParts?.includes(i/14))(result.groveParts??=[]).push(result.parts.length/14);
+    else if(glow[lamp]!==i/14&&Math.max(x*y,y*z,z*x)<3500000&&Math.max(x,y,z)<6500)continue;
+    if(shaped.has(i/14))(result.lanternParts??=[]).push(result.parts.length/14);
     while(leaves[leaf]<i/14)leaf++;
     // A retained slab needs the same snow cover on both sides of the LOD boundary.
     while(streetSlabs[street]<i/14)street++;
@@ -36,11 +42,12 @@ export function distantTile({ground,parts,glow=[],litFaces=[],leaves=[],fineCrow
     const bx=ground[i+7]-ground[i+1],by=ground[i+8]-ground[i+2],bz=ground[i+9]-ground[i+3];
     // Small triangles along the Huiji river mask still form the field edge.
     // Preserve the full surface and remap its indices after discarding trim.
+    while(litFaces[face]<i/10)face+=2;
     while(fields[field]<i/10)field++;
     if(fields[field]===i/10)((result.finishes??={})['survey-field']??=[]).push(result.ground.length/10);
     if(track.has(i/10))((result.finishes??={})['village-track']??=[]).push(result.ground.length/10);
     else if(alleys.has(i/10))((result.finishes??={})['survey-alley']??=[]).push(result.ground.length/10);
-    else if(fields[field]!==i/10&&Math.max(Math.abs(ax*bz-az*bx),Math.abs(ay*bz-az*by),Math.abs(ax*by-ay*bx))<1500000)continue;
+    else if(litFaces[face]!==i/10&&fields[field]!==i/10&&Math.max(Math.abs(ax*bz-az*bx),Math.abs(ay*bz-az*by),Math.abs(ax*by-ay*bx))<1500000)continue;
     if(lanes?.has(i/10)&&keepLane(ground,i))
       ((result.finishes??={})['road-lane']??=[]).push(result.ground.length/10);
     else if(roads.has(i/10))(result.roadFaces??=[]).push(result.ground.length/10);
@@ -60,7 +67,6 @@ export function distantTile({ground,parts,glow=[],litFaces=[],leaves=[],fineCrow
     if(parks[park]===i/10)((result.finishes??={})['park-turf']??=[]).push(result.ground.length/10);
     while(meadowFaces[grass]<i/10)grass++;
     if(meadowFaces[grass]===i/10)(result.meadowFaces??=[]).push(result.ground.length/10);
-    while(litFaces[face]<i/10)face+=2;
     if(litFaces[face]===i/10)(result.litFaces??=[]).push(result.ground.length/10,litFaces[face+1]);
     for(let k=i;k<i+10;k++)result.ground.push(ground[k]);
   }

@@ -1,7 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import * as T from 'three';
+import {addReviewedGaps} from '../dist/atlas-footprints.js';
 import {regions} from './distant-tiles.mjs';
+import {reviewedHomes,exportReviewedHomes} from './reviewed-homes.mjs';
 import {tileAt,tileKey} from '../dist/tile-grid.js';
 import {createOldTownLayout} from '../dist/old-town-layout.js';
 import {planMoatLandscape} from '../dist/moat-data.js';
@@ -12,6 +15,58 @@ import {liugenGardenPoint} from '../dist/liugen-garden.js';
 const read=file=>readFileSync(new URL('../.mobile-cache/'+file,import.meta.url));
 const near=JSON.parse(read('index.json')),far=JSON.parse(read('far-v6.json'));
 const groups=regions(near);
+const fixtureTable={lamps:[],lanterns:[]};
+// Matching near and far blocks can both be stale. Reconstruct the reviewed
+// batches from the original model too, and require every expected tile.
+const expectedHomes=new Map(reviewedHomes.map(([x,z])=>[
+  tileKey(...tileAt(x,z)),{ground:[],parts:[],signs:[],walls:[]}
+]));
+exportReviewedHomes(expectedHomes);
+
+// Two generations of cache can agree on an incomplete building. Compare
+// each one directly with the surveyed roof, walls and original pigments.
+function reviewedSurfaces(){
+  const root=addReviewedGaps(new T.Scene()),byTile=new Map();
+  function block(i,j){
+    const key=tileKey(i,j);
+    if(!byTile.has(key))byTile.set(key,{faces:new Set(),records:[]});
+    return byTile.get(key);
+  }
+  for(const record of root.userData.heightRecords){
+    const xs=record.ring.map(p=>p[0]),zs=record.ring.map(p=>p[1]);
+    const [left,top]=tileAt(Math.min(...xs),Math.min(...zs));
+    const [right,bottom]=tileAt(Math.max(...xs),Math.max(...zs));
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++)block(i,j).records.push(record);
+  }
+  for(const mesh of root.children){
+    const {index,attributes:{position,color}}=mesh.geometry;
+    for(let i=0;i<index.count;i+=3){
+      const points=[0,1,2].map(k=>new T.Vector3().fromBufferAttribute(position,index.getX(i+k)));
+      const [a,b,c]=points,rgb=new T.Color().fromBufferAttribute(color,index.getX(i)).getHex();
+      const key=tileAt((a.x+b.x+c.x)/3,(a.z+b.z+c.z)/3);
+      const vertices=points.flatMap(p=>p.toArray().map(v=>Math.round(v*1000)));
+      block(...key).faces.add([rgb,...vertices].join(','));
+    }
+  }
+  return byTile;
+}
+// Compare geometry and linear emission in source order. Matching totals
+// alone cannot catch an index that accidentally lights a different window.
+function compareLights(key,nearTile,farTile){
+  for(const [list,geometry,stride] of [['glow','parts',14],['litFaces','ground',10]]){
+    const a=nearTile[list]??[],b=farTile[list]??[];
+    assert.equal(a.length,b.length,key+' '+list);
+    for(let i=0;i<a.length;i+=2){
+      assert.equal(a[i+1],b[i+1],key+' '+list+' emission');
+      for(let j=0;j<stride;j++){
+        if(nearTile[geometry][a[i]*stride+j]!==farTile[geometry][b[i]*stride+j])
+          assert.fail(key+' '+list+' transform mismatch at '+i/2);
+      }
+    }
+  }
+  for(const field of ['panes','lanterns','plazaLanterns','homes'])
+    assert.deepEqual(nearTile[field]??[],farTile[field]??[],key+' '+field);
+}
 const [gardenX,gardenZ]=liugenGardenPoint(0,0).map(x=>x*1000);
 const gardenRadius=(x,z)=>Math.hypot(x-gardenX,z-gardenZ);
 const gardenLoop=westNeighbourBlocks.find(b=>b.id==='C04-09').lanes.find(l=>l.frame==='garden'&&l.points.length===49);
@@ -30,6 +85,7 @@ for(const {x,z,dx,dz} of planMoatLandscape().furniture){
 }
 assert.deepEqual(new Set(groups.keys()),new Set(far));
 function inspect(distant){
+  const reviewed=reviewedSurfaces();
   const result={blocks:0,lightBlocks:0,litParts:0,litFaces:0,lampHeads:0,trafficHeads:0,pathLights:0,lanterns:0,courtyardLanterns:0,plazaLanterns:0,meadowFaces:0,roadFaces:0,bankGrass:0,parkGrass:0,regionalGrass:0,streetSlabs:0,yardSlabs:0,marketFaces:0,marketCovers:0,fieldFaces:0,treeSources:0,leafParts:0,footprints:0};
   const fixtureFaces=new Map([0xe5d4a0,0xe4cc93,0xf6dda3,0xefd698,0xead5a3].map(tint=>[tint,{top:0,side:0}]));
   let crowns=0,lawns=0,groveTrees=0,groveLeaves=0;
@@ -37,6 +93,22 @@ function inspect(distant){
   const gardenEdge=new Set();
   const residentialGrass=new Map([[0x788266,0],[0x738363,0]]);
   function check({ground,parts,glow=[],litFaces=[],lamps=[],lanterns=[],lanternParts=[],plazaLanterns=[],leaves=[],fineCrowns=[],groveParts=[],walls=[],meadowFaces=[],roadFaces=[],trees=[],finishes,uv,streetSlabs=[],yardSlabs=[],vergeColors=[]},key){
+    if(reviewed.has(key)){
+      const {faces,records}=reviewed.get(key),seen=new Set();
+      for(let i=0;i<ground.length;i+=10){
+        const face=ground.slice(i,i+10).join(',');
+        if(!faces.has(face))continue;
+        assert.ok(!seen.has(face),key+' duplicate infill triangle');
+        seen.add(face);
+      }
+      assert.deepEqual(seen,faces,key+' surveyed roof and walls');
+      if(!distant)for(const {id,ring,height} of records){
+        const matches=walls.filter(([outline])=>JSON.stringify(outline)===JSON.stringify(ring));
+        assert.equal(matches.length,1,key+' '+id+' footprint');
+        assert.equal(matches[0][1],height,key+' '+id+' height');
+      }
+      reviewed.delete(key);
+    }
     result.blocks++;
     assert.equal(parts.length%14,0,key);assert.equal(ground.length%10,0,key);
     function validate(refs,limit,stride){
@@ -250,12 +322,38 @@ function inspect(distant){
   }
   for(const key of distant?far:near){
     const data=JSON.parse(gunzipSync(read(key+'.gz')));
-    if(!distant)check(data,key);
+    if(!distant){
+      check(data,key);
+      // JSON serialisation normalises signed zero in the transforms.
+      const expected=expectedHomes.get(key)?.homes;
+      assert.deepEqual(data.homes,expected&&JSON.parse(JSON.stringify(expected)),key+' residential instances');
+      expectedHomes.delete(key);
+      for(const kind of ['lamps','lanterns'])if(data[kind])fixtureTable[kind].push(...data[kind]);
+    }
     else{
       assert.deepEqual(new Set(Object.keys(data)),new Set(groups.get(key)),key);
-      for(const [id,tile] of Object.entries(data))check(tile,id);
+      for(const [id,tile] of Object.entries(data)){
+        check(tile,id);
+        compareLights(id,JSON.parse(gunzipSync(read(id+'.gz'))),tile);
+      }
     }
   }
+  if(!distant){
+    assert.equal(expectedHomes.size,0,'missing reviewed residential block');
+    const spawn=JSON.parse(gunzipSync(read('0_0.gz')));
+    const {native,evening,...streamed}=spawn.fixtures;
+    assert.ok(evening.length%7===0&&evening.every(Number.isFinite));
+    assert.deepEqual(evening.slice(3,7),[0xffd59c,22,5.78,1.72],'pastry counter light');
+    assert.deepEqual(streamed,fixtureTable,'all lamp and lantern positions must be ready in the entry tile');
+    assert.ok(native.length>0&&native.length%6===0&&native.every(Number.isFinite));
+    const nativeTypes=new Set();
+    for(let i=0;i<native.length;i+=6){
+      assert.ok(native[i+4]>0&&native[i+5]>0);
+      nativeTypes.add(native[i+3]);
+    }
+    assert.ok(nativeTypes.has(0xffda9d)&&nativeTypes.has(0xffda94),'campus lights and station masts');
+  }
+  assert.equal(reviewed.size,0,'missing infill block');
   assert.equal(result.blocks,near.length);
   assert.equal(gardenEdge.size,48,'Liugen Garden perimeter');
   assert.equal(gardenFaces,46,'Liugen Garden ground');
@@ -269,7 +367,7 @@ function inspect(distant){
   assert.equal(crowns,16,'four full-detail tree crowns per lawn');
   assert.equal(groveTrees,5,'Shuncheng roadside trunks');
   assert.equal(groveLeaves,24,'Shuncheng roadside crowns and bushes');
-  assert.equal(result.plazaLanterns,distant?0:16,'four original lantern posts with four panels each');
+  assert.equal(result.plazaLanterns,16,'four original lantern posts with four panels each');
   assert.ok(result.fieldFaces&&result.bankGrass&&result.parkGrass&&result.regionalGrass&&result.meadowFaces&&result.leafParts&&result.lightBlocks);
   assert.ok(result.streetSlabs&&result.yardSlabs&&result.marketFaces);
   if(!distant){

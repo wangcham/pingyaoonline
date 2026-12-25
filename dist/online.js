@@ -182,6 +182,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     paused=true;clearTimeout(retry);clear();
     const socket=ws;ws=null;socket?.close();
   }
+  let helicopterNearby=false;
   function step(dt,now){
     const {position:p,rotation:r}=player.root;
     if(ws?.readyState===WebSocket.OPEN&&slot&&clock.due(performance.now()))ws.send('[]');
@@ -192,8 +193,10 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       if(pose!==lastPose||now-lastSent>1800){ws.send(pose);lastPose=pose;lastSent=now;}
     }
     let created=0;
+    helicopterNearby=false;
     for(const peer of peers.values()){
       const {target,angle,outfit,face}=peer,d=p.distanceTo(target);
+      if(peer.driving==='helicopter'&&d<120)helicopterNearby=true;
       if(peer.driver||d>100&&rides.seat?.driver!==peer.id){release(peer);continue;}
       if(!peer.rig){
         // Spread expensive clones across frames on a busy street.
@@ -252,6 +255,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   return {step,changeLook,input(dt){
     follow.steer(dt,!!document.querySelector('dialog[open]'));return input;
   },get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},
+  get canBoardFlight(){return helicopterNearby||business.garage.includes('helicopter');},
   park:()=>send(rides.seat?{seat:{exit:true}}:{taxi:false}),streetTime:()=>time()/1000,pause,resume(){paused=false;open();},close(){
     closed=true;pause();business.dispose();racing.dispose();social.dispose();crowd.setPlan(null);labels.dispose();mapSheet.dispose();friend.onclick=next.onclick=null;
   }};

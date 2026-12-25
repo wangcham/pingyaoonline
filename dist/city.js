@@ -17,6 +17,7 @@ import {liuxiStops} from './liuxi-fronts.js';
 import {addCommunityCourts,yardStops,villageArchStops} from './community-courts.js';
 import {createStaticTreeLOD} from './vegetation.js';
 import {createOpenLand} from './open-land.js';
+import {trackStreetActors} from './fixed-lighting.js';
 import {createWestMeals,createWestSweeper,mealStops} from './west-meals.js';
 import {createStreetAudio} from './street-audio.js';
 import {createTourStations} from './tour-stations.js';
@@ -80,7 +81,7 @@ import {createCityWeather,sceneWeatherProfiles} from './weather.js';
 import {createCitySeasons} from './seasons.js';
 import {beijingCalendar,springDay} from './beijing-calendar.js';
 import {createSpringFestival} from './spring-festival.js';
-import {stableDepthOptions,adaptiveRenderScale,adaptiveStreetRange} from './render-stability.js';
+import {stableDepthOptions,adaptiveRenderScale,adaptiveStreetRange,warmStreetPrograms} from './render-stability.js';
 import {isLandmarkParcel,landmarkRecords} from './landmarks/data.js';
 import {createFlightPointer} from './flight-pointer.js';
 import {createBikeTraffic} from './bike-traffic.js';
@@ -133,7 +134,7 @@ const assetsReady=Promise.all(streetAvatarCatalog.map(async model=>{
 }));
 const travel=globalThis.pingyaoTravel;
 let mapStages=0;
-const {arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,setNight:setCityNight,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{onProgress:label=>{
+const {lighting:fixedLights,arterials,ancientPlots,yingxunPark,wenjingRoadside,boulevards,frontagePaving,setNight:setCityNight,streetLighting,school,westSites,westLink,southCity,southLandmarks,regionalCity,guchengStation,qixiangBlock,oldTownStreets,moatLandscape,ringCommerce,campusCommerce,campusNeighbourhood,waterfront} = await buildCity(scene,{fixedLighting:true,onProgress:label=>{
   get('start').textContent=label;
   travel?.stage(label,12+Math.floor(65*++mapStages/(mapStages+15)));
 }});
@@ -141,6 +142,7 @@ travel?.stage('正在加载街景…',80);
 addCommunityCourts(scene);
 const landmarkManager = createLandmarkManager(scene,{onChange:()=>{renderer.shadowMap.needsUpdate=true;}});
 landmarkManager.loadAll();
+fixedLights?.bind(scene);
 const updateShow=createYingxunShow(landmarkManager.entries.get('wall').object);
 landmarkManager.registerExternal(schoolLandmarkRecord,school.root,school.dispose);
 for(const site of westSites)landmarkManager.registerExternal(site.record,site.root,site.dispose);
@@ -208,6 +210,7 @@ if(beijingClock.checked)selectSceneTime(pingyaoMinutes(Date.now()),true);
 else selectSceneTime(Number(timeInput.value||840));
 lighting(pendingClock);
 pendingClock=null;
+warmStreetPrograms(renderer,scene,camera);
 for(const mode of Object.keys(sceneWeatherProfiles)){
  const option=get(`weather-${mode}`);
  option?.addEventListener('change',()=>{if(option.checked){weather.setMode(mode);pendingClock=currentClock;}});
@@ -358,6 +361,7 @@ function renderInterior(dt){
   renderer.render(roomScene,view);
 }
 const streetAssets=Object.fromEntries(await assetsReady);
+const updateActorLights=trackStreetActors(scene);
 const shunchengFootprints=createShunchengLayout();
 const characterBuildings=mapData.buildings.filter(b=>!isTheaterAnnex(b)&&
   b!==guanfengBuilding&&b!==marketTowerBuilding&&b!==southwestPassageBuilding&&!shunchengFootprints.intersects(b[2]))
@@ -402,13 +406,16 @@ const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestri
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
 let landShadowDirty=false;
+// Keep the original residential windows ready throughout the street
+// camera's minimum range, independently of the moving detail tiles.
+const residentialRange=1350;
 const updateLand=createOpenLand(scene,(x,z,size)=>{
   characterPavement.invalidateRegion(x,z,size);
   const pos=camera.position;
   const distance=Math.max(Math.abs(pos.x-x-size/2),Math.abs(pos.z-z-size/2))-size/2;
   if(distance<360||pos.y>=150)landShadowDirty=true;
   if(distance<55)renderer.shadowMap.needsUpdate=true;
-});
+},fixedLights);
 const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPavement,pedestrianView);
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
@@ -1388,7 +1395,7 @@ function updateMap() {
     mapContext.textAlign='left';
   }else mapContext.fillText(cars.driving?'驾驶 · 400米':'步行 · 220米',7,153);
 }
-let shadowRegion='';
+let shadowRegion='',sunWasDark=false;
 const shadowRight=new T.Vector3(),shadowUp=new T.Vector3(),shadowCenter=new T.Vector3();
 function updateStreetShadow(){
   const {x,y,z}=camera.position;
@@ -1537,7 +1544,7 @@ function render(now) {
   school.update(camera,now);
   westSites.forEach(site=>site.update(camera,now));
   southLandmarks.forEach(site=>site.update(camera));
-  if(regionalCity.update(camera,now)){characterPavement.invalidate();weather.refresh();renderer.shadowMap.needsUpdate=true;}
+  if(regionalCity.update(camera,now,characterPavement.invalidateObject)){weather.refresh();renderer.shadowMap.needsUpdate=true;}
   updateRegionalStatus();
   if(qixiangBlock.update(camera))renderer.shadowMap.needsUpdate=true;
   if(oldTownStreets.update(camera,now))renderer.shadowMap.needsUpdate=true;
@@ -1559,7 +1566,7 @@ function render(now) {
   updateDepot(camera.position,entered);
   updatePurchases(now);
   updateSweeper(dt,camera.position,Number(timeInput.value),entered,weather.profile.wet,seasons.season);
-  const streamingLand=updateLand(camera.position,nightActive);
+  const streamingLand=updateLand(camera.position,nightActive,residentialRange);
   // Coalesce background tiles into the next scheduled shadow pass.
   if(landShadowDirty&&(!streamingLand||renderer.shadowMap.needsUpdate)){
     renderer.shadowMap.needsUpdate=true;
@@ -1579,6 +1586,12 @@ function render(now) {
   weather.update(now,nightActive);
   streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
   if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
+  // Keep the shadow shader and its first map. Skip redraws with no sunlight
+  // and refresh before rendering the first frame of daylight or lightning.
+  if(sun.intensity===0&&sun.shadow.map)renderer.shadowMap.needsUpdate=false;
+  else if(sunWasDark)renderer.shadowMap.needsUpdate=true;
+  sunWasDark=sun.intensity===0;
+  updateActorLights(fixedLights);
   renderer.render(scene,camera);
   if(awaitingFirstView){
     awaitingFirstView=false;
@@ -1587,6 +1600,12 @@ function render(now) {
   if(entered)trails.update(canvas);
 }
 travel?.stage('正在绘制画面…',95);
+// Settle the spawn neighbourhood during loading. Subsequent frames keep
+// the incremental streaming budget, including when the clock changes.
+while(!updateLand.prepare(camera.position,nightActive,residentialRange)){
+  await new Promise(resolve=>setTimeout(resolve,0));
+}
+updateActorLights(fixedLights);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
   await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>

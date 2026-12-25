@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import {atlasFootprintRows} from '../dist/atlas-footprints-data.js';
-import {atlasSource,atlasReviewStops,addAtlasFootprints,yuhuangTempleBuilding} from '../dist/atlas-footprints.js';
+import {atlasSource,atlasReviewStops,addAtlasFootprints,addReviewedGaps,yuhuangTempleBuilding} from '../dist/atlas-footprints.js';
+import {mapData} from '../dist/map-data.js';
+import {regionalAlleys,regionalOpenGround} from '../dist/regional-survey.js';
+import {openLandClear,buildLandTile} from '../dist/open-land.js';
+import {citySurfaceRoads} from '../dist/city-extension.js';
 import {addSurveyShedRoof} from '../dist/west-link-district.js';
 import {createRoadClearance} from '../dist/road-clearance.js';
 import {regionalClearanceRoads} from '../dist/regional-survey.js';
@@ -13,6 +17,40 @@ import {cityPlanScope} from '../dist/city-plan-data.js';
 import {pointInRing} from '../dist/geography.js';
 
 const buildings=addAtlasFootprints(new T.Scene()),records=buildings.userData.heightRecords;
+test('reviewed infill keeps the original road network, yards, plants and rail clear',()=>{
+  const gaps=addReviewedGaps(new T.Scene()).userData.heightRecords;
+  assert.deepEqual(gaps.map(p=>p.id),['atlas-528','atlas-4619','atlas-6361','atlas-6639']);
+  const clearance=createRoadClearance([
+    ...regionalClearanceRoads.map(([,w,n,line])=>['primary',w+18,n,line]),
+    ...citySurfaceRoads.map(([,w,n,line])=>['primary',w+8,n,line]),
+    ...regionalAlleys.map(p=>['primary',p.width+4,p.id,p.points]),
+    ...mapData.rail.map(line=>['primary',25,'rail',line]),
+    ...mapData.water.map(([w,line])=>['primary',w+12,'water',line])
+  ]);
+  const occupied=[...records.map(p=>p.ring),...mapData.areas.map(p=>p[1]),...regionalOpenGround.map(p=>p.ring)];
+  for(const p of gaps){
+    assert.ok(clearance.clear(p.ring),p.id);
+    assert.ok(!occupied.some(other=>clearancePolygonsOverlap(p.ring,other)),p.id);
+    occupied.push(p.ring);
+    const {x,z,w,d}=p;
+    assert.ok(openLandClear(x,z,Math.max(w,d)/2+1),p.id);
+    const bounds=new T.Box3(new T.Vector3(x-w/2-.25,-Infinity,z-d/2-.25),new T.Vector3(x+w/2+.25,Infinity,z+d/2+.25));
+    for(let i=Math.floor((x-w/2-5)/192);i<=Math.floor((x+w/2+5)/192);i++)
+      for(let j=Math.floor((z-d/2-5)/192);j<=Math.floor((z+d/2+5)/192);j++){
+        const tile=buildLandTile(i,j),m=new T.Matrix4();
+        tile.updateMatrixWorld();
+        tile.traverse(o=>{
+          if(!o.isMesh)return;
+          o.geometry.computeBoundingBox();
+          for(let n=0;n<(o.count??1);n++){
+            if(o.isInstancedMesh)o.getMatrixAt(n,m);else m.identity();
+            const box=o.geometry.boundingBox.clone().applyMatrix4(m).applyMatrix4(o.matrixWorld);
+            assert.ok(!bounds.intersectsBox(box),p.id+' overlaps existing land detail');
+          }
+        });
+      }
+  }
+});
 function area(ring){return Math.abs(ring.reduce((a,p,i)=>{const q=ring[(i+1)%ring.length];return a+p[0]*q[1]-q[0]*p[1];},0))/2;}
 
 test('satellite contours are in local metres and infill clears the full transport corridors',()=>{

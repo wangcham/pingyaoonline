@@ -9,8 +9,12 @@ import {mapData} from './map-data.js';
 import {pointInRing} from './geography.js';
 import {schoolImageryGround} from './west-block-data.js';
 
-export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout){
-  const batch=createUrbanBatch(scene);
+export function addWestBlocks(scene,layout=createWestBlockLayout(),namedBoard,shunchengLayout,{packWindows=false}={}){
+  // The block spans almost a kilometre. Trading the four window draws for
+  // one leaves four independently culled wall groups at the same draw cost.
+  // The tile exporter still receives its original per-brightness materials.
+  const boxSplit=(x,z)=>Number(x< -1500)+2*Number(z<250);
+  const batch=createUrbanBatch(scene,{packWindows,boxSplit:packWindows?boxSplit:null});
   const storefrontSigns=[];
   let buildings=0,houseNumber=0;const heightRecords=[];
   for(const p of layout.plots){

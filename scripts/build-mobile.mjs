@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {distantTile,regions} from './distant-tiles.mjs';
+import {exportReviewedHomes} from './reviewed-homes.mjs';
 import {drawSurveyedAlleys} from '../dist/west-link-district.js';
 import {createFringeBoundary} from '../dist/fringe-detail.js';
 import {exportSouthAlleys,exportSouthPlots,exportVillageDetail,exportVillageFacades,exportVillagePaving,exportVillageSidewalks,
@@ -12,6 +13,7 @@ import {secondSchoolSurvey} from '../dist/second-school.js';
 import {schoolSites} from '../dist/school-sites-data.js';
 import {thirdSchoolSurvey} from '../dist/west-sites-data.js';
 import {buildCity} from '../dist/model.js';
+import {collectFixtures,collectEveningLights} from '../dist/fixed-lighting.js';
 import {createLandmarkManager} from '../dist/landmarks/LandmarkManager.js';
 import {addCommunityCourts} from '../dist/community-courts.js';
 import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
@@ -380,6 +382,25 @@ function publishTile(key,payload){
     }
   }
 }
+// The entry tile is loaded before play and retained for the whole session.
+// A city-wide list keeps lights across block edges and LOD changes identical.
+const fixtures={lamps:[],lanterns:[],native:[],evening:[]};
+for(const {position:p,color,power,radius,decay} of collectEveningLights(scene)){
+  fixtures.evening.push(mm(p.x),mm(p.y),mm(p.z),color.getHex(),power,radius,decay);
+}
+// The client loads these same landmarks separately. Capture just the lights
+// at their original positions so surrounding ground can be lit from frame one.
+for(const root of nativeRoots){
+  for(const {position:p,color,power,radius} of collectFixtures(root,true)){
+    fixtures.native.push(mm(p.x),mm(p.y),mm(p.z),color.getHex(),power,radius);
+  }
+}
+for(const block of tiles.values()){
+  if(block.lamps)fixtures.lamps.push(...block.lamps);
+  if(block.lanterns)fixtures.lanterns.push(...block.lanterns);
+}
+exportReviewedHomes(tiles);
+tiles.get('0_0').fixtures=fixtures;
 let bytes=0;
 for(const [key,data] of tiles){
   const payload=gzipSync(JSON.stringify(data),{level:4});

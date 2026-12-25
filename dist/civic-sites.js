@@ -16,8 +16,15 @@ import {clearanceRect,clearancePolygonsOverlap,createRoadClearance} from './road
 // Detailed surfaces and furniture share instanced batches. All positions are
 // measured in the site's local metre frame; no second GCJ transform at render.
 const civicPublicClearance=createRoadClearance(civicPublicRoads);
-export function addCivicSite(scene,survey){
- const s=createModernSite(scene,survey,survey.kind==='outlets'?{surfaceMaterialFactory:(color,kind)=>schoolGroundMaterial(color,kind==='pavers'?'paving':kind),surfaceScale:schoolSurfaceScale}:{}),{box,glass,part,line,pad,sign,trees}=s;
+export function addCivicSite(scene,survey,{packWindows=false}={}){
+ // The shopping street runs along local Z for 410 metres. Splitting its
+ // opaque detail into four bands costs the three draws saved by glazing.
+ const options=survey.kind==='outlets'?{
+  surfaceMaterialFactory:(color,kind)=>schoolGroundMaterial(color,kind==='pavers'?'paving':kind),
+  surfaceScale:schoolSurfaceScale,packWindows,
+  boxSplit:packWindows?((u,v)=>v< -100?0:v<0?1:v<100?2:3):null
+ }:{};
+ const s=createModernSite(scene,survey,options),{box,glass,part,line,pad,sign,trees}=s;
  const image=p=>civicLocal(survey,p),polygon=p=>p.map(image),masses=[],detailRecords={trees:[],parking:[],furniture:[],lanes:[],green:[]};
  const greenSurfaces=createSurveySurfaces(s.root,{ground:s.ground});
  const boundary=survey.boundary.map(s.local),localLanes=survey.lanes.map(l=>({...l,points:polygon(l.points)}));

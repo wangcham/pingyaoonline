@@ -68,10 +68,41 @@ test('碰撞采样保留偏心、旋转及非等比缩放的实例，只在覆�
  const {x,z}=parent.localToWorld(new T.Vector3(0,0,-60));
  const sample=createPavementSampler(scene,()=>0);
  assert.ok(Math.abs(sample(x,z)-.35)<.001);
+ sample.invalidateObject(parent);
+ assert.ok(!sample.covers(x,z),'transformed local instances invalidate the sample');
+ assert.ok(Math.abs(sample(x,z)-.35)<.001);
  sample.invalidateRegion(x+10,z,192);
  assert.ok(sample.covers(x,z));
  sample.invalidateRegion(x-193,z,192);
  assert.ok(!sample.covers(x,z));
+});
+
+test('远处街区替换不影响脚下路面，新增和移除的近处台阶、车挡都要更新',()=>{
+ const scene=new T.Scene(),sample=createPavementSampler(scene,()=>0);
+ const group=new T.Group(),material=new T.MeshStandardMaterial();
+ const distant=new T.InstancedMesh(new T.BoxGeometry(1,2,1),material,2);
+ for(let i=0;i<2;i++)distant.setMatrixAt(i,new T.Matrix4().makeTranslation(i?300:-300,1,0));
+ group.add(distant);scene.add(group);
+ sample.prepare(0,0,36);
+ sample.invalidateObject(group);
+ assert.ok(sample.covers(0,0,36),'a broad batch sphere alone cannot invalidate the cache');
+ const step=new T.Mesh(new T.BoxGeometry(2,.24,2),material);
+ step.userData.walkableStairs=true;
+ step.position.y=.12;group.add(step);
+ sample.invalidateObject(group);
+ assert.ok(!sample.covers(0,0));
+ assert.ok(Math.abs(sample.stepHeight(0,0,0)-.24)<.001);
+ const bollard=new T.Mesh(new T.BoxGeometry(.6,2,.6),material);
+ bollard.position.set(2,1,0);group.add(bollard);
+ sample.invalidateObject(group);
+ assert.ok(!sample.covers(0,0));
+ assert.ok(sample.blocked(2,0));
+ assert.ok(sample.carEdges(2,0,0).length);
+ sample.invalidateObject(group);
+ group.removeFromParent();
+ assert.equal(sample.stepHeight(0,0,0),undefined);
+ assert.ok(!sample.blocked(2,0));
+ assert.equal(sample.carEdges(2,0,0).length,0);
 });
 
 test('靠近区块交点优先加载脚下和相邻格，静止后不再重复加载',()=>{

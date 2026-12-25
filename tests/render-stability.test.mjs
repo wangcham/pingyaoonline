@@ -1,6 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stableDepthOptions,stableDetailVisibility,adaptiveRenderScale,adaptiveStreetRange} from '../dist/render-stability.js';
+import * as T from 'three';
+import {stableDepthOptions,stableDetailVisibility,adaptiveRenderScale,adaptiveStreetRange,warmStreetPrograms,createLitDetailVisibility} from '../dist/render-stability.js';
+
+test('night signs stay on through travel and recover daylight hysteresis at a stationary sunrise',()=>{
+  const camera=new T.PerspectiveCamera(),geo=new T.BoxGeometry();
+  geo.computeBoundingSphere();
+  const lamp=new T.Mesh(geo,new T.MeshStandardMaterial({emissive:'#ffd280',emissiveIntensity:.8}));
+  const wall=new T.Mesh(geo,new T.MeshStandardMaterial());
+  const controller=createLitDetailVisibility([lamp,wall],150,190);
+  camera.position.z=1200;controller.update(camera);
+  assert.ok(!lamp.visible&&!wall.visible);
+  controller.syncLights(true);
+  assert.ok(lamp.visible&&!wall.visible);
+  camera.position.z=175;controller.update(camera);
+  assert.ok(lamp.visible&&!wall.visible);
+  controller.syncLights(false);
+  assert.ok(!lamp.visible&&!wall.visible);
+  camera.position.z=120;controller.update(camera);
+  assert.ok(lamp.visible&&wall.visible);
+});
+
+test('street shader preparation shares one sample per variant without moving or copying live meshes',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(),group=new T.Group();
+  const geo=new T.BoxGeometry(),mat=new T.MeshStandardMaterial();
+  scene.add(group);
+  const block=new T.InstancedMesh(geo,mat,8);
+  block.setColorAt(0,new T.Color('red'));
+  const hidden=new T.Mesh(geo,new T.MeshPhongMaterial());
+  hidden.visible=false;
+  const glass=mat.clone();glass.transparent=true;
+  group.add(block,new T.Mesh(geo,mat),new T.Mesh(geo,mat.clone()),hidden,
+    new T.Mesh(geo,glass),new T.Mesh(geo,glass.clone()));
+  const children=group.children.slice();
+  let calls=0;
+  const renderer={extensions:{has:name=>name==='KHR_parallel_shader_compile'},compile(samples,eye,target){
+    calls++;assert.equal(eye,camera);assert.equal(target,scene);
+    assert.equal(samples.children.length,3);
+    const [instance,plain,pane]=samples.children;
+    assert.equal(pane.material,glass);
+    assert.equal(instance.count,0);assert.equal(instance.instanceColor,block.instanceColor);
+    for(const sample of [instance,plain]){
+      assert.equal(sample.material,mat);assert.equal(sample.geometry,geo);
+    }
+  }};
+  assert.equal(warmStreetPrograms(renderer,scene,camera),3);
+  renderer.extensions.has=()=>false;
+  assert.equal(warmStreetPrograms(renderer,scene,camera),0);
+  assert.equal(calls,1);
+  assert.deepEqual(group.children,children);
+  for(const mesh of children)assert.equal(mesh.parent,group);
+});
 
 test('kilometer-scale detail uses logarithmic depth on normal 24-bit contexts',()=>{
   for(const extension of [null,{}]){

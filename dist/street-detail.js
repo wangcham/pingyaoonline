@@ -151,7 +151,7 @@ export function isStreetDetailParcel(x,z,radius) {
   return streetDetailCircles.some(([px,pz,size])=>Math.hypot(x-px,z-pz)<size+radius);
 }
 
-export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
+export function addStreetDetails(scene,shunchengLayout,shopBays=[],blockOptions) {
   const bulk = new T.BoxGeometry(1,1,1);
   const materialsByColor = new Map();
   function box(group,color,x,y,z,w,h,d,rotation=0) {
@@ -202,7 +202,7 @@ export function addStreetDetails(scene,shunchengLayout,shopBays=[]) {
   const theater=addTheater(scene,box,namedBoard);
   addWestDistrict(scene,box,namedBoard,shunchengLayout?.intersects);
   addWestGreenery(scene);
-  addWestBlocks(scene,undefined,namedBoard,shunchengLayout);
+  addWestBlocks(scene,undefined,namedBoard,shunchengLayout,blockOptions);
   const shunchengLights=addShuncheng(scene,box,namedBoard,shunchengLayout?.intersects);
   const gallery=shunchengLayout&&addShunchengGallery(scene,shunchengLayout.buildings);
   const hotel=shunchengLayout&&addCourtyardHotel(scene,shunchengLayout.buildings);
