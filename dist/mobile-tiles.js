@@ -8,7 +8,7 @@ import {createFixtureLighting} from './fixed-lighting.js';
 import {arterialPhase,signalColors} from './signal-cycle.js';
 import * as T from 'three';
 import {tileAt,tileSize,tileKey,home,regionAt,regionKey,regionSize,streetRange,flightRange} from './tile-grid.js';
-import {createAvatarClearance} from './street-character.js';
+import {createAvatarClearance,createPavementSampler} from './street-character.js';
 import {westGroundHeight,westRoadSurfaceHeight} from './west-terrain.js';
 
 const material=new T.MeshLambertMaterial();
@@ -461,6 +461,34 @@ export function streamCity(scene,warning){
   const ground=(x,z)=>x>-2160&&x< -1180&&z>40&&z<215?westRoadSurfaceHeight(x,z):westGroundHeight(x,z)+.08;
   const nearby=nearbyScenes(scene,ground);
   const {pavement}=nearby;
+  // Only a seated/leaning request inspects the geometry of a streamed tile.
+  // Do not feed the result back into walking, camera or vehicle collisions.
+  const nativeSupport=pavement.support,nativeEdges=pavement.supportEdges,probes=new WeakMap();
+  function probe(tile){
+    if(!tile?.group.visible)return;
+    if(!probes.has(tile))probes.set(tile,createPavementSampler(tile.group,ground));
+    return probes.get(tile);
+  }
+  pavement.support=(x,z,y)=>{
+    const native=nativeSupport(x,z,y);
+    if(native>y)return native;
+    return probe(tiles.get(keyAt(x,z)))?.support(x,z,y)??native;
+  };
+  // Walking stops at an unloaded tile. A missing tile offers no backrest.
+  pavement.supportBlocked=(x,y,z)=>{
+    const tile=tiles.get(keyAt(x,z));
+    return !!tile?.group.visible&&tile.blocked(x,y,z);
+  };
+  pavement.supportEdges=(x,z,y)=>{
+    const edges=[...(nativeEdges(x,z,y)??[])];
+    const keys=new Set();
+    for(const u of [x-.8,x+.8])for(const v of [z-.8,z+.8])keys.add(keyAt(u,v));
+    for(const key of keys){
+      const floor=probe(tiles.get(key));
+      if(floor)for(const edge of floor.carEdges(x,z,y))edges.push(edge);
+    }
+    return edges;
+  };
   // A footprint crossing a tile edge is present in both payloads. Only read
   // resident tiles, so opening a map never requests or retains extra blocks.
   function mapFeatures({x,z},scale,draw,trees){

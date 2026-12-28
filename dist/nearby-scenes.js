@@ -266,6 +266,8 @@ export function nearbyScenes(scene,ground){
   const pavement=(x,z,y)=>floorAt(x,z)?.(x,z,y)??ground(x,z);
   for(const key of ['blocked','stepHeight'])pavement[key]=(x,z,y)=>floorAt(x,z)?.[key](x,z,y);
   pavement.occluded=(x,y,z)=>floorAt(x,z)?.occluded(x,y,z);
+  pavement.support=(x,z,y)=>floorAt(x,z)?.support(x,z,y);
+  pavement.supportEdges=(x,z,y)=>floorAt(x,z)?.carEdges(x,z,y);
   return {update,pavement,setNight,get courtyardsReady(){return courtyardsReady;},get mastLights(){
     const sources=highSpeedFront?.root.visible?[...highSpeedFront.facade.mastLights]:[];
     for(const {model} of schools)if(model?.root.visible&&model.streetLights?.length)sources.push(...model.streetLights);

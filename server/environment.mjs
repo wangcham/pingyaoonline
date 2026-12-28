@@ -1,6 +1,6 @@
 import {beijingCalendar as calendar} from '../dist/beijing-calendar.js';
 export {calendar};
-const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=37.19&longitude=112.18&current=temperature_2m,weather_code,snowfall,rain,showers&timezone=Asia%2FShanghai';
+const weatherURL='https://api.open-meteo.com/v1/forecast?latitude=37.19&longitude=112.18&current=temperature_2m,weather_code,snowfall,rain,showers,wind_speed_10m&timezone=Asia%2FShanghai';
 const clockURL='https://quan.suning.com/getSysTime.do';
 export function weatherMode(code){
   if([0,1,2,3].includes(code))return code<2?'clear':'cloudy';
@@ -32,7 +32,10 @@ export function createEnvironment(request=fetch,now=Date.now){
     else if(mode!=='storm'&&mode!=='snow'&&(current?.rain>0||current?.showers>0))mode='rain';
     const observed=Date.parse(current?.time+'+08:00');
     if(!mode||!Number.isFinite(temperature)||!Number.isFinite(observed)||Math.abs(observed-now())>5400000)return;
-    weather={mode,temperature,observed};
+    const amount=value=>Number.isFinite(value)?Math.max(0,value):0;
+    weather={mode,temperature,observed,code:current.weather_code,
+      rain:amount(current.rain)+amount(current.showers),snowfall:amount(current.snowfall),
+      wind:amount(current.wind_speed_10m)};
     weatherAt=now();
   }
   return async function snapshot(){
