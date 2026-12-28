@@ -5,6 +5,7 @@ import {createCitySeasons} from './seasons.js';
 import {describe} from './environment.js';
 import {festivalLights} from './festival-lights.js';
 import {beijingCalendar} from './beijing-calendar.js';
+import {setPedestrianClimate} from './seasonal-clothing.js';
 import {cityActivity} from './city-activity.js';
 
 const seasonalLight={spring:'#fff4d9',summer:'#fffefa',autumn:'#ffd4a1',winter:'#c9ddff'};
@@ -21,8 +22,8 @@ export function streetEnvironment(scene,renderer,camera,label){
     label.textContent=clock.slice(-5)+' · '+season+' · '+description;
   }
   function receive(data){
-    if(data.source==='fallback'&&report?.observed&&data.time-report.observed<3600000){
-      data={...data,mode:report.mode,temperature:report.temperature,observed:report.observed,source:'cached'};
+    if(data.source==='fallback'&&report?.observed&&Math.abs(data.time-report.observed)<3600000){
+      data={...data,mode:report.mode,temperature:report.temperature,wind:report.wind,observed:report.observed,source:'cached'};
     }
     report=data;
     reportDay=dayIndex(data.time);
@@ -32,7 +33,7 @@ export function streetEnvironment(scene,renderer,camera,label){
     const source=data.deviceClock?'设备时钟（北京时间）':data.synced?'北京时间':'服务器时钟';
     label.title=source+' · '+(data.source==='fallback'?'暂用晴天':'Open-Meteo');
   }
-  function lighting(clock){
+  function lighting(clock,time){
     const {sky,sun,ambient,setClock}=skyRig;
     setClock?.(clock);
     skyRig.setNight?.(clock.night);
@@ -49,7 +50,7 @@ export function streetEnvironment(scene,renderer,camera,label){
     moon.position.copy(clock.moonDirection).multiplyScalar(900);
     if(!setClock)sun.position.copy(clock.direction).multiplyScalar(600);
     night=clock.night;
-    if(seasons&&seasons.season!==report.season)seasons.setSeason(report.season);
+    seasons.setSeason(report.season,time);
     festival.select(report.festival,night);
     weather.invalidate();
   }
@@ -86,8 +87,9 @@ export function streetEnvironment(scene,renderer,camera,label){
         minute=current;
         const clock=sceneClock(current,time);
         activity={...cityActivity(time,report.mode,report),night:clock.night};
+        activity.outdoorTemperature=setPedestrianClimate(scene,{...report,time,minutes:current});
         showTime({...report,time});
-        lighting(clock);
+        lighting(clock,time);
       }
       scene.fog.near=report.mode==='fog'?12:range*.32;
       scene.fog.far=report.mode==='fog'?Math.min(range,235):range;

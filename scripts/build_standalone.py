@@ -26,7 +26,7 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
-    if name in {'pedestrian-life.js', 'life-actions.js', 'life-motion.js', 'life-weather.js', 'city-activity.js'}:
+    if name in {'avatar-shape.js', 'seasonal-clothing.js', 'pedestrian-life.js', 'life-actions.js', 'life-motion.js', 'life-weather.js', 'city-activity.js'}:
         names = ','.join(exports)
         return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
     if name in {'beijing-calendar.js','festival-fireworks.js','ziyuechen-north.js','ziyuechen-yard.js','ziyuechen-middle.js','ziyuechen-south.js','ziyuechen-east.js','theater-lobby.js','theater-plaza.js','liugen-hop.js','liugen-edge.js','liugen-rim.js','liugen-north.js','liugen-east.js','liugen-west.js','liugen-garden.js','green-lanes.js','green-rim.js','green-north.js','green-middle.js','green-east.js','green-yards.js','green-south-row.js','green-estate.js','kerbside-cars.js','yiyuan-parking.js','yiyuan-forecourt.js','yiyuan-east-end.js','yiyuan-meals.js','yiyuan-markets.js','yiyuan-drinks.js','yiyuan-xipin.js','yiyuan-backyard.js','yiyuan-rally.js','yiyuan-park.js','yiyuan-courts.js','shuguang-east.js','yiyuan-kaikai.js','shuguang-lane.js','shuguang-south.js','shuguang-soup.js','shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','pingyao-hotel.js','wenhua-hotel.js','light-hotel.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
@@ -131,6 +131,8 @@ school_street_modules = [
     'pingnan-street-furniture.js', 'school-street-life.js',
 ]
 modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbourhood.js')] = school_street_modules
+modules.insert(modules.index('city.js'), 'avatar-shape.js')
+modules.insert(modules.index('city.js'), 'seasonal-clothing.js')
 modules.insert(modules.index('city.js'), 'street-character.js')
 modules.insert(modules.index('city.js'), 'seated-avatar.js')
 modules.insert(modules.index('city.js'), 'walking-street-gates.js')

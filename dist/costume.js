@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {femaleGeometry} from './avatar-shape.js';
 import {shirts,bottoms,original,validProfile} from './profiles.js';
 
 // Assign panels on the unposed mesh so stripes and seams follow the skeleton.
@@ -165,11 +166,13 @@ function pleats(baby){
   skirts.set(baby,g);
   return g;
 }
-export function costume(asset,root,outfit,face,bottom=0,kind=0){
-  if(!validProfile(outfit,face,bottom,kind))throw new Error('角色选项无效');
+export function costume(asset,root,outfit,face,bottom=0,kind=0,gender=0){
+  if(!validProfile(outfit,face,bottom,kind,gender))throw new Error('角色选项无效');
   const source=asset.scene.getObjectByProperty('isSkinnedMesh',true).geometry;
   const skin=root.getObjectByProperty('isSkinnedMesh',true);
-  skin.geometry=faceGeometry(source,kind!==0,face);
+  const shape=faceGeometry(source,kind!==0,face);
+  skin.geometry=gender===2?femaleGeometry(shape,kind!==0):shape;
+  root.userData.gender=gender;
   const settings=clothingMaterial(skin);
   if(outfit!==original)settings.topColor.value.set(shirts[outfit][1]);
   if(bottom!==original)settings.legColor.value.set(bottoms[bottom][1]);

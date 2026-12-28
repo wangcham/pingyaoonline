@@ -162,11 +162,12 @@ const studio=new T.Scene();
 studio.background=new T.Color(0xd2e4dc);
 studio.add(light.clone(),new T.HemisphereLight(0xd9ebff,0x77715f,1.9));
 function showLook(){
-  costume(chosenAsset,player.root,outfit,face,bottom,kind);
+  costume(chosenAsset,player.root,...currentLook());
   for(const [id,selected] of Object.entries({avatars:kind,genders:gender,shirts:outfit,bottoms:bottom,faces:face})){
     [...el(id).children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
   }
-  el('look').textContent=outfit===original&&bottom===original?avatars[kind]+'原装 · '+faces[face][0]:[shirts[outfit][0],bottoms[bottom][0],faces[face][0]].join(' · ');
+  const model=kind?avatars[kind]:gender===2?'女性角色':avatars[kind];
+  el('look').textContent=outfit===original&&bottom===original?model+'原装 · '+faces[face][0]:[shirts[outfit][0],bottoms[bottom][0],faces[face][0]].join(' · ');
   el('zoom').textContent=zoomed?'看全身':'看表情';
   preview();
 }
@@ -179,7 +180,11 @@ function changeKind(index){
 }
 genders.forEach((label,i)=>{
   const button=document.createElement('button');
-  button.textContent=label;button.onclick=()=>{gender=i;showLook();};
+  button.textContent=label;button.onclick=()=>{
+    gender=i;
+    if(gender===2&&kind===1)changeKind(0);
+    else showLook();
+  };
   el('genders').append(button);
 });
 avatars.forEach((label,i)=>{
@@ -472,7 +477,7 @@ async function request(data){
   if(account.production&&!account.user){
     [outfit,face,bottom,gender]=[original,0,original,0];
     if(kind!==1)changeKind(1);
-    else costume(naiwa,player.root,outfit,face,bottom,kind);
+    else costume(naiwa,player.root,...currentLook());
   }
   showAccount(account);
   if(!entered&&switching){

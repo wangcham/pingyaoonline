@@ -154,7 +154,7 @@ for(let i=0;i<75;i++){
 assert.ok(turning.root.position.z<turnStart.z-.6&&Math.cos(turning.root.rotation.y)<-.9,'S completes the turn and moves towards the camera');
 console.log('Avatar: scale, camera, obstacles, planted soles at two frame rates, turning and stopping passed.');
 
-assert.deepEqual(streetAvatarCatalog.map(model=>model.id).sort(),['naiwa','traveller']);
+assert.deepEqual(streetAvatarCatalog.map(model=>model.id).sort(),['naiwa','traveller','woman']);
 for(const model of streetAvatarCatalog){
  const data=readFileSync(new URL('../dist/avatar/'+model.file,import.meta.url));
  const gltf=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');

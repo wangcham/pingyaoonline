@@ -2,7 +2,7 @@ import {beijingCalendar} from './beijing-calendar.js';
 
 // Shared by the room and both renderers. All times are Beijing civil time.
 // Multipliers modify existing routes only. Weather speed is handled by lifeWeather.
-let activityDay,activityCalendar,activityCache,activityMinute,activityWeather;
+let activityDay,activityCalendar,activityCache,activityMinute,activityWeather,activityTemperature;
 export function cityActivity(epochMs,weather='clear',calendar){
   if(!Number.isFinite(epochMs))return activityProfile({minutes:720,season:'spring'},weather);
   const minute=Math.floor(epochMs/60000)+480;
@@ -16,13 +16,14 @@ export function cityActivity(epochMs,weather='clear',calendar){
   // An explicit empty festival also overrides a device's lunar calendar.
   const festival=calendar?.festival??activityCalendar.festival;
   const season=calendar?.season??activityCalendar.season;
-  if(minute===activityMinute&&weather===activityWeather&&festival===activityCache.festival&&season===activityCache.season)
+  const temperature=calendar?.temperature;
+  if(minute===activityMinute&&weather===activityWeather&&temperature===activityTemperature&&festival===activityCache.festival&&season===activityCache.season)
     return activityCache;
-  activityWeather=weather;activityMinute=minute;
-  return activityCache=activityProfile({...activityCalendar,season,festival,minutes:minute-day*1440},weather);
+  activityTemperature=temperature;activityWeather=weather;activityMinute=minute;
+  return activityCache=activityProfile({...activityCalendar,season,festival,temperature,minutes:minute-day*1440},weather);
 }
 
-export function activityProfile({minutes,festival='',season,month,day,weekday},weather){
+export function activityProfile({minutes,festival='',season,month,day,weekday,temperature},weather){
   const a={minutes,festival,season,kind:'ordinary',label:'',oldTown:1,park:1,school:1,residential:1,station:1,traffic:1,pace:1};
   const evening=minutes>=1050&&minutes<1330,daytime=minutes>=480&&minutes<1050;
   // School attendance uses the whole simulated holiday, including the
@@ -44,7 +45,8 @@ export function activityProfile({minutes,festival='',season,month,day,weekday},w
     return set('term','开学季 · 校门人流较多',{school:1.6,traffic:1.12});
   if(weather==='snow'&&season==='winter'&&(daytime||minutes>=1050&&minutes<1200))
     return set('snow','冬日 · 公园赏雪',{park:1.32,oldTown:1.14,traffic:.9,pace:.92});
-  if(season==='summer'&&minutes>=1140&&minutes<1350&&!['storm','rain'].includes(weather))
+  const mild=!Number.isFinite(temperature)||temperature>=17;
+  if(season==='summer'&&mild&&minutes>=1140&&minutes<1350&&!['storm','rain','snow'].includes(weather))
     return set('cool','夏夜 · 邻里纳凉',{park:1.45,residential:1.34,traffic:.95,pace:.9});
   return a;
 }

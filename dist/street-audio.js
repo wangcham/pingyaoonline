@@ -157,6 +157,7 @@ export function createStreetAudio(button,traffic,market,options={}){
         if(crowd>=6)break;
       }
       const storm=weather=== 'storm',wet=storm||weather==='rain';
+      const snowy=weather==='snow',winter=activity?.season==='winter';
       const altitude=Math.max(0,1-Math.max(0,eye.y-8)/35);
       const strength=(place?.level??0)*altitude*(wet?.58:1);
       const bustle=Math.min(1,strength*(activity?.[kind]??1)*(.58+crowd*.09))*(minutes<330||minutes>=1330?.12:1);
@@ -169,7 +170,8 @@ export function createStreetAudio(button,traffic,market,options={}){
       fade(life.amp.gain,bustle*({restaurant:.075,breakfast:.067,market:.031,station:.06,oldTown:.035,park:.018,residential:.013}[kind]??0));
       if(t>=nextDetail&&place){
         const gain=.082*bustle;
-        if(strength>0&&!wet&&afterDark&&['park','residential'].includes(kind)&&activity?.season==='summer'){
+        if(strength>0&&!wet&&!snowy&&afterDark&&['park','residential'].includes(kind)&&
+            activity?.season==='summer'&&(activity.outdoorTemperature??20)>=16){
           for(let i=0;i<3;i++)note(3550,3840,i*.12,.085,.021*strength,side);
           nextDetail=t+2.7+Math.random()*3;
         }else{
@@ -252,10 +254,11 @@ export function createStreetAudio(button,traffic,market,options={}){
       smooth(passing.pan.pan,pan);smooth(road.pan.pan,pan);
       smooth(passing.tone.frequency,55+velocity*6);smooth(passing.amp.gain,.15*nearest);
       smooth(road.amp.gain,nearest*(wet?.38:.22)*Math.min(1,velocity/7));
-      if(t>nextBird&&!wet&&!afterDark){
+      if(t>nextBird&&!wet&&!snowy&&!afterDark){
         const side=Math.random()*1.8-.9,f=1900+Math.random()*600;
-        note(f,f*1.32,0,.14,.047*altitude,side);note(f*1.16,f*.88,.18,.2,.035*altitude,side);
-        nextBird=t+(park?3:minutes<540?6:14)+Math.random()*8;
+        note(f,f*1.32,0,.14,.047*altitude*(winter?.6:1),side);
+        note(f*1.16,f*.88,.18,.2,.035*altitude*(winter?.6:1),side);
+        nextBird=t+(park?3:minutes<540?6:14)*(winter?3:1)+Math.random()*8;
       }
     }
     return {ctx,vendor,frame,horn,hit,crackle:firecrackerSound(ctx,master),chime(){note(660,660,0,.25,.105);note(880,880,.15,.33,.085);}};

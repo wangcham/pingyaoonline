@@ -53366,20 +53366,45 @@ const sceneSeasons={spring:'春季',summer:'夏季',autumn:'秋季',winter:'冬�
 const parkTint={spring:[1.03,1.19,.91],summer:[1,1,1],autumn:[1.72,1.19,.76],winter:[2.04,1.34,1.1]};
 const grassTint={spring:[1.23,1.08,.86],summer:[1,1,1],autumn:[2.05,.91,.74],winter:[2.48,.79,.98]};
 
+// Simulated growing season, sampled once per Beijing date. Use a fixed
+// leap year for the colour stops so March stays aligned in every year.
+function plantingPhase(season,day){
+ if(day===null){
+  const fall=season==='autumn';
+  return {from:season,to:season,mix:0,cover:season==='winter'?0:1,gold:+fall,
+   green:season==='spring'?1.7:season==='summer'?1:0,breeze:season==='spring'?1:fall?.65:0,
+   falling:fall?12:0,settled:fall?12:0};
+ }
+ const date=new Date(day*86400000);
+ const at=(m,d)=>Date.UTC(2000,m-1,d)/86400000;
+ const today=at(date.getUTCMonth()+1,date.getUTCDate());
+ const ramp=(m,d,endMonth,endDay)=>T.MathUtils.smoothstep(today,at(m,d),at(endMonth,endDay));
+ const grass=ramp(3,5,4,22),summer=ramp(4,22,6,8),dry=ramp(9,8,10,25),winter=ramp(10,25,11,30);
+ const [from,to,mix]=today<at(4,22)?['winter','spring',grass]:
+  today<at(6,8)?['spring','summer',summer]:today<at(10,25)?['summer','autumn',dry]:['autumn','winter',winter];
+ const bud=ramp(3,22,5,3),gold=ramp(9,15,10,30),bare=ramp(10,12,11,28);
+ return {from,to,mix,cover:bud*(1-bare),gold,green:(1.7-.7*summer)*bud*(1-gold),
+  breeze:bud*(1-bare)*(1-summer+.65*dry),
+  falling:Math.round(12*ramp(9,25,10,28)*(1-bare)),
+  settled:Math.round(12*ramp(10,3,11,8)*(1-ramp(11,14,12,1)))};
+}
+
 // Applied to explicitly marked foliage only. Buildings, lanterns and trunks
 // never inherit leaf colours or wind, even when they share a base material.
 function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
- const clock={value:0},wind={value:0},autumn={value:0},freshness={value:1};
+ const cover={value:1},clock={value:0},wind={value:0},autumn={value:0},freshness={value:1};
  const known=new WeakSet(),sourceRoots=new Map(),materials=new WeakMap();
  const grid=new Map(),cellSize=48,point=new T.Vector3(),lastCamera=new T.Vector3(Infinity,0,Infinity);
  let season='summer',lastFrame=null,nextRefresh=0,dirty=true,sourceCount=0;
+ let activeDay=null,phase=plantingPhase(season,activeDay);
  function leafWind(shader,renderer,withColour=false){
   // Stable patches of green and gold follow the planting across LODs.
   const patch=withColour?`autumnPatch=.5+.25*sin(dot(seasonalWorld.xz,vec2(.091,.14)))
        +.25*sin(dot(seasonalWorld.xz,vec2(-.19,.067)));`:'';
-  Object.assign(shader.uniforms,{seasonClock:clock,seasonWind:wind});
+  Object.assign(shader.uniforms,{seasonClock:clock,seasonWind:wind,seasonCover:cover});
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
    uniform float seasonClock,seasonWind;
+   varying vec3 leafSite;
    ${withColour?'varying float autumnPatch;':''}`)
    .replace('#include <project_vertex>',`
    vec4 seasonalPoint=vec4(transformed,1.0);
@@ -53387,6 +53412,7 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
     seasonalPoint=instanceMatrix*seasonalPoint;
    #endif
    vec3 seasonalWorld=(modelMatrix*seasonalPoint).xyz;
+   leafSite=seasonalWorld;
    ${patch}
    float phase=dot(seasonalWorld.xz,vec2(.71,.43));
    float gust=.35+.65*pow(.5+.5*sin(seasonClock*.37+phase*.045),2.0);
@@ -53399,6 +53425,17 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    #endif
    transformed+=breeze*(.065*gust*seasonWind)/max(scaleFix,vec3(.001));
    #include <project_vertex>`);
+  // Thin coherent patches, anchored before wind deformation. The depth
+  // pass uses the very same mask so bare branches cast no leafy shadow.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+   uniform float seasonCover;
+   varying vec3 leafSite;`)
+   .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    if(seasonCover<1.0){
+     float cluster=.5+.22*sin(dot(leafSite,vec3(1.71,2.38,-1.16)))
+       +.17*sin(dot(leafSite,vec3(-4.7,3.4,5.9)))+.11*sin(dot(leafSite,vec3(13.4,-14.6,11.8)));
+     if(cluster>seasonCover)discard;
+    }`);
  }
  function install(mesh){
   if(known.has(mesh))return false;known.add(mesh);
@@ -53422,29 +53459,36 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   }
   const {material,depth}=materials.get(original);
   mesh.material=material;mesh.customDepthMaterial=depth;
-  material.visible=depth.visible=season!=='winter';
+  material.visible=depth.visible=cover.value>0;
   return true;
  }
  const meadowState=new WeakMap(),pavingSeen=new WeakSet();
  // Preserve cropped rows and the original green variation. The field tint
  // is separate from turf and does not reclassify a plot as bare soil.
  const fieldTint={spring:[1.19,1.04,.96],summer:[1,1,1],autumn:[1.92,.98,.76],winter:[1.71,.86,1.1]};
+ function blend(palette){
+  const {from,to,mix}=phase;
+  if(mix===0)return palette[from];
+  if(mix===1)return palette[to];
+  return palette[from].map((v,i)=>T.MathUtils.lerp(v,palette[to][i],mix));
+ }
+ let fieldColour=fieldTint.summer,grassColour=grassTint.summer,parkColour=parkTint.summer;
  function tintField(material){
   const data=material?.userData;
-  const palette=data?.surveyField?fieldTint:data?.tileMeadow?grassTint:(data?.moatTurf||data?.tileParkTurf||data?.regionalTurf)?parkTint:null;
+  const palette=data?.surveyField?fieldColour:data?.tileMeadow?grassColour:(data?.moatTurf||data?.tileParkTurf||data?.regionalTurf)?parkColour:null;
   if(!palette)return;
   // Use an absolute multiplier for the shared material so a tile cloned
   // during winter cannot compound its texture or vertex colour tint.
-  if(meadowState.get(material)===season)return;
-  material.color.setRGB(...palette[season]);
-  meadowState.set(material,season);
+  if(meadowState.get(material)===palette)return;
+  material.color.setRGB(...palette);
+  meadowState.set(material,palette);
  }
  function tintMeadow(mesh){
   const {meadowClumps,meadowFaces,parkTurf}=mesh.userData;
   if(!meadowClumps&&!meadowFaces&&!parkTurf&&!mesh.userData.seasonTurf&&!mesh.material?.userData?.meadow)return;
   let state=meadowState.get(mesh);
-  if(state?.season===season)return;
-  const tint=(parkTurf?parkTint:grassTint)[season];
+  const tint=parkTurf?parkColour:grassColour;
+  if(state?.tint===tint)return;
   if(parkTurf){
    if(!state)meadowState.set(mesh,state={original:mesh.material.color.clone()});
    mesh.material.color.copy(state.original).multiply(new T.Color(...tint));
@@ -53454,17 +53498,17 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    if(!state){
     // Retain only the instance colours. The terrain uses white for grass,
     // while the mobile exporter writes the same base RGB for each face.
-    state={original:meadowClumps?attr.array.slice():meadowFaces?attr.array.slice(meadowFaces[0]*9,meadowFaces[0]*9+3):[1,1,1],season:'summer'};
+    state={original:meadowClumps?attr.array.slice():meadowFaces?attr.array.slice(meadowFaces[0]*9,meadowFaces[0]*9+3):[1,1,1],tint:grassTint.summer};
     meadowState.set(mesh,state);
    }
-   if(state.season===season)return;
+   if(state.tint===tint)return;
    const a=attr.array,base=state.original;
    if(meadowFaces){
     for(const face of meadowFaces)for(let i=0;i<9;i++)a[face*9+i]=Math.round(base[i%3]*tint[i%3]);
    }else if(meadowClumps){
     for(let i=0;i<a.length;i++)a[i]=base[i]*tint[i%3];
    }else{
-    const prev=grassTint[state.season];
+    const prev=state.tint;
     for(let i=0;i<a.length;i+=3){
      if(a[i]!==Math.fround(prev[0])||a[i+1]!==Math.fround(prev[1])||a[i+2]!==Math.fround(prev[2]))continue;
      a[i]=tint[0];a[i+1]=tint[1];a[i+2]=tint[2];
@@ -53472,7 +53516,7 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    }
    attr.needsUpdate=true;
   }
-  state.season=season;
+  state.tint=tint;
  }
  function registerSources(root,trees){
   if(!trees.length)return;
@@ -53514,7 +53558,7 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  // Completed tiles and live landmark groups can arrive between the clock
  // update and render. Apply the active foliage and ground colours immediately.
  function syncFoliage(mesh){
-  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=season!=='winter';
+  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=cover.value>0;
  }
  // A prebuilt parcel can miss a season change while its full tile is active.
  function prepareBlock({child}){child.traverse(o=>{prepare(o);syncFoliage(o);});}
@@ -53601,6 +53645,7 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   near.sort((a,b)=>a.distance-b.distance);let n=0;
   const sources=near.slice(0,64).map(v=>v.p);
   for(const p of sources)for(let k=0;k<24;k++){
+   if(k<12?k>=phase.falling:k-12>=phase.settled)continue;
    const h=Math.sin(p.x*12.9898+p.z*78.233+k*37.17)*43758.5453,seed=h-Math.floor(h);
    anchors.set([p.x,p.y+.03,p.z],n*3);
    seeds.set([seed,p.height*.8,Math.min(3,p.crown*.48),k>=12?1:0],n*4);n++;
@@ -53610,17 +53655,22 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  }
  refresh();
  return {leaves,get season(){return season;},get sourceCount(){return sourceCount;},refresh,
-  setSeason(value){
-   if(!Object.hasOwn(sceneSeasons,value))value='summer';season=value;
-   wind.value=value==='spring'?1:value==='autumn'?.65:0;autumn.value=value==='autumn'?1:0;freshness.value=value==='summer'?1:value==='spring'?1.7:0;
+  setSeason(value,time){
+   if(!Object.hasOwn(sceneSeasons,value))value='summer';
+   const day=Number.isFinite(time)?Math.floor((time+28800000)/86400000):null;
+   if(day!==null&&day===activeDay&&value===season)return;
+   season=value;activeDay=day;
+   phase=plantingPhase(season,day);
+   wind.value=phase.breeze;autumn.value=phase.gold;freshness.value=phase.green;cover.value=phase.cover;
+   fieldColour=blend(fieldTint);grassColour=blend(grassTint);parkColour=blend(parkTint);
    refresh();scene.traverse(syncFoliage);
-   leaves.visible=value==='autumn';if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
+   leaves.visible=phase.falling+phase.settled>0;if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
    renderer.shadowMap.needsUpdate=true;
   },
   update(now,night=false){
    if(lastFrame!==null)clock.value+=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
    let changed=false;if(now>=nextRefresh){nextRefresh=now+1000;changed=refresh();}
-   if(season==='autumn'&&(dirty||Math.hypot(camera.position.x-lastCamera.x,camera.position.z-lastCamera.z)>8))placeLeaves();
+   if(leaves.visible&&(dirty||Math.hypot(camera.position.x-lastCamera.x,camera.position.z-lastCamera.z)>8))placeLeaves();
    leafMaterial.uniforms.viewportHeight.value=renderer.domElement.height||720;leafMaterial.uniforms.night.value=Number(night);
    // Wind and shadow use the same deformation, refreshed sparingly to avoid
    // rendering the whole city's shadow pass for every tiny leaf flutter.
@@ -53630,6 +53680,315 @@ function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  };
 }
 
+const {appendAvatarDetail,femaleGeometry}=(()=>{
+
+// Append a small skinned detail to an indexed avatar without another draw
+// call. All original vertex indices (in particular the soles) stay stable.
+function appendAvatarDetail(g,points,triangles){
+  const start=g.attributes.position.count;
+  for(const [name,attr] of Object.entries(g.attributes)){
+    const length=(start+points.length)*attr.itemSize;
+    const expanded=new T.BufferAttribute(new attr.array.constructor(length),attr.itemSize,attr.normalized);
+    // glTF pads RGB triples to a four-byte stride. Copy just the channels.
+    if(attr.isInterleavedBufferAttribute){
+      const {stride}=attr.data;
+      for(let i=0;i<start;i++)for(let j=0;j<attr.itemSize;j++)
+        expanded.array[i*attr.itemSize+j]=attr.array[i*stride+attr.offset+j];
+    }else expanded.array.set(attr.array);
+    for(const [i,{xyz,tint,bone,normal}] of points.entries()){
+      const k=start+i;
+      if(name==='position')expanded.setXYZ(k,...xyz);
+      if(name==='color')expanded.setXYZ(k,tint.r,tint.g,tint.b);
+      if(name==='skinIndex')expanded.setXYZW(k,bone,0,0,0);
+      if(name==='skinWeight')expanded.setXYZW(k,1,0,0,0);
+      if(name==='normal')expanded.setXYZ(k,...normal);
+    }
+    g.setAttribute(name,expanded);
+  }
+  g.setIndex([...g.index.array,...triangles.map(i=>start+i)]);
+}
+
+const women=new WeakMap();
+function femaleGeometry(source,mascot=false){
+  if(women.has(source))return women.get(source);
+  const g=new T.BufferGeometry();
+  for(const [name,attr] of Object.entries(source.attributes))g.setAttribute(name,attr);
+  g.setIndex(source.index);
+  const points=[],triangles=[];
+  // Rings run from bottom to top in the head's rest pose. The figure
+  // and the mascot both bind their head to joint 2.
+  function lock(rows,shade,sides=10){
+    const start=points.length;
+    for(const [j,[y,x,z,rx,rz]] of rows.entries()){
+      for(let i=0;i<sides;i++){
+        const a=i*2*Math.PI/sides,s=Math.sin(a),c=Math.cos(a);
+        const tint=shade.clone().multiplyScalar(.91+.09*c+.07*Math.cos(a*3));
+        points.push({xyz:[x+s*rx,y,z+c*rz],normal:[s,0,c],tint,bone:2});
+        if(j){
+          const u=start+j*sides+i,v=start+j*sides+(i+1)%sides;
+          triangles.push(u-sides,v-sides,u,v-sides,v,u);
+        }
+      }
+    }
+  }
+  const ribbon=new T.Color('#b44355');
+  if(mascot){
+    // Keep the yellow mascot's face and silhouette, with a double bow.
+    for(const side of [-1,1])lock([
+      [1.634,.108+side*.060,.108,0,0],[1.67,.108+side*.046,.108,.052,.033],
+      [1.712,.108+side*.055,.106,.048,.031],[1.746,.108+side*.075,.107,0,0]
+    ],ribbon);
+    lock([[1.65,.108,.136,0,0],[1.681,.108,.14,.029,.027],[1.71,.108,.136,0,0]],new T.Color('#ffb067'));
+  }else{
+    const {position:p,color,skinIndex}=source.attributes;
+    // Distinguish hair, face and expression ink by their authored channels.
+    // Use the original ink for the four expressions and retain grey hair.
+    const head=i=>skinIndex.getX(i)===2;
+    const ink=i=>Math.round(color.getX(i)*255)===5;
+    const isHair=i=>head(i)&&!ink(i)&&color.getX(i)<.65;
+    const old=source.index.array,kept=[];
+    let grey=0;
+    for(let i=0;i<old.length;i+=3){
+      if(isHair(old[i]))grey=Math.max(grey,color.getX(old[i]));
+      else if(!head(old[i])||ink(old[i]))kept.push(old[i],old[i+1],old[i+2]);
+    }
+    g.setIndex(kept);
+    const hair=grey>.2?new T.Color(grey,grey*.98,grey*.94):new T.Color('#482f2c');
+    const dark=hair.clone().multiplyScalar(.67),light=hair.clone().multiplyScalar(1.38);
+    // A curved side part sweeps across the forehead. Taper the cap in
+    // towards the nape, with the hairline tucked under the outer layer.
+    const segments=36;
+    const cap=[[.092,.082,0,1],[.111,.103,.028,.87],[.117,.111,.118,.42],
+      [.108,.104,.174,.12],[.077,.081,.203,.03],[.038,.047,.215,0],[0,0,.219,0]];
+    for(const [j,[width,depth,h,mix]] of cap.entries())for(let i=0;i<segments;i++){
+      const a=i*2*Math.PI/segments,s=Math.sin(a),c=Math.cos(a),back=Math.max(0,-c);
+      const part=Math.exp(-((s+.43)**2)*13);
+      const edge=.02+Math.max(0,c)*(.092+.04*part-.025*s)-.095*back;
+      const fold=Math.cos(12*a+j*.65),radius=1-.27*back*mix**3+.012*fold;
+      const tint=hair.clone().multiplyScalar(.94+.14*fold+.13*Math.sin(a*5)+.09*j);
+      points.push({xyz:[width*s*radius-.012*(1-mix),1.49+h+edge*mix,-.004+depth*c*radius],
+        normal:[s,0,c],tint,bone:2});
+      if(j){
+        const u=j*segments+i,v=j*segments+(i+1)%segments;
+        triangles.push(u-segments,v-segments,u,v-segments,v,u);
+      }
+    }
+    // The tied hair and temple strands are bound to the head and stay
+    // clear of the animated shoulders and scarf.
+    lock([[1.434,.025,-.156,0,0],[1.447,.028,-.166,.022,.015],[1.47,.031,-.178,.037,.026],[1.525,.018,-.193,.048,.039],
+      [1.598,0,-.174,.059,.048],[1.62,-.004,-.156,.045,.04],[1.639,0,-.125,0,0]],hair,14);
+    lock([[1.59,0,-.118,0,0],[1.62,0,-.126,.055,.04],[1.642,0,-.128,.056,.046],
+      [1.659,0,-.111,0,0]],ribbon);
+    for(const side of [-1,1]){
+      lock([[1.454,.075*side,.019,0,0],[1.477,.091*side,.03,.009,.015],
+        [1.51,.099*side,.026,.016,.036],[1.566,.096*side,.037,.019,.031],
+        [1.616,.085*side,.035,.022,.039],[1.656,.045*side,.03,0,0]],hair);
+      lock([[1.486,.073*side,.051,0,0],[1.538,.087*side,.055,.008,.012],
+        [1.588,.086*side,.047,.013,.027],[1.631,.068*side,.055,0,0]],light,7);
+    }
+    // A pair of short gold slides, set into the swept fringe.
+    for(const dy of [0,.014])lock([[1.57+dy,-.104,.052,0,0],[1.572+dy,-.1,.057,.004,.005],
+      [1.599+dy,-.074,.081,.004,.005],[1.602+dy,-.071,.082,0,0]],new T.Color('#f4b962'),6);
+    const pos=p.clone();
+    g.setAttribute('position',pos);
+    // Round the cheeks and jaw with a denser profile. Keep the eyes and
+    // animated mouth just above the same elliptical surface.
+    const profile=[[1.443,0,0,.024],[1.45,.034,.035,.023],[1.461,.055,.052,.018],
+      [1.48,.074,.067,.012],[1.508,.089,.082,.006],[1.536,.098,.089,.002],
+      [1.565,.1,.09,0],[1.607,.097,.088,0],[1.65,.074,.073,0],[1.672,0,0,0]];
+    const tone=new T.Color('#ecc1a2'),blush=new T.Color('#e29280');
+    const start=points.length,n=24;
+    for(const [j,[y,w,d,z]] of profile.entries())for(let i=0;i<n;i++){
+      const a=i*2*Math.PI/n,x=Math.sin(a)*w,c=Math.cos(a);
+      const rose=c>0?Math.exp(-(((Math.abs(x)-.056)/.022)**2+((y-1.536)/.015)**2)):0;
+      const tint=tone.clone().lerp(blush,rose);
+      points.push({xyz:[x,y,z+c*d],normal:[Math.sin(a),0,c],tint,bone:2});
+      if(j){
+        const u=start+j*n+i,v=start+j*n+(i+1)%n;
+        triangles.push(u-n,v-n,u,v-n,v,u);
+      }
+    }
+    function faceDepth(x,y){
+      const k=profile.findIndex(r=>r[0]>=y),a=profile[k-1],b=profile[k];
+      const z=r=>r[3]+r[2]*Math.sqrt(Math.max(0,1-(x/r[1])**2));
+      return T.MathUtils.lerp(z(a),z(b),(y-a[0])/(b[0]-a[0]));
+    }
+    for(let i=0;i<p.count;i++){
+      const joint=skinIndex.getX(i),y=p.getY(i),x=p.getX(i);
+      if(head(i)&&ink(i)){
+        if(y<1.54){
+          const u=x*.61,v=1.508+(y-1.495)*.57;
+          pos.setXYZ(i,u,v,faceDepth(u,v)+.0007);
+        }else{
+          const u=Math.sign(x)*.036+(x-Math.sign(x)*.039)*1.19;
+          pos.setXYZ(i,u,y-.004,faceDepth(u,y-.004)+.0016);
+        }
+      }else if(joint===1&&skinIndex.getY(i)===2){
+        pos.setX(i,x*.9);
+      }else if(joint===1&&skinIndex.getY(i)===1){
+        const waist=1-Math.min(1,Math.abs(y-1.024)/.21);
+        pos.setX(i,x*(.96-.07*waist));
+      }else if([3,4,8,9].includes(joint)){
+        pos.setX(i,x*.942);
+      }
+    }
+    // Small face details sit on the facets, following the existing wink.
+    function oval(cx,cy,rx,ry,tint,lift){
+      const start=points.length;
+      for(let j=0;j<12;j++){
+        const a=j*Math.PI/6,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a)-(tint===dark?.0035*Math.cos(a)**2:0);
+        points.push({xyz:[x,y,faceDepth(x,y)+lift],normal:[0,0,1],tint,bone:2});
+        if(j>1)triangles.push(start,start+j-1,start+j);
+      }
+    }
+    for(const side of [-1,1]){
+      let open=false;
+      for(let i=0;i<p.count;i++)if(head(i)&&ink(i)&&p.getX(i)*side>0&&p.getY(i)>1.575)open=true;
+      if(open)oval(side*.036-.003,1.568,.0032,.0038,new T.Color('#fff7e7'),.003);
+      oval(side*.036,1.588,.013,.0022,dark,.0018);
+    }
+  }
+  appendAvatarDetail(g,points,triangles);
+  g.computeBoundingBox();g.computeBoundingSphere();
+  women.set(source,g);
+  return g;
+}
+
+return {appendAvatarDetail,femaleGeometry};})();
+const {clothingTemperature,setPedestrianClimate,pedestrianClothing}=(()=>{
+
+// Simulated monthly afternoons for previews and disconnected clients, in °C.
+// Interpolate around mid-month so nobody changes coats at a calendar boundary.
+const afternoons=[2,6,13,20,26,30,31,29,24,17,9,3];
+function clothingTemperature({season,minutes,mode,temperature,wind=0,time}){
+  if(mode==='snow')return Math.min(2,temperature??2);
+  if(!Number.isFinite(temperature)){
+    const month={winter:0,spring:3,summer:6,autumn:9}[season]??3;
+    let high=afternoons[month];
+    if(Number.isFinite(time)){
+      const date=new Date(time+28800000);
+      const m=date.getUTCMonth(),d=date.getUTCDate(),year=date.getUTCFullYear();
+      const start=d<15?m-1:m,days=new Date(Date.UTC(year,start+1,0)).getUTCDate();
+      high=T.MathUtils.lerp(afternoons[(start+12)%12],afternoons[(start+1)%12],(d-15+(d<15?days:0))/days);
+    }
+    const hour=minutes/60;
+    const phase=hour<5?(hour+9)/14:hour<15?(15-hour)/10:(hour-15)/14;
+    temperature=high-5.5*(1-Math.cos(Math.PI*phase));
+    if(mode==='cloudy')temperature-=1;
+  }
+  const damp=mode==='storm'?4:mode==='rain'?2:0;
+  return temperature-damp-Math.min(4,Math.max(0,wind-12)/8);
+}
+
+// Stitch a narrow zip down the existing front facets. Use the same spine
+// weights and the same draw call as the coat, even during a school fade.
+function addZip(geometry,front,tint){
+  const rows=Array.from(front.values()).sort((a,b)=>a.y-b.y);
+  if(rows.length<2)return;
+  const points=[],triangles=[];
+  for(const {y,z,index} of rows){
+    const i=points.length,bone=geometry.attributes.skinIndex.getX(index);
+    for(const x of [-.007,.007])points.push({xyz:[x,y,z+.002],normal:[0,0,1],bone,tint});
+    if(i)triangles.push(i-2,i-1,i,i-1,i+1,i);
+  }
+  appendAvatarDetail(geometry,points,triangles);
+}
+
+const streetTemperatures=new WeakMap(),garments=new WeakMap();
+function setPedestrianClimate(scene,report){
+  const value=clothingTemperature(report);
+  streetTemperatures.set(scene,value);
+  return value;
+}
+
+// The authored figure has separate shoulder-to-elbow and elbow-to-hand
+// surfaces. Extend the sleeve on the former, retaining all joint weights.
+function garment(base,bones,layer){
+  if(layer==='short')return base;
+  let variants=garments.get(base);
+  if(!variants)garments.set(base,variants=new Map());
+  if(variants.has(layer))return variants.get(layer);
+  const {position,color,skinIndex}=base.attributes;
+  if(!skinIndex||!color)return base;
+  const result=new T.BufferGeometry(),p=position.clone(),c=color.clone();
+  result.setIndex(base.index);
+  for(const [key,attr] of Object.entries(base.attributes))result.setAttribute(key,attr);
+  result.setAttribute('position',p);
+  result.setAttribute('color',c);
+  const coat=layer==='coat',jacket=layer==='jacket';
+  const thickness=coat?1.24:jacket?1.12:1.035;
+  const front=new Map();
+  const sleeve=new T.Color(),scarf=new T.Color();
+  // Match each uniform's sleeve panel instead of sampling the skin colour.
+  for(let i=0;i<p.count;i++){
+    if(bones[skinIndex.getX(i)]?.name==='ShoulderL'&&skinIndex.getX(i)===skinIndex.getY(i)){
+      sleeve.fromBufferAttribute(color,i);
+      break;
+    }
+  }
+  scarf.set(sleeve.r>sleeve.b?0x364961:0xb96443);
+  for(let i=0;i<p.count;i++){
+    const joint=bones[skinIndex.getX(i)]?.name,next=bones[skinIndex.getY(i)]?.name;
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    if(joint==='ShoulderL'||joint==='ShoulderR'){
+      const axis=joint==='ShoulderL'?-.195:.195;
+      const lower=joint!==next;
+      const width=lower&&y<=1.13?(coat?1.72:jacket?1.49:1.24):thickness;
+      p.setXYZ(i,axis+(x-axis)*width,y,z*width);
+      if(lower){
+        const cuff=y<.87?.56:1;
+        c.setXYZ(i,sleeve.r*cuff,sleeve.g*cuff,sleeve.b*cuff);
+      }
+    }else if(joint==='Spine'&&next==='Spine'){
+      const hem=y<.95;
+      const width=hem?(coat?1.25:jacket?1.17:1.06):1+(thickness-1)*.52;
+      const height=hem?y-(coat?.082:jacket?.036:0):y;
+      const depth=z*(hem?width:thickness);
+      p.setXYZ(i,x*width,height,depth);
+      if((coat||jacket)&&depth>(front.get(height)?.z??0))front.set(height,{y:height,z:depth,index:i});
+      if(hem||coat&&y>1.35)c.setXYZ(i,c.getX(i)*.62,c.getY(i)*.62,c.getZ(i)*.62);
+    }else if((coat||jacket)&&joint==='Hips'){
+      p.setXYZ(i,x*.93,y,z*.9);
+    }else if((coat||jacket)&&(joint==='HipL'||joint==='HipR')&&y>.9){
+      // Tuck the upper trouser rings inside the longer hem.
+      p.setXYZ(i,x*.91,y,z*.77);
+    }else if(coat&&joint==='Spine'&&next==='Head'){
+      // A folded scarf follows the original blended neck joint.
+      const fold=y>1.46?.76:1;
+      p.setXYZ(i,x*2.18*fold,y-.012,z*2.22*fold+.009);
+      c.setXYZ(i,scarf.r*fold,scarf.g*fold,scarf.b*fold);
+    }
+  }
+  if(front.size)addZip(result,front,new T.Color(sleeve.getHSL({}).l>.35?0x353941:0xd0c8b3));
+  variants.set(layer,result);
+  return result;
+}
+
+function pedestrianClothing(root,skin){
+  let base,displayed,lastLayer,lastGender;
+  return ()=>{
+    let scene=root;
+    while(scene.parent)scene=scene.parent;
+    const temperature=streetTemperatures.get(scene);
+    if(temperature===undefined&&!displayed)return;
+    const role=root.userData.role;
+    const elder=role==='老人'||role==='散步老人';
+    // Stable differences between people, including after recycling a rig.
+    const original=skin.geometry===displayed?base:skin.geometry;
+    const comfort=(temperature??30)+(original.userData.warmth??0)-(elder?2:0);
+    const layer=comfort<6?'coat':comfort<15?'jacket':comfort<23?'long':'short';
+    const gender=root.userData.gender;
+    if(base===original&&lastLayer===layer&&lastGender===gender)return;
+    base=original;
+    lastLayer=layer;
+    lastGender=gender;
+    const dressed=garment(base,skin.skeleton.bones,layer);
+    skin.geometry=displayed=gender===2?femaleGeometry(dressed):dressed;
+    root.userData.clothing=layer;
+  };
+}
+
+return {clothingTemperature,setPedestrianClimate,pedestrianClothing};})();
 
 function createAvatarClearance(buildings,ground) {
   const grid=makeGrid(24);
@@ -53888,6 +54247,7 @@ function createPavementSampler(scene,terrain) {
 
 const streetAvatarCatalog=[
   {id:'traveller',name:'原角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
+  {id:'woman',name:'女性角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
   {id:'naiwa',name:'奶蛙',key:'O',file:'naiwa.glb',followRadius:4.15,followHeight:.87,eyeHeight:1.03},
 ];
 
@@ -53967,6 +54327,7 @@ function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
     mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
   });
   const skin=avatar.getObjectByProperty('isSkinnedMesh',true);
+  if(id==='woman')skin.geometry=femaleGeometry(skin.geometry);
   const soles=[];
   if(skin?.isSkinnedMesh){
     const positions=skin.geometry.getAttribute('position');
@@ -54008,6 +54369,7 @@ function pedestrianGeometry(source,outfit){
     else colors.setXYZ(i,color.getX(i),color.getY(i),color.getZ(i));
   }
   geometry.setAttribute('color',colors);
+  geometry.userData.warmth=[-1.6,.7,-.6,1.6,-1,1][pedestrianShirts.indexOf(shirt)];
   variants.set(shirt,geometry);
   return geometry;
 }
@@ -54156,12 +54518,16 @@ function createPedestrianRig(asset,outfit,view,custom=false){
   const jump=custom&&mixer.clipAction(T.AnimationClip.findByName(asset.animations,'jump')).play().setEffectiveWeight(0);
   if(jump)jump.paused=true;
   const height=skin.geometry.boundingBox.max.y;
-  if(!custom)skin.geometry=pedestrianGeometry(skin.geometry,outfit);
+  if(!custom){
+    skin.geometry=pedestrianGeometry(skin.geometry,outfit);
+    root.userData.gender=(outfit??Math.floor(Math.random()*2))%2+1;
+  }
   const shadow=createContactShadow(.94,1.04);
   shadow.name='路人接触阴影';
   shadow.position.y=.012;
   root.add(shadow);
   const gestures=pedestrianGestures(root);
+  const dress=custom?null:pedestrianClothing(root,skin);
   idle.time=Math.random()*idle.getClip().duration;
   walk.time=Math.random()*walk.getClip().duration;
   idle.play();
@@ -54172,6 +54538,7 @@ function createPedestrianRig(asset,outfit,view,custom=false){
       root.visible=view.contains(root);
       if(!root.visible)return;
     }
+    dress?.();
     gestures.restore();
     gait=T.MathUtils.damp(gait,speed>0?1:0,18,dt);
     idle.setEffectiveWeight(1-gait);
@@ -54191,6 +54558,7 @@ function createPedestrianRig(asset,outfit,view,custom=false){
   mixer.update(0);
   // Sample animation clips in room time, including after an off-screen gap.
   function sampleAt(time,distance,speed,gesture,progress){
+    dress?.();
     gestures.restore();
     idle.time=time%idle.getClip().duration;
     walk.time=(distance/walkSpeed)%walk.getClip().duration;
@@ -54561,7 +54929,7 @@ function createSeatedAvatar(asset,id,walkingSkin){
   root.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.receiveShadow=true;}});
   const spine=bone('Spine'),head=bone('Head');
   // The helmet faces -Z on the bike, while the avatar faces +Z in bone space.
-  const helmetMount=id==='traveller'?new T.Group():null;
+  const helmetMount=id!=='naiwa'?new T.Group():null;
   if(helmetMount){
     helmetMount.position.set(0,.12,-.006);
     helmetMount.rotation.y=Math.PI;
@@ -58822,6 +59190,7 @@ function createStreetAudio(button,traffic,market,options={}){
         if(crowd>=6)break;
       }
       const storm=weather=== 'storm',wet=storm||weather==='rain';
+      const snowy=weather==='snow',winter=activity?.season==='winter';
       const altitude=Math.max(0,1-Math.max(0,eye.y-8)/35);
       const strength=(place?.level??0)*altitude*(wet?.58:1);
       const bustle=Math.min(1,strength*(activity?.[kind]??1)*(.58+crowd*.09))*(minutes<330||minutes>=1330?.12:1);
@@ -58834,7 +59203,8 @@ function createStreetAudio(button,traffic,market,options={}){
       fade(life.amp.gain,bustle*({restaurant:.075,breakfast:.067,market:.031,station:.06,oldTown:.035,park:.018,residential:.013}[kind]??0));
       if(t>=nextDetail&&place){
         const gain=.082*bustle;
-        if(strength>0&&!wet&&afterDark&&['park','residential'].includes(kind)&&activity?.season==='summer'){
+        if(strength>0&&!wet&&!snowy&&afterDark&&['park','residential'].includes(kind)&&
+            activity?.season==='summer'&&(activity.outdoorTemperature??20)>=16){
           for(let i=0;i<3;i++)note(3550,3840,i*.12,.085,.021*strength,side);
           nextDetail=t+2.7+Math.random()*3;
         }else{
@@ -58917,10 +59287,11 @@ function createStreetAudio(button,traffic,market,options={}){
       smooth(passing.pan.pan,pan);smooth(road.pan.pan,pan);
       smooth(passing.tone.frequency,55+velocity*6);smooth(passing.amp.gain,.15*nearest);
       smooth(road.amp.gain,nearest*(wet?.38:.22)*Math.min(1,velocity/7));
-      if(t>nextBird&&!wet&&!afterDark){
+      if(t>nextBird&&!wet&&!snowy&&!afterDark){
         const side=Math.random()*1.8-.9,f=1900+Math.random()*600;
-        note(f,f*1.32,0,.14,.047*altitude,side);note(f*1.16,f*.88,.18,.2,.035*altitude,side);
-        nextBird=t+(park?3:minutes<540?6:14)+Math.random()*8;
+        note(f,f*1.32,0,.14,.047*altitude*(winter?.6:1),side);
+        note(f*1.16,f*.88,.18,.2,.035*altitude*(winter?.6:1),side);
+        nextBird=t+(park?3:minutes<540?6:14)*(winter?3:1)+Math.random()*8;
       }
     }
     return {ctx,vendor,frame,horn,hit,crackle:firecrackerSound(ctx,master),chime(){note(660,660,0,.25,.105);note(880,880,.15,.33,.085);}};
@@ -59901,6 +60272,7 @@ function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
   let current,previous,flow;
   function student(i){
     const rig=createPedestrianRig(asset,undefined,view),skin=rig.root.getObjectByProperty('isSkinnedMesh',true);
+    rig.root.userData.gender=i%2+1;
     const pack=schoolBackpack(rig.root,i);
     function detail(x,y,z,w,h,d,color){
       const mesh=new T.Mesh(trim,new T.MeshStandardMaterial({color}));
@@ -60446,7 +60818,7 @@ const {cityActivity,activityProfile}=(()=>{
 
 // Shared by the room and both renderers. All times are Beijing civil time.
 // Multipliers modify existing routes only. Weather speed is handled by lifeWeather.
-let activityDay,activityCalendar,activityCache,activityMinute,activityWeather;
+let activityDay,activityCalendar,activityCache,activityMinute,activityWeather,activityTemperature;
 function cityActivity(epochMs,weather='clear',calendar){
   if(!Number.isFinite(epochMs))return activityProfile({minutes:720,season:'spring'},weather);
   const minute=Math.floor(epochMs/60000)+480;
@@ -60460,13 +60832,14 @@ function cityActivity(epochMs,weather='clear',calendar){
   // An explicit empty festival also overrides a device's lunar calendar.
   const festival=calendar?.festival??activityCalendar.festival;
   const season=calendar?.season??activityCalendar.season;
-  if(minute===activityMinute&&weather===activityWeather&&festival===activityCache.festival&&season===activityCache.season)
+  const temperature=calendar?.temperature;
+  if(minute===activityMinute&&weather===activityWeather&&temperature===activityTemperature&&festival===activityCache.festival&&season===activityCache.season)
     return activityCache;
-  activityWeather=weather;activityMinute=minute;
-  return activityCache=activityProfile({...activityCalendar,season,festival,minutes:minute-day*1440},weather);
+  activityTemperature=temperature;activityWeather=weather;activityMinute=minute;
+  return activityCache=activityProfile({...activityCalendar,season,festival,temperature,minutes:minute-day*1440},weather);
 }
 
-function activityProfile({minutes,festival='',season,month,day,weekday},weather){
+function activityProfile({minutes,festival='',season,month,day,weekday,temperature},weather){
   const a={minutes,festival,season,kind:'ordinary',label:'',oldTown:1,park:1,school:1,residential:1,station:1,traffic:1,pace:1};
   const evening=minutes>=1050&&minutes<1330,daytime=minutes>=480&&minutes<1050;
   // School attendance uses the whole simulated holiday, including the
@@ -60488,7 +60861,8 @@ function activityProfile({minutes,festival='',season,month,day,weekday},weather)
     return set('term','开学季 · 校门人流较多',{school:1.6,traffic:1.12});
   if(weather==='snow'&&season==='winter'&&(daytime||minutes>=1050&&minutes<1200))
     return set('snow','冬日 · 公园赏雪',{park:1.32,oldTown:1.14,traffic:.9,pace:.92});
-  if(season==='summer'&&minutes>=1140&&minutes<1350&&!['storm','rain'].includes(weather))
+  const mild=!Number.isFinite(temperature)||temperature>=17;
+  if(season==='summer'&&mild&&minutes>=1140&&minutes<1350&&!['storm','rain','snow'].includes(weather))
     return set('cool','夏夜 · 邻里纳凉',{park:1.45,residential:1.34,traffic:.95,pace:.9});
   return a;
 }
@@ -60638,6 +61012,7 @@ function prepareResident(rig,source,style,role){
   rig.overlay?.restore();
   rig.overlay?.apply(1,['',false,0,0],0);
   rig.fall=null;
+  rig.root.userData.gender=style%2+1;
   if(rig.style!==style){
     rig.skin??=rig.root.getObjectByProperty('isSkinnedMesh',true);
     rig.skin.geometry=pedestrianGeometry(source,style%6);
@@ -65401,11 +65776,12 @@ let calendarDate,localDay;
 function refreshDate(ms){
   localDay=Math.floor((ms+28800000)/86400000);
   calendarDate=beijingCalendar(ms);
-  if(seasonSelect.value==='auto')seasons.setSeason(calendarDate.season);
+  if(seasonSelect.value==='auto')seasons.setSeason(calendarDate.season,ms);
 }
 refreshDate(Date.now());
 seasonSelect.addEventListener('change',()=>{
-  seasons.setSeason(seasonSelect.value==='auto'?calendarDate.season:seasonSelect.value);
+  if(seasonSelect.value==='auto')refreshDate(Date.now());
+  else seasons.setSeason(seasonSelect.value);
   selectSceneTime(currentClock.minutes,beijingClock.checked);
   weather.refresh();weather.invalidate();
 });
@@ -65650,7 +66026,7 @@ const updateBikeTraffic=createBikeTraffic({scene,roads:citySurfaceRoads,ground:l
 const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,roads:citySurfaceRoads,walkways:[...boulevards.map(b=>b.walkway),frontagePaving.walkway],asset:streetAssets.traveller,
   ground:landscapeWalkingHeight,pavement:characterPavement,blocked:characterBlocked,cars,
   player:streetCharacter.root,minutes:()=>Number(timeInput.value),phrases:setupPedestrianDialogue(),
-  weather:()=>weather.root.userData.mode,wave:()=>streetCharacter.life?.name==='wave'});
+  weather:()=>pedestrianWeather,wave:()=>streetCharacter.life?.name==='wave'});
 const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestrianView);
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
@@ -65670,17 +66046,30 @@ const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWal
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
 const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'),
   {volume:get('street-volume'),crowd:scene.getObjectByName('街道路人'),localTraffic:scene.getObjectByName('平遥街头骑行')});
-let localActivity,localActivityKey;
+let localActivity,localActivityKey,latestReport,pedestrianWeather;
+function updatePedestrianWeather(ms){
+  const automatic=seasonSelect.value==='auto';
+  const live=automatic&&beijingClock.checked&&latestReport&&get('weather-live')?.checked&&
+    Math.abs(ms-(latestReport.observed??latestReport.time))<3600000;
+  const mode=weather.root.userData.mode,minutes=currentClock.minutes;
+  const report=live?latestReport:undefined;
+  if(pedestrianWeather?.minutes===minutes&&pedestrianWeather.mode===mode&&pedestrianWeather.report===report&&
+    pedestrianWeather.season===seasons.season&&pedestrianWeather.day===localDay&&pedestrianWeather.automatic===automatic)return;
+  pedestrianWeather={...report,report,mode,minutes,season:seasons.season,automatic,day:localDay,time:automatic?ms:undefined};
+  pedestrianWeather.outdoorTemperature=setPedestrianClimate(scene,pedestrianWeather);
+}
 function localStreetActivity(ms){
   const mode=weather.root.userData.mode,minutes=Number(timeInput.value);
   const festival=festivalSelect.value==='auto'?calendarDate.festival:festivalSelect.value==='spring'?'春节':'';
-  const key=minutes+mode+festival+seasons.season+localDay;
+  const temperature=pedestrianWeather.temperature;
+  const key=minutes+mode+festival+seasons.season+localDay+'/'+temperature;
   if(localActivityKey!==key){
     const date=new Date(ms+28800000);
     localActivityKey=key;
-    localActivity=activityProfile({minutes,season:seasons.season,festival,day:date.getUTCDate(),
+    localActivity=activityProfile({minutes,temperature,season:seasons.season,festival,day:date.getUTCDate(),
       month:date.getUTCMonth()+1,weekday:date.getUTCDay()},mode);
   }
+  localActivity.outdoorTemperature=pedestrianWeather.outdoorTemperature;
   localActivity.night=nightActive;
   return localActivity;
 }
@@ -66831,6 +67220,7 @@ function render(now) {
   if(campusCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
   walkingGates.update(camera.position,cars,Math.min(.15,Math.max(0,elapsed/1000)),trails.shuttleActive);
+  updatePedestrianWeather(realTime);
   pedestrianView.refresh(cars.driving);
   arterials.update(now/1000);
   const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasons.season==='winter',weather.profile.wet);
@@ -66882,7 +67272,7 @@ while(!updateLand.prepare(camera.position,nightActive,residentialRange)){
 updateActorLights(fixedLights);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
+  await Promise.all([...new Set(Object.values(streetAssets).filter(Boolean))].map(asset=>
     renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error))));
 }
 renderer.setAnimationLoop(render);
@@ -66894,9 +67284,10 @@ if(browsing){
     '<label><input type="radio" name="weather" id="weather-live" value="live"><span>同步</span></label>');
   const live=get('weather-live');
   live.checked=true;
-  let latest,manualSeason=false;
+  let manualSeason=false;
   seasonSelect.addEventListener('change',()=>{manualSeason=seasonSelect.value!=='auto';});
   function applyLocalWeather(){
+    const latest=latestReport;
     if(!latest||!live.checked)return;
     if(!manualSeason&&seasonSelect.value!=='auto'&&seasons.season!==latest.season){
       seasonSelect.value=latest.season;
@@ -66915,7 +67306,7 @@ if(browsing){
   const unavailable=()=>{quick.options[0].text='天气 · 同步暂缺';};
   import('./environment.js').then(({followEnvironment,describe})=>followEnvironment(data=>{
     if(data.source==='fallback'){unavailable();return;}
-    latest=data;
+    latestReport=data;
     quick.options[0].text='同步 · '+describe(data).weather;
     applyLocalWeather();
   },unavailable)).catch(unavailable);

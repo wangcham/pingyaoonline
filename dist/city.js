@@ -79,6 +79,7 @@ import {secondSchoolGateStop} from './second-school.js';
 import {sample, segments,pointInRing} from './geography.js';
 import {applyWeatherSky,createDaySky,sceneClock} from './sky.js';
 import {createCityWeather,sceneWeatherProfiles} from './weather.js';
+import {setPedestrianClimate} from './seasonal-clothing.js';
 import {createCitySeasons} from './seasons.js';
 import {beijingCalendar,springDay} from './beijing-calendar.js';
 import {createSpringFestival} from './spring-festival.js';
@@ -156,11 +157,12 @@ let calendarDate,localDay;
 function refreshDate(ms){
   localDay=Math.floor((ms+28800000)/86400000);
   calendarDate=beijingCalendar(ms);
-  if(seasonSelect.value==='auto')seasons.setSeason(calendarDate.season);
+  if(seasonSelect.value==='auto')seasons.setSeason(calendarDate.season,ms);
 }
 refreshDate(Date.now());
 seasonSelect.addEventListener('change',()=>{
-  seasons.setSeason(seasonSelect.value==='auto'?calendarDate.season:seasonSelect.value);
+  if(seasonSelect.value==='auto')refreshDate(Date.now());
+  else seasons.setSeason(seasonSelect.value);
   selectSceneTime(currentClock.minutes,beijingClock.checked);
   weather.refresh();weather.invalidate();
 });
@@ -405,7 +407,7 @@ const updateBikeTraffic=createBikeTraffic({scene,roads:citySurfaceRoads,ground:l
 const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,roads:citySurfaceRoads,walkways:[...boulevards.map(b=>b.walkway),frontagePaving.walkway],asset:streetAssets.traveller,
   ground:landscapeWalkingHeight,pavement:characterPavement,blocked:characterBlocked,cars,
   player:streetCharacter.root,minutes:()=>Number(timeInput.value),phrases:setupPedestrianDialogue(),
-  weather:()=>weather.root.userData.mode,wave:()=>streetCharacter.life?.name==='wave'});
+  weather:()=>pedestrianWeather,wave:()=>streetCharacter.life?.name==='wave'});
 const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestrianView);
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
@@ -425,17 +427,30 @@ const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWal
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
 const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'),
   {volume:get('street-volume'),crowd:scene.getObjectByName('街道路人'),localTraffic:scene.getObjectByName('平遥街头骑行')});
-let localActivity,localActivityKey;
+let localActivity,localActivityKey,latestReport,pedestrianWeather;
+function updatePedestrianWeather(ms){
+  const automatic=seasonSelect.value==='auto';
+  const live=automatic&&beijingClock.checked&&latestReport&&get('weather-live')?.checked&&
+    Math.abs(ms-(latestReport.observed??latestReport.time))<3600000;
+  const mode=weather.root.userData.mode,minutes=currentClock.minutes;
+  const report=live?latestReport:undefined;
+  if(pedestrianWeather?.minutes===minutes&&pedestrianWeather.mode===mode&&pedestrianWeather.report===report&&
+    pedestrianWeather.season===seasons.season&&pedestrianWeather.day===localDay&&pedestrianWeather.automatic===automatic)return;
+  pedestrianWeather={...report,report,mode,minutes,season:seasons.season,automatic,day:localDay,time:automatic?ms:undefined};
+  pedestrianWeather.outdoorTemperature=setPedestrianClimate(scene,pedestrianWeather);
+}
 function localStreetActivity(ms){
   const mode=weather.root.userData.mode,minutes=Number(timeInput.value);
   const festival=festivalSelect.value==='auto'?calendarDate.festival:festivalSelect.value==='spring'?'春节':'';
-  const key=minutes+mode+festival+seasons.season+localDay;
+  const temperature=pedestrianWeather.temperature;
+  const key=minutes+mode+festival+seasons.season+localDay+'/'+temperature;
   if(localActivityKey!==key){
     const date=new Date(ms+28800000);
     localActivityKey=key;
-    localActivity=activityProfile({minutes,season:seasons.season,festival,day:date.getUTCDate(),
+    localActivity=activityProfile({minutes,temperature,season:seasons.season,festival,day:date.getUTCDate(),
       month:date.getUTCMonth()+1,weekday:date.getUTCDay()},mode);
   }
+  localActivity.outdoorTemperature=pedestrianWeather.outdoorTemperature;
   localActivity.night=nightActive;
   return localActivity;
 }
@@ -1586,6 +1601,7 @@ function render(now) {
   if(campusCommerce.update(camera))renderer.shadowMap.needsUpdate=true;
   if(guchengStation.update(camera))renderer.shadowMap.needsUpdate=true;
   walkingGates.update(camera.position,cars,Math.min(.15,Math.max(0,elapsed/1000)),trails.shuttleActive);
+  updatePedestrianWeather(realTime);
   pedestrianView.refresh(cars.driving);
   arterials.update(now/1000);
   const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasons.season==='winter',weather.profile.wet);
@@ -1637,7 +1653,7 @@ while(!updateLand.prepare(camera.position,nightActive,residentialRange)){
 updateActorLights(fixedLights);
 if(renderer.compileAsync){
   if(pendingClock){lighting(pendingClock);pendingClock=null;}
-  await Promise.all(Object.values(streetAssets).filter(Boolean).map(asset=>
+  await Promise.all([...new Set(Object.values(streetAssets).filter(Boolean))].map(asset=>
     renderer.compileAsync(asset.scene,camera,scene).catch(error=>console.warn('角色渲染预热失败',error))));
 }
 renderer.setAnimationLoop(render);
@@ -1649,9 +1665,10 @@ if(browsing){
     '<label><input type="radio" name="weather" id="weather-live" value="live"><span>同步</span></label>');
   const live=get('weather-live');
   live.checked=true;
-  let latest,manualSeason=false;
+  let manualSeason=false;
   seasonSelect.addEventListener('change',()=>{manualSeason=seasonSelect.value!=='auto';});
   function applyLocalWeather(){
+    const latest=latestReport;
     if(!latest||!live.checked)return;
     if(!manualSeason&&seasonSelect.value!=='auto'&&seasons.season!==latest.season){
       seasonSelect.value=latest.season;
@@ -1670,7 +1687,7 @@ if(browsing){
   const unavailable=()=>{quick.options[0].text='天气 · 同步暂缺';};
   import('./environment.js').then(({followEnvironment,describe})=>followEnvironment(data=>{
     if(data.source==='fallback'){unavailable();return;}
-    latest=data;
+    latestReport=data;
     quick.options[0].text='同步 · '+describe(data).weather;
     applyLocalWeather();
   },unavailable)).catch(unavailable);

@@ -74,6 +74,7 @@ export function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
   let current,previous,flow;
   function student(i){
     const rig=createPedestrianRig(asset,undefined,view),skin=rig.root.getObjectByProperty('isSkinnedMesh',true);
+    rig.root.userData.gender=i%2+1;
     const pack=schoolBackpack(rig.root,i);
     function detail(x,y,z,w,h,d,color){
       const mesh=new T.Mesh(trim,new T.MeshStandardMaterial({color}));

@@ -269,7 +269,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
           let rider;
           if(isBike(peer.driving)){
             rider=createSeatedAvatar(peer.asset,peer.kind?'naiwa':'traveller');
-            costume(peer.asset,rider.root,outfit,face,peer.bottom,peer.kind);
+            costume(peer.asset,rider.root,outfit,face,peer.bottom,peer.kind,peer.gender);
           }
           peer.rig=peerVehicle(peer.driving,rider,peer.paint);
           if(peer.driving!=='helicopter')peer.feedback=roadFeedback(peer.rig,peer.driving,true);
@@ -281,7 +281,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
           peer.rig.update=dt=>{rotor.rotation.y+=31*dt;tail.rotation.x-=145.7*dt;};
           root.rotation.x=root.rotation.z=0;
         }
-        if(!peer.driving)costume(peer.asset,root,outfit,face,peer.bottom,peer.kind);
+        if(!peer.driving)costume(peer.asset,root,outfit,face,peer.bottom,peer.kind,peer.gender);
         scene.add(root);
         root.position.copy(target);root.rotation.y=angle;
       }

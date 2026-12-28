@@ -35,7 +35,7 @@ export function createSeatedAvatar(asset,id,walkingSkin){
   root.traverse(o=>{if(o.isMesh){o.userData.vehiclePart=true;o.receiveShadow=true;}});
   const spine=bone('Spine'),head=bone('Head');
   // The helmet faces -Z on the bike, while the avatar faces +Z in bone space.
-  const helmetMount=id==='traveller'?new T.Group():null;
+  const helmetMount=id!=='naiwa'?new T.Group():null;
   if(helmetMount){
     helmetMount.position.set(0,.12,-.006);
     helmetMount.rotation.y=Math.PI;

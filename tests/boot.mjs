@@ -787,7 +787,7 @@ for(const options of [{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true
 }
 const originalSpawn=testRenderer.camera.position.clone();
 const picker=ids.get('character-picker');
-assert.deepEqual(picker.children.map(option=>option.value).sort(),['naiwa','traveller']);
+assert.deepEqual(picker.children.map(option=>option.value).sort(),['naiwa','traveller','woman']);
 picker.value='naiwa';
 picker.dispatchEvent(new Event('change'));
 assert.ok(player.visible&&player.getObjectByName('NaiWaAvatar')?.isSkinnedMesh,'the picker enters the street as Naiwa');

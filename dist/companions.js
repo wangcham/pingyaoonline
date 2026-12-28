@@ -135,7 +135,7 @@ export function rideView({el,peers,id,business,player,camera,bikeRider,reset,onC
       if(!rider||rider.root.parent!==car||rider.index!==index||rider.peer!==peer){
         remove(key);
         rider=peer?createSeatedAvatar(peer.asset,peer.kind?'naiwa':'traveller'):bikeRider();
-        if(peer)costume(peer.asset,rider.root,peer.outfit,peer.face,peer.bottom,peer.kind);
+        if(peer)costume(peer.asset,rider.root,peer.outfit,peer.face,peer.bottom,peer.kind,peer.gender);
         rider.passenger(vehicle,index);car.add(rider.root);
         rider.index=index;rider.peer=peer;models.set(key,rider);
       }

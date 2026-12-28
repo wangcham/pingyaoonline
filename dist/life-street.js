@@ -147,6 +147,7 @@ export function lifeStreet({player,el,scene,asset,ground,notify,send,time,peers,
       if(rig.eventId!==current.id){
         // Derive clothing from the event, not the first cast a client saw.
         rig.eventId=current.id;
+        root.userData.gender=(current.id+i)%2+1;
         rig.overlay.restore();
         rig.overlay.apply(1,empty,0);
         if(current.kind==='chess'){

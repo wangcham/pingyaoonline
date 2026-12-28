@@ -22,6 +22,7 @@ export function prepareResident(rig,source,style,role){
   rig.overlay?.restore();
   rig.overlay?.apply(1,['',false,0,0],0);
   rig.fall=null;
+  rig.root.userData.gender=style%2+1;
   if(rig.style!==style){
     rig.skin??=rig.root.getObjectByProperty('isSkinnedMesh',true);
     rig.skin.geometry=pedestrianGeometry(source,style%6);

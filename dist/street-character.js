@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {femaleGeometry} from './avatar-shape.js';
+import {pedestrianClothing} from './seasonal-clothing.js';
 import {makeGrid,pointInRing} from './geography.js';
 
 export function createAvatarClearance(buildings,ground) {
@@ -258,6 +260,7 @@ export function createPavementSampler(scene,terrain) {
 
 export const streetAvatarCatalog=[
   {id:'traveller',name:'原角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
+  {id:'woman',name:'女性角色',file:'figure.glb',followRadius:5.6,followHeight:1.02,eyeHeight:1.65},
   {id:'naiwa',name:'奶蛙',key:'O',file:'naiwa.glb',followRadius:4.15,followHeight:.87,eyeHeight:1.03},
 ];
 
@@ -337,6 +340,7 @@ function createStreetRig(asset,{id,followRadius,followHeight,eyeHeight}){
     mesh.material=Array.isArray(mesh.material)?mesh.material.map(clone):clone(mesh.material);
   });
   const skin=avatar.getObjectByProperty('isSkinnedMesh',true);
+  if(id==='woman')skin.geometry=femaleGeometry(skin.geometry);
   const soles=[];
   if(skin?.isSkinnedMesh){
     const positions=skin.geometry.getAttribute('position');
@@ -378,6 +382,7 @@ export function pedestrianGeometry(source,outfit){
     else colors.setXYZ(i,color.getX(i),color.getY(i),color.getZ(i));
   }
   geometry.setAttribute('color',colors);
+  geometry.userData.warmth=[-1.6,.7,-.6,1.6,-1,1][pedestrianShirts.indexOf(shirt)];
   variants.set(shirt,geometry);
   return geometry;
 }
@@ -526,12 +531,16 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
   const jump=custom&&mixer.clipAction(T.AnimationClip.findByName(asset.animations,'jump')).play().setEffectiveWeight(0);
   if(jump)jump.paused=true;
   const height=skin.geometry.boundingBox.max.y;
-  if(!custom)skin.geometry=pedestrianGeometry(skin.geometry,outfit);
+  if(!custom){
+    skin.geometry=pedestrianGeometry(skin.geometry,outfit);
+    root.userData.gender=(outfit??Math.floor(Math.random()*2))%2+1;
+  }
   const shadow=createContactShadow(.94,1.04);
   shadow.name='路人接触阴影';
   shadow.position.y=.012;
   root.add(shadow);
   const gestures=pedestrianGestures(root);
+  const dress=custom?null:pedestrianClothing(root,skin);
   idle.time=Math.random()*idle.getClip().duration;
   walk.time=Math.random()*walk.getClip().duration;
   idle.play();
@@ -542,6 +551,7 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
       root.visible=view.contains(root);
       if(!root.visible)return;
     }
+    dress?.();
     gestures.restore();
     gait=T.MathUtils.damp(gait,speed>0?1:0,18,dt);
     idle.setEffectiveWeight(1-gait);
@@ -561,6 +571,7 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
   mixer.update(0);
   // Sample animation clips in room time, including after an off-screen gap.
   function sampleAt(time,distance,speed,gesture,progress){
+    dress?.();
     gestures.restore();
     idle.time=time%idle.getClip().duration;
     walk.time=(distance/walkSpeed)%walk.getClip().duration;

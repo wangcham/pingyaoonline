@@ -69,3 +69,37 @@ assert.equal(park.material.color.getHex(),0xffffff,'summer recovers the original
 assert.deepEqual(mixed.geometry.attributes.color.array,grass,'exact mobile summer recovery');
 assert.deepEqual(field.geometry.attributes.color.array,fieldBase,'exact desktop summer recovery');
 console.log('Seasons passed: transformed planting, bare-street exclusion, spring wind/shadow sync, winter LOD, late loading, restoration and weather composition.');
+
+// Beijing civil dates move the same installed foliage, shadows and pastures
+// through their growing season. Manual previews still show the full palette.
+camera.position.copy(base).add(new T.Vector3(0,2,5));
+const seasonalDay=(m,d)=>{
+  const time=Date.UTC(2028,m-1,d,-8);
+  const name=['winter','spring','summer','autumn'][Math.floor(m%12/3)];
+  seasons.setSeason(name,time);seasons.update(1550);
+  return {cover:compiled.uniforms.seasonCover.value,gold:compiled.uniforms.seasonAutumn.value,
+    red:field.geometry.attributes.color.getX(0),count:leaves.geometry.drawRange.count};
+};
+assert.equal(depth.uniforms.seasonCover,compiled.uniforms.seasonCover);
+assert.match(depth.fragmentShader,/cluster>seasonCover/);
+const march=seasonalDay(3,4),april=seasonalDay(4,9),may=seasonalDay(5,18);
+assert.equal(march.cover,0);
+assert.ok(april.cover>0&&april.cover<may.cover&&may.cover===1);
+assert.ok(march.red>april.red&&april.red>may.red);
+const early=seasonalDay(9,8),mid=seasonalDay(10,11),peak=seasonalDay(10,28),late=seasonalDay(11,16);
+assert.ok(early.gold===0&&mid.gold>0&&mid.gold<peak.gold&&late.gold===1);
+assert.ok(!early.count&&mid.count>0&&peak.count>mid.count&&late.count<peak.count);
+assert.ok(peak.cover<1&&late.cover<peak.cover);
+assert.equal(seasonalDay(12,1).count,0);
+assert.ok(foliage.every(m=>!m.material.visible&&!m.customDepthMaterial.visible));
+for(let d=1;d<=30;d++)seasonalDay(4,d);
+const attr=field.geometry.attributes.color,version=attr.version;
+seasons.setSeason('spring',Date.UTC(2028,3,30,15,59));
+assert.equal(attr.version,version,'the same local day must not re-upload the grass');
+seasonalDay(7,1);
+assert.deepEqual(attr.array,fieldBase);
+assert.deepEqual(mixed.geometry.attributes.color.array,grass);
+assert.equal(park.material.color.getHex(),0xffffff);
+assert.equal(soil.color.getHex(),0xa99c83);
+assert.equal(building.material,shared);
+console.log('Daily seasonal transitions, depth, autumn density and exact summer recovery passed.');

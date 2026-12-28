@@ -9,20 +9,45 @@ export const sceneSeasons={spring:'春季',summer:'夏季',autumn:'秋季',winte
 const parkTint={spring:[1.03,1.19,.91],summer:[1,1,1],autumn:[1.72,1.19,.76],winter:[2.04,1.34,1.1]};
 const grassTint={spring:[1.23,1.08,.86],summer:[1,1,1],autumn:[2.05,.91,.74],winter:[2.48,.79,.98]};
 
+// Simulated growing season, sampled once per Beijing date. Use a fixed
+// leap year for the colour stops so March stays aligned in every year.
+function plantingPhase(season,day){
+ if(day===null){
+  const fall=season==='autumn';
+  return {from:season,to:season,mix:0,cover:season==='winter'?0:1,gold:+fall,
+   green:season==='spring'?1.7:season==='summer'?1:0,breeze:season==='spring'?1:fall?.65:0,
+   falling:fall?12:0,settled:fall?12:0};
+ }
+ const date=new Date(day*86400000);
+ const at=(m,d)=>Date.UTC(2000,m-1,d)/86400000;
+ const today=at(date.getUTCMonth()+1,date.getUTCDate());
+ const ramp=(m,d,endMonth,endDay)=>T.MathUtils.smoothstep(today,at(m,d),at(endMonth,endDay));
+ const grass=ramp(3,5,4,22),summer=ramp(4,22,6,8),dry=ramp(9,8,10,25),winter=ramp(10,25,11,30);
+ const [from,to,mix]=today<at(4,22)?['winter','spring',grass]:
+  today<at(6,8)?['spring','summer',summer]:today<at(10,25)?['summer','autumn',dry]:['autumn','winter',winter];
+ const bud=ramp(3,22,5,3),gold=ramp(9,15,10,30),bare=ramp(10,12,11,28);
+ return {from,to,mix,cover:bud*(1-bare),gold,green:(1.7-.7*summer)*bud*(1-gold),
+  breeze:bud*(1-bare)*(1-summer+.65*dry),
+  falling:Math.round(12*ramp(9,25,10,28)*(1-bare)),
+  settled:Math.round(12*ramp(10,3,11,8)*(1-ramp(11,14,12,1)))};
+}
+
 // Applied to explicitly marked foliage only. Buildings, lanterns and trunks
 // never inherit leaf colours or wind, even when they share a base material.
 export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
- const clock={value:0},wind={value:0},autumn={value:0},freshness={value:1};
+ const cover={value:1},clock={value:0},wind={value:0},autumn={value:0},freshness={value:1};
  const known=new WeakSet(),sourceRoots=new Map(),materials=new WeakMap();
  const grid=new Map(),cellSize=48,point=new T.Vector3(),lastCamera=new T.Vector3(Infinity,0,Infinity);
  let season='summer',lastFrame=null,nextRefresh=0,dirty=true,sourceCount=0;
+ let activeDay=null,phase=plantingPhase(season,activeDay);
  function leafWind(shader,renderer,withColour=false){
   // Stable patches of green and gold follow the planting across LODs.
   const patch=withColour?`autumnPatch=.5+.25*sin(dot(seasonalWorld.xz,vec2(.091,.14)))
        +.25*sin(dot(seasonalWorld.xz,vec2(-.19,.067)));`:'';
-  Object.assign(shader.uniforms,{seasonClock:clock,seasonWind:wind});
+  Object.assign(shader.uniforms,{seasonClock:clock,seasonWind:wind,seasonCover:cover});
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
    uniform float seasonClock,seasonWind;
+   varying vec3 leafSite;
    ${withColour?'varying float autumnPatch;':''}`)
    .replace('#include <project_vertex>',`
    vec4 seasonalPoint=vec4(transformed,1.0);
@@ -30,6 +55,7 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
     seasonalPoint=instanceMatrix*seasonalPoint;
    #endif
    vec3 seasonalWorld=(modelMatrix*seasonalPoint).xyz;
+   leafSite=seasonalWorld;
    ${patch}
    float phase=dot(seasonalWorld.xz,vec2(.71,.43));
    float gust=.35+.65*pow(.5+.5*sin(seasonClock*.37+phase*.045),2.0);
@@ -42,6 +68,17 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    #endif
    transformed+=breeze*(.065*gust*seasonWind)/max(scaleFix,vec3(.001));
    #include <project_vertex>`);
+  // Thin coherent patches, anchored before wind deformation. The depth
+  // pass uses the very same mask so bare branches cast no leafy shadow.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+   uniform float seasonCover;
+   varying vec3 leafSite;`)
+   .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    if(seasonCover<1.0){
+     float cluster=.5+.22*sin(dot(leafSite,vec3(1.71,2.38,-1.16)))
+       +.17*sin(dot(leafSite,vec3(-4.7,3.4,5.9)))+.11*sin(dot(leafSite,vec3(13.4,-14.6,11.8)));
+     if(cluster>seasonCover)discard;
+    }`);
  }
  function install(mesh){
   if(known.has(mesh))return false;known.add(mesh);
@@ -65,29 +102,36 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   }
   const {material,depth}=materials.get(original);
   mesh.material=material;mesh.customDepthMaterial=depth;
-  material.visible=depth.visible=season!=='winter';
+  material.visible=depth.visible=cover.value>0;
   return true;
  }
  const meadowState=new WeakMap(),pavingSeen=new WeakSet();
  // Preserve cropped rows and the original green variation. The field tint
  // is separate from turf and does not reclassify a plot as bare soil.
  const fieldTint={spring:[1.19,1.04,.96],summer:[1,1,1],autumn:[1.92,.98,.76],winter:[1.71,.86,1.1]};
+ function blend(palette){
+  const {from,to,mix}=phase;
+  if(mix===0)return palette[from];
+  if(mix===1)return palette[to];
+  return palette[from].map((v,i)=>T.MathUtils.lerp(v,palette[to][i],mix));
+ }
+ let fieldColour=fieldTint.summer,grassColour=grassTint.summer,parkColour=parkTint.summer;
  function tintField(material){
   const data=material?.userData;
-  const palette=data?.surveyField?fieldTint:data?.tileMeadow?grassTint:(data?.moatTurf||data?.tileParkTurf||data?.regionalTurf)?parkTint:null;
+  const palette=data?.surveyField?fieldColour:data?.tileMeadow?grassColour:(data?.moatTurf||data?.tileParkTurf||data?.regionalTurf)?parkColour:null;
   if(!palette)return;
   // Use an absolute multiplier for the shared material so a tile cloned
   // during winter cannot compound its texture or vertex colour tint.
-  if(meadowState.get(material)===season)return;
-  material.color.setRGB(...palette[season]);
-  meadowState.set(material,season);
+  if(meadowState.get(material)===palette)return;
+  material.color.setRGB(...palette);
+  meadowState.set(material,palette);
  }
  function tintMeadow(mesh){
   const {meadowClumps,meadowFaces,parkTurf}=mesh.userData;
   if(!meadowClumps&&!meadowFaces&&!parkTurf&&!mesh.userData.seasonTurf&&!mesh.material?.userData?.meadow)return;
   let state=meadowState.get(mesh);
-  if(state?.season===season)return;
-  const tint=(parkTurf?parkTint:grassTint)[season];
+  const tint=parkTurf?parkColour:grassColour;
+  if(state?.tint===tint)return;
   if(parkTurf){
    if(!state)meadowState.set(mesh,state={original:mesh.material.color.clone()});
    mesh.material.color.copy(state.original).multiply(new T.Color(...tint));
@@ -97,17 +141,17 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    if(!state){
     // Retain only the instance colours. The terrain uses white for grass,
     // while the mobile exporter writes the same base RGB for each face.
-    state={original:meadowClumps?attr.array.slice():meadowFaces?attr.array.slice(meadowFaces[0]*9,meadowFaces[0]*9+3):[1,1,1],season:'summer'};
+    state={original:meadowClumps?attr.array.slice():meadowFaces?attr.array.slice(meadowFaces[0]*9,meadowFaces[0]*9+3):[1,1,1],tint:grassTint.summer};
     meadowState.set(mesh,state);
    }
-   if(state.season===season)return;
+   if(state.tint===tint)return;
    const a=attr.array,base=state.original;
    if(meadowFaces){
     for(const face of meadowFaces)for(let i=0;i<9;i++)a[face*9+i]=Math.round(base[i%3]*tint[i%3]);
    }else if(meadowClumps){
     for(let i=0;i<a.length;i++)a[i]=base[i]*tint[i%3];
    }else{
-    const prev=grassTint[state.season];
+    const prev=state.tint;
     for(let i=0;i<a.length;i+=3){
      if(a[i]!==Math.fround(prev[0])||a[i+1]!==Math.fround(prev[1])||a[i+2]!==Math.fround(prev[2]))continue;
      a[i]=tint[0];a[i+1]=tint[1];a[i+2]=tint[2];
@@ -115,7 +159,7 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
    }
    attr.needsUpdate=true;
   }
-  state.season=season;
+  state.tint=tint;
  }
  function registerSources(root,trees){
   if(!trees.length)return;
@@ -157,7 +201,7 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  // Completed tiles and live landmark groups can arrive between the clock
  // update and render. Apply the active foliage and ground colours immediately.
  function syncFoliage(mesh){
-  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=season!=='winter';
+  if(known.has(mesh))mesh.material.visible=mesh.customDepthMaterial.visible=cover.value>0;
  }
  // A prebuilt parcel can miss a season change while its full tile is active.
  function prepareBlock({child}){child.traverse(o=>{prepare(o);syncFoliage(o);});}
@@ -244,6 +288,7 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
   near.sort((a,b)=>a.distance-b.distance);let n=0;
   const sources=near.slice(0,64).map(v=>v.p);
   for(const p of sources)for(let k=0;k<24;k++){
+   if(k<12?k>=phase.falling:k-12>=phase.settled)continue;
    const h=Math.sin(p.x*12.9898+p.z*78.233+k*37.17)*43758.5453,seed=h-Math.floor(h);
    anchors.set([p.x,p.y+.03,p.z],n*3);
    seeds.set([seed,p.height*.8,Math.min(3,p.crown*.48),k>=12?1:0],n*4);n++;
@@ -253,17 +298,22 @@ export function createCitySeasons(scene,renderer,camera,{streamed=false}={}){
  }
  refresh();
  return {leaves,get season(){return season;},get sourceCount(){return sourceCount;},refresh,
-  setSeason(value){
-   if(!Object.hasOwn(sceneSeasons,value))value='summer';season=value;
-   wind.value=value==='spring'?1:value==='autumn'?.65:0;autumn.value=value==='autumn'?1:0;freshness.value=value==='summer'?1:value==='spring'?1.7:0;
+  setSeason(value,time){
+   if(!Object.hasOwn(sceneSeasons,value))value='summer';
+   const day=Number.isFinite(time)?Math.floor((time+28800000)/86400000):null;
+   if(day!==null&&day===activeDay&&value===season)return;
+   season=value;activeDay=day;
+   phase=plantingPhase(season,day);
+   wind.value=phase.breeze;autumn.value=phase.gold;freshness.value=phase.green;cover.value=phase.cover;
+   fieldColour=blend(fieldTint);grassColour=blend(grassTint);parkColour=blend(parkTint);
    refresh();scene.traverse(syncFoliage);
-   leaves.visible=value==='autumn';if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
+   leaves.visible=phase.falling+phase.settled>0;if(!leaves.visible)geometry.setDrawRange(0,0);dirty=true;
    renderer.shadowMap.needsUpdate=true;
   },
   update(now,night=false){
    if(lastFrame!==null)clock.value+=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
    let changed=false;if(now>=nextRefresh){nextRefresh=now+1000;changed=refresh();}
-   if(season==='autumn'&&(dirty||Math.hypot(camera.position.x-lastCamera.x,camera.position.z-lastCamera.z)>8))placeLeaves();
+   if(leaves.visible&&(dirty||Math.hypot(camera.position.x-lastCamera.x,camera.position.z-lastCamera.z)>8))placeLeaves();
    leafMaterial.uniforms.viewportHeight.value=renderer.domElement.height||720;leafMaterial.uniforms.night.value=Number(night);
    // Wind and shadow use the same deformation, refreshed sparingly to avoid
    // rendering the whole city's shadow pass for every tiny leaf flutter.
