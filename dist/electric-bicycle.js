@@ -3,7 +3,7 @@ import * as T from 'three';
 
 // Step-through electric scooter. Dimensions in metres, road at Y=0, forward along -Z.
 // Fixed parts with the same parent share a vertex-colour draw batch.
-export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number='06218',traffic=false,cargo=false}={}){
+export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,number='06218',traffic=false,cargo=false,mountain=false,touring=false}={}){
   const root=new T.Group(),eye=new T.Vector3(0,1.61,.07);
   root.name='踏板电动车';
   const radius=pedal?.332:.222,halfBase=.575,tau=2*Math.PI;
@@ -86,10 +86,28 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
   const stand=group(root,'ebike-centre-stand');
   const deck=group(root,'ebike-footboard'),seat=group(root,'ebike-seat');
   const crank=pedal?group(root,'自行车曲柄',0,.34,0):null;
+  if(touring){
+    root.name='旅行电驴';
+    for(const side of [-1,1]){
+      const x=side*.237;
+      box(root,x,.55,.584,.16,.28,.43,frame);
+      box(root,x,.61,.584,.17,.11,.45,enamel);
+      box(root,x,.56,.805,.12,.045,.012,0xef5742);
+      for(const z of [.46,.7])box(root,x,.55,z,.18,.30,.026,dark);
+    }
+  }
   if(pedal){
-    root.name='自行车居民';
+    root.name=mountain?'山地自行车':'自行车居民';
     for(const wheel of [front,rear]){
-      hoop(wheel,0,.313,.019,tire);
+      hoop(wheel,0,mountain?.301:.313,mountain?.031:.019,tire);
+      if(mountain){
+        hoop(wheel,0,.272,.009,enamel);
+        disc(wheel,.034,0,0,.082,.006,silver);
+        for(let i=0;i<36;i++){
+          const angle=i*tau/36;
+          box(wheel,0,.329*Math.cos(angle),.329*Math.sin(angle),.044,.009,.026,tire,angle);
+        }
+      }
       hoop(wheel,0,.29,.009,silver);
       disc(wheel,0,0,0,.031,.08,dark);
       for(let j=0;j<18;j++){

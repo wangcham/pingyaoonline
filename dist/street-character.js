@@ -663,7 +663,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     return true;
   }
   function jump(){
-    if(airborne)return;
+    if(airborne||life?.falling)return;
     performing=false;
     airborne=true;
     verticalSpeed=4.4;
@@ -698,7 +698,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     if(!airborne)soleHeight=floor;
     // Preserve the humanoid running flight phase. Anchor crouches and jumps
     // using the lowest animated sole.
-    if(soles.length)avatar.position.y+=(rig.id==='naiwa'&&!life?.seated)||airborne||jumpWeight>0?lift:Math.max(0,lift);
+    if(soles.length&&!life?.falling)avatar.position.y+=(rig.id==='naiwa'&&!life?.seated)||airborne||jumpWeight>0?lift:Math.max(0,lift);
     avatar.position.y+=airGap;
     avatar.updateMatrixWorld(true);
     for(const foot of footShadows){

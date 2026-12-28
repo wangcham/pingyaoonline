@@ -5,7 +5,7 @@ import {roadRoom} from './road-traffic.mjs';
 import {createRaces} from './races.mjs';
 import {streetRounds} from './street-rounds.mjs';
 import {streetCash} from './street-cash.mjs';
-import {arrival,homes,recover,residence} from './health.mjs';
+import {arrival,homes,residence} from './homes.mjs';
 import {sharedRides} from './shared-rides.mjs';
 import {togetherRoom} from './together.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
@@ -88,7 +88,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   const world=worldFeed(environment,clock,members);
   const pedestrianScene=pedestrianRoom({members,world,blocked,
     traffic:(x,z)=>roadTraffic.near(x,z)});
-  const roadTraffic=roadRoom({roads:citySurfaceRoads,members,world,blocked,pedestrians:pedestrianScene,racing:races.has});
+  const roadTraffic=roadRoom({roads:citySurfaceRoads,members,world,blocked,pedestrians:pedestrianScene,racing:races.has,knockDown});
   const life=lifeRoom({members,clock,broadcast,world,blocked});
   const together=togetherRoom({members,clock,broadcast,busy,blocked});
   const cash=streetCash({members,clock,broadcast,blocked,
@@ -104,29 +104,25 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     try{await store.save(p.account,state);}
     catch(error){p.dirty=true;throw error;}
   }
-  function relocate(p,home,respawn){
-    const pose=arrival(p,home,blocked);
+  function relocate(p,home){
+    const pose=arrival(home,blocked);
     if(!pose)return false;
     together.leave(p);rides.leave(p);
     life.action(p,['',false,0,0],sockets.get(p));
     p.trip=null;p.offer=null;
     p.pose=pose;p.last=Date.now();p.travel=5;p.walked=false;
     p.movedAt=clock();p.dirty=true;
-    p.hp=100;p.protectedUntil=p.movedAt+(respawn?8000:3000);
     changed.add(p);updatePlan(sockets.get(p),p);
-    p.reply({relocate:{pose,respawn,name:home?.name??'平遥二中',home:p.home?.id}});
+    p.home=home;
+    p.reply({relocate:{pose,name:home.name,home:home.id}});
     return true;
   }
-  function updateHealth(now){
-    const changes=[];
-    for(const p of members.values()){
-      if(!p.hp){
-        if(!relocate(p,p.home,true))relocate(p,null,true);
-      }else recover(p,now);
-      if(p.sentHp===p.hp)continue;
-      changes.push([p.id,p.hp]);p.sentHp=p.hp;
-    }
-    if(changes.length)broadcast({vitals:changes});
+  function knockDown(p,now){
+    if(now-p.fallAt<4000)return;
+    together.leave(p);
+    p.fallAt=now;p.pendingLife=null;
+    p.life=[p.id,now,['fall',false,0,0]];
+    broadcast({life:p.life});
   }
   async function leave(ws){
     const p=members.get(ws);
@@ -213,7 +209,6 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         p.reply=reply;
         p.paint=wallet.paints[p.vehicle]??0;
         const resumed=restore(p,saved,clock(),blocked);
-        p.sentHp=p.hp;
         p.assets=wallet.assets??[];
         p.home=residence(saved?.home,p.assets)??homes.find(h=>p.assets.includes(h.id));
         p.plan=planAt(p.pose[0],p.pose[2]);
@@ -222,12 +217,12 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         await save(p);
         send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings(),
-          gatherings:together.list(),cash:cash.list(),home:p.home?.id,
-          vitals:Array.from(members.values(),q=>[q.id,q.hp])}));
+          gatherings:together.list(),cash:cash.list(),home:p.home?.id}));
         reply({lifeSnapshot:life.snapshot()});
-        broadcast({joined:state(p),vitals:[[p.id,p.hp]]},ws);return;
+        broadcast({joined:state(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
+      if(clock()-p.fallAt<2100&&(data?.life||Array.isArray(data)&&data.length))return;
       if(data&&Object.hasOwn(data,'life')&&Object.keys(data).length===1){
         if(!life.action(p,data.life,ws))return deny('无效动作');
         return;
@@ -240,9 +235,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         if(!home)return reply({error:'尚未购买这处房产'});
         if(p.trip||p.driver||p.round||busy(p))return reply({error:'请先下车并结束当前活动'});
         if(clock()<p.movedAt+3000)return reply({error:'请稍后再回家'});
-        if(blocked(home.entry[0],home.entry[1]))return reply({error:'入口暂不可用'});
-        p.home=home;
-        relocate(p,home,false);
+        if(!relocate(p,home))return reply({error:'入口暂不可用'});
         await save(p);return;
       }
       if(data&&Object.keys(data).length===1){
@@ -445,7 +438,6 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         }else p.reply({trip});
       }catch(error){console.error('Trip error',error.code);ws.close(1011);}
     }
-    updateHealth(now);
     rides.tick();
     cash.tick(now);
     life.flush(now);

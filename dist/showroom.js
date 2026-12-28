@@ -8,8 +8,9 @@ export function makeVehicle(id,index=0){
   const color=paints[index]?.[1]??undefined;
   if(id==='helicopter')return createHelicopter(color);
   if(vehicleById.get(id).category==='汽车')return roadModel(id,color);
-  return createElectricBicycle({cargo:id==='trike',pedal:id==='bicycle',
-    paint:color??(id==='trike'?0x23658a:id==='bicycle'?0xad4933:0x81c0ac)});
+  const original={trike:0x23658a,bicycle:0xad4933,touring:0x176775,mountain:0xe48129};
+  return createElectricBicycle({cargo:id==='trike',pedal:vehicleById.get(id).category==='自行车',
+    mountain:id==='mountain',touring:id==='touring',paint:color??original[id]??0x81c0ac});
 }
 
 // The preview has its own camera. Changing the swatch never repaints a shared street model.

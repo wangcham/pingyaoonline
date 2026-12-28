@@ -2,7 +2,7 @@ import {vehicleById,validPaint} from '../dist/fleet.js';
 import {stopById,dailyGoal,dailyReward} from '../dist/street-games.js';
 import {postgresDatabase,sqliteDatabase} from './database.mjs';
 import {photoStore} from './photo-store.mjs';
-import {homes} from './health.mjs';
+import {homes} from './homes.mjs';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
 export const catalog=[

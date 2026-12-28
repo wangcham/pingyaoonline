@@ -106,7 +106,7 @@ export function createSeatedAvatar(asset,id,walkingSkin){
     if(!walkingSkin)skin.material.dispose();
   }
   function passenger(vehicle,seat){
-    const cycle=vehicle==='bicycle',bike=vehicle==='ebike'||vehicle==='trike'||cycle,air=vehicle==='helicopter';
+    const cycle=vehicle==='bicycle'||vehicle==='mountain',bike=vehicle==='ebike'||vehicle==='touring'||vehicle==='trike'||cycle,air=vehicle==='helicopter';
     const cabin=cabinSeats[vehicle];
     const x=bike?0:air?.36:seat===2?-.35:.35;
     const y=cycle?.775:bike?(small?.96:.995):cabin[0];

@@ -16,6 +16,7 @@ const auto=(id,name,price,speed,front,width,seats=3)=>({
 });
 export const vehicles=[
   {id:'ebike',name:'电驴',category:'电驴',seats:1,price:0,speed:9,accel:3.6,front:.86,rear:.84,width:.33},
+  {id:'touring',name:'旅行电驴',category:'电驴',seats:1,price:180000,speed:12.5,accel:4.2,front:.86,rear:.87,width:.35},
   {id:'trike',name:'货运三轮',category:'电驴',seats:1,price:580000,speed:12,accel:4,front:.86,rear:1.85,width:.56},
   auto('sedan','轿车',880000,15,2.1,.82),
   auto('compact','紧凑轿车',680000,13,1.98,.79),
@@ -26,6 +27,7 @@ export const vehicles=[
   auto('pickup','双排皮卡',990000,14,2.42,.89),
   auto('sport','双座跑车',1480000,18,2.08,.91,1),
   {id:'helicopter',name:'直升机',category:'直升机',seats:1,price:980000,speed:32,reverseLimit:9},
-  {id:'bicycle',name:'城市自行车',category:'自行车',seats:1,price:30000,speed:8.5,accel:3.2,front:.91,rear:.91,width:.3}
+  {id:'bicycle',name:'城市自行车',category:'自行车',seats:1,price:30000,speed:8.5,accel:3.2,front:.91,rear:.91,width:.3},
+  {id:'mountain',name:'山地自行车',category:'自行车',seats:1,price:75000,speed:10,accel:3.8,front:.91,rear:.91,width:.32}
 ];
 export const vehicleById=new Map(vehicles.map(v=>[v.id,v]));

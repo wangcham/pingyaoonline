@@ -30,7 +30,7 @@ files = [root / name for name in [
     'deploy/Caddyfile', 'deploy/pingyao.service', 'deploy/README.md',
     'deploy/Dockerfile', 'deploy/compose.yaml', 'deploy/init-db.sql', 'deploy/Caddyfile.docker',
     'tests/nicknames.test.mjs', 'tests/live-session.mjs', 'tests/production.mjs', 'tests/street-games.test.mjs',
-    'tests/taxi.test.mjs', 'tests/online-map.test.mjs', 'tests/street-cash.test.mjs', 'tests/health.test.mjs',
+    'tests/taxi.test.mjs', 'tests/online-map.test.mjs', 'tests/street-cash.test.mjs', 'tests/street-impact.test.mjs',
     '.mobile-cache/index.json', '.mobile-cache/far-v6.json'
 ]]
 files.extend((root/'server').glob('*.mjs'))

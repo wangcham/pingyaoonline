@@ -106,6 +106,16 @@ for(const [id,file] of [['traveller','figure'],['naiwa','naiwa-mobile'],['naiwa'
   const pos=name=>bone(name).getWorldPosition(new T.Vector3());
   tick(10);
   const standing=pos('HipR').y;
+  let elapsed=0;
+  player.life.fall(()=>elapsed);
+  elapsed=.76;tick(2);
+  assert.ok(pos('Head').y<.65);
+  player.jump();tick(3);
+  assert.equal(player.airborne,false);
+  assert.ok(player.life.falling);
+  elapsed=2.2;tick(8);
+  assert.equal(player.life.falling,false);
+  assert.ok(Math.abs(pos('HipR').y-standing)<.04);
   player.life.play('sit');tick(26);
   assert.equal(player.life.name,'sit');
   assert.ok(validAction(player.life.value()));

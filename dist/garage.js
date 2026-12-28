@@ -19,7 +19,7 @@ function vehicleModel(id,paint,modelsForView=models){
   return modelsForView.get(key);
 }
 
-export const isBike=id=>id==='ebike'||id==='trike'||id==='bicycle';
+export const isBike=id=>['电驴','自行车'].includes(vehicleById.get(id)?.category);
 // Drive each clone from its own interpolated motion. Project onto the
 // heading halfway through the turn so reverse motion unwinds the wheels.
 function wheelMotion(root,wheels,steering,radius,wheelbase,crank){
@@ -49,7 +49,7 @@ export function peerVehicle(id,rider,paint){
   }
   const fork=root.getObjectByName('ebike-fork');
   const helmet=root.getObjectByName('ebike-helmet');
-  if(rider.helmetMount&&id!=='bicycle'){
+  if(rider.helmetMount&&vehicleById.get(id).category!=='自行车'){
     rider.helmetMount.add(helmet);helmet.position.set(0,0,0);
   }
   root.getObjectByName('ebike-rider').removeFromParent();
@@ -107,8 +107,8 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     el('wallet').replaceChildren('资产',text('span',coins+'金币'));
     el('coins').textContent=coins;
     el('income').textContent='持有 '+wallet.assets.length+' 项 · 每单 +'+format(wallet.bonus);
-    el('asset-note').textContent=tab==='房产'?'首套房自动设为复活点。步行时点「回家」可回到小区门口、补满生命值并切换复活点。房产不增加运费。':
-      '学校、店铺和地标增加配送收入。购买房产后可回家补血，并在住宅门口复活。';
+    el('asset-note').textContent=tab==='房产'?'步行时点「回家」可回到小区门口并切换常用住宅。房产不增加运费。':
+      '学校、店铺和地标增加配送收入。购买房产后可快速回到小区门口。';
     el('tabs').replaceChildren(...['房产','学校','店铺','地标','我的','账本'].map(name=>{
       const b=text('button',name);b.setAttribute('aria-pressed',name===tab);
       b.onclick=()=>{tab=name;confirming=null;result.textContent='';render();};return b;
@@ -128,7 +128,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       if(tab==='我的'?!owned:item.kind!==tab)continue;
       const row=document.createElement('div'),title=text('b',item.name);
       const house=item.kind==='房产';
-      const benefit=house?(home===item.id?'当前复活点':'回家补血'):'每单 +'+format(item.bonus);
+      const benefit=house?(home===item.id?'常用住宅':'快速回家'):'每单 +'+format(item.bonus);
       title.append(text('small',item.price/10000+' 万金币 · '+benefit));
       if(house&&owned){
         const back=text('button','回家');
@@ -405,7 +405,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       }
       return;
     }
-    const follow=trip.vehicle==='ebike'||trip.vehicle==='bicycle'?5:7;
+    const follow=isBike(trip.vehicle)&&trip.vehicle!=='trike'?5:7;
     camera.position.set(p.x+follow*x,p.y+(follow===5?2.7:3.5),p.z+follow*z);
     camera.lookAt(p.x-4*x,p.y+.75,p.z-4*z);
   }

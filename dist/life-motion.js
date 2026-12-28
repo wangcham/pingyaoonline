@@ -16,6 +16,15 @@ function accessory(shape,material,parent){
   return mesh;
 }
 
+// Root height keys in metres, sampled from the ground contacts of the
+// two skeletons as weight shifts from feet to hands and back.
+const fallHeight=new T.LinearInterpolant(
+  [0,.1,.2,.3,.35,.4,.45,.5,.6,1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.1],
+  [0,0, .04,.04, .08,.12, .12,.19, .17,.21, .24,.26, .24,.31, .17,.31, .14,.30, .14,.30,
+    .17,.31, .15,.26, .15,.18, .05,.15, -.03,.08, -.07,.02, -.07,-.01, -.03,-.01, 0,0, 0,0],
+  2,new Float32Array(2)
+);
+
 // Local and remote skeletons use the same overlay. Restore before the mixer
 // because Three can skip unchanged animation tracks on the next frame.
 export function lifeOverlay(root){
@@ -53,6 +62,33 @@ export function lifeOverlay(root){
   }
   function apply(dt,[name,shade,height,back,floor=0],age,board=0){
     if(phone)phone.visible=false;
+    // Timed by the room, including for an observer who joined mid-fall.
+    if(name==='fall'){
+      if(umbrella)umbrella.visible=false;
+      weight=open=0;pose='';posed=true;
+      joints.forEach((o,i)=>quats[i].copy(o.quaternion));
+      origin.copy(hips.position);
+      const smooth=(a,b)=>T.MathUtils.smoothstep(age,a,b);
+      const down=smooth(0,.47)*(1-smooth(1.04,1.82));
+      const push=smooth(.98,1.47)*(1-smooth(1.52,2.1));
+      const tuck=smooth(.08,.34)*(1-smooth(.35,.62))+push;
+      const tilt=1.51*down+.26*push;
+      const pivot=limbs[0][0].position.y;
+      const blend=smooth(0,.12)*(1-smooth(1.86,2.1));
+      rotate(hips,tilt,0,.08*down,blend);
+      hips.position.y=origin.y*(1-blend)+fallHeight.evaluate(age)[small?1:0];
+      hips.position.z=origin.z*(1-blend)+(.49-pivot)*Math.sin(tilt);
+      rotate(spine,.16*tuck-.12*down,0,0,blend);
+      rotate(head,-.39*down-.26*push,0,0,blend);
+      for(const side of [0,1]){
+        const [hip,knee,foot]=limbs[side],sign=side?1:-1;
+        rotate(hip,-.86*tuck+.04*down,0,.12*sign*down,blend);
+        rotate(knee,1.55*tuck+.12*down,0,0,blend);
+        rotate(foot,-.62*tuck+.42*down,0,0,blend);
+        arm(side,sign*.19,-.15,.18,-sign*.09,.18,.10,blend);
+      }
+      return;
+    }
     if(name!==pose){
       weight=Math.max(0,weight-dt*5);
       if(!weight)pose=name;
@@ -145,6 +181,7 @@ export function lifeOverlay(root){
 }
 
 export function lifeController(player,pavement,blocked,notify,random=Math.random){
+  let fallAge;
   const overlays=new WeakMap();
   let name='',shade=false,age=0,idle=0,wait=25+random()*20,support,slow=false,auto=false,inFlight=false;
   let target,model,overlay,shot=false,revision=0;
@@ -162,10 +199,12 @@ export function lifeController(player,pavement,blocked,notify,random=Math.random
     name='';support=undefined;target=undefined;age=idle=0;auto=false;shot=false;
   }
   function reset(){
+    fallAge=null;
     cancel();shade=false;inFlight=false;overlay?.restore();
     overlay?.apply(1,value(),0);
   }
   function play(action,facing){
+    if(fallAge)return;
     if(action==='slow'){slow=!slow;return;}
     if(action==='umbrella'){shade=!shade;if(shade)cancel();return;}
     if(action===''){cancel();shade=false;return;}
@@ -181,6 +220,10 @@ export function lifeController(player,pavement,blocked,notify,random=Math.random
     name=action;support=next;target=next?.yaw??facing;
   }
   function input(dt,moving,jumping){
+    if(fallAge){
+      if(fallAge()<2.1)return;
+      fallAge=null;
+    }
     if(moving||jumping){
       idle=0;target=undefined;
       if(name&&name!=='jump'&&!['phone','call','wave','point'].includes(name))cancel();
@@ -208,9 +251,11 @@ export function lifeController(player,pavement,blocked,notify,random=Math.random
         overlays.set(root,overlay);
       }
     }
-    overlay.apply(dt,value(),age);
+    if(fallAge)overlay.apply(dt,['fall',false,0,0],fallAge());
+    else overlay.apply(dt,value(),age);
   }
   return {input,play,reset,cancel,apply,value,network,restore:()=>overlay?.restore(),get seated(){return overlay?.seated;},
+    fall(elapsed){reset();fallAge=elapsed;},get falling(){return !!fallAge;},
     takePhoto(){
       if(name!=='photo'||shot||age<.92)return false;
       shot=true;return true;

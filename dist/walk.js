@@ -569,8 +569,8 @@ async function enter(){
     reset();camera.clearViewOffset();resize();spawn();
     entered=true;el('intro').hidden=true;el('hud').hidden=false;connection(false);
     el('online').textContent='正在连接…';
-    el('tip').textContent=touch?'左手移动 · 右手转向 · 点限时送货赚金币':
-      mouse.mode==='compatible'?'按住左键拖动转向 · F 送货 · J 资产':'点击画面锁定鼠标 · Esc 释放 · F 送货 · J 资产';
+    el('tip').textContent=touch?'点小地图找任务 · 点「前往购车」到平遥中学东南门':
+      '点小地图找任务 · V 前往平遥中学东南门购车 · F 送货 · Esc 释放鼠标';
     el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
@@ -633,7 +633,7 @@ function frame(now){
     stamp=now;
     const {x,z}=player.root.position;
     el('road').textContent=streetAt(player.root.position);
-    el('visit').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
+    el('visit-title').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
   }
   crowd.update(player.root.position,(streetNow??now)/1000,epoch);
   const activity=climate.activity;

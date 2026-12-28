@@ -61,18 +61,20 @@
     <label id="quality">画质<select id="quality-mode"><option value="balanced">均衡</option><option value="original">原版</option></select><span id="quality-hint">近景精细，远景分区加载</span></label>
     <button id="start" disabled>正在铺设街道…</button>
     <div id="edit-actions" hidden><button id="cancel">取消</button><button id="wear">穿上这套</button></div>
-    <div id="note" role="status">全程联机 · 送货赚金币，收集平遥的店铺和学校。</div>
+    <div id="note" role="status">平遥中学东南门可购车 · 进街后点小地图查看购车和任务地点。</div>
   </div>
   <button id="zoom" type="button" hidden>看表情</button>
 </section>
 <section id="hud" hidden>
   <div class="top"><button id="exit">〈 返回</button><button class="panel" id="map-open" aria-haspopup="dialog" disabled><b id="road">下西关街</b> · 地图<small id="online" role="status">正在连接</small></button><button id="dismount" hidden>下车</button></div>
-  <div id="vital" hidden><span aria-hidden="true">♥</span><progress max="100" value="100" aria-label="角色生命值"></progress><b>100</b></div>
   <div id="cash-guide" hidden><b>¥</b><span></span></div>
+  <button id="mini-open" type="button" aria-label="放大街区地图，查看购车和任务地点">
+    <canvas id="mini-map" width="320" height="320"></canvas><b>北</b><span id="mini-label">点击放大</span>
+  </button>
   <div id="business">
     <button id="wallet" aria-haspopup="dialog">资产</button>
     <button id="taxi">限时送货</button>
-    <button id="visit" title="前往平遥中学东南门">前往购车</button>
+    <button id="visit" title="前往平遥中学东南门购车"><span id="visit-title">前往购车</span><small>平遥中学东南门</small></button>
     <button id="race-enter">多人竞速</button>
   </div>
   <section id="race-hud" hidden>
@@ -146,8 +148,15 @@
 </dialog>
 <dialog id="meet" aria-labelledby="meet-title">
   <header><h2 id="meet-title">街区地图</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭地图">×</button></header>
-  <canvas id="street-map" width="680" height="328" aria-label="游戏街道、玩家和共享金币位置，上北下南"></canvas>
-  <div id="legend"><span>● 自己</span><span>● 同伴</span><span>◎ 配送站点</span></div>
+  <canvas id="street-map" width="860" height="470" aria-label="街道、玩家、购车、送货、竞速、房产和金币，上北下南，可拖动"></canvas>
+  <nav id="map-tools" aria-label="地图缩放">
+    <button id="map-minus" aria-label="缩小地图">−</button><button id="map-plus" aria-label="放大地图">＋</button>
+    <button id="map-me">我的位置</button><button id="map-all">查看全城</button>
+  </nav>
+  <div id="legend"><span>● 自己</span><span>● 同伴</span><span>拖动地图 · 点标记指路</span></div>
+  <div id="place-info"><strong id="place-title">购车请到平遥中学东南门</strong><button id="place-action" hidden></button><button id="place-clear" hidden>取消</button></div>
+  <nav id="place-list" aria-label="购车、任务与房产"></nav>
+  <button id="place-social">街区活动 · 随地报名抓小偷和抢皇冠 ›</button>
   <section id="cash-panel" hidden>
     <div><strong>¥ 街头金币</strong><small>全服共享 · 点金币指路，步行拾取</small></div>
     <button id="cash-view" type="button" aria-pressed="false">查看全城</button>
@@ -159,6 +168,7 @@
 </dialog>
 <dialog id="dealer" aria-labelledby="dealer-title">
   <header><div><small>平遥中学 · 东南门</small><h2 id="dealer-title">购车与换乘</h2></div><button id="dealer-close" aria-label="关闭购车窗口">×</button></header>
+  <p id="dealer-tip">基础电驴免费赠送。点下方分类可选购旅行电驴、汽车、直升机和自行车。</p>
   <div id="garage-balance"></div>
   <nav id="vehicle-tabs" aria-label="载具分类"></nav>
   <div id="dealer-display">
@@ -187,7 +197,7 @@
 <dialog id="market" aria-labelledby="market-title">
   <header><h2 id="market-title">平遥资产</h2><button id="market-close" aria-label="关闭资产">×</button></header>
   <div class="balance"><div>可用金币<strong id="coins"></strong></div><div id="income"></div></div>
-  <p id="asset-note">学校、店铺和地标增加配送收入。购买房产后可回家补血，并在住宅门口复活。</p>
+  <p id="asset-note">学校、店铺和地标增加配送收入。购买房产后可快速回到小区门口。</p>
   <nav id="tabs" aria-label="资产分类"></nav>
   <output id="result" role="status"></output>
   <div id="stock"></div>

@@ -14,6 +14,7 @@ export function validAction(value){
   return height===0&&back===0;
 }
 export function activeAction(state,age){
+  if(state[0]==='fall')return age<2.1?state:['',false,0,0];
   return durations[state[0]]&&age>=durations[state[0]]?['',state[1],0,0]:state;
 }
 

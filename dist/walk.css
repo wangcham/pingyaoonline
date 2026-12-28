@@ -19,19 +19,6 @@ p{margin:0 0 20px;font-size:14px}
 #hud button,.panel,#toast,#tip{border:1px solid #ffffff47;background:#112f2bd9;border-radius:18px;padding:10px 14px;text-align:center}
 #hud button{min-height:44px}
 #exit{justify-self:start}
-#vital{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 48px);display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:14px;background:#102d28ed;color:#fff8e7;font-size:12px;font-variant-numeric:tabular-nums;line-height:16px}
-#vital span{color:#ff938c;font-size:15px}
-#vital progress{width:68px;height:7px;border:0;border-radius:5px;overflow:hidden;background:#ffffff40;appearance:none;--hp:#85e5aa}
-#vital progress::-webkit-progress-bar{background:#ffffff40}
-#vital progress::-webkit-progress-value{background:var(--hp)}
-#vital progress::-moz-progress-bar{background:var(--hp)}
-#vital.low progress{--hp:#ff8574}
-#vital.low{background:#5b211eeb}
-#hud:has(#vital:not([hidden])) #friends{top:calc(var(--top) + 74px)}
-@media(orientation:landscape) and (max-height:710px){
- #hud:has(#vital:not([hidden])) #friends{top:var(--top)}
- #hud #vital{top:auto;bottom:var(--bottom);left:var(--left);transform:none}
-}
 #dismount{grid-column:3;justify-self:end}
 .panel{padding:8px 15px}
 .panel small{display:block;color:#c8f6dd;font-size:11px;margin-top:2px}
@@ -491,4 +478,49 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 
 @media(max-width:759px) and (orientation:portrait){
   #intro #auth{max-height:63svh}
+}
+#hud #mini-open{position:absolute;bottom:var(--bottom);left:var(--left);width:clamp(126px,15vw,176px);aspect-ratio:1;border:3px solid #fff9e8;padding:0;border-radius:50%;box-shadow:0 3px 16px #102e3059;background:#dce7cf}
+#mini-map{border-radius:50%}
+#mini-open b,#mini-label{position:absolute;left:50%;transform:translateX(-50%);color:#fff9e9;background:#10382eef;border-radius:14px;font-size:11px;line-height:18px;white-space:nowrap}
+#mini-open b{top:-5px;width:20px}
+#mini-label{bottom:-6px;padding:0 9px}
+#hud:is(.racing,.race-guide) #mini-open,#hud:has(#navigation:not([hidden])) #mini-open{display:none}
+#navigation{pointer-events:auto;cursor:zoom-in}
+#hud #business #visit{padding:5px 9px}
+#visit small{display:block;font-size:10px;color:#d7f3d6;font-weight:400}
+#dealer-tip{font-size:13px;color:#486257;margin:7px 0 0}
+#meet{width:min(94vw,770px);max-height:92dvh}
+#street-map{touch-action:none;cursor:grab}
+#street-map:active{cursor:grabbing}
+#map-tools,#place-info{display:flex;align-items:center;gap:6px;margin:8px 0}
+#map-tools button,#place-info button,#place-social{font-size:13px;background:#e6eddf;color:#194d3e;flex:1;padding:5px;white-space:nowrap}
+#map-tools :is(#map-plus,#map-minus){flex:0 0 44px;font-size:19px}
+#place-info{background:#18483d;border-radius:12px;padding:6px 10px;color:#fff8dc;font-size:13px;min-height:43px}
+#place-info strong{margin-right:auto}
+#place-info button{flex:0 0 auto;padding:4px 9px}
+#place-info #place-action{background:#ffdb8e;color:#442e09}
+#place-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#place-list button{background:#f1ecdf;text-align:left;padding:6px 8px;font-size:13px;display:flex;align-items:center;gap:6px}
+#place-list b{background:#175445;color:white;border-radius:50%;line-height:24px;width:24px;flex:none;text-align:center}
+#place-social{width:100%;margin:7px 0}
+#meet #legend{padding:0 2px}
+#meet #cash-stop{width:auto;padding-inline:10px}
+@media(max-width:600px){
+ #place-list{grid-template-columns:repeat(2,1fr)}
+ #place-list button{font-size:12px;padding:4px}
+ #meet{padding-inline:10px}
+ #place-info{font-size:12px}
+}
+@media(pointer:coarse){
+ #hud #mini-open{bottom:calc(var(--bottom) + 158px);width:clamp(90px,29vw,132px)}
+ #hud #tip{bottom:calc(var(--bottom) + 300px);white-space:normal;max-width:90%;width:max-content;pointer-events:none}
+}
+@media(max-height:580px){
+ #hud #mini-open{width:86px}
+ #hud #tip{display:none}
+}
+@media(orientation:landscape) and (pointer:coarse) and (max-height:540px){
+ #street-map{width:min(100%,86dvh);margin:auto}
+ #hud #mini-open{left:calc(var(--left) + 133px);bottom:var(--bottom);width:80px}
+ #hud:has(#meter:not([hidden])) #mini-open{left:var(--left);bottom:calc(var(--bottom) + 147px)}
 }

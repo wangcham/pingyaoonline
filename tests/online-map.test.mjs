@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {streamCity} from '../dist/mobile-tiles.js';
 import {dealership} from '../dist/fleet.js';
+import {places,drawRadar,mapControls} from '../dist/street-radar.js';
+import {pickup} from '../dist/street-games.js';
+import {homes} from '../dist/residences.js';
 import {streetRange,flightRange} from '../dist/tile-grid.js';
 import {spawnPoint} from '../dist/profiles.js';
 import {schoolSites} from '../dist/school-sites-data.js';
@@ -145,4 +148,39 @@ test('均衡模式进出迎薰公园保留原有枝条，喷头灯服从当前�
   city.setNight(false);visit(-340,885,800);
   assert.equal(lights.visible,false);
   assert.equal(scene.children.filter(o=>o.name===park.name).length,1);
+});
+
+test('小地图使用实际购车、送货、竞速和房产坐标，远处目标指向圆周',()=>{
+  const targets=[dealership,pickup,assembly,...homes.map(({entry:[x,z]})=>({x,z}))];
+  const xy=({x,z})=>[x,z];
+  assert.deepEqual(places.map(xy),targets.map(xy));
+  const marks=[];
+  const ctx=new Proxy({fillText:(...args)=>marks.push(args)},{get:(o,k)=>o[k]??(()=>{})});
+  const me={x:dealership.x+1500,z:dealership.z};
+  drawRadar({width:300,getContext:()=>ctx},()=>{},me,new Map(),[],places[0],0);
+  const [,x,z]=marks.find(([icon])=>icon==='车');
+  assert.ok(x< -100&&x> -150&&Math.abs(z)<2);
+});
+
+test('地图可点选、缩放和拖动，配送中查看送货点不会取消订单',t=>{
+  const previous=globalThis.document;
+  t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+  const nodes={},el=id=>nodes[id]??={getClientRects:()=>[{}]};
+  globalThis.document={createElement:()=>({style:{},append(){}})};
+  el('place-list').append=()=>{};
+  const canvas=el('street-map');
+  Object.assign(canvas,{width:860,getBoundingClientRect:()=>({width:430}),setPointerCapture(){}});
+  const me={x:10,z:3};
+  const map=mapControls(el,()=>{},()=>{},me);
+  map.select(places[1]);
+  map.updateActions(true);assert.equal(el('place-action').disabled,true);
+  map.updateActions(false);assert.equal(el('place-action').disabled,false);
+  const scale=map.state.scale;
+  el('map-plus').onclick();assert.ok(map.state.scale>scale);
+  canvas.onpointerdown({pointerId:1,clientX:0,clientY:0});
+  canvas.onpointermove({pointerId:1,clientX:40,clientY:0});
+  assert.ok(map.state.x<pickup.x);
+  el('map-me').onclick();assert.equal(map.state.x,me.x);
+  assert.equal(map.state.goal,places[1]);
+  el('place-clear').onclick();assert.equal(map.state.goal,null);
 });

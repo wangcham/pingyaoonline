@@ -191,9 +191,9 @@ export function createStreetAudio(button,traffic,market,options={}){
       smooth(wind.filter.frequency,storm?780:360+85*Math.sin(t*.54));
       smooth(rain.amp.gain,wet?(storm?.105:.052):0);
       const trip=room?.business.trip,vehicle=trip?.vehicle??cars?.spec?.id;
-      const driving=(trip?trip.health!==0:cars?.driving&&!cars.destroyed)&&vehicle!=='helicopter'&&vehicle!=='bicycle';
+      const driving=(trip?trip.health!==0:cars?.driving&&!cars.destroyed)&&!['helicopter','bicycle','mountain'].includes(vehicle);
       const speed=driving?Math.abs(trip?.speed??cars?.speed??0):0;
-      const ev=vehicle==='ebike'||vehicle==='trike'||vehicle==='cart';
+      const ev=vehicle==='ebike'||vehicle==='touring'||vehicle==='trike'||vehicle==='cart';
       smooth(player.tone.frequency,ev?170+speed*19:49+speed*5);
       smooth(player.amp.gain,driving?(ev?Math.min(.065,speed*.009):.085+Math.min(.08,speed*.005)):0);
       let nearest=0,pan=0,velocity=0;
@@ -229,7 +229,7 @@ export function createStreetAudio(button,traffic,market,options={}){
       }
       if(room)for(const peer of room.peers.values()){
         if(peer.driving&&peer.driving!=='helicopter')
-          pass(peer.target,peer.soundSpeed??0,peer.road?.braking,['bicycle','ebike'].includes(peer.driving),peer,peer.road);
+          pass(peer.target,peer.soundSpeed??0,peer.road?.braking,['bicycle','mountain','ebike','touring'].includes(peer.driving),peer,peer.road);
       }
       // Offline traffic reuses slots. Keep one previous sample per active
       // vehicle and ignore jumps after a refill or a long pause.

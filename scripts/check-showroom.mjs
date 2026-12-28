@@ -162,12 +162,12 @@ async function testCatalogue(id,balance){
   }
   await a.click('#go-ride');
   await b.click('#social-open');
-  await board();await snapshot(b,'bicycle');
+  await board();await snapshot(b,'mountain');
   await b.click('#dismount');await b.waitForSelector('#hud:not(.passenger)');
   await enter(a);await a.waitForSelector('#meter');
   await visit(a);
-  assert.ok((await a.innerText('#vehicle-summary')).includes('城市自行车'));
-  assert.equal(await a.getAttribute('#paint-list [aria-pressed=true]','aria-label'),paints[colors.bicycle][0]);
+  assert.ok((await a.innerText('#vehicle-summary')).includes('山地自行车'));
+  assert.equal(await a.getAttribute('#paint-list [aria-pressed=true]','aria-label'),paints[colors.mountain][0]);
   assert.deepEqual((await store.wallet(id)).paints,colors);
   console.log('passenger, reload and per-model colors OK');
   await a.click('#go-ride');await b.click('#social-open');
