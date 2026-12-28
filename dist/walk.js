@@ -2,6 +2,7 @@ import * as T from 'three';
 import {citySurfaceRoads,cityExperienceBounds} from './city-extension.js';
 import {segments,projectOnSegment,makeGrid} from './geography.js';
 import {createStreetPlayer,loadStreetAvatar,loadStreetModel} from './street-character.js';
+import {lifeController} from './life-motion.js';
 import {createSharedCrowd} from './shared-crowd.js';
 import {adaptiveRenderScale,stableDepthOptions,warmStreetPrograms} from './render-stability.js';
 import {streetRange,flightRange} from './tile-grid.js';
@@ -15,6 +16,7 @@ import {photoPanel,frameJPEG} from './photos.js';
 import {nearDealer,dealership} from './fleet.js';
 import {costume} from './costume.js';
 import {streetEnvironment} from './street-environment.js';
+import {createStreetAudio} from './street-audio.js';
 import {createFlightPointer} from './flight-pointer.js';
 
 const el=id=>document.getElementById(id);
@@ -118,9 +120,12 @@ async function prepareMap(){
 }
 const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
 const pavement=(...args)=>city.pavement(...args);
-for(const key of ['blocked','occluded','stepHeight'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
+for(const key of ['blocked','occluded','stepHeight','support'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
+pavement.supportEdges=(...args)=>(city.pavement.supportEdges??city.pavement.carEdges)?.(...args);
+pavement.supportBlocked=(...args)=>(city.pavement.supportBlocked??city.blocked)(...args);
 const player=createStreetPlayer(scene,ground,{traveller:asset,naiwa},blocked,pavement);
 player.setAvatar('naiwa');
+player.life=lifeController(player,pavement,blocked,notify);
 const [west,north,east,south]=cityExperienceBounds;
 const min=new T.Vector3(west,0,north),max=new T.Vector3(east,0,south);
 const keys=new Set(),stickKeys=new Set(),controls={has:k=>keys.has(k)||stickKeys.has(k)};
@@ -273,6 +278,9 @@ function streetAt({x,z}){
   return label;
 }
 const crowd=createSharedCrowd({scene,camera,roads:citySurfaceRoads,asset,ground,blocked});
+const streetAudio=createStreetAudio(el('street-audio'),scene.getObjectByName('联机街头车流'),null,
+  {volume:el('street-volume'),crowd:scene.getObjectByName('街道路人')});
+const dailyActivity=el('city-activity');
 const pad=el('pad'),canvas=renderer.domElement;
 let drag,stick;
 function moveStick(e){
@@ -329,6 +337,18 @@ window.onkeydown=e=>{
     mouse.release();reset();return;
   }
   if(!entered||!connected||document.querySelector('dialog[open]'))return;
+  player.life.activity();
+  if(!editing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(e.code==='KeyM'){if(!e.repeat)streetAudio.toggle();return;}
+    if(e.code==='KeyI'&&!el('hud').matches('.racing,.race-guide')){
+      if(!e.repeat)el('social-open').click();
+      return;
+    }
+  }
+  if(!editing&&!session?.driving&&e.code==='KeyG'){
+    if(!e.repeat)el('emotes').click();
+    return;
+  }
   if(el('hud').classList.contains('racing')&&['KeyJ','KeyF','KeyR','KeyV','Escape'].includes(e.code)){
     if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
     return;
@@ -351,6 +371,7 @@ window.onkeyup=e=>keys.delete(e.code);
 window.onblur=()=>{mouse.release();reset();};
 let last=0,stamp=0,tipTimer;
 function displayCloset(active){
+  if(active)streetAudio.update(camera,null,0,'clear',false);
   mouse.release();
   reset();
   el('intro').hidden=!active;el('hud').hidden=active;
@@ -390,6 +411,8 @@ function exit(){
   connected=false;
   el('meet').close();el('market').close();el('reconnect').close();
   photos.close();
+  el('life-photo').hidden=true;
+  el('life-photo').removeAttribute('href');
   if(editing)finishLook(false);
   entered=false;reset();session?.close();session=null;slot=1;
   el('note').className='';el('note').textContent=normalNote;
@@ -401,6 +424,20 @@ el('quit').onclick=exit;
 el('dismount').onclick=()=>{if(session?.driving)session.park();};
 let account;
 el('photo-entry').onclick=()=>photos.open();
+// A group portrait stays on the device. Do not reuse the map feedback upload.
+function savePhoto(points,yaw){
+  const center=new T.Vector3();
+  for(const point of points)center.add(point);
+  center.multiplyScalar(1/points.length);
+  const radius=Math.max(1.25,...points.map(p=>center.distanceTo(p)+.65));
+  const lens=camera.clone(),range=radius*2.1/Math.min(1,lens.aspect);
+  center.y+=.95;
+  lens.position.copy(center).add(new T.Vector3(Math.sin(yaw)*range,.62,Math.cos(yaw)*range));
+  lens.lookAt(center);
+  renderer.render(scene,lens);
+  const link=document.createElement('a');
+  link.download='平遥合影-'+Date.now()+'.jpg';link.href=frameJPEG(canvas);link.click();
+}
 el('photo-here').onclick=()=>{
   if(!account?.user||!entered||!connected)return;
   el('dismiss').click();
@@ -469,6 +506,7 @@ function restorePose([x,y,z,angle]){
   else player.update(0,keys,camera,min,max);
 }
 function connection(ready){
+  if(!ready)streetAudio.update(camera,null,0,'clear',false);
   if(!ready&&!joining)mouse.release();
   connected=ready;reset();
   if(joining&&travel?.open){
@@ -520,7 +558,7 @@ async function enter(){
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
       controls,spawn,touch,connected:connection,mapFeatures:city.mapFeatures,
-      onWorld:climate.receive,onCorrection:restorePose,
+      onWorld:climate.receive,onCorrection:restorePose,savePhoto,
       onSlot:(spawnSlot,resume)=>{
         if(!editing)saveLook();
         slot=spawnSlot;reset();
@@ -570,8 +608,21 @@ function frame(now){
     el('visit').textContent=nearDealer([x,0,z])?'购车与换乘':'前往购车';
   }
   crowd.update(player.root.position,(streetNow??now)/1000,epoch);
+  const activity=climate.activity;
+  if(dailyActivity.textContent!==activity.label){
+    dailyActivity.hidden=!activity.label;dailyActivity.textContent=activity.label;
+  }
+  streetAudio.update(camera,null,activity.minutes,climate.mode,true,activity,session.sounds);
   updateActorLights(city.lighting,originalMap?.root);
   renderer.render(scene,camera);
+  if(player.life.takePhoto()){
+    // Keep only the latest frame locally. Saving requires a separate tap.
+    const link=el('life-photo');
+    link.href=frameJPEG(canvas,touch?1024:1600);
+    link.download='平遥街景-'+Date.now()+'.jpg';
+    link.hidden=false;
+    notify('已拍照 · 在「动作」中保存到本机');
+  }
   if(joining){
     joining=false;
     travel?.ready();

@@ -5,7 +5,38 @@ import {mapData} from './map-data.js';
 import {surveyedPavingWidth} from './street-survey.js';
 import {createRingQuery,makeGrid,projectOnSegment,segments} from './geography.js';
 import {streetPopulation,pedestrianImpact,pedestrianFallPose} from './street-life-rules.js';
-import {createPedestrianRig,createPedestrianView} from './street-character.js';
+import {createPedestrianRig,createPedestrianView,pedestrianGeometry} from './street-character.js';
+import {lifeOverlay} from './life-motion.js';
+import {pedestrianDistrict,pedestrianDay,pedestrianProfile,pedestrianStyle,pedestrianTurnout} from './pedestrian-life.js';
+import {lifeWeather} from './life-weather.js';
+import {cityActivity} from './city-activity.js';
+import {schoolBackpack} from './school-crowd.js';
+
+export function residentBag(rig,role,index){
+  const student=role==='学生';
+  if(student)rig.pack=schoolBackpack(rig.root,index,rig.pack);
+  if(rig.pack)rig.pack.visible=student;
+}
+
+export function prepareResident(rig,source,style,role){
+  rig.overlay?.restore();
+  rig.overlay?.apply(1,['',false,0,0],0);
+  rig.fall=null;
+  if(rig.style!==style){
+    rig.skin??=rig.root.getObjectByProperty('isSkinnedMesh',true);
+    rig.skin.geometry=pedestrianGeometry(source,style%6);
+    dressResident(rig,style);
+    rig.style=style;
+  }
+  residentBag(rig,role,style);
+}
+
+export function poseResident(rig,elapsed,gesture,seconds,shade){
+  const pose=gesture==='phone'||gesture==='dance'?gesture:'';
+  if(!rig.overlay&&!pose&&!shade)return;
+  rig.overlay??=lifeOverlay(rig.root);
+  rig.overlay.apply(elapsed,[pose,shade,0,0],seconds);
+}
 
 export function pedestrianRoutes(roads,walkways=[]){
   // Use the rendered sidewalks on rebuilt boulevards, including the older
@@ -49,7 +80,7 @@ export function pedestrianRoutes(roads,walkways=[]){
       const offset=inTown?Math.max(0,paved/2-.85):sidewalk;
       const sides=inTown?(paved>=3?[-1,1]:[1]):sidewalkSides;
       const margin=offset+42;
-      grid.add({line,dx,dz,offset,sides,inTown},Math.min(x,ex)-margin,Math.min(z,ez)-margin,
+      grid.add({line,dx,dz,offset,sides,inTown,name,kind:type,width},Math.min(x,ex)-margin,Math.min(z,ez)-margin,
         Math.max(x,ex)+margin,Math.max(z,ez)+margin);
     }
   }
@@ -118,13 +149,23 @@ function createSpeechBubble(camera,world){
   return {sprite,layout,write,resize};
 }
 
-// Roles belong to the pooled rig so changing streets does not allocate new props.
+// The same skeleton may switch roles after recycling. Reuse each prop and
+// share the grey hair colours across all instances of the same outfit.
+const elderWardrobe=new WeakMap();
 export function dressResident(w,index){
   const root=w.root;
+  if(w.shopping){
+    w.shopping.bag.visible=index%5===1;
+    w.carry=undefined;
+  }
   if(index%5===0){
     root.userData.role='散步老人';
     const skin=root.getObjectByProperty('isSkinnedMesh',true);
-    const source=skin.geometry,g=new T.BufferGeometry();
+    const source=skin.geometry;
+    if(!elderWardrobe.has(source))elderWardrobe.set(source,[]);
+    const outfits=elderWardrobe.get(source);
+    if(outfits[index%2]){skin.geometry=outfits[index%2];return;}
+    const g=new T.BufferGeometry();
     g.setIndex(source.index);
     for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,attr);
     const p=source.attributes.position,c=source.attributes.color.clone();
@@ -134,13 +175,19 @@ export function dressResident(w,index){
         c.setXYZ(i,grey,grey*.98,grey*.94);
       }
     }
-    g.setAttribute('color',c);skin.geometry=g;
+    g.setAttribute('color',c);skin.geometry=g;outfits[index%2]=g;
   }else if(index%5===1){
     root.userData.role='购物居民';
+    const color=index%2?0xb89058:0x568278;
+    if(w.shopping){
+      w.shopping.paper.color.setHex(color);
+      w.carry=w.shopping.carry;
+      return;
+    }
     const hand=root.getObjectByName('ElbowL'),bag=new T.Group();
     bag.name='居民购物袋';root.add(bag);
     const cube=new T.BoxGeometry();
-    const paper=new T.MeshStandardMaterial({color:index%2?0xb89058:0x568278});
+    const paper=new T.MeshStandardMaterial({color});
     const strap=new T.MeshStandardMaterial({color:0x594b36});
     function piece(y,z,width,height,depth,material){
       const m=new T.Mesh(cube,material);
@@ -159,10 +206,11 @@ export function dressResident(w,index){
       }
       bag.rotation.x=.12*Math.sin(grip.z*5);
     };
+    w.shopping={bag,paper,carry:w.carry};
   }else root.userData.role='街坊';
 }
 
-export function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,spacing=9,minutes=()=>840}){
+export function createPedestrians({scene,camera,world,view:sharedView,roads,walkways,asset,ground,pavement,blocked,cars,player,phrases,spacing=9,minutes=()=>840,weather=()=>'clear',wave=()=>false}){
   if(!asset)return {update(){}};
   const view=sharedView??createPedestrianView(camera);
   const routes=pedestrianRoutes(roads,walkways);
@@ -170,15 +218,17 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
   group.name='街道路人';
   scene.add(group);
   const walkers=[];
+  const sourceGeometry=asset.scene.getObjectByProperty('isSkinnedMesh',true).geometry;
   const {sprite,layout,write,resize}=createSpeechBubble(camera,world);
   group.add(sprite);
   const eye=camera.position,lastOrigin=new T.Vector3(Infinity,0,Infinity);
   const projected=new T.Vector3();
-  let speaker,lastPhrase,bubbleSize,remaining=0,delay=.6,replenish=0;
+  let speaker,lastPhrase,bubbleSize,remaining=0,delay=.6,replenish=0,departAfter=0;
   let greetingDelay=0;
   const breaks=['watch','look','stretch'];
   let previousCar=null;
-  let wasDriving=false;
+  let previousPlayer,previousSpeed=0,horn=0,elapsed=0,day,climate,pace=1;
+  let wasDriving=false,wasWaving=false,waveUntil=0,brakeUntil=0;
 
   function hide(walker){
     walker.active=false;
@@ -245,35 +295,54 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       if(!clear(x,z,y))continue;
       let walker=walkers.find(w=>!w.active);
       if(!walker){
-        walker=createPedestrianRig(asset,undefined,view);
-        dressResident(walker,walkers.length);
+        walker=createPedestrianRig(asset,0,view);
         walkers.push(walker);
         group.add(walker.root);
       }
       const towardsCamera=(eye.x-x)*route.dx+(eye.z-z)*route.dz;
       const direction=initial?(Math.random()<.5?-1:1):Math.sign(towardsCamera)||1;
+      const zone=pedestrianDistrict(x,z,route);
+      // Keep the established neighbourhood elder and shopper on local
+      // daytime streets. All other slots follow the district timetable.
+      const local=['west','street','school'].includes(zone)&&day.minute>=360&&day.minute<1260;
+      let profile=local&&walkers[0]===walker?['老人','散步','stretch']:
+        local&&walkers[1]===walker?['居民','购物','look']:null;
+      for(let attempt=0;!profile&&attempt<6;attempt++){
+        profile=pedestrianProfile(zone,Math.floor(Math.random()*1000));
+        if(pedestrianTurnout(zone,profile,day,1)>Math.random())break;
+        profile=null;
+      }
+      profile??=['居民','散步','look'];
+      const [role,activity,gesture]=profile;
+      Object.assign(walker.root.userData,{zone,residentRole:role,activity,reaction:null});
+      prepareResident(walker,sourceGeometry,pedestrianStyle(profile,Math.floor(Math.random()*65536)),role);
       Object.assign(walker,{route,along,direction,speed:.65+Math.random()*1.15,pause:0,
-        action:null,nextBreak:2+Math.random()*12,socialDelay:0,elapsed:0});
+        action:null,nextBreak:2+Math.random()*12,socialDelay:0,elapsed:0,gesture,reactAfter:0,
+        nearby:false,alertAfter:0,period:profile[3],
+        across:(z-route.line.start[1])*route.dx-(x-route.line.start[0])*route.dz});
       if(walker.root.userData.role==='散步老人'){
         walker.speed=.65+Math.random()*.25;
         walker.nextBreak=2+Math.random()*4;
       }else if(walker.carry)walker.speed=1.03+Math.random()*.33;
+      if(activity==='夜跑')walker.speed=2.3+Math.random()*.45;
+      else if(role==='老人')walker.speed=.78+Math.random()*.16;
       walker.precise=hasPavement(x,z);
       walker.surfaceY=walker.precise?pavement(x,z):y;
       walker.root.position.set(x,walker.surfaceY,z);
       walker.root.rotation.y=Math.atan2(route.dx*direction,route.dz*direction);
       walker.root.rotation.z=0;
       walker.fall=null;walker.immunity=0;
-      walker.root.scale.setScalar(.91+Math.random()*.15);
+      walker.root.scale.setScalar((role==='学生'?.85:.91)+Math.random()*.15);
       walker.active=true;
       walker.root.visible=false;
       if(--slots===0)break;
     }
   }
-  function startAction(w,name,duration,face){
+  function startAction(w,name,duration,face,reaction=null){
     const p=w.root.position;
     const yaw=face?Math.atan2(face.x-p.x,face.z-p.z):w.root.rotation.y;
     w.action={name,duration,yaw,elapsed:0};
+    w.root.userData.reaction=reaction;
     w.nextBreak=9+Math.random()*13;
     w.socialDelay=duration+5;
     w.pause=0;
@@ -284,7 +353,7 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
   }
   function meet(w){
     const p=w.root.position;
-    const other=walkers.find(v=>v!==w&&v.active&&v.route===w.route&&
+    const other=walkers.find(v=>v!==w&&v.active&&v.fall===null&&v.route===w.route&&
       !v.action&&v.socialDelay<=0&&v.direction!==w.direction&&
       (v.along-w.along)*w.direction>0&&p.distanceToSquared(v.root.position)<1.65**2);
     if(!other)return;
@@ -306,8 +375,8 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
         startAction(w,'wave',2.8,cars.position);
         greetingDelay=12;
       }else{
-        const name=breaks[Math.floor(Math.random()*breaks.length)];
-        startAction(w,name,name==='watch'?2.3:3.2);
+        const name=Math.random()<.72?w.gesture:breaks[Math.floor(Math.random()*breaks.length)];
+        startAction(w,name,name==='dance'?9:name==='watch'?2.3:3.2);
       }
     }
     if(w.action){
@@ -317,7 +386,7 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       const yaw=progress<.84?action.yaw:Math.atan2(dx*w.direction,dz*w.direction);
       turnTowards(w,yaw,dt);
       w.update(dt,0,action.name,progress);
-      if(progress===1)w.action=null;
+      if(progress===1){w.action=null;w.root.userData.reaction=null;}
       return;
     }
     if(w.pause>0){
@@ -325,8 +394,20 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       w.update(dt,0);
       return;
     }
-    const step=w.direction*w.speed*dt;
-    const x=p.x+dx*step,z=p.z+dz*step;
+    const step=w.direction*w.speed*pace*dt;
+    const lateral=(p.z-line.start[1])*dx-(p.x-line.start[0])*dz;
+    let shift=T.MathUtils.clamp(w.across-lateral,-dt*.55,dt*.55);
+    const safe=(x,z)=>clear(x,z,w.surfaceY)&&!occupied(x,z,w,.82);
+    const ahead=w.direction*1.1;
+    if(!safe(p.x+dx*ahead,p.z+dz*ahead)){
+      for(const s of [.74,-.74]){
+        const side=w.across+s-lateral;
+        if(safe(p.x+dx*ahead-dz*side,p.z+dz*ahead+dx*side)){
+          shift=T.MathUtils.clamp(side,-dt*.92,dt*.92);break;
+        }
+      }
+    }
+    const x=p.x+dx*step-dz*shift,z=p.z+dz*step+dx*shift;
     const precise=hasPavement(x,z);
     const y=precise?pavement(x,z,w.surfaceY):ground(x,z);
     // A walker may have taken its last step outside the cache. Blend the
@@ -343,7 +424,7 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
     w.precise=precise;
     w.surfaceY=y;
     p.set(x,cars.driving?T.MathUtils.damp(p.y,y,18,dt):y,z);
-    w.update(dt,w.speed);
+    w.update(dt,w.speed*pace);
   }
   function visibleSpeaker(w,size){
     if(!w.root.visible||w.fall!==null)return false;
@@ -421,7 +502,7 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
     resize();
     sprite.material.opacity=Math.min(1,remaining*4);
   }
-  function update(dt,active){
+  function update(dt,active,streetActivity){
     group.visible=active&&eye.y-ground(eye.x,eye.z)<32;
     if(!group.visible){
       speaker=null;
@@ -429,14 +510,33 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       delay=.6;
       greetingDelay=0;
       previousCar=null;
+      previousPlayer=null;
+      brakeUntil=waveUntil=horn=0;
+      wasDriving=wasWaving=false;
       return;
     }
     const driving=cars.driving;
+    elapsed+=dt;
+    const minute=minutes(),epoch=(Math.floor(Date.now()/86400000+8/24)*1440+minute-480)*60000;
+    const report=weather(),activity=streetActivity??cityActivity(epoch,report?.mode??report);
+    climate=lifeWeather(report,minute/60);
+    day=pedestrianDay(epoch,activity);
+    pace=activity.pace*climate.pace;
+    const stride=previousPlayer&&player.visible?player.position.distanceTo(previousPlayer):0;
+    const running=stride>dt*3.5&&stride<3;
+    // Keep one-shot signals long enough for the slowest off-camera update.
+    // Holding a gesture or standing close must not restart a reaction.
+    const waving=!driving&&wave();
+    if(waving&&!wasWaving)waveUntil=elapsed+.35;
+    wasWaving=waving;
+    if(driving&&wasDriving&&Math.abs(previousSpeed)>2&&Math.abs(previousSpeed)-Math.abs(cars.speed)>dt*4)
+      brakeUntil=elapsed+.3;
+    if(!driving)brakeUntil=horn=0;
     const origin=driving?cars.position:eye;
     if(!sharedView)view.refresh(driving);
-    const limit=stationApproach(origin.x,origin.z)?2:Math.min(12,streetPopulation(minutes()).walkers);
+    const limit=stationApproach(origin.x,origin.z)?2:Math.min(12,Math.round(streetPopulation(minute).walkers*climate.flow));
     if(!driving)pavement.prepare(origin.x,origin.z,36);
-    let count=0;
+    let count=0,depart,departExpired=false,priority=-Infinity;
     for(const w of walkers){
       if(!w.active)continue;
       const p=w.root.position;
@@ -448,14 +548,22 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
         hide(w);
       }else{
         count++;
+        // Keep conversations and falls intact. When an activity finishes,
+        // let that household leave before retiring an ordinary passer-by.
+        if(elapsed<departAfter||w.fall!==null||w.immunity||w===speaker||w.action)continue;
+        const expired=day.levels[w.period]===0||
+          w.root.userData.activity==='购物'&&(minute<360||minute>=1260);
+        const rank=w.root.visible?rangeSq:Infinity;
+        if(expired&&!departExpired||expired===departExpired&&rank>priority){
+          priority=rank;depart=w;departExpired=expired;
+        }
       }
     }
-    // Keep the closest people already on the street when getting in the car.
-    if(count>limit){
-      const closest=walkers.filter(w=>w.active).sort((a,b)=>
-        a.root.position.distanceToSquared(origin)-b.root.position.distanceToSquared(origin));
-      closest.slice(limit).filter(w=>w.fall===null).forEach(hide);
-      count=limit;
+    // A large time-slider jump or sudden storm must not clear the whole
+    // street in a frame, or leave schoolchildren on the route all night.
+    if(depart&&(count>limit||departExpired)){
+      hide(depart);count--;
+      departAfter=elapsed+.85+Math.random()*.65;
     }
     // A search or a map jump can land on another street during the refill timer.
     const initial=lastOrigin.distanceToSquared(origin)>36**2;
@@ -468,20 +576,28 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
       populate(origin,initial?limit-count:driving?1:Math.min(2,limit-count),initial);
       replenish=driving?.8:1.8;
     }
+    let incident;
     for(const w of walkers){
       if(!w.active)continue;
       w.immunity=Math.max(0,w.immunity-dt);
       if(w.fall===null&&w.immunity===0&&cars.driving&&cars.spec?.id!=='helicopter'&&Math.abs(cars.speed)>1.8&&
          pedestrianImpact(w.root.position,previousCar,cars.position,cars.heading,cars.spec?.width,cars.spec?.length)){
         w.fall=0;w.action=null;
+        w.root.userData.reaction='impact';
         if(speaker===w){speaker=null;sprite.visible=false;}
       }
+      if(w.fall!==null&&w.fall<.35)incident=w.root.position;
+    }
+    for(const w of walkers){
+      if(!w.active)continue;
       if(w.fall!==null){
+        w.overlay?.restore();
+        poseResident(w,.4,'',elapsed,false);
         w.fall+=dt;
         w.root.rotation.z=pedestrianFallPose(w.fall);
         w.update(dt,0);
         if(w.root.visible)w.carry?.();
-        if(w.fall>=3.8){w.fall=null;w.root.rotation.z=0;w.immunity=3;w.pause=.8;}
+        if(w.fall>=3.8){w.fall=null;w.root.rotation.z=0;w.root.userData.reaction=null;w.immunity=3;w.pause=.8;}
         continue;
       }
       w.elapsed+=dt;
@@ -495,12 +611,43 @@ export function createPedestrians({scene,camera,world,view:sharedView,roads,walk
         }
         if(w.root.visible&&distant&&w.elapsed<1/15)continue;
       }
+      if(!w.immunity){
+        const p=w.root.position;
+        const source=driving?cars.position:player.visible?player.position:null;
+        const d=source?p.distanceTo(source):Infinity;
+        const approach=driving&&previousCar&&d<7&&d<p.distanceTo(previousCar)&&Math.abs(cars.speed)>2;
+        const greeting=!driving&&elapsed<waveUntil&&d<10;
+        const alarm=driving&&(horn>0&&d<18||elapsed<brakeUntil&&d<11);
+        const startled=d<6&&(alarm||approach)||running&&d<2;
+        const watch=incident&&p.distanceToSquared(incident)<8**2;
+        const notice=d<1.8&&!w.nearby||approach||running&&d<4.8;
+        if(d>3)w.nearby=false;
+        else if(d<1.8)w.nearby=true;
+        const alert=alarm||greeting||startled||watch;
+        if(alert?elapsed>w.alertAfter:notice&&elapsed>w.reactAfter){
+          const name=startled?'startle':watch?'watch':greeting?'wave':'look';
+          if(speaker===w){speaker=null;sprite.visible=false;delay=1;}
+          startAction(w,name,name==='wave'?2.2:name==='watch'?2.7:1.25,name==='watch'?incident:source,name);
+          if(alert)w.alertAfter=elapsed+4.5;
+          w.reactAfter=elapsed+5+Math.random()*3;
+        }
+      }
+      w.overlay?.restore();
       walk(w,w.elapsed);
+      poseResident(w,w.elapsed,w.action?.name,elapsed,climate.umbrella&&!w.carry);
       if(w.root.visible)w.carry?.();
       w.elapsed=0;
     }
-    previousCar=cars.position?{x:cars.position.x,y:cars.position.y,z:cars.position.z}:null;
+    previousCar=driving&&cars.position?{x:cars.position.x,y:cars.position.y,z:cars.position.z}:null;
+    previousSpeed=cars.speed;
+    previousPlayer=player.visible?player.position.clone():null;
+    horn=Math.max(0,horn-dt);
     speak(dt);
   }
-  return {update};
+  let honked=-Infinity;
+  return {update,honk(){
+    if(!cars.driving||cars.spec?.id==='helicopter'||elapsed-honked<2.5)return;
+    horn=.3;honked=elapsed;
+    window.dispatchEvent(new CustomEvent('street-horn',{detail:{x:cars.position.x,z:cars.position.z}}));
+  }};
 }

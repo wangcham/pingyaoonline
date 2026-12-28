@@ -1,12 +1,20 @@
 import {makeGrid} from './geography.js';
 // Simulation schedules are approximations, not verified school timetables.
+// Beijing minute, local pedestrian pool target, fraction of regular traffic.
+export const streetPopulationCurve=[
+  [0,3,.18],[260,3,.18],[350,8,.45],[415,13,.9],[445,14,1],[500,14,1],
+  [570,10,.55],[655,10,.55],[715,18,.75],[775,18,.75],[840,10,.55],
+  [950,10,.55],[1020,18,1],[1100,18,1],[1160,11,.6],[1240,10,.55],
+  [1320,7,.4],[1400,3,.18],[1440,3,.18]
+];
 export function streetPopulation(minutes){
-  const h=((minutes/60)%24+24)%24;
-  if(h<5||h>=23)return {walkers:3,traffic:.18,period:'深夜'};
-  if(h<9)return {walkers:14,traffic:1,period:'早高峰'};
-  if(h>=11.5&&h<13.5)return {walkers:18,traffic:.75,period:'午间'};
-  if(h>=16.5&&h<19)return {walkers:18,traffic:1,period:'晚高峰'};
-  return {walkers:10,traffic:.55,period:h>=19?'夜间':'日间'};
+  const m=Number.isFinite(minutes)?(minutes%1440+1440)%1440:840,h=m/60;
+  const i=streetPopulationCurve.findIndex(row=>row[0]>m);
+  const [a,n,low]=streetPopulationCurve[i-1],[b,k,high]=streetPopulationCurve[i];
+  const f=(m-a)/(b-a);
+  const period=h<5||h>=23?'深夜':h<9?'早高峰':h>=11.5&&h<13.5?'午间':
+    h>=16.5&&h<19?'晚高峰':h>=19?'夜间':'日间';
+  return {walkers:Math.round(n+(k-n)*f),traffic:low+(high-low)*f,period};
 }
 export function pedestrianImpact(point,previous,current,heading,width=1.9,length=4.7){
   if(!current)return false;

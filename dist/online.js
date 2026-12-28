@@ -1,18 +1,23 @@
 import {createSeatedAvatar} from './seated-avatar.js';
 import {followCompanion,rideView} from './companions.js';
 import {socialUI} from './social.js';
+import {togetherView} from './together.js';
 import {garage,isBike,peerVehicle} from './garage.js';
 import {roomTime} from './room-time.js';
+import {roadFeedback} from './road-feedback.js';
+import {lifeWeather} from './life-weather.js';
 import {raceUI} from './race-ui.js';
 import {createStreetMap} from './online-map.js';
 import {createMapSheet} from './meetup.js';
 import {createPlayerLabels} from './player-labels.js';
+import {lifeStreet,sampleScene} from './life-street.js';
 import * as T from 'three';
 import {createPedestrianRig} from './street-character.js';
 import {costume} from './costume.js';
 import {playerName} from './profiles.js';
 
 function release(peer){
+  peer.feedback?.dispose();peer.feedback=null;
   const rig=peer.rig;
   if(!rig)return;
   rig.root.removeFromParent();
@@ -24,14 +29,15 @@ function release(peer){
   peer.rig=null;
 }
 
-export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected,mapFeatures}){
+export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected,mapFeatures,savePhoto}){
   const peers=new Map(),before=new T.Vector3(),friend=el('friend');
   let ws,slot,selected,retry,paused=false,closed=false,lastSent=-Infinity,lastPose='',lastLabel=-Infinity;
   const clock=roomTime();
+  let roadWeather,roadLights;
   const send=data=>{if(ws?.readyState===WebSocket.OPEN&&slot)ws.send(JSON.stringify(data));};
   const bikeRider=()=>createSeatedAvatar(player.isNaiwa?naiwa:asset,player.avatarId,player.ridingSkin());
   const drawStreets=createStreetMap(mapFeatures);
-  const input={has:key=>!social.frozen()&&follow.input.has(key)};
+  const input={has:key=>!social.frozen()&&follow.input.has(key),get following(){return !!follow.id;}};
   const business=garage({el,scene,player,bikeRider,ground,camera,controls:input,reset,spawn,touch,notify,send,drawStreets});
   let lastReply=0,attempt=0;
   let ownName='';
@@ -39,7 +45,8 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   const visible=new Map(),id=()=>slot,time=()=>clock.at(performance.now());
   const rides=rideView({el,peers,id,business,player,camera,bikeRider,reset,onCorrection,notify});
   const follow=followCompanion({peers,controls,player,business,notify});
-  const social=socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time});
+  const together=togetherView({el,peers,player,camera,business,follow,id,displayName,send,notify,time,savePhoto});
+  const social=socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time,together});
   const labelName=key=>[social.badge(key),displayName(key)].filter(Boolean).join(' · ');
   const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,drawStreets,
     id,driving:()=>business.driving||!!rides.seat,time});
@@ -59,7 +66,18 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(d<7)player.orbitBy(Math.min(.9,1.3/Math.max(.5,d))/.003,0);
   }
   const labels=createPlayerLabels({el,scene,camera,player,business,rides,peers,displayName:labelName,send,reset,notify});
+  const life=lifeStreet({player,el,scene,asset,ground,notify,send,time,peers,
+    disabled:()=>business.driving||!!rides.seat||social.frozen()||together.posing});
+  let streetScene;
+  function sceneSpeaker(){
+    if(!streetScene)return;
+    const now=time();
+    if(now<streetScene.start||now>=streetScene.end)return;
+    const {x,y,z}=sampleScene(streetScene,now,0);
+    return {x,y:y??ground(x,z),z,id:streetScene.id,kind:streetScene.kind};
+  }
   const mapSheet=createMapSheet({el,player,peers:visible,reset,displayName:labelName,drawStreets,goal:()=>business.goal,
+    meeting:together.meeting,
     focus(id){selected=id;lastLabel=-Infinity;point();}
   });
   friend.onclick=point;
@@ -70,7 +88,10 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     lastLabel=-Infinity;point();
   };
   function clear(){
+    crowd.setTraffic?.(null);roadWeather=roadLights=undefined;
+    streetScene=null;life.clear();
     racing.clear();social.clear();rides.clear();
+    together.clear();
     for(const peer of peers.values())release(peer);
     business.clear();connected(false);labels.clear();mapSheet.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
   }
@@ -81,6 +102,10 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     Object.assign(peer,{driving,driver,seat,paint});peers.set(id,peer);
   }
   function receive(data){
+    if(data.together||data.togetherEnd||'togetherAsk' in data){together.receive(data);return;}
+    if(data.lifeSnapshot){life.start(data.lifeSnapshot);return;}
+    if(data.life){life.receive(data.life);return;}
+    if('streetScene' in data){streetScene=data.streetScene;life.setScene(streetScene);return;}
     if(data.race||data.raceError){if(data.race)follow.stop();racing.receive(data);return;}
     if(data.trip?.race)racing.speed(data.trip.speed);
     if(!slot&&!data.id)return;
@@ -90,7 +115,20 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(!data.id&&('round' in data||'invitation' in data||data.lobbies||data.socialError||data.socialNote)){
       social.receive(data);return;
     }
-    if(data.world){onWorld(data.world);return;}
+    if(data.pedestrians){crowd.receive(data.pedestrians);return;}
+    if(data.horn){window.dispatchEvent(new CustomEvent('street-horn',{detail:data.horn}));return;}
+    if(data.roadTraffic){
+      const frame=data.roadTraffic;
+      roadLights=frame.lights;
+      business.roadInfo(frame);
+      crowd.setTraffic?.(frame);
+      for(const [id,health,braking,impact] of frame.states){
+        const peer=peers.get(id);
+        if(peer)peer.road={health,braking,impact};
+      }
+      return;
+    }
+    if(data.world){roadWeather=data.world;onWorld(data.world);return;}
     if(data.correction){onCorrection(data.correction);lastPose='';return;}
     if(data.wallet||data.error||'trip' in data){
       if(data.shop||data.offer||data.trip===null)follow.stop();
@@ -102,7 +140,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       if(!data.id)return;
     }
     if(data.plan){
-      crowd.setPlan(data.plan);
+      crowd.setPlan(data.plan,!!data.id);
       if(!data.id)return;
     }
     if(data.id){
@@ -117,14 +155,17 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
         }).catch(()=>{});
       }
       lastSent=-Infinity;lastPose='';
-      data.players.forEach(add);labels.start(slot);mapSheet.start();refresh();social.receive(data);connected(true);return;
+      data.players.forEach(add);labels.start(slot);mapSheet.start();refresh();social.receive(data);together.receive(data);connected(true);return;
     }
+    if(data.signal?.[0]===slot&&data.signal[1]===0&&!business.driving&&!rides.seat)player.life.play('wave');
     if(data.signal||data.wait==='signal'){labels.receive(data);return;}
     if(data.look){
       const [id,outfit,face,bottom,kind,gender]=data.look,peer=peers.get(id);
       if(!peer)return;
       release(peer);
       add([id,outfit,face,...peer.target.toArray(),peer.angle,bottom,kind,gender,peer.driving,peer.nickname,peer.driver,peer.seat,peer.paint]);
+      peers.get(id).life=peer.life;
+      peers.get(id).road=peer.road;
       return;
     }
     if(data.joined){
@@ -139,7 +180,11 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     for(const [id,x,y,z,angle,driving,driver,seat,paint=0] of data.moves){
       const peer=peers.get(id);
       if(peer){
-        if(peer.driving!==driving||peer.driver!==driver||peer.paint!==paint){release(peer);peer.driving=driving;peer.paint=paint;}
+        if(peer.driving!==driving||peer.driver!==driver||peer.paint!==paint){
+          release(peer);
+          if(!driving)peer.road=null;
+          peer.driving=driving;peer.paint=paint;
+        }
         peer.driver=driver;peer.seat=seat;
         peer.target.set(x,driving&&driving!=='helicopter'?ground(x,z):y,z);peer.angle=angle;}
     }
@@ -149,14 +194,28 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     clearTimeout(retry);status('正在连接…');
     const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live');
     ws=socket;lastReply=performance.now();
+    let overdue=false,warmingUntil=0;
     const watchdog=setInterval(()=>{
-      if(performance.now()-lastReply>10000){
+      if(socket!==ws){clearInterval(watchdog);return;}
+      const now=performance.now();
+      // Shader compilation or a low frame rate can delay both the watchdog
+      // and queued network callbacks. Allow one event-loop turn to drain.
+      if(now-lastReply>10000&&now>warmingUntil&&overdue){
         clearInterval(watchdog);
         if(socket===ws){ws=null;clear();socket.close();retry=setTimeout(open,1500);}
+        return;
       }
+      overdue=now-lastReply>10000;
+      if(slot&&socket.readyState===WebSocket.OPEN&&clock.due(now))socket.send('[]');
     },1000);
     socket.onopen=()=>{if(ws===socket){clock.begin(performance.now());socket.send(JSON.stringify(profile));}};
-    socket.onmessage=e=>{if(socket===ws){lastReply=performance.now();receive(JSON.parse(e.data));}};
+    socket.onmessage=e=>{
+      if(socket!==ws)return;
+      overdue=false;lastReply=performance.now();
+      const message=JSON.parse(e.data);
+      if(message.id)warmingUntil=lastReply+30000;
+      receive(message);
+    };
     socket.onclose=async event=>{
       clearInterval(watchdog);
       if(ws!==socket)return;
@@ -184,10 +243,14 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   }
   let helicopterNearby=false;
   function step(dt,now){
+    together.resetPose();
     const {position:p,rotation:r}=player.root;
     if(ws?.readyState===WebSocket.OPEN&&slot&&clock.due(performance.now()))ws.send('[]');
-    business.step(dt,now);
+    const seconds=time()/1000,climate=lifeWeather(roadWeather);
+    climate.lights=roadLights??climate.lights;
+    business.step(dt,now,climate,seconds);
     racing.step(now);
+    life.tick(dt,now);
     if(!business.driving&&!rides.seat&&!social.frozen()&&ws?.readyState===WebSocket.OPEN&&slot&&now-lastSent>=66&&ws.bufferedAmount<1024){
       const pose=JSON.stringify([p.x,p.y,p.z,Math.atan2(Math.sin(r.y),Math.cos(r.y))].map(n=>Math.round(n*1000)/1000));
       if(pose!==lastPose||now-lastSent>1800){ws.send(pose);lastPose=pose;lastSent=now;}
@@ -209,6 +272,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
             costume(peer.asset,rider.root,outfit,face,peer.bottom,peer.kind);
           }
           peer.rig=peerVehicle(peer.driving,rider,peer.paint);
+          if(peer.driving!=='helicopter')peer.feedback=roadFeedback(peer.rig,peer.driving,true);
         }else peer.rig=createPedestrianRig(peer.asset,outfit,undefined,true);
         const root=peer.rig.root;
         if(peer.driving==='helicopter'){
@@ -223,7 +287,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       }
       const root=peer.rig.root;
       // Keep rivals visible at tagging range. Hide only tightly overlapping vehicles.
-      const overlap=social.rival(peer.id)?.9:peer.driving==='helicopter'?7:3.5;
+      const overlap=social.rival(peer.id)?.9:peer.driving==='helicopter'?7:1.1;
       root.visible=!(peer.driving&&(business.driving||rides.seat&&rides.seat.driver!==peer.id)&&d<overlap);
       before.copy(root.position);
       const snap=before.distanceToSquared(target)>64;
@@ -233,12 +297,16 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*18));
       if(!snap)peer.rig.roll?.(before,previousYaw);
       const speed=before.distanceTo(root.position)/Math.max(dt,.001);
+      if(peer.driving)peer.soundSpeed=snap?0:Math.min(50,speed);
       peer.elapsed=(peer.elapsed??0)+dt;
       if(d>24&&peer.elapsed<1/15)continue;
-      peer.rig.update?.(Math.min(.15,peer.elapsed),speed>.08?Math.min(speed,3):0);
+      peer.feedback?.update(Math.min(.15,peer.elapsed),peer.road,climate,seconds);
+      if(peer.driving)peer.rig.update?.(Math.min(.15,peer.elapsed),speed>.08?Math.min(speed,3):0);
+      else life.animate(peer,Math.min(.15,peer.elapsed),speed>.08?Math.min(speed,5):0);
       peer.elapsed=0;
     }
     rides.update();social.update();labels.update(now);mapSheet.update(now);
+    together.frame();
     if(visible.size&&now-lastLabel>180){
       lastLabel=now;
       if(!visible.has(selected))selected=visible.keys().next().value;
@@ -252,11 +320,14 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({look}));
   }
   open();
-  return {step,changeLook,input(dt){
+  return {step,changeLook,sounds:{peers,business,time,sceneSpeaker},input(dt){
+    together.resetPose();
     follow.steer(dt,!!document.querySelector('dialog[open]'));return input;
   },get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},
   get canBoardFlight(){return helicopterNearby||business.garage.includes('helicopter');},
   park:()=>send(rides.seat?{seat:{exit:true}}:{taxi:false}),streetTime:()=>time()/1000,pause,resume(){paused=false;open();},close(){
+    life.dispose();
+    together.dispose();
     closed=true;pause();business.dispose();racing.dispose();social.dispose();crowd.setPlan(null);labels.dispose();mapSheet.dispose();friend.onclick=next.onclick=null;
   }};
 }

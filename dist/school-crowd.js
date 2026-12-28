@@ -55,17 +55,26 @@ export function schoolGateNote(minutes){
   const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   return (current?'正在':next?'下一时段 · ':'次日 · ')+title+' '+clock(start)+'–'+clock(end)+' · 模拟作息与服装';
 }
+const schoolBagShape=new T.BoxGeometry(.31,.38,.16);
+const schoolBagColors=[0x303842,0x826149,0x324a6b,0x624654].map(color=>new T.MeshStandardMaterial({color}));
+export function schoolBackpack(root,i,previous){
+  const color=schoolBagColors[i%4];
+  if(previous){previous.material=color;return previous;}
+  const pack=new T.Mesh(schoolBagShape,color);
+  pack.position.set(0,1.12,-.195);pack.name='学生书包';root.add(pack);
+  pack.userData.vehiclePart=true;
+  return pack;
+}
 export function createSchoolCrowd(scene,asset,ground,pavement,cars,view){
   if(!asset)return ()=>{};
   const group=new T.Group();group.name='校门上下学';scene.add(group);
-  const pool=[],kit=new Map(),bag=new T.BoxGeometry(.31,.38,.16);
+  const pool=[],kit=new Map();
   const original=asset.scene.getObjectByProperty('isSkinnedMesh',true).geometry.attributes.color;
   const trim=new T.BoxGeometry(1,1,1);
   let current,previous,flow;
   function student(i){
     const rig=createPedestrianRig(asset,undefined,view),skin=rig.root.getObjectByProperty('isSkinnedMesh',true);
-    const pack=new T.Mesh(bag,new T.MeshStandardMaterial({color:[0x303842,0x826149,0x324a6b,0x624654][i%4]}));
-    pack.position.set(0,1.12,-.195);pack.name='学生书包';rig.root.add(pack);
+    const pack=schoolBackpack(rig.root,i);
     function detail(x,y,z,w,h,d,color){
       const mesh=new T.Mesh(trim,new T.MeshStandardMaterial({color}));
       mesh.position.set(x,y,z);mesh.scale.set(w,h,d);pack.add(mesh);return mesh;

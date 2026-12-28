@@ -94,8 +94,8 @@
   </div>
   <button id="ride">骑电驴</button>
   <button id="closet">换装</button>
-  <button id="emotes" aria-haspopup="dialog" hidden>表情</button>
-  <button id="social-open" aria-haspopup="dialog">互动</button>
+  <button id="emotes" aria-haspopup="dialog" title="动作与表情（G）" hidden>动作</button>
+  <button id="social-open" aria-haspopup="dialog" aria-keyshortcuts="I" title="互动 · I">互动</button>
   <button id="social-status" aria-haspopup="dialog" hidden></button>
   <div id="friends">
     <div id="climate" role="status">正在同步平遥天气…</div>
@@ -115,6 +115,13 @@
   <header><h2 id="social-title">街区互动</h2><button id="social-close" aria-label="关闭互动">×</button></header>
   <output id="social-note" role="status"></output>
   <section id="social-invite"></section>
+  <section id="city-sounds">
+    <div class="social-row">
+      <button id="street-audio" type="button" aria-pressed="false">M 环境音 · 关</button>
+      <label>音量 <input id="street-volume" type="range" min="0" max="100" value="65"></label>
+    </div>
+    <p id="city-activity" hidden></p>
+  </section>
   <section id="social-games"></section>
   <section id="social-cars"></section>
   <section id="social-people"></section>
@@ -126,8 +133,14 @@
   <button id="race-action"></button>
 </dialog>
 <dialog id="emoji-picker" aria-labelledby="emoji-title">
-  <header><h2 id="emoji-title">发表情</h2><button id="emoji-close" aria-label="关闭表情">×</button></header>
+  <header><h2 id="emoji-title">动作与表情</h2><button id="emoji-close" aria-label="关闭">×</button></header>
   <div id="signals-menu"></div>
+  <section id="life-sheet">
+    <button id="life-event" hidden></button>
+    <div id="life-menu"></div>
+    <a id="life-photo" hidden>保存最近一张街景照片</a>
+    <p>靠近长椅或台阶坐下，靠近墙或护栏倚靠。移动或跳跃即可起身。</p>
+  </section>
 </dialog>
 <dialog id="meet" aria-labelledby="meet-title">
   <header><h2 id="meet-title">街区地图</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭地图">×</button></header>

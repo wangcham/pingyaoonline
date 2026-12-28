@@ -20,6 +20,7 @@ import {createOpenLand} from './open-land.js';
 import {trackStreetActors} from './fixed-lighting.js';
 import {createWestMeals,createWestSweeper,mealStops} from './west-meals.js';
 import {createStreetAudio} from './street-audio.js';
+import {activityProfile} from './city-activity.js';
 import {createTourStations} from './tour-stations.js';
 import {createTownBusiness,checkBusinessTrip,townJobs,townStops,shopPrice,shopSupplies,tourGuidance,supplyCorridor} from './local-business.js';
 import {createSchoolCrowd,dismissalStops,schoolGateNote} from './school-crowd.js';
@@ -88,6 +89,7 @@ import {createBikeTraffic} from './bike-traffic.js';
 import {indexBikeParking} from './bike-parking.js';
 import {createDriving,findVehicle,vehicleCatalog} from './driving.js';
 import {createPedestrians} from './pedestrians.js';
+import {lifeController} from './life-motion.js';
 import {setupPedestrianDialogue} from './pedestrian-dialogue.js';
 import {attachFullscreen} from './fullscreen.js';
 import {createLandmarkManager, attachLandmarkUI} from './landmarks/LandmarkManager.js';
@@ -397,11 +399,13 @@ const cars=createDriving({scene,camera,traveller:streetAssets.traveller,bikeRide
 const streetCharacter=createStreetPlayer(scene,landscapeWalkingHeight,streetAssets,
   (x,y,z)=>characterBlocked(x,y,z)||cars.contains(x,y,z),characterPavement);
 const pedestrianView=createPedestrianView(camera);
+streetCharacter.life??=lifeController(streetCharacter,characterPavement,characterBlocked,()=>{});
 const updateBikeTraffic=createBikeTraffic({scene,roads:citySurfaceRoads,ground:landscapeWalkingHeight,pavement:characterPavement,
   blocked:characterBlocked,cars,player:streetCharacter.root,view:pedestrianView});
 const pedestrians=createPedestrians({scene,camera,world,view:pedestrianView,roads:citySurfaceRoads,walkways:[...boulevards.map(b=>b.walkway),frontagePaving.walkway],asset:streetAssets.traveller,
   ground:landscapeWalkingHeight,pavement:characterPavement,blocked:characterBlocked,cars,
-  player:streetCharacter.root,minutes:()=>Number(timeInput.value),phrases:setupPedestrianDialogue()});
+  player:streetCharacter.root,minutes:()=>Number(timeInput.value),phrases:setupPedestrianDialogue(),
+  weather:()=>weather.root.userData.mode,wave:()=>streetCharacter.life?.name==='wave'});
 const updateSweeper=createWestSweeper(scene,streetAssets.traveller,cars,pedestrianView);
 const updateAudience=createYingxunAudience(scene,streetAssets.traveller,pedestrianView);
 const updatePancakes=createPancakeMorning(scene);
@@ -419,7 +423,22 @@ const updateLand=createOpenLand(scene,(x,z,size)=>{
 const updateMeals=createWestMeals(scene,streetAssets.traveller,cars,characterPavement,pedestrianView);
 const updateStudents=createSchoolCrowd(scene,streetAssets.traveller,landscapeWalkingHeight,characterPavement,cars,pedestrianView);
 const updateJunction=createJunctionLife(scene,citySurfaceRoads,landscapeWalkingHeight,streetAssets.traveller,cars,pedestrianView);
-const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'));
+const streetAudio=createStreetAudio(get('street-audio'),scene.getObjectByName('下西关街动态交通'),scene.getObjectByName('下西关街 · 餐时市集'),
+  {volume:get('street-volume'),crowd:scene.getObjectByName('街道路人'),localTraffic:scene.getObjectByName('平遥街头骑行')});
+let localActivity,localActivityKey;
+function localStreetActivity(ms){
+  const mode=weather.root.userData.mode,minutes=Number(timeInput.value);
+  const festival=festivalSelect.value==='auto'?calendarDate.festival:festivalSelect.value==='spring'?'春节':'';
+  const key=minutes+mode+festival+seasons.season+localDay;
+  if(localActivityKey!==key){
+    const date=new Date(ms+28800000);
+    localActivityKey=key;
+    localActivity=activityProfile({minutes,season:seasons.season,festival,day:date.getUTCDate(),
+      month:date.getUTCMonth()+1,weekday:date.getUTCDay()},mode);
+  }
+  localActivity.night=nightActive;
+  return localActivity;
+}
 const business=createTownBusiness();
 const trails=createTownTrails(get,camera,cars,(stop,time)=>{
   selectSceneTime(time);visitStreet(stop);
@@ -785,7 +804,7 @@ function updateVehicleUI(){
     : (kmh===0?'P':cars.speed<0?'R':'D');
   get('vehicle-speed').textContent=String(kmh);
   get('vehicle-meter').style.transform='scaleX('+Math.min(1,kmh/(cars.spec.limit*3.6))+')';
-  get('vehicle-condition-row').hidden=cars.spec.id==='helicopter'||cars.spec.id==='ebike'||cars.spec.id==='bicycle';
+  get('vehicle-condition-row').hidden=cars.spec.id==='helicopter';
   get('vehicle-health').textContent=cars.health+'%';
   get('vehicle-condition').style.transform='scaleX('+cars.health/100+')';
   get('vehicle-hud').classList.toggle('damaged',cars.health<=40);
@@ -974,6 +993,14 @@ window.addEventListener('keydown',event => {
   if(interior&&!motionKeys.has(event.code))return;
   if(event.code==='KeyK'&&canMoveCamera()&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&
      !event.target?.closest?.('input, textarea, select, [contenteditable=true]')&&trails.act()){
+    event.preventDefault();return;
+  }
+  if(event.code==='KeyH'&&!interior&&(cars.driving||streetCharacter.root.visible)&&canMoveCamera()&&
+    !event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.target?.closest?.('input,textarea,select,[contenteditable=true]')){
+    if(!event.repeat){
+      if(cars.driving)pedestrians.honk?.();
+      else streetCharacter.life.play('wave');
+    }
     event.preventDefault();return;
   }
   if(event.code==='KeyM'&&canMoveCamera()&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
@@ -1486,14 +1513,15 @@ function render(now) {
       lastStreetHUD=-Infinity;
     }
     if(impact){
+      streetAudio.hit(impact.loss);
       if(cars.destroyed){
         keys.clear();
         get('touch').hidden=true;
         resize();
-        get('help').textContent='车辆已炸毁 · F 下车 · Tab 更换车辆';
+        get('help').textContent='车辆已报废 · F 下车 · Tab 更换车辆';
         get('vehicle-notice').hidden=true;
       }else{
-        vehicleMessage('碰撞 · 耐久 −'+impact.loss+'%'+(cars.health<=40?' · 车况危险':''));
+        vehicleMessage('碰撞 · 耐久 −'+impact.loss+'%'+(cars.health<=20?' · 严重受损，已限速':cars.health<=40?' · 动力下降':''));
       }
       updateVehicleUI();
     }
@@ -1561,7 +1589,8 @@ function render(now) {
   pedestrianView.refresh(cars.driving);
   arterials.update(now/1000);
   const junctionSignals=updateJunction(Math.min(.15,Math.max(0,elapsed/1000)),camera,Number(timeInput.value),nightActive,entered,seasons.season==='winter',weather.profile.wet);
-  pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered);
+  const streetActivity=localStreetActivity(realTime);
+  pedestrians.update(Math.max(0,Math.min(elapsed/1000,.15)),entered,streetActivity);
   updateBikeTraffic(Math.max(0,Math.min(elapsed/1000,.15)),camera.position,Number(timeInput.value),entered,elapsed,junctionSignals);
   updateDepot(camera.position,entered);
   updatePurchases(now);
@@ -1584,7 +1613,7 @@ function render(now) {
   waterfront.update(now);
   if(seasons.update(now,nightActive)){weather.refresh();weather.invalidate();renderer.shadowMap.needsUpdate=true;}
   weather.update(now,nightActive);
-  streetAudio.update(camera,cars,Number(timeInput.value),weather.root.userData.mode,entered);
+  streetAudio.update(camera,cars,streetActivity.minutes,weather.root.userData.mode,entered,streetActivity);
   if(canMoveCamera())trails.step(Math.min(.15,Math.max(0,elapsed/1000)));
   // Keep the shadow shader and its first map. Skip redraws with no sunlight
   // and refresh before rendering the first frame of daylight or lightning.

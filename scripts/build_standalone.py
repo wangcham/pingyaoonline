@@ -26,6 +26,9 @@ def inline_module(name):
     source = re.sub(r'^import .+;\n', '', source, flags=re.MULTILINE)
     exports = re.findall(r'^export (?:function|const) (\w+)', source, flags=re.MULTILINE)
     source = re.sub(r'^export (?=(?:async )?function\b|const )', '', source, flags=re.MULTILINE)
+    if name in {'pedestrian-life.js', 'life-actions.js', 'life-motion.js', 'life-weather.js', 'city-activity.js'}:
+        names = ','.join(exports)
+        return 'const {' + names + '}=(()=>{\n' + source + '\nreturn {' + names + '};})();'
     if name in {'beijing-calendar.js','festival-fireworks.js','ziyuechen-north.js','ziyuechen-yard.js','ziyuechen-middle.js','ziyuechen-south.js','ziyuechen-east.js','theater-lobby.js','theater-plaza.js','liugen-hop.js','liugen-edge.js','liugen-rim.js','liugen-north.js','liugen-east.js','liugen-west.js','liugen-garden.js','green-lanes.js','green-rim.js','green-north.js','green-middle.js','green-east.js','green-yards.js','green-south-row.js','green-estate.js','kerbside-cars.js','yiyuan-parking.js','yiyuan-forecourt.js','yiyuan-east-end.js','yiyuan-meals.js','yiyuan-markets.js','yiyuan-drinks.js','yiyuan-xipin.js','yiyuan-backyard.js','yiyuan-rally.js','yiyuan-park.js','yiyuan-courts.js','shuguang-east.js','yiyuan-kaikai.js','shuguang-lane.js','shuguang-south.js','shuguang-soup.js','shuguang-noodles.js','shuguang-tea.js','shuguang-agency.js','shuguang-pastry.js','shuguang-dessert-fronts.js','shuguang-dessert-court.js','shuguang-west-court.js','shuguang-west-fronts.js','market-yard.js','liugen-market.js','yongan-south.js','yongan-hoops.js','mercury-window.js','yongan-courts.js','xiguan-rows.js','bakery-basket.js','yongan-north.js','xinhua-walk.js','xinhua-residence.js','xinhua-front.js','shangxiguan-court.js','shuncheng-gallery.js','pingyao-hotel.js','wenhua-hotel.js','light-hotel.js','tiansen-opposite.js','tiansen-apron.js','shuncheng-island.js','tiansen-corner.js','tiansen-east.js','liuxi-corner.js','liuxi-clinic.js','liuxi-fronts.js','community-courts.js','town-trails.js','pingyao-mornings.js','yingxun-show.js','open-land.js','wenjing-fields.js', 'wenjing-roadside.js', 'yiyuan-stationery-row.js', 'guanyun-factory-gate.js',
                 'fixed-lighting.js', 'yingxun-inner-lane.js', 'landmarks/YingxunCourtEaves.js'}:
         names = ','.join(exports)
@@ -131,8 +134,9 @@ modules[modules.index('campus-neighbourhood.js'):modules.index('campus-neighbour
 modules.insert(modules.index('city.js'), 'street-character.js')
 modules.insert(modules.index('city.js'), 'seated-avatar.js')
 modules.insert(modules.index('city.js'), 'walking-street-gates.js')
-modules[modules.index('city.js'):modules.index('city.js')] = ['car-surfaces.js', 'sedan-fascias.js', 'sedan-trim.js', 'utility-sedan.js', 'electric-bicycle.js', 'helicopter.js', 'helicopter-flight.js', 'car-wheels.js', 'tour-cart.js', 'local-business.js', 'tour-stations.js', 'car-models.js', 'car-effects.js', 'driving.js']
+modules[modules.index('city.js'):modules.index('city.js')] = ['car-surfaces.js', 'sedan-fascias.js', 'sedan-trim.js', 'utility-sedan.js', 'electric-bicycle.js', 'helicopter.js', 'helicopter-flight.js', 'car-wheels.js', 'tour-cart.js', 'local-business.js', 'tour-stations.js', 'car-models.js', 'car-effects.js', 'vehicle-condition.js', 'driving.js']
 modules[modules.index('city.js'):modules.index('city.js')] = ['street-life-rules.js', 'bike-traffic.js', 'street-audio.js', 'west-meals.js', 'supply-depot.js', 'shop-purchase.js', 'junction-life.js', 'school-crowd.js', 'pedestrian-dialogue.js', 'pedestrians.js']
+modules.insert(modules.index('bike-traffic.js'), 'traffic-lanes.js')
 modules.insert(modules.index('school-sites-data.js'), 'xiguan-corridor-data.js')
 modules.insert(modules.index('street-detail.js'), 'green-estate.js')
 modules.insert(modules.index('street-detail.js'), 'green-south-row.js')
@@ -245,6 +249,10 @@ modules.insert(modules.index('gutao-shopfronts.js'),'liuxi-fronts.js')
 modules.insert(modules.index('liuxi-fronts.js'),'liuxi-clinic.js')
 modules.insert(modules.index('liuxi-fronts.js'),'liuxi-corner.js')
 modules.insert(modules.index('model.js'),'fringe-detail.js')
+for dependency in ['life-actions.js','life-motion.js','life-weather.js','city-activity.js','pedestrian-life.js']:
+    if dependency not in modules:
+        modules.insert(modules.index('pedestrians.js'), dependency)
+modules.insert(modules.index('street-audio.js'), 'city-soundscape.js')
 bundled_paths = {(dist / name).resolve() for name in modules}
 app = "import('three').then(async T => {\n" + '\n'.join(map(inline_module, modules)) + '\n})'
 # Local preview serves the pinned MIT library from dist/vendor. The shareable

@@ -209,6 +209,17 @@ export function createPavementSampler(scene,terrain) {
     return top===-Infinity?base:top;
   };
   sample.stepHeight=stepHeight;
+  // Read-only seat and railing probe, including high step tops which are
+  // deliberately excluded by the walking step-height limit.
+  sample.support=(x,z,base)=>{
+    if(!covers(x,z))collect(x,z,terrain(x,z));
+    let top=base;
+    for(const grid of [cells,stairs])for(const t of grid.at(x,z)){
+      const y=surfaceAt(t,x,z);
+      if(y<=base+1.65)top=Math.max(top,y);
+    }
+    return top;
+  };
   sample.covers=covers;
   // Keep nearby walkers, the player and the car in one shared surface cache.
   sample.prepare=(x,z,reach)=>{
@@ -400,11 +411,11 @@ pedestrianWatch.position.y=-.18;
 
 // Arm targets are directions in the torso's frame (+Z forward). Aim the
 // forearm relative to the shoulder so the elbow stays connected as it moves.
-function pedestrianGestures(root){
+export function pedestrianGestures(root){
   const spine=root.getObjectByName('Spine'),head=root.getObjectByName('Head');
   const left=root.getObjectByName('ShoulderL'),right=root.getObjectByName('ShoulderR');
   const elbowL=root.getObjectByName('ElbowL'),elbowR=root.getObjectByName('ElbowR');
-  elbowL.add(pedestrianWatch.clone());
+  if(!elbowL.getObjectByName(pedestrianWatch.name))elbowL.add(pedestrianWatch.clone());
   const joints=[spine,head,left,right,elbowL,elbowR];
   const base=joints.map(joint=>joint.quaternion.clone());
   const down=new T.Vector3(0,-1,0),direction=new T.Vector3();
@@ -419,11 +430,11 @@ function pedestrianGestures(root){
   function tilt(joint,x,y=0,z=0){
     joint.quaternion.slerp(target.setFromEuler(rotation.set(x,y,z)),weight);
   }
-  function apply(name,t){
+  function apply(name,t,intensity=1){
     if(!name)return;
     for(let i=0;i<joints.length;i++)base[i].copy(joints[i].quaternion);
     posed=true;
-    weight=T.MathUtils.smoothstep(Math.min(t,1-t),0,.21);
+    weight=intensity*T.MathUtils.smoothstep(Math.min(t,1-t),0,.21);
     const phase=t*Math.PI*2;
     switch(name){
       case 'sweep':
@@ -445,6 +456,12 @@ function pedestrianGestures(root){
       case 'nod':
         tilt(head,.08-.17*Math.cos(phase*3),0,.045);
         tilt(spine,.065-.035*Math.cos(phase*3));
+        break;
+      case 'startle':
+        arm(left,elbowL,-.18,-.04,.14,.075,.23,.1);
+        arm(right,elbowR,.18,-.04,.14,-.075,.23,.1);
+        tilt(spine,-.24,.15);
+        tilt(head,.12,-.23);
         break;
       case 'watch':
         arm(left,elbowL,-.035,-.15,.19,.245,.11,.075);
@@ -505,6 +522,9 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
   const mixer=new T.AnimationMixer(root);
   const idle=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'idle'));
   const walk=mixer.clipAction(T.AnimationClip.findByName(asset.animations,'walk'));
+  const run=custom&&mixer.clipAction(T.AnimationClip.findByName(asset.animations,'run')).play().setEffectiveWeight(0);
+  const jump=custom&&mixer.clipAction(T.AnimationClip.findByName(asset.animations,'jump')).play().setEffectiveWeight(0);
+  if(jump)jump.paused=true;
   const height=skin.geometry.boundingBox.max.y;
   if(!custom)skin.geometry=pedestrianGeometry(skin.geometry,outfit);
   const shadow=createContactShadow(.94,1.04);
@@ -517,7 +537,7 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
   idle.play();
   walk.setEffectiveWeight(0).play();
   let gait=0;
-  function update(dt,speed,gesture,progress){
+  function update(dt,speed,gesture,progress,jumpAge){
     if(view){
       root.visible=view.contains(root);
       if(!root.visible)return;
@@ -526,6 +546,15 @@ export function createPedestrianRig(asset,outfit,view,custom=false){
     gait=T.MathUtils.damp(gait,speed>0?1:0,18,dt);
     idle.setEffectiveWeight(1-gait);
     walk.setEffectiveWeight(gait).setEffectiveTimeScale(speed/walkSpeed);
+    if(custom){
+      const flight=Number.isFinite(jumpAge)?T.MathUtils.smoothstep(Math.min(jumpAge,.65-jumpAge),0,.12):0;
+      const running=T.MathUtils.smoothstep(speed,walkSpeed,model?.userData.locomotion?.runSpeed??4.5);
+      jump.time=flight?jumpAge/.65*jump.getClip().duration:0;
+      jump.setEffectiveWeight(flight);
+      idle.setEffectiveWeight((1-flight)*(1-gait));
+      walk.setEffectiveWeight((1-flight)*gait*(1-running));
+      run.setEffectiveWeight((1-flight)*gait*running).setEffectiveTimeScale(speed/(model?.userData.locomotion?.runSpeed??4.5));
+    }
     mixer.update(dt);
     gestures.apply(gesture,progress);
   }
@@ -573,7 +602,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
   let orbit=0,elevation=.24,speed=0,cameraDistance=followRadius;
   let stridePhase=0,gaitWeight=0,runMix=0;
   let onStair=false,airborne=false,verticalSpeed=0,soleHeight=0,airGap=0;
-  let performing=false,jumpWeight=0,emoteWeight=0;
+  let performing=false,jumpWeight=0,emoteWeight=0,life;
   const turnDuration=.26;
   let turnStart=0,turnAngle=0,turnTime=turnDuration;
   function startRig(jumpPhase=0){
@@ -599,6 +628,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     if(next===rig)return true;
     const jumping=rig.actions.jump;
     const phase=airborne&&jumping?jumping.time/jumping.getClip().duration:0;
+    life?.reset();
     rig.mixer.stopAllAction();
     root.remove(rig.avatar);
     rig=next;
@@ -657,7 +687,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     if(!airborne)soleHeight=floor;
     // Preserve the humanoid running flight phase. Anchor crouches and jumps
     // using the lowest animated sole.
-    if(soles.length)avatar.position.y+=rig.id==='naiwa'||airborne||jumpWeight>0?lift:Math.max(0,lift);
+    if(soles.length)avatar.position.y+=(rig.id==='naiwa'&&!life?.seated)||airborne||jumpWeight>0?lift:Math.max(0,lift);
     avatar.position.y+=airGap;
     avatar.updateMatrixWorld(true);
     for(const foot of footShadows){
@@ -694,6 +724,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
       if(radius===6&&fallback){[x,z]=fallback;break;}
     }
     if(bodyBlocked(x,z))return false;
+    life?.reset();
     onStair=false;
     root.position.set(x,ground(x,z,eye[1]),z);
     root.rotation.y=Math.atan2(at[0]-startX,at[2]-startZ);
@@ -709,6 +740,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     return true;
   }
   function orbitBy(dx,dy) {
+    life?.activity();
     orbit-=dx*.003;
     elevation=T.MathUtils.clamp(elevation+dy*.003,firstPerson?-1.25:-.19,1.25);
   }
@@ -759,6 +791,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     if(targetWeight===0&&gaitWeight<.001)gaitWeight=0;
   }
   function updatePose(dt){
+    life?.restore();
     const {actions,mixer,walkDuration,runDuration}=rig;
     const fade=dt/.17;
     const jumpTarget=airborne&&actions.jump?1:0,emoteTarget=performing?1:0;
@@ -781,6 +814,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
       else actions.naiWa.setEffectiveWeight(emoteWeight);
     }
     mixer.update(dt);
+    life?.apply(rig.avatar,dt);
   }
   let firstPerson=false;
   function setFirstPerson(enabled){
@@ -808,7 +842,9 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
       turnTime=Math.min(turnDuration,turnTime+dt);
       root.rotation.y=turnStart+turnAngle*T.MathUtils.smoothstep(turnTime,0,turnDuration);
     }
-    const requestedSpeed=keys.has('ShiftLeft')||keys.has('ShiftRight')?rig.runSpeed:rig.walkSpeed;
+    life?.input(dt,moving,airborne);
+    const requestedSpeed=keys.has('ShiftLeft')||keys.has('ShiftRight')?rig.runSpeed:
+      life?.slow||keys.has('KeyZ')?rig.walkSpeed*.55:rig.walkSpeed;
     const steps=Math.ceil(dt*45);
     for(let i=0;i<steps;i++)locomotionStep(dt/steps,moving,requestedSpeed,min,max);
     if(airborne){
@@ -821,7 +857,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
       rig.avatar.visible=false;
       for(const {mesh} of footShadows)mesh.material.opacity=0;
       camera.position.copy(root.position);
-      camera.position.y=pavement(root.position.x,root.position.z,root.position.y)+airGap+rig.eyeHeight;
+      camera.position.y=pavement(root.position.x,root.position.z,root.position.y)+airGap+rig.eyeHeight-(life?.lowering??0);
       camera.rotation.set(-elevation,orbit,0,'YXZ');
       return;
     }
@@ -855,6 +891,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
   }
   startRig();
   return {root,teleport,orbitBy,facePoint,update,jump,playEmote,setAvatar,setFirstPerson,ridingSkin,get firstPerson(){return firstPerson;},
+    set life(value){life=value;},get life(){return life;},get airborne(){return airborne;},
     get headHeight(){return rig.avatar.position.y+rig.skin.geometry.boundingBox.max.y;},get avatarId(){return rig.id;},
     setNaiwa(enabled){return setAvatar(enabled?'naiwa':'traveller');},get isNaiwa(){return rig.id==='naiwa';}};
 }

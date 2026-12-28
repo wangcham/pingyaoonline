@@ -154,6 +154,12 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #signals-menu button{flex:1;background:#f4eddd;padding:9px 1px;font-size:13px}
 #signals-menu button:is(:hover,:focus-visible){background:#ffe2a3}
 #signals-menu b{display:block;font-size:28px;margin-bottom:4px}
+#life-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+#life-menu button{background:#eeefe4;font-size:14px}
+#life-menu button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background:#236456}
+#life-event{margin-top:12px;width:100%;background:#ffe2a3;color:#573719}
+#life-photo{display:block;text-align:center;padding:11px 4px;margin-top:8px;background:#236456;color:#fff;border-radius:11px}
+#life-sheet p{line-height:1.6;margin:12px 0 0;color:#536a5e;font-size:13px}
 #company{font-size:13px;line-height:1.6;color:#657568}
 #company{max-height:146px;overflow-y:auto;touch-action:pan-y}
 #company button{display:flex;align-items:center;justify-content:space-between;width:100%;border-bottom:1px solid #e2dece;color:#25473d;padding:6px 4px;gap:5px}
@@ -439,6 +445,11 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #social .gold{background:#ffdc8a;color:#573709}
 #social .actions{display:flex;flex-wrap:wrap;gap:6px}
 #social .actions button{flex:1}
+#social #street-volume{width:min(30vw,145px);vertical-align:middle;accent-color:#175445;touch-action:pan-y}
+#social #street-audio[aria-pressed=true]{background:#175445;color:white}
+#social #city-activity{color:#855719}
+#social #social-people .social-row{flex-wrap:wrap}
+#social #social-people .social-row>span{min-width:72px}
 #social-note:not(:empty){position:sticky;top:68px;z-index:1;display:block;background:#ffedc9;color:#83401b;padding:8px 12px;margin-top:10px;border-radius:10px;font-size:14px}
 #social:has(#social-note:not(:empty)){scroll-padding-top:114px}
 @media(max-height:540px) and (orientation:landscape){

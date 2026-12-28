@@ -36,7 +36,18 @@ export function createPlayerLabels({el,scene,camera,player,business,rides,peers,
   const button=el('emotes'),picker=el('emoji-picker'),menu=el('signals-menu');
   const labels=new Map(),visibleLabels=[],projection=new T.Vector3();
   let me;
-  button.onclick=()=>{reset();picker.showModal();};
+  const horn=document.createElement('button');
+  horn.textContent='鸣笛';horn.title='鸣笛 (H)';
+  horn.setAttribute('aria-keyshortcuts','H');
+  const canHonk=()=>me&&business.driving&&business.vehicle!=='helicopter';
+  horn.onclick=()=>{picker.close();if(canHonk())send({horn:true});};
+  function honk(event){
+    if(event.code!=='KeyH'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing||
+      !canHonk()||document.querySelector('dialog[open]')||event.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+    send({horn:true});
+  }
+  window.addEventListener('keydown',honk);
+  button.onclick=()=>{reset();horn.hidden=!canHonk();picker.showModal();};
   el('emoji-close').onclick=()=>picker.close();
   menu.replaceChildren(...reactions.map(([emoji,title],index)=>{
     const choice=document.createElement('button'),icon=document.createElement('b');
@@ -44,7 +55,7 @@ export function createPlayerLabels({el,scene,camera,player,business,rides,peers,
     choice.append(icon,title);
     choice.onclick=()=>{picker.close();send({signal:index});};
     return choice;
-  }));
+  }),horn);
 
   function receive(data){
     if(data.wait==='signal')return notify('稍等一下再发表情');
@@ -139,5 +150,5 @@ export function createPlayerLabels({el,scene,camera,player,business,rides,peers,
     for(const id of labels.keys())leave(id);
   }
   return {receive,update,leave,clear,start(id){me=id;button.hidden=false;},
-    dispose(){clear();button.onclick=el('emoji-close').onclick=null;menu.replaceChildren();}};
+    dispose(){clear();window.removeEventListener('keydown',honk);button.onclick=el('emoji-close').onclick=null;menu.replaceChildren();}};
 }

@@ -1,15 +1,19 @@
 import {westGroundHeight} from '../dist/west-terrain.js';
 import {nearDealer,dealership} from '../dist/fleet.js';
 import {buildingCheck} from './blocks.mjs';
+import {roadRoom} from './road-traffic.mjs';
 import {createRaces} from './races.mjs';
 import {streetRounds} from './street-rounds.mjs';
 import {sharedRides} from './shared-rides.mjs';
+import {togetherRoom} from './together.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
 import {accountQueue,snapshot,restore,validPose,walkable} from './progress.mjs';
 import {worldFeed} from './world.mjs';
+import {lifeRoom} from './life-room.mjs';
 export {validPose} from './progress.mjs';
 import {catalog} from './store.mjs';
 import {createActivities} from './activities.mjs';
+import {pedestrianRoom} from './pedestrian-scene.mjs';
 import {WebSocketServer,WebSocket} from 'ws';
 import {validProfile,spawnPoint} from '../dist/profiles.js';
 import {createStreetPlans,compilePlan,covers,streetZone} from '../dist/street-plan.js';
@@ -23,7 +27,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   const wss=new WebSocketServer({noServer:true,maxPayload:160,perMessageDeflate:false});
   const members=new Map(),events=[],failures=new Map(),changed=new Set();
   let connections=0,updates=0,rejected=0,peak=0,plansSent=0;
-  const planAt=createStreetPlans(citySurfaceRoads),samplers=new WeakMap();
+  const planAt=createStreetPlans(citySurfaceRoads,blocked),samplers=new WeakMap();
   const slots=new Set(),distant=new Set();
   function assignSlot(){
     let slot=1;
@@ -39,7 +43,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     }
     for(const {plan,x,z,count} of cells.values()){
       if(!samplers.has(plan))samplers.set(plan,compilePlan(plan));
-      for(const person of samplers.get(plan)(x,z,time,world.at(time*1000))){
+      for(const person of samplers.get(plan)(x,z,time,world.at(time*1000),pedestrianScene.events,pedestrianScene.conditions)){
         const entry=seen.get(person.id);
         if(entry)entry.players+=count;
         else seen.set(person.id,{x:person.x,z:person.z,players:count});
@@ -64,16 +68,27 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   }
   const activities=createActivities(clock,broadcast);
   const sockets=new WeakMap();
-  const races=createRaces({members,clock,blocked,
+  const races=createRaces({members,clock,blocked,weather:()=>world.weather,
     reply(p,data){send(sockets.get(p),JSON.stringify(data));},
     moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
   });
   const busy=p=>p.changing||races.has(p)||p.settling;
   const rounds=streetRounds({clock,broadcast,busy,blocked});
   const rides=sharedRides({members,clock,busy,blocked,
+    // Flush both ends of a seat change atomically, even for clients on
+    // opposite sides of the near/distant movement budget in large rooms.
+    seatChanged(rider,driver){
+      together.tick(clock());
+      broadcast({moves:[position(driver),position(rider)]});
+    },
     moved(p){changed.add(p);updatePlan(sockets.get(p),p);}
   });
   const world=worldFeed(environment,clock,members);
+  const pedestrianScene=pedestrianRoom({members,world,blocked,
+    traffic:(x,z)=>roadTraffic.near(x,z)});
+  const roadTraffic=roadRoom({roads:citySurfaceRoads,members,world,blocked,pedestrians:pedestrianScene});
+  const life=lifeRoom({members,clock,broadcast,world,blocked});
+  const together=togetherRoom({members,clock,broadcast,busy,blocked});
   async function save(p){
     const state=snapshot(p,clock());
     p.dirty=false;
@@ -85,6 +100,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     if(!p)return;
     races.leave(p);
     rounds.leave(p);rides.leave(p);
+    together.leave(p);
     slots.delete(p.slot);distant.delete(p);changed.delete(p);members.delete(ws);
     log(p.id,false);broadcast({left:p.id});
     // A failed settlement leaves the last recoverable driving state intact.
@@ -169,16 +185,23 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         await save(p);
-        send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings()}));
+        send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings(),
+          gatherings:together.list()}));
+        reply({lifeSnapshot:life.snapshot()});
         broadcast({joined:state(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
+      if(data&&Object.hasOwn(data,'life')&&Object.keys(data).length===1){
+        if(!life.action(p,data.life,ws))return deny('无效动作');
+        return;
+      }
       if(!(Array.isArray(data)&&data.length===0)&&races.handle(p,data))return;
       // A fixed, empty pulse requests street time. No client-provided NPC state.
       if(Array.isArray(data)&&data.length===0){p.lastPulse=now;send(ws,JSON.stringify({clock:clock()}));return;}
       if(data&&Object.keys(data).length===1){
         if(data.round){rounds.action(p,data.round);return;}
         if(data.seat){rides.action(p,data.seat);return;}
+        if(data.together){together.action(p,data.together);return;}
       }
       if(p.driver){
         if(Array.isArray(data)||data?.drive)return;
@@ -202,6 +225,15 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(!Array.isArray(data)){
         if(!data||Object.keys(data).length!==1)return deny('无效操作');
         if(data.world===true){world.subscribe(p);return;}
+        if(data.horn===true){
+          const at=clock()/1000;
+          if(p.trip&&p.trip.vehicle!=='helicopter'&&at>=(p.nextHorn??0)){
+            p.hornUntil=at+.24;p.nextHorn=at+2.5;
+            const [x,,z]=p.pose;
+            for(const q of members.values())if((q.pose[0]-x)**2+(q.pose[2]-z)**2<45**2)q.reply({horn:{x,z}});
+          }
+          return;
+        }
         if(typeof data.buy==='string'){
           if(now<(p.buyAfter??0)){reply({error:'请稍后再购买'});return;}
           p.buyAfter=now+350;
@@ -279,7 +311,11 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         }else if('drive' in data){
           if(!driveInput(p.trip,data.drive,clock()))return deny('无效操作');
           p.last=now;
-        }else if(!activities.action(p,data,reply))return deny('无效操作');
+        }else{
+          const before=p.nextSignal;
+          if(!activities.action(p,data,reply))return deny('无效操作');
+          if(data.signal===0&&before!==p.nextSignal&&!p.trip)p.waveUntil=clock()/1000+.24;
+        }
         return;
       }
       if(!validPose(data))return deny('位置越界');
@@ -328,10 +364,11 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         if(rounds.frozen(p,now)||p.changing){
           p.trip.lastTick=now;p.trip.pedal=p.trip.steer=p.trip.lift=0;continue;
         }
-        if(p.trip.status==='roaming'&&!p.trip.speed&&!p.trip.pedal&&!p.trip.lift&&!p.trip.airborne){
+        if(p.trip.status==='roaming'&&!p.trip.speed&&!p.trip.braking&&!p.trip.pedal&&!p.trip.lift&&!p.trip.airborne){
           p.trip.lastTick=now;continue;
         }
-        const arrived=advance(p.trip,now,blocked);
+        const arrived=advance(p.trip,now,blocked,world.weather,roadTraffic.probe(p,now));
+        if(p.trip.impact?.at===now&&p.trip.impact.object==='wall')roadTraffic.incident({x:p.trip.x,z:p.trip.z},now);
         const trip=tripState(p.trip);
         p.pose=trip.pose;changed.add(p);updatePlan(ws,p);
         p.dirty=true;
@@ -352,6 +389,10 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       }catch(error){console.error('Trip error',error.code);ws.close(1011);}
     }
     rides.tick();
+    life.flush(now);
+    pedestrianScene.tick(now);
+    roadTraffic.tick(now);
+    together.tick(now);
     if(++ticks%10===0||members.size<=12){
       for(const p of changed)distant.add(p);
       if(distant.size)broadcast({moves:Array.from(distant,position)});
@@ -386,10 +427,15 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   },3000);
   const check=setInterval(()=>{
     world.tick();
+    life.tick();
     for(const [ip,f] of failures)if(f.until<Date.now())failures.delete(ip);
     for(const [ws,p] of members){
       if(Date.now()>=p.expires*1000){ws.close(4001);continue;}
-      if(!p.alive||Date.now()-Math.max(p.last,p.lastPulse??0)>15000){ws.terminate();continue;}
+      // A connected browser may still be compiling its first city frame.
+      // Keep ping/pong mandatory and only extend the initial input deadline.
+      const lastActivity=Math.max(p.last,p.lastPulse??0);
+      const deadline=Math.max(lastActivity+15000,p.world?p.joined+45000:0);
+      if(!p.alive||Date.now()>deadline){ws.terminate();continue;}
       p.alive=false;ws.ping();
     }
   },5000);
