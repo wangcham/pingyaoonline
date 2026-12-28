@@ -114,7 +114,7 @@ export function createCarModel(id,traveller,parking,custom){
     tail.emissiveIntensity=root.userData.wrecked?0:braking?3.8:night?1.53:.31;
   }
   update(0,0,false,0,false);
-  return {root,eye,halfWidth:width/2,halfLength:l,update,setCockpit(enabled){
+  return {root,eye,halfWidth:width/2,halfLength:l,screenPoint:parts.screenPoint,update,setCockpit(enabled){
     windows.visible=!enabled;cockpit.visible=enabled;
   }};
 }

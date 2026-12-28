@@ -7,7 +7,7 @@ const atStart=p=>!p.trip&&!p.round&&!p.driver&&!p.changing&&inCircle(p.pose);
 const distance=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z);
 
 // An invitation reserves only the selected players. No garage or wallet writes.
-export function createRaces({members,clock,blocked,reply,moved}){
+export function createRaces({members,clock,blocked,reply,moved,weather=()=>undefined}){
   const races=new Set(),entries=new Map();
   let serial=0;
 
@@ -47,17 +47,24 @@ export function createRaces({members,clock,blocked,reply,moved}){
     if(r.rows.every(b=>b.out||b.ms!=null))end(r);
     else publish(r,'running');
   }
+  function publishCar(p,t){
+    // Keep the racing marker separate from the driveable, saveable trips.
+    // Nearby viewers need its position and feedback through the usual channel.
+    const {x,z,speed,health,braking,impact}=t;
+    Object.assign(p.trip,{x,z,speed,health,braking,impact});
+    const trip={...tripState(t),race:true};
+    p.pose=trip.pose;moved(p);reply(p,{trip});
+  }
   function stage(r,now){
     const track=courses[r.track],a=track.points[0];
     r.start=now+4000;r.until=r.start+timeLimit(track,r.vehicle);
     for(const row of r.rows){
       const p=row.p;
       row.home=p.pose.slice();p.offer=null;p.travel=0;
-      // Identical origin and heading. Street vehicles already pass through each other.
+      // Racers share the start line and remain non-contact during timed runs.
       const t=row.car=cruise({vehicle:r.vehicle},[a.x,0,a.z,track.angle],r.start,blocked);
       p.trip={status:'racing',vehicle:r.vehicle};
-      p.pose=tripState(t).pose;moved(p);
-      reply(p,{trip:{...tripState(t),race:true}});
+      publishCar(p,t);
     }
     publish(r,'running');
   }
@@ -125,7 +132,13 @@ export function createRaces({members,clock,blocked,reply,moved}){
         if(now>r.until){row.out=true;continue;}
         const {car:t,p}=row;
         const gate=track.points[row.next],from=distance(t,gate),last=t.lastTick;
-        advance(t,now,blocked);
+        advance(t,now,blocked,weather());
+        if(t.health===0){
+          row.out=true;row.left=true;update=true;
+          restore(row);
+          reply(p,{race:{phase:'cancelled',message:'竞速载具报废，已返回集合点'}});
+          continue;
+        }
         const left=distance(t,gate);
         row.progress=Math.max(track.points[row.next-1].at,gate.at-left);
         if(left<=gateRadius){
@@ -137,8 +150,7 @@ export function createRaces({members,clock,blocked,reply,moved}){
             row.progress=track.length;t.speed=0;
           }
         }
-        const trip={...tripState(t),race:true};
-        p.pose=trip.pose;moved(p);reply(p,{trip});
+        publishCar(p,t);
       }
       if(r.rows.every(b=>b.out||b.ms!=null))end(r);
       else if(update||!r.sent||now-r.sent>=200){r.sent=now;publish(r,'running');}

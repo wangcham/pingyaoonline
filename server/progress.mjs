@@ -31,6 +31,12 @@ export function snapshot(p,clock,wall=Date.now()){
   const t=p.trip;
   if(t&&['driving','roaming'].includes(t.status)){
     state.ride={vehicle:t.vehicle,airborne:!!t.airborne};
+    if(!t.fly&&t.health<100){
+      state.ride.health=t.health;
+      // Only the physical dent persists. Audio, sparks and cooldown belong
+      // to the previous room's clock, and must never replay on reconnection.
+      if(t.impact)state.ride.dent=[t.impact.side,t.impact.end];
+    }
     if(t.job)Object.assign(state.ride,{order:t.order,until:wall+t.deadline-clock});
   }else if(t?.airborne)state.pose=null;
   return state;
@@ -46,6 +52,11 @@ export function restore(p,state,now,blocked,wall=Date.now()){
   if(ride.vehicle!==p.vehicle||!vehicleById.has(p.vehicle))return false;
   const t=cruise(p,pose,now,blocked,ride.airborne);
   if(!t)return false;
+  if(!t.fly&&Number.isInteger(ride.health)&&ride.health>=0&&ride.health<=100)t.health=ride.health;
+  if(t.health<100&&Array.isArray(ride.dent)&&ride.dent.length===2){
+    const [side,end]=ride.dent;
+    if([-1,0,1].includes(side)&&[-1,1].includes(end))t.impact={side,end};
+  }
   if(ride.order){
     const {order,until}=ride,job=stopById.get(order.to);
     if(!job||typeof order.id!=='string'||!cargo.includes(order.cargo)||!Number.isFinite(until)||

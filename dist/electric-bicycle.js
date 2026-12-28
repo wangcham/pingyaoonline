@@ -12,6 +12,7 @@ export function createElectricBicycle({coat=0xd28743,pedal=false,paint=0x6394a3,
   const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.60,metalness:.13});
   const headlight=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffebbd});
   const taillight=new T.MeshStandardMaterial({vertexColors:true,emissive:0xf33c2e});
+  headlight.name='骑行前灯';taillight.name='骑行尾灯';
   const bins=new Map(),up=new T.Vector3(0,1,0);
   const v=(x,y,z)=>new T.Vector3(x,y,z);
   function group(parent,name,x=0,y=0,z=0){

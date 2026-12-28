@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createHelicopterFlight} from './helicopter-flight.js';
 import {createCarEffects} from './car-effects.js';
+import {grip,power,speedFactor,collisionLoss} from './vehicle-condition.js';
 import {createCarModel} from './car-models.js';
 import {segments,projectOnSegment,sample} from './geography.js';
 
@@ -94,8 +95,9 @@ export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,p
       for(const u of [0,-w,w]){
         const px=x+c*u+s*v,pz=z-s*u+c*v;
         const groundY=ground(px,pz,y);
-        if(blocked(px,y+.8,pz,groundY,shape.id)||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
-          return {u,v,normal:Math.abs(v)===l?1:.35};
+        const solid=blocked(px,y+.8,pz,groundY,shape.id);
+        if(solid||Math.abs(groundY-y)>.74||pavement.blocked?.(px,pz,y,0)){
+          return {u,v,normal:Math.abs(v)===l?1:.35,object:solid?'wall':'fixture'};
         }
       }
     }
@@ -261,13 +263,16 @@ export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,p
     const velocity=speed;
     speed=0;
     align();
-    if(hit.boundary||!effects)return;
+    if(hit.boundary)return;
     const force=Math.abs(velocity)*(.18+.82*hit.normal);
     // Ignore parking taps and sustained throttle against the same wall.
     // Full-on impacts around 100 km/h exhaust an undamaged car in one hit.
-    if(force<=2.6||lastHit)return;
+    if(Math.abs(velocity)<2.1||lastHit)return;
+    // A badly damaged bicycle tops out below the sedan's parking threshold.
+    // Apply the frame factor before testing impact severity.
+    const loss=Math.min(health,collisionLoss(velocity*(spec.id==='sedan'?1:2),hit.normal,hit.object));
+    if(!loss)return;
     lastHit=position().clone();
-    const loss=Math.min(health,Math.max(1,Math.round((force-2.6)**2*.16)));
     health-=loss;
     const severity=Math.min(1,force/28);
     shake=.025+.24*severity;
@@ -282,10 +287,11 @@ export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,p
       const x=p.x+amount*Math.sin(heading),z=p.z+amount*Math.cos(heading);
       if(!contact(x,z,heading)){p.x=x;p.z=z;align();}
     }
-    effects.impact(hit.u,hit.v,severity,health);
+    effects?.impact(hit.u,hit.v,severity,health);
     impact={loss,health};
   }
-  function move(dt,keys){
+  function move(dt,keys,weather){
+    const traction=grip(weather);
     const forward=keys.has('KeyW'),reverse=keys.has('KeyS');
     const throttle=Number(forward)-Number(reverse);
     const wheel=Number(keys.has('KeyA'))-Number(keys.has('KeyD'));
@@ -293,16 +299,17 @@ export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,p
     const braking=emergencyBrake||(forward&&reverse)||throttle*speed<0;
     const magnitude=Math.abs(speed);
     let travel;
-    steer=damp(steer,wheel*.55/(1+.008*magnitude*magnitude),9,dt);
+    steer=damp(steer,wheel*.55*Math.sqrt(traction)/(1+.008*magnitude*magnitude),9*traction,dt);
     if(braking||!throttle){
-      const decel=emergencyBrake?23:braking?16:1.35+.035*magnitude;
+      const decel=emergencyBrake?23*traction:braking?16*traction:1.35+.035*magnitude;
       const previousSpeed=speed;
       const speedDrop=decel*dt;
       speed=magnitude<=speedDrop?0:speed-Math.sign(speed)*speedDrop;
       // Include the distance up to the instant of stopping, even on a slow frame.
       travel=(previousSpeed+speed)*.5*Math.min(dt,magnitude/decel);
     }else{
-      speed=clamp(speed+throttle*(throttle>0?spec.accel:4)*dt,-spec.reverseLimit,spec.limit);
+      speed=clamp(speed+throttle*(throttle>0?spec.accel:4)*power(health)*traction*dt,
+        -Math.min(spec.reverseLimit,spec.limit*speedFactor(health)),spec.limit*speedFactor(health));
       travel=speed*dt;
     }
     if(!travel)return braking;
@@ -356,7 +363,7 @@ export function createDriving({scene,camera,traveller,bikeRider=()=>null,roads,p
         if(isHelicopter()){
           aircraft.step(model.root,dt,keys,spec);
           speed=aircraft.speed;heading=aircraft.heading;
-        }else braking=move(dt,keys);
+        }else braking=move(dt,keys,weather);
       }
       if(health)model.update(speed,steer,braking,dt,night,weather);
       follow(dt);

@@ -1,4 +1,6 @@
 import {showroom,makeVehicle} from './showroom.js';
+import {condition} from './vehicle-condition.js';
+import {roadFeedback} from './road-feedback.js';
 import {vehicleById,nearDealer} from './fleet.js';
 import * as T from 'three';
 import {deliveryRoute,drawDeliveryLine} from './delivery-navigation.js';
@@ -31,7 +33,7 @@ function wheelMotion(root,wheels,steering,radius,wheelbase,crank){
   };
 }
 export function peerVehicle(id,rider,paint){
-  const root=vehicleModel(id,paint,remoteModels).root.clone();
+  const template=vehicleModel(id,paint,remoteModels),root=template.root.clone();
   if(id==='helicopter')return {root};
   if(!rider){
     const wheels=[],steering=[];
@@ -43,7 +45,7 @@ export function peerVehicle(id,rider,paint){
       else rear=part.parent;
     });
     const front=steering[0].position;
-    return {root,roll:wheelMotion(root,wheels,steering,front.y,rear.position.z-front.z)};
+    return {root,screenPoint:template.screenPoint,roll:wheelMotion(root,wheels,steering,front.y,rear.position.z-front.z)};
   }
   const fork=root.getObjectByName('ebike-fork');
   const helmet=root.getObjectByName('ebike-helmet');
@@ -210,8 +212,31 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
   const pin=new T.Mesh(new T.ConeGeometry(.48,.85,5),gold);
   pin.rotation.x=Math.PI;pin.position.y=3.4;drop.add(ring,pin);
 
-  let rider;
+  let rider,feedback;
+  let roadHint='';
+  function roadInfo(frame){
+    if(trip?.status!=='roaming'||trip.health!==100)return;
+    const [x,,z,a]=trip.pose;
+    const dx=-Math.sin(a),dz=-Math.cos(a);
+    let best=24**2,hint='';
+    // Context belongs in the existing driving HUD. Never add 3D street labels.
+    for(const row of frame.rows){
+      const activity=row[7];
+      if(!activity)continue;
+      const u=row[2]/100-x,v=row[3]/100-z,d=u*u+v*v;
+      if(d>best||u*dx+v*dz<0||Math.abs(u*dz-v*dx)>7)continue;
+      best=d;
+      hint=activity==='接送'?'前方家长接送孩子':activity==='公交'?'公交车停靠':
+        activity==='配送'?'配送三轮临停':'出租车靠边停靠';
+    }
+    if(frame.events.some(e=>(x-e.x)**2+(z-e.z)**2<32**2))hint='附近有碰撞，请减速';
+    if(nearDealer(trip.pose))hint='平遥中学 · 东南门';
+    if(roadHint!==hint)el('trip-info').textContent=hint||'自由驾驶';
+    roadHint=hint;
+  }
   function detachCar(){
+    roadHint='';
+    feedback?.dispose();feedback=null;
     if(rider){car.setRiderMounted(false);rider.dispose();rider=null;}
     car?.root.removeFromParent();car=null;
   }
@@ -254,8 +279,14 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     const first=!trip||trip.vehicle!==incoming.vehicle||data.shop||trip.order?.id!==incoming.order?.id||trip.race!==incoming.race;
     const destination=roaming?null:stopById.get(incoming.order.to);
     if(first&&cockpit)setView(false);
+    const newHit=Number.isFinite(incoming.impact?.at)&&trip&&incoming.impact.at!==trip.impact?.at;
     trip=incoming;
     const aircraft=trip.vehicle==='helicopter';
+    // On slow WebGL devices a frame can take longer than the server's
+    // input timeout. Sample held controls on motion replies as well. Never
+    // repeat automatic steering without a new render-side follow decision.
+    if(!first&&!aircraft&&trip.health>0&&!document.hidden&&!controls.following&&
+      (roaming||trip.status==='driving')&&performance.now()-sent>220)sendControls(false);
     const [x,y,z,angle]=trip.pose;
     target.set(x,aircraft?y:ground(x,z),z);
     if(first){
@@ -269,14 +300,16 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
         car.setRiderMounted(true,rider);
       }
       scene.add(car.root);
+      if(!aircraft)feedback=roadFeedback(car,trip.vehicle);
       player.root.visible=false;car.root.position.copy(target);car.root.rotation.y=angle;
       el('ride').hidden=el('closet').hidden=el('jump').hidden=el('tip').hidden=true;
       flight.hidden=!aircraft;
       meter.hidden=false;
       if(aircraft&&!data.shop)notify(touch?'按住＋上升，摇杆控制方向，－下降':'空格上升 · Q 下降 · WASD 飞行 · C 切换视角');
-      else if(!data.shop&&!trip.race)notify(touch?'上推加速，下拉倒车，左右转向':'W 加速 · S 刹车 / 倒车 · A / D 转向');
+      else if(!data.shop&&!trip.race&&trip.health!==0)notify(touch?'上推加速，下拉倒车，左右转向':'W 加速 · S 刹车 / 倒车 · A / D 转向');
     }
     el('dismount').textContent=aircraft?'离机':'下车';
+    if(newHit)notify('碰撞 · 耐久 −'+trip.impact.loss+'% · '+condition(trip.health));
     if(trip.race){
       el('dismount').hidden=el('visit').hidden=meter.hidden=true;
       return;
@@ -285,12 +318,21 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     cue.hidden=trip.status!=='driving';
     el('route-left').hidden=trip.status!=='driving';
     el('route-progress').hidden=roaming;
+    const durability=aircraft?'':' · 耐久 '+(trip.health??100)+'%';
+    if(trip.health===0){
+      el('destination').textContent='载具报废';
+      el('remaining').textContent='耐久 0%';
+      el('trip-info').textContent='下车→互动→我的载具，免费重召';
+      meter.classList.add('urgent');taxi.textContent='限时送货';
+      return;
+    }
     const height=aircraft?(trip.airborne?'高度 '+Math.round(trip.altitude)+' 米':touch?'按住＋起飞':'空格起飞 · Q 下降'):'';
     if(roaming){
       taxi.textContent='限时送货';meter.classList.remove('urgent');
-      el('destination').textContent=vehicleById.get(trip.vehicle).name;
+      el('destination').textContent=vehicleById.get(trip.vehicle).name+durability;
       el('remaining').textContent=Math.round(Math.abs(trip.speed)*3.6)+' km/h';
-      el('trip-info').textContent=aircraft?height+(touch?'':' · C 切换视角'):nearDealer(trip.pose)?'平遥中学 · 东南门':'自由驾驶';
+      el('trip-info').textContent=aircraft?height+(touch?'':' · C 切换视角'):nearDealer(trip.pose)?'平遥中学 · 东南门':roadHint||'自由驾驶';
+      if(trip.health<100)el('trip-info').textContent=condition(trip.health);
       return;
     }
     const active=trip.status==='driving',late=trip.status==='expired';
@@ -302,20 +344,26 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     el('trip-info').textContent=active?trip.order.cargo+' · '+Math.round(trip.speed*3.6)+' km/h':
       late?'点「继续接单」再试一次':trip.order.cargo+' · 收入 +'+format(data.receipt.delta)+' 金币';
     if(aircraft&&active)el('trip-info').textContent+=' · '+height;
+    if(active&&!aircraft)el('trip-info').textContent+=durability;
     if(!active)el('route-progress').value=late?0:1;
   }
-  function step(dt,now){
-    if(!trip)return;
+  function sendControls(aircraft){
+    const now=performance.now();
     const held=(key,arrow)=>Number(controls.has(key)||controls.has(arrow));
     const pedal=held('KeyS','ArrowDown')?-1:held('KeyW','ArrowUp');
     const steer=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft');
-    const aircraft=trip.vehicle==='helicopter';
     const drive=[pedal,steer];
     if(aircraft)drive.push(Number(controls.has('Space'))-Number(controls.has('KeyQ')));
     const input=drive.join(',');
     if(now-sent>220||(input!==lastInput&&now-sent>55)){
       send({drive});lastInput=input;sent=now;
     }
+    return pedal;
+  }
+  function step(dt,now,climate={},seconds=now/1000){
+    if(!trip)return;
+    const aircraft=trip.vehicle==='helicopter';
+    const pedal=trip.health===0?0:sendControls(aircraft);
     const {root}=car;
     root.position.lerp(target,1-Math.exp(-dt*16));
     const delta=trip.pose[3]-root.rotation.y;
@@ -327,7 +375,8 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     }
     drawMap(now);
     player.root.position.copy(root.position);
-    car.update(trip.speed,-trip.steer*.28,pedal<0||!['roaming','driving'].includes(trip.status),dt,false);
+    car.update(trip.speed,-trip.steer*.28,trip.braking??pedal<0,dt,climate.lights);
+    feedback?.update(dt,trip,climate,seconds);
     const a=root.rotation.y,x=Math.sin(a),z=Math.cos(a),p=root.position;
     if(aircraft){
       if(cockpit){
@@ -351,7 +400,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     for(const id of ['wallet','taxi','market-close','orders-close','reroll','visit','ride','dealer-close','go-ride'])el(id).onclick=null;
     el('jobs').replaceChildren();
   }
-  return {receive,step,dispose,get vehicle(){return trip?.vehicle;},get cockpit(){return cockpit;},
+  return {receive,step,dispose,roadInfo,get vehicle(){return trip?.vehicle;},get cockpit(){return cockpit;},
     get garage(){return wallet?.vehicles??[];},get trip(){return trip;},get root(){return car?.root;},
     get goal(){return trip?.status==='driving'?{...stopById.get(trip.order.to),aircraft:trip.vehicle==='helicopter'}:null;},get driving(){return !!trip;},clear(){reset();park();market.close();orders.close();dealer.close();pending=false;}};
 }

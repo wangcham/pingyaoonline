@@ -197,6 +197,7 @@ export function buildUtilityBody(spec,parts){
     const bulge=.012*Math.sin(Math.PI*v)*ease((q-frontFoot)/.32)*ease((rearFoot-q)/.3);
     return [lerp(foot[0],top[0],v)+s*(bulge+lift),lerp(foot[1],top[1],v),foot[2]];
   }
+  parts.screenPoint=(x,v)=>cap(lerp(frontFoot,header,v),x);
   for(const [start,end,color,mat] of [
     [frontFoot,header,pane,windshield],[header,backHeader,paint,body],[backHeader,rearFoot,pane,windshield]
   ])surface(42,29,(u,v)=>cap(lerp(start,end,v),2*u-1),color,mat,windows);

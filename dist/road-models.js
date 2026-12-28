@@ -98,10 +98,12 @@ function coachwork(spec,parts){
     if(sport)box(s*(w-.02),.497,.69,.046,.18,.44,black);
   }
   for(const [lo,hi] of [[start,front],[back,end]]){
-    surface(20,10,(u,v)=>{
-      const x=2*u-1,z=lerp(lo,hi,v);
+    const point=(x,v)=>{
+      const z=lerp(lo,hi,v);
       return [x*lerp(widthAt(z)*.921,roofW,v),lerp(top(lo)+.025,height-.05,v)+.034*(1-x*x),z];
-    },screen,glass);
+    };
+    if(lo===start)parts.screenPoint=point;
+    surface(20,10,(u,v)=>point(2*u-1,v),screen,glass);
     line(series(12,t=>[(t*2-1)*roofW,height-.05+.034*(1-(t*2-1)**2),hi]),.034,paint);
   }
   surface(16,20,(u,v)=>{
