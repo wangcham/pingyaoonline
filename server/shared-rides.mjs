@@ -5,9 +5,9 @@ import {validPose,walkable} from './progress.mjs';
 import {vehicleById} from '../dist/fleet.js';
 
 const name=p=>p.nickname||playerName(p.id);
-const canBoard=(driver,rider)=>!driver.trip.airborne&&Math.abs(driver.trip.speed)<=.5&&separation(driver,rider)<=8;
+const canBoard=(driver,rider)=>driver.trip.health!==0&&!driver.trip.airborne&&Math.abs(driver.trip.speed)<=.5&&separation(driver,rider)<=8;
 
-export function sharedRides({members,clock,moved,busy,blocked}){
+export function sharedRides({members,clock,moved,busy,blocked,seatChanged}){
   const drivers=new Set();
   let serial=0;
   function sync(p,driver){
@@ -43,6 +43,7 @@ export function sharedRides({members,clock,moved,busy,blocked}){
     p.boarded=p.driver=p.seat=null;
     p.last=Date.now();p.travel=6;p.dirty=true;moved(p);
     p.reply({seat:null,dismount:p.pose});
+    seatChanged?.(p,driver);
     driver.reply({socialNote:name(p)+' 已下车'});
   }
   function clearInvitations(p){
@@ -87,6 +88,7 @@ export function sharedRides({members,clock,moved,busy,blocked}){
     }
     if(driver.trip?.status!=='roaming'||rider.trip||[driver,rider].some(b=>b.driver||b.round||busy(b)))
       return error('需要一位自由驾驶的司机和一位步行同伴，请先结束活动');
+    if(driver.trip.health===0)return error('载具已报废，请换车后再搭乘');
     if(!canBoard(driver,rider))
       return error('请在 8 米内停车，直升机请先降落');
     // Both players can move while an invitation is pending. Recheck the
@@ -114,6 +116,7 @@ export function sharedRides({members,clock,moved,busy,blocked}){
     clearInvitations(rider);
     if(driver.riders.size>=seats)clearInvitations(driver);
     rider.reply({seat:{driver:driver.id,index:seat,vehicle:driver.trip.vehicle,pose:driver.pose}});
+    seatChanged?.(rider,driver);
     driver.reply({socialNote:name(rider)+' 已上车'});
   }
   function tick(){

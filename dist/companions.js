@@ -5,24 +5,40 @@ const meters=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const manual=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyQ'];
 
 export function followCompanion({peers,controls,player,business,notify}){
-  let id,stuck=0,previous,heading;
+  let id,stuck=0,previous,heading,offset=0,besidePoint;
   const trail=[],keys=new Set();
   function stop(){
-    id=previous=heading=null;stuck=0;trail.length=0;keys.clear();
+    id=previous=heading=null;offset=stuck=0;trail.length=0;keys.clear();
+  }
+  function start(target,beside=false){
+    stop();id=target;
+    if(!beside)return;
+    const peer=peers.get(id);
+    if(!peer)return stop();
+    // Pick the nearer side once. Re-evaluating during a turn makes two
+    // walkers cross paths whenever their projected positions swap.
+    const p=player.root.position,q=peer.target;
+    const side=(p.x-q.x)*Math.cos(peer.angle)-(p.z-q.z)*Math.sin(peer.angle);
+    offset=side<0?-1.15:1.15;
+    besidePoint??=q.clone();
   }
   function steer(dt,paused){
     const accelerating=keys.has('KeyW');
     keys.clear();
     if(!id)return;
     const peer=peers.get(id),t=business.trip;
-    if(!peer||manual.some(key=>controls.has(key))||t&&t.status!=='roaming'||t?.race){
+    if(!peer||manual.some(key=>controls.has(key))||t&&(t.status!=='roaming'||t.health===0||t.race)){
       stop();return;
     }
     if(paused)return;
-    const p=player.root.position,q=peer.target;
+    if(offset&&(t||peer.driving||peer.driver)){stop();return;}
+    const p=player.root.position,q=offset?besidePoint.copy(peer.target):peer.target;
+    if(offset){
+      q.x+=Math.cos(peer.angle)*offset;q.z-=Math.sin(peer.angle)*offset;
+    }
     const air=t?.vehicle==='helicopter';
     if(air&&!t.airborne){stop();return;}
-    const gap=air?12:t?5:peer.driving?3:1.85;
+    const gap=air?12:t?5:peer.driving?3:offset?.28:1.85;
     const distance=meters(p,q);
     // A nearby companion beside the car can sit inside its turning circle.
     // Wait for them to move away instead of driving a loop around them.
@@ -75,7 +91,7 @@ export function followCompanion({peers,controls,player,business,notify}){
       stop();notify('前方受阻，已停止跟随，请手动绕行');
     }
   }
-  return {get id(){return id;},start(target){stop();id=target;},steer,stop,
+  return {get id(){return id;},start,steer,stop,
     input:{has:key=>controls.has(key)||keys.has(key)}};
 }
 

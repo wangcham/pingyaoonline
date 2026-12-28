@@ -298,6 +298,8 @@ body.driving #instruments{display:block}
 
 #street-audio{display:block;width:100%;margin:0 0 5px;font-size:12px;background:#20352d;border:1px solid #ffffff35;color:#c9dcd4;padding:4px}
 #street-audio[aria-pressed=true]{background:#30594b;color:#fff3c7}
+#street-audio[aria-pressed=false]+#street-volume{display:none}
+#street-volume{display:block;width:100px;accent-color:#f6cf8a;margin:3px auto 6px}
 #job-panel{max-height:calc(100dvh - 135px);overflow-y:auto}
 #job-picker summary,#job-ledger summary{cursor:pointer;color:#ffdc97;padding:5px 0}
 #job-destinations button{width:100%;text-align:left;margin:1px 0}

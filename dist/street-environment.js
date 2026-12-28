@@ -5,6 +5,7 @@ import {createCitySeasons} from './seasons.js';
 import {describe} from './environment.js';
 import {festivalLights} from './festival-lights.js';
 import {beijingCalendar} from './beijing-calendar.js';
+import {cityActivity} from './city-activity.js';
 
 const seasonalLight={spring:'#fff4d9',summer:'#fffefa',autumn:'#ffd4a1',winter:'#c9ddff'};
 export function streetEnvironment(scene,renderer,camera,label){
@@ -13,7 +14,7 @@ export function streetEnvironment(scene,renderer,camera,label){
   const moon=new T.DirectionalLight('#a9c3ef',0);
   moon.name='场景月光';scene.add(moon,moon.target);
   const seasonRigs=new WeakMap();
-  let skyRig,seasons,report,received,minute,night,sunlight=0,reportDay;
+  let skyRig,seasons,report,received,minute,night,sunlight=0,reportDay,activity;
   const dayIndex=ms=>Math.floor((ms+28800000)/86400000);
   function showTime(data){
     const {clock,season,weather:description}=describe(data);
@@ -54,6 +55,8 @@ export function streetEnvironment(scene,renderer,camera,label){
   }
   return {
     receive,
+    get mode(){return report?.mode??'clear';},
+    get activity(){return activity;},
     activate(rig){
       // The world snapshot comes after the slot handshake. Use the device
       // epoch in Beijing time until the first synchronized report arrives.
@@ -81,8 +84,10 @@ export function streetEnvironment(scene,renderer,camera,label){
       const current=Math.floor(time/60000+480)%1440;
       if(minute!==current){
         minute=current;
+        const clock=sceneClock(current,time);
+        activity={...cityActivity(time,report.mode,report),night:clock.night};
         showTime({...report,time});
-        lighting(sceneClock(current,time));
+        lighting(clock);
       }
       scene.fog.near=report.mode==='fog'?12:range*.32;
       scene.fog.far=report.mode==='fog'?Math.min(range,235):range;

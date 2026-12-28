@@ -21,7 +21,7 @@ function row(label,...items){
 function actions(...buttons){
   const e=node('div','','actions');e.append(...buttons);return e;
 }
-export function socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time}){
+export function socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time,together}){
   const sheet=el('social'),open=el('social-open'),status=el('social-status'),note=el('social-note');
   const gamesBox=el('social-games'),cars=el('social-cars'),people=el('social-people'),invite=el('social-invite');
   const hud=el('hud'),me=player.root.position,ignored=new Set(),intel=new Map();
@@ -114,12 +114,14 @@ export function socialUI({el,peers,visible,player,camera,business,rides,follow,i
     people.append(node('p','靠近至 8 米内停车，双方确认后上车。自动跟随时，移动或操作摇杆可随时接管。'));
     const ordered=[...peers.values()].sort((a,b)=>me.distanceTo(a.target)-me.distanceTo(b.target));
     for(const p of ordered){
-      const b=row(displayName(p.id)+(p.driver?' · 乘客':p.driving?' · '+vehicleById.get(p.driving).name:''));
+      const wreck=p.driving&&p.driving!=='helicopter'&&p.road?.health===0;
+      const b=row(displayName(p.id)+(p.driver?' · 乘客':p.driving?' · '+vehicleById.get(p.driving).name:'')+(wreck?' · 已报废':''));
       const range=node('small','');range.dataset.peer=p.id;b.firstChild.append(range);
-      if(!p.driver&&!!business.driving!==!!p.driving){
+      if(together.canInvite(p.id))b.append(button('同行',()=>together.offer(p.id),'primary'));
+      if(!p.driver&&!wreck&&business.trip?.health!==0&&!!business.driving!==!!p.driving){
         b.append(button(p.driving?'申请搭车':'邀请上车',()=>send({seat:{ask:p.id}}),'gold'));
       }
-      b.append(button(follow.id===p.id?'取消跟随':'跟随',()=>{
+      if(business.trip?.health!==0)b.append(button(follow.id===p.id?'取消跟随':'跟随',()=>{
         if(follow.id===p.id)follow.stop();
         else if(business.vehicle==='helicopter'&&!business.trip.airborne)return message('请先起飞，再跟随同伴');
         else follow.start(p.id);
@@ -200,8 +202,12 @@ export function socialUI({el,peers,visible,player,camera,business,rides,follow,i
     return ' '+arrow+' '+Math.round(d)+' 米'+(Math.abs(point.y-me.y)>6?(point.y>me.y?' · 高处':' · 下方'):'');
   }
   function summary(now){
-    if(!round)return follow.id?'跟随 '+displayName(follow.id)+direction([follow.id])+'\n移动可接管':
-      rides.seat?'搭乘中 · '+displayName(rides.seat.driver):'';
+    if(!round&&rides.seat){
+      const driver=rides.seat.driver,health=rides.seat.vehicle==='helicopter'?undefined:peers.get(driver)?.road?.health;
+      const detail=health===0?'\n载具已报废 · 可下车':health<100?'\n耐久 '+health+'%':'';
+      return '搭乘中 · '+displayName(driver)+detail;
+    }
+    if(!round)return follow.id?'跟随 '+displayName(follow.id)+direction([follow.id])+'\n移动可接管':'';
     if(!round.start)return games[round.kind]+' · '+round.rows.length+'/12\n报名剩余 '+seconds(round.until-now);
     const b=myRow(),left=seconds(round.until-now);
     if(now<round.start)return (b.role?role(b)+(b.role==='cop'?' · 等待出发':' · 快跑'):'抢夺皇冠')+'\n'+seconds(round.start-now);
@@ -222,13 +228,17 @@ export function socialUI({el,peers,visible,player,camera,business,rides,follow,i
     last=now;track(now);
     if(invitation&&invitation.until<=now){invitation=null;showInvite();}
     const n=waiting().length;
-    open.classList.toggle('pending',!!invitation||(!round&&!!n));
-    open.textContent=invitation?'搭车邀请':!round&&n?'互动 · '+n:'互动';
-    const line=summary(now);
+    open.classList.toggle('pending',!!invitation||together.pending||(!round&&!!n));
+    open.textContent=together.pending?'同行邀请':invitation?'搭车邀请':!round&&n?'互动 · '+n:'互动';
+    const line=together.line()||summary(now);
     status.hidden=!line;if(status.textContent!==line)status.textContent=line;
     if(!sheet.open)return;
-    const key=[round?.id,rides.seat?.driver,business.vehicle,business.trip?.status,follow.id,...Array.from(peers.values(),p=>[p.id,p.driver,p.driving])].join('|');
-    if(signature!==key){signature=key;showPeople();showCars();showGames();}
+    const key=[together.version,round?.id,rides.seat?.driver,business.vehicle,business.trip?.status,
+      business.trip?.health===0,follow.id,...Array.from(peers.values(),p=>[p.id,p.driver,p.driving,p.road?.health===0])].join('|');
+    if(signature!==key){
+      signature=key;together.refreshOffer(round||onJob()||rides.seat);
+      showPeople();showCars();showGames();
+    }
     if(round)gamesBox.querySelector('.countdown').textContent=round.start?line.replace('\n',' · '):
       '剩余 '+seconds(round.until-now)+'，满 2 人可由发起人提前开始';
     for(const e of people.querySelectorAll('[data-peer]')){

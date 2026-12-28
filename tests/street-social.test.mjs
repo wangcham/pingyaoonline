@@ -13,9 +13,9 @@ import {start} from '../server/main.mjs';
 import {openStore} from '../server/store.mjs';
 import {createEnvironment} from '../server/environment.mjs';
 import {followCompanion} from '../dist/companions.js';
-import {crownScoreText} from '../dist/social.js';
+import {crownScoreText,socialUI} from '../dist/social.js';
 import {vehicles} from '../dist/fleet.js';
-import {advance,cruise,driveInput,tripState} from '../server/taxi.mjs';
+import {advance,cruise,driveInput,tripState,strike} from '../server/taxi.mjs';
 
 function setup(n=3,blocked=()=>false){
   let now=100;
@@ -233,6 +233,39 @@ test('seats require two-party consent, a fresh request, proximity, parking and a
   rides.leave(a);assert.ok(!b.driver&&!d.driver&&!e.driver);
 });
 
+test('wreck cancels pending boarding in either direction and preserves seated passengers until exit',()=>{
+  for(const initiatedByDriver of [true,false])for(const beforeTick of [true,false]){
+    const {players:[driver,aboard,rider,other],rides,tick}=setup(4);
+    driver.trip={vehicle:'sedan',status:'roaming',health:1,speed:0};
+    rides.action(aboard,{ask:driver.id});rides.action(driver,{answer:driver.invitation.id,accept:true});
+    const [from,to]=initiatedByDriver?[driver,rider]:[rider,driver];
+    rides.action(from,{ask:to.id});const answer=to.invitation.id;
+    assert.ok(strike(driver.trip,200,{speed:10}));assert.equal(driver.trip.health,0);
+    if(!beforeTick){tick(250);assert.equal(to.invitation,null);}
+    rides.action(to,{answer,accept:true});assert.ok(to.messages.at(-1).socialError);
+    assert.ok(!rider.driver);assert.equal(aboard.driver,driver);
+    rides.action(other,{ask:driver.id});assert.match(other.messages.at(-1).socialError,/报废/);
+    rides.action(aboard,{exit:true});assert.equal(aboard.driver,null);
+    assert.equal(driver.riders.size,0);
+  }
+});
+
+test('passenger HUD reflects the driver damage feed and clears on exit',()=>{
+  const elements=new Map(),el=key=>{
+    if(!elements.has(key))elements.set(key,{classList:{toggle(){}}});
+    return elements.get(key);
+  };
+  const driver={id:1,driving:'sedan',road:{health:100}},rides={seat:{driver:1,vehicle:'sedan'}};
+  const ui=socialUI({el,peers:new Map([[1,driver]]),visible:new Map(),player:{root:{position:new Vector3()}},
+    rides,follow:{},time:()=>0,displayName:()=>'司机',together:{line:()=>''}});
+  const text=()=>{ui.update(true);return el('social-status').textContent;};
+  assert.equal(text(),'搭乘中 · 司机');
+  driver.road.health=46;assert.match(text(),/耐久 46%/);
+  driver.road.health=0;assert.match(text(),/已报废 · 可下车/);
+  rides.seat.vehicle='helicopter';assert.doesNotMatch(text(),/报废/);
+  rides.seat=null;assert.equal(text(),'');assert.equal(el('social-status').hidden,true);
+});
+
 test('boarding checks the walking path through building footprints at invitation and acceptance',()=>{
   for(const initiatedByDriver of [false,true]){
     const {players:[driver,rider],rides,tick}=setup(2,x=>x>-1859&&x<-1858);
@@ -341,6 +374,8 @@ test('a parked car waits for a companion beside it instead of circling them',()=
   for(let i=0;i<100;i++){f.steer(.05);assert.ok(!f.input.has('KeyW'));}
   assert.equal(f.id,2);
   target.z=-14;f.steer(.05);assert.ok(f.input.has('KeyW'));
+  business.trip.health=0;f.steer(.05);assert.ok(!f.id&&!f.input.has('KeyW'));
+  f.start(2);
   business.trip=tripState(cruise({vehicle:'helicopter'},[0,0,0,0],0));
   f.steer(.05);assert.ok(!f.id&&!f.input.has('KeyW'));
 });
@@ -356,6 +391,24 @@ test('follow uses normal walk and steering controls, stops close by, on manual i
   f.steer(.05);assert.ok(f.input.has('KeyD'));
   keys.add('KeyS');f.steer(.05);assert.ok(!f.id&&!f.input.has('KeyW'));
   keys.clear();f.start(2);peers.clear();f.steer(.05);assert.ok(!f.id);
+});
+
+test('parallel walking stays on the original side through turns and releases on mounting',()=>{
+  for(const sign of [-1,1]){
+    const peer={target:new Vector3(),angle:0},business={},keys=new Set();
+    const player={root:{position:new Vector3(sign*1.15,0,0)},facePoint(q){this.aim=q.clone();}};
+    const f=followCompanion({player,controls:keys,peers:new Map([[2,peer]]),business,notify(){}});
+    f.start(2,true);f.steer(.05);
+    assert.equal(f.input.has('KeyW'),false);
+    peer.angle=Math.PI/2;peer.target.set(0,0,-sign*2);
+    f.steer(.05);assert.ok(f.input.has('KeyW'));
+    assert.ok(Math.abs(player.aim.z+sign*3.15)<1e-6);
+    assert.equal(peer.target.z,-sign*2);
+    peer.driving='ebike';f.steer(.05);
+    assert.ok(!f.id&&!f.input.has('KeyW'));
+    peer.driving=false;f.start(2,true);keys.add('KeyA');f.steer(.05);
+    assert.ok(!f.id&&!f.input.has('KeyW'));
+  }
 });
 
 async function liveRoom(t,options={}){
@@ -384,6 +437,85 @@ async function liveRoom(t,options={}){
   }
   return {join,info};
 }
+
+test('live street: private invitation, accepted group snapshot and host disconnect',async t=>{
+  const {join,info}=await liveRoom(t);
+  const a=await join(),b=await join();
+  a.send({together:{ask:b.hello.id,kind:'photo'}});
+  const {togetherAsk}=await b.wait(m=>m.togetherAsk);
+  const c=await join();
+  assert.deepEqual(c.hello.gatherings,[]);
+  c.send({together:{answer:togetherAsk.id,accept:true}});
+  await c.wait(m=>m.socialError);
+  b.send({together:{answer:togetherAsk.id,accept:true}});
+  const snapshots=await Promise.all([a,b,c].map(p=>p.wait(m=>m.together)));
+  assert.deepEqual(snapshots[0],snapshots[1]);assert.deepEqual(snapshots[1],snapshots[2]);
+  const d=await join();
+  assert.deepEqual(d.hello.gatherings,[snapshots[0].together]);
+  a.ws.close();
+  await Promise.all([b,c,d].map(p=>p.wait(m=>m.togetherEnd===snapshots[0].together.id)));
+  assert.equal((await info()).rejected,0);
+});
+
+test('live lantern festival: four concurrent activities, private invitations and a ninth late observer',async t=>{
+  const time=Date.parse('2027-02-20T19:30:00+08:00');
+  const {join,info}=await liveRoom(t,{environment:async()=>({
+    time,season:'winter',festival:'元宵节',mode:'clear',temperature:3
+  })});
+  const clients=[];
+  for(let i=0;i<8;i++)clients.push(await join());
+  async function subscribe(c){
+    c.send({world:true});
+    const {world}=await c.wait(m=>m.world);
+    assert.equal(world.festival,'元宵节');
+    const {pedestrians:{conditions}}=await c.wait(m=>m.pedestrians?.conditions?.kind);
+    assert.equal(conditions.kind,'lantern');assert.ok(conditions.oldTown>1);
+    const {roadTraffic}=await c.wait(m=>m.roadTraffic);
+    assert.ok(roadTraffic.lights);
+    return {world,conditions};
+  }
+  const reports=await Promise.all(clients.map(subscribe));
+  for(const report of reports)assert.deepEqual(report,reports[0]);
+  const pairs=[[0,1,'sit'],[2,4,'photo'],[3,5,'walk'],[6,7,'meet']];
+  for(const [i,j,kind] of pairs)clients[i].send({together:{ask:clients[j].hello.id,kind}});
+  await Promise.all(pairs.map(async([i,j,kind])=>{
+    const {togetherAsk}=await clients[j].wait(m=>m.togetherAsk);
+    assert.equal(togetherAsk.from,clients[i].hello.id);
+    assert.equal(togetherAsk.kind,kind);
+    clients[j].send({together:{answer:togetherAsk.id,accept:true}});
+  }));
+  const states=await Promise.all(clients.map(c=>Promise.all(pairs.map(async([,,kind])=>
+    (await c.wait(m=>m.together?.kind===kind)).together))));
+  for(const state of states)assert.deepEqual(state,states[0]);
+  for(const c of clients)assert.ok(!c.inbox.some(m=>m.togetherAsk));
+  const observer=await join();
+  assert.deepEqual(await subscribe(observer),reports[0]);
+  assert.deepEqual(observer.hello.gatherings.sort((a,b)=>a.id-b.id),states[0].slice().sort((a,b)=>a.id-b.id));
+  const photo=states[0][1];
+  clients[4].send({together:{exit:true,id:photo.id}});
+  for(const c of [...clients,observer]){
+    assert.equal((await c.wait(m=>m.togetherEnd)).togetherEnd,photo.id);
+    assert.ok(!c.inbox.some(m=>m.togetherEnd||m.socialError));
+  }
+  const status=await info();
+  assert.equal(status.connections,9);assert.equal(status.rejected,0);
+});
+
+test('live street: stationary boarding and dismount send both poses in one observer packet',async t=>{
+  const {join}=await liveRoom(t);
+  const driver=await join(),rider=await join(),viewer=await join();
+  driver.send({mount:'ebike'});await driver.wait(m=>m.trip);
+  driver.send({seat:{ask:rider.hello.id}});
+  const {invitation}=await rider.wait(m=>m.invitation);
+  rider.send({seat:{answer:invitation.id,accept:true}});
+  const both=m=>m.moves?.some(v=>v[0]===driver.hello.id)&&m.moves.some(v=>v[0]===rider.hello.id);
+  const seated=(await viewer.wait(m=>both(m)&&m.moves.some(v=>v[6]===driver.hello.id))).moves;
+  assert.deepEqual(seated.find(v=>v[0]===rider.hello.id).slice(6),[driver.hello.id,1]);
+  rider.send({seat:{exit:true}});
+  const drop=await rider.wait(m=>m.seat===null);
+  const departed=await viewer.wait(m=>both(m)&&m.moves.some(v=>v[0]===rider.hello.id&&!v[6]));
+  assert.deepEqual(departed.moves.find(v=>v[0]===rider.hello.id).slice(1,5),drop.dismount);
+});
 
 test('live street: leaving a vehicle frees the passenger to accept another ride immediately',async t=>{
   const {join}=await liveRoom(t);

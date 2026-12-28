@@ -8,12 +8,13 @@ function element(tag,text){
 }
 
 // Draw only while the sheet is open. The roads come from the loaded city.
-function streetMap(canvas,me,peers,focus,goal,drawStreets){
+function streetMap(canvas,me,peers,focus,goal,drawStreets,meeting){
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const dots=[...peers.values()].map(p=>({id:p.id,...p.target}));
   const route=goal?[pickup,goal]:[pickup];
   const navigation=goal&&deliveryRoute(me,goal,NaN,goal.aircraft);
   const points=[me,...dots,...route];
+  if(meeting)points.push(meeting);
   if(navigation)points.push(...navigation.points);
   let left=me.x,right=me.x,top=me.z,bottom=me.z;
   for(const {x,z} of points){
@@ -42,22 +43,36 @@ function streetMap(canvas,me,peers,focus,goal,drawStreets){
   // Fan out labels at the school and in crowds. Keep the
   // actual positions as the line anchors and use label positions for taps.
   const occupied=[[X(me.x),Y(me.z)]];
-  for(const p of dots){
+  function place(p,group=false){
     const x=X(p.x),y=Y(p.z);
     p.labelX=x;p.labelY=y;
     for(let i=0;i<80;i++){
       const radius=24*Math.sqrt(i),angle=i*2.4;
       const a=x+radius*Math.cos(angle),b=y+radius*Math.sin(angle);
-      if(a<20||a>w-20||b<20||b>h-20)continue;
-      if(occupied.some(([u,v])=>(a-u)**2+(b-v)**2<40**2))continue;
+      if(a<20||a>w-20||b<(group?52:20)||b>h-20)continue;
+      if(occupied.some(([u,v])=>(a-u)**2+(b-v)**2<(group?44:40)**2))continue;
+      if(group&&occupied.some(([u,v])=>Math.abs(Math.max(90,Math.min(w-90,a))-u)<105&&Math.abs(b-35-v)<35))continue;
       p.labelX=a;p.labelY=b;break;
     }
     occupied.push([p.labelX,p.labelY]);
     if(p.labelX!==x||p.labelY!==y){
-      ctx.strokeStyle='#425aa485';ctx.lineWidth=2;ctx.beginPath();
+      ctx.strokeStyle=group?'#a03847':'#425aa485';ctx.lineWidth=2;ctx.beginPath();
       ctx.moveTo(x,y);ctx.lineTo(p.labelX,p.labelY);ctx.stroke();
     }
   }
+  if(meeting){
+    // The host starts exactly on the meeting point. Offset only the label.
+    const marker={...meeting};
+    for(const p of route)occupied.push([X(p.x),Y(p.z)]);
+    place(marker,true);
+    const x=Math.max(90,Math.min(w-90,marker.labelX)),y=marker.labelY-35;
+    occupied.push([x-60,y],[x,y],[x+60,y]);
+    dot(marker,'#a03847','集',20);
+    ctx.fillStyle='#852139';ctx.textAlign='center';
+    const meters=Math.round(Math.hypot(me.x-meeting.x,me.z-meeting.z,(meeting.y??me.y)-me.y));
+    ctx.fillText('集合 · '+meters+' 米',x,y+7);
+  }
+  for(const p of dots)place(p);
   for(const p of dots)dot(p,'#425aa4',String(p.id));
   dot(me,'#145c4c','我',19);
   ctx.textAlign='left';
@@ -72,7 +87,7 @@ function streetMap(canvas,me,peers,focus,goal,drawStreets){
   };
 }
 
-export function createMapSheet({el,player,peers,focus,reset,displayName=playerName,goal,drawStreets}){
+export function createMapSheet({el,player,peers,focus,reset,displayName=playerName,goal,drawStreets,meeting}){
   const sheet=el('meet'),me=player.root.position,open=el('map-open');
   let refreshed=-Infinity;
   function close(){if(sheet.open)sheet.close();reset();}
@@ -80,7 +95,7 @@ export function createMapSheet({el,player,peers,focus,reset,displayName=playerNa
   function renderSheet(){
     const list=el('company');
     el('headcount').textContent=(peers.size+1)+' 人在线';
-    streetMap(el('street-map'),me,peers,showPeer,goal(),drawStreets);
+    streetMap(el('street-map'),me,peers,showPeer,goal(),drawStreets,meeting?.());
     // Keep touch targets alive while the positions change.
     for(const row of [...list.children])if(!peers.has(Number(row.dataset.id)))row.remove();
     if(!peers.size)list.textContent='当前只有你在线。';
