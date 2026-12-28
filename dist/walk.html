@@ -67,6 +67,8 @@
 </section>
 <section id="hud" hidden>
   <div class="top"><button id="exit">〈 返回</button><button class="panel" id="map-open" aria-haspopup="dialog" disabled><b id="road">下西关街</b> · 地图<small id="online" role="status">正在连接</small></button><button id="dismount" hidden>下车</button></div>
+  <div id="vital" hidden><span aria-hidden="true">♥</span><progress max="100" value="100" aria-label="角色生命值"></progress><b>100</b></div>
+  <div id="cash-guide" hidden><b>¥</b><span></span></div>
   <div id="business">
     <button id="wallet" aria-haspopup="dialog">资产</button>
     <button id="taxi">限时送货</button>
@@ -144,8 +146,13 @@
 </dialog>
 <dialog id="meet" aria-labelledby="meet-title">
   <header><h2 id="meet-title">街区地图</h2><span id="headcount"></span><button id="dismiss" aria-label="关闭地图">×</button></header>
-  <canvas id="street-map" width="680" height="328" aria-label="游戏街道和玩家位置，上北下南"></canvas>
+  <canvas id="street-map" width="680" height="328" aria-label="游戏街道、玩家和共享金币位置，上北下南"></canvas>
   <div id="legend"><span>● 自己</span><span>● 同伴</span><span>◎ 配送站点</span></div>
+  <section id="cash-panel" hidden>
+    <div><strong>¥ 街头金币</strong><small>全服共享 · 点金币指路，步行拾取</small></div>
+    <button id="cash-view" type="button" aria-pressed="false">查看全城</button>
+    <button id="cash-stop" type="button" hidden>取消金币指引</button>
+  </section>
   <button id="photo-here" type="button" aria-haspopup="dialog" hidden>实拍更新 · 反馈这里</button>
   <h3>在线同伴 <small>点选看向对方</small></h3>
   <div id="company"></div>
@@ -180,7 +187,7 @@
 <dialog id="market" aria-labelledby="market-title">
   <header><h2 id="market-title">平遥资产</h2><button id="market-close" aria-label="关闭资产">×</button></header>
   <div class="balance"><div>可用金币<strong id="coins"></strong></div><div id="income"></div></div>
-  <p>准时送货赚取金币。每项虚拟资产限购一次，持有的资产越多，每单运费加成越高。</p>
+  <p id="asset-note">学校、店铺和地标增加配送收入。购买房产后可回家补血，并在住宅门口复活。</p>
   <nav id="tabs" aria-label="资产分类"></nav>
   <output id="result" role="status"></output>
   <div id="stock"></div>

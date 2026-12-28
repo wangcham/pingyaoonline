@@ -1,6 +1,15 @@
 import {createFlow,vehicleOverlap} from './traffic-flow.mjs';
 import {vehicleById} from '../dist/fleet.js';
 import {strike,tripState} from './taxi.mjs';
+import {injure} from './health.mjs';
+import {westGroundHeight} from '../dist/west-terrain.js';
+import {walkable} from './progress.mjs';
+
+function hurtOccupants(driver,now,hit){
+  const exposure=vehicleById.get(driver.trip.vehicle).category==='汽车'?3.8:5.5;
+  injure(driver,now,hit,exposure);
+  for(const rider of driver.riders??[])injure(rider,now,hit,exposure);
+}
 
 function actor(p){
   const [x,,z,yaw]=p.pose,spec=vehicleById.get(p.trip?.vehicle);
@@ -23,7 +32,7 @@ function contact(t,x,z,angle,spec,q){
   return {speed,side:impactSide(side,spec.width),end:t.speed<0?1:-1,normal:1-.5*Math.abs(side)/(spec.width+width),
     object:q.motor?'vehicle':'bike'};
 }
-export function roadRoom({roads,members,world,blocked,pedestrians}){
+export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>false}){
   const flow=createFlow(roads,blocked),previous=new WeakMap(),observed=new WeakMap();
   const walkers=new WeakMap();
   function walkingMotion(p,a,now){
@@ -97,8 +106,11 @@ export function roadRoom({roads,members,world,blocked,pedestrians}){
     if(p.round||p.trip.fly)return;
     const others=[];
     for(const q of members.values()){
-      if(q===p||!q.trip||q.trip.fly||q.round||q.changing||q.settling||
-        !['driving','roaming'].includes(q.trip.status)||!near(p.trip,q.trip,10))continue;
+      if(q===p||q.driver||q.trip?.fly||q.round||q.changing||q.settling||racing(q))continue;
+      if(!q.trip){
+        const [x,y,z]=q.pose;
+        if(!q.hp||now<q.protectedUntil||!near(p.trip,{x,z},10)||Math.abs(y-westGroundHeight(x,z))>1.5)continue;
+      }else if(!['driving','roaming'].includes(q.trip.status)||!near(p.trip,q.trip,10))continue;
       others.push({...actor(q),owner:q});
     }
     const nearby=flow.near(p.trip.x,p.trip.z);
@@ -109,6 +121,13 @@ export function roadRoom({roads,members,world,blocked,pedestrians}){
         if(!near(q,t,7))continue;
         const hit=contact(t,x,z,angle,spec,q);
         if(!hit)continue;
+        if(q.owner&&q.pedestrian){
+          // Walkers do not pin a car in place or count as a second vehicle.
+          if(hit.speed>3&&walkable([x,westGroundHeight(x,z),z],q.owner.pose,blocked)){
+            injure(q.owner,now,hit,spec.category==='汽车'?7:4.5);
+          }
+          continue;
+        }
         if(q.owner){
           const other=q.owner.trip;
           // The opposing driver's right can be our right in a head-on crash.
@@ -116,6 +135,8 @@ export function roadRoom({roads,members,world,blocked,pedestrians}){
           const end=u*q.dx+v*q.dz>0?-1:1;
           const side=impactSide(q.dx*v-q.dz*u,q.width);
           strike(other,now,{...hit,end,side,object:spec.category==='汽车'?'vehicle':'bike'});
+          hurtOccupants(p,now,hit);
+          hurtOccupants(q.owner,now,hit);
           q.owner.dirty=true;q.owner.reply({trip:tripState(other)});
         }else q.speed=0;
         if(hit.speed>2.6)flow.incident(q,now);

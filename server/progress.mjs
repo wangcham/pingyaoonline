@@ -28,6 +28,8 @@ export function walkable(from,to,blocked){
 }
 export function snapshot(p,clock,wall=Date.now()){
   const state={look:[p.outfit,p.face,p.bottom,p.kind,p.gender],pose:(p.boarded??p.pose).slice()};
+  if(p.hp>0&&p.hp<100)state.hp=p.hp;
+  if(p.home)state.home=p.home.id;
   const t=p.trip;
   if(t&&['driving','roaming'].includes(t.status)){
     state.ride={vehicle:t.vehicle,airborne:!!t.airborne};
@@ -42,6 +44,8 @@ export function snapshot(p,clock,wall=Date.now()){
   return state;
 }
 export function restore(p,state,now,blocked,wall=Date.now()){
+  p.hp=Number.isInteger(state?.hp)&&state.hp>0&&state.hp<=100?state.hp:100;
+  p.healAt=now+15000;
   if(!validPose(state?.pose))return false;
   const {ride,pose}=state;
   if(!ride){

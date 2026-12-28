@@ -8,12 +8,13 @@ function element(tag,text){
 }
 
 // Draw only while the sheet is open. The roads come from the loaded city.
-function streetMap(canvas,me,peers,focus,goal,drawStreets,meeting){
+function streetMap(canvas,me,peers,focus,goal,drawStreets,meeting,cash,cityView,track){
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   const dots=[...peers.values()].map(p=>({id:p.id,...p.target}));
   const route=goal?[pickup,goal]:[pickup];
   const navigation=goal&&deliveryRoute(me,goal,NaN,goal.aircraft);
   const points=[me,...dots,...route];
+  if(cityView)points.push(...cash);
   if(meeting)points.push(meeting);
   if(navigation)points.push(...navigation.points);
   let left=me.x,right=me.x,top=me.z,bottom=me.z;
@@ -34,6 +35,15 @@ function streetMap(canvas,me,peers,focus,goal,drawStreets,meeting){
     ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
     ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
     ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,x,y+7);
+  }
+  const markers=[];
+  for(const coin of cash){
+    const x=X(coin.x),y=Y(coin.z);
+    if(x<14||y<14||x>w-14||y>h-14)continue;
+    markers.push({coin,x,y});
+    ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);
+    ctx.fillStyle='#ffcf56';ctx.fill();ctx.strokeStyle='#965408';ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#5b3200';ctx.fillText('¥',x,y+7);
   }
   route.forEach((p,i)=>{
     dot(p,'#a46b16',i?'收':'发',16);
@@ -83,19 +93,67 @@ function streetMap(canvas,me,peers,focus,goal,drawStreets,meeting){
       const d=Math.hypot(x-p.labelX,y-p.labelY);
       if(d<range){closest=p.id;range=d;}
     }
-    if(closest)focus(closest);
+    let selected;
+    for(const marker of markers){
+      const d=Math.hypot(x-marker.x,y-marker.y);
+      if(d<range){selected=marker.coin;range=d;}
+    }
+    if(selected)track(selected);
+    else if(closest)focus(closest);
   };
 }
 
-export function createMapSheet({el,player,peers,focus,reset,displayName=playerName,goal,drawStreets,meeting}){
+export function createMapSheet({el,player,peers,focus,reset,displayName=playerName,goal,drawStreets,meeting,camera,onFoot}){
   const sheet=el('meet'),me=player.root.position,open=el('map-open');
+  const guide=el('cash-guide'),panel=el('cash-panel'),toggle=el('cash-view');
+  const forward=camera?.position.clone();
+  let cash=[],target,cityView=false,nextGuide=0;
+  function setCash(coins){
+    cash=coins;
+    if(target)target=coins.find(c=>c.id===target.id);
+    nextGuide=0;
+    if(guide)guide.hidden=true;
+    if(panel){
+      panel.hidden=!coins.length;
+      panel.querySelector('strong').textContent='¥ 街头金币 · '+coins.length+' 处';
+    }
+    if(!coins.length)cityView=false;
+  }
+  function updateGuide(now){
+    if(!guide||now<nextGuide)return;
+    nextGuide=now+100;
+    let nearest=target,range=target?distance(me,target):65;
+    if(!target)for(const coin of cash){
+      const d=Math.hypot(coin.x-me.x,coin.z-me.z);
+      if(d<range){nearest=coin;range=d;}
+    }
+    const walking=onFoot();
+    guide.hidden=!nearest||(!target&&!walking);
+    if(guide.hidden)return;
+    camera.getWorldDirection(forward);
+    const angle=Math.atan2(nearest.x-me.x,me.z-nearest.z)-Math.atan2(forward.x,-forward.z);
+    const arrow='↑↗→↘↓↙←↖'[Math.round(angle*4/Math.PI)&7];
+    const text=(walking?nearest.amount+' 金币':'下车拾取')+' '+arrow+' '+Math.ceil(range)+' 米';
+    if(guide.lastElementChild.textContent!==text)guide.lastElementChild.textContent=text;
+  }
   let refreshed=-Infinity;
   function close(){if(sheet.open)sheet.close();reset();}
+  function track(coin){
+    if(coin&&!cash.some(c=>c.id===coin.id))return;
+    target=coin;nextGuide=0;
+    if(coin&&onFoot())player.facePoint(coin);
+    close();
+  }
   function showPeer(id){if(peers.has(id)){focus(id);close();}}
   function renderSheet(){
     const list=el('company');
     el('headcount').textContent=(peers.size+1)+' 人在线';
-    streetMap(el('street-map'),me,peers,showPeer,goal(),drawStreets,meeting?.());
+    if(toggle){
+      toggle.textContent=cityView?'返回附近':'查看全城';
+      toggle.setAttribute('aria-pressed',String(cityView));
+      el('cash-stop').hidden=!target;
+    }
+    streetMap(el('street-map'),me,peers,showPeer,goal(),drawStreets,meeting?.(),cash,cityView,track);
     // Keep touch targets alive while the positions change.
     for(const row of [...list.children])if(!peers.has(Number(row.dataset.id)))row.remove();
     if(!peers.size)list.textContent='当前只有你在线。';
@@ -115,10 +173,14 @@ export function createMapSheet({el,player,peers,focus,reset,displayName=playerNa
     }
   }
   open.onclick=()=>{reset();sheet.showModal();sheet.scrollTop=0;renderSheet();};
+  if(toggle){
+    toggle.onclick=()=>{cityView=!cityView;renderSheet();};
+    el('cash-stop').onclick=()=>track(null);
+  }
   el('dismiss').onclick=close;
-  function clear(){open.disabled=true;if(sheet.open)close();el('company').replaceChildren();}
-  return {clear,start(){open.disabled=false;},
-    update(now){if(sheet.open&&now-refreshed>=150){refreshed=now;renderSheet();}},
-    dispose(){clear();open.onclick=el('dismiss').onclick=el('street-map').onclick=null;}
+  function clear(){setCash([]);open.disabled=true;if(sheet.open)close();el('company').replaceChildren();}
+  return {clear,setCash,start(){open.disabled=false;},
+    update(now){updateGuide(now);if(sheet.open&&now-refreshed>=150){refreshed=now;renderSheet();}},
+    dispose(){clear();if(toggle)toggle.onclick=el('cash-stop').onclick=null;open.onclick=el('dismiss').onclick=el('street-map').onclick=null;}
   };
 }

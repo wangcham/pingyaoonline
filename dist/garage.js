@@ -70,7 +70,8 @@ export function peerVehicle(id,rider,paint){
 export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,spawn,notify,send,touch,drawStreets}){
   const market=el('market'),result=el('result'),taxi=el('taxi'),meter=el('meter');
   const orders=el('orders'),format=n=>n.toLocaleString('zh-CN');
-  let wallet,items,trip,car,offer,tab='学校',confirming,pending,lastInput='',sent=0;
+  let wallet,items,trip,car,offer,tab='房产',confirming,pending,lastInput='',sent=0;
+  let home;
   const target=new T.Vector3(),flight=el('flight'),view=el('flight-view');
   let cockpit=false;
   function setView(first){
@@ -106,7 +107,9 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     el('wallet').replaceChildren('资产',text('span',coins+'金币'));
     el('coins').textContent=coins;
     el('income').textContent='持有 '+wallet.assets.length+' 项 · 每单 +'+format(wallet.bonus);
-    el('tabs').replaceChildren(...['学校','店铺','地标','我的','账本'].map(name=>{
+    el('asset-note').textContent=tab==='房产'?'首套房自动设为复活点。步行时点「回家」可回到小区门口、补满生命值并切换复活点。房产不增加运费。':
+      '学校、店铺和地标增加配送收入。购买房产后可回家补血，并在住宅门口复活。';
+    el('tabs').replaceChildren(...['房产','学校','店铺','地标','我的','账本'].map(name=>{
       const b=text('button',name);b.setAttribute('aria-pressed',name===tab);
       b.onclick=()=>{tab=name;confirming=null;result.textContent='';render();};return b;
     }));
@@ -124,7 +127,14 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       const owned=wallet.assets.includes(item.id);
       if(tab==='我的'?!owned:item.kind!==tab)continue;
       const row=document.createElement('div'),title=text('b',item.name);
-      title.append(text('small',item.price/10000+' 万金币 · 每单 +'+format(item.bonus)));
+      const house=item.kind==='房产';
+      const benefit=house?(home===item.id?'当前复活点':'回家补血'):'每单 +'+format(item.bonus);
+      title.append(text('small',item.price/10000+' 万金币 · '+benefit));
+      if(house&&owned){
+        const back=text('button','回家');
+        back.onclick=()=>{confirming=null;send({home:item.id});};
+        row.append(title,back);list.append(row);continue;
+      }
       const short=item.price-wallet.coins;
       const button=text('button',owned?'已拥有':short>0?'差 '+format(short):confirming===item.id?'确认购买':'购买');
       button.disabled=owned||short>0||pending;
@@ -246,6 +256,12 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     el('dismount').hidden=true;taxi.textContent='限时送货';
   }
   function receive(data){
+    if(data.id||'home' in data)home=data.home;
+    if(data.relocate){
+      home=data.relocate.home;
+      reset();park();market.close();orders.close();dealer.close();pending=false;confirming=null;
+      return;
+    }
     if(data.catalog)items=data.catalog;
     if(data.wallet){
       wallet=data.wallet;

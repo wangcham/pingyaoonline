@@ -47,7 +47,19 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   const follow=followCompanion({peers,controls,player,business,notify});
   const together=togetherView({el,peers,player,camera,business,follow,id,displayName,send,notify,time,savePhoto});
   const social=socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time,together});
-  const labelName=key=>[social.badge(key),displayName(key)].filter(Boolean).join(' · ');
+  const health=new Map(),vital=el('vital');
+  function updateHealth(rows){
+    for(const [key,hp] of rows){
+      const before=health.get(key);
+      health.set(key,hp);
+      if(key!==slot)continue;
+      vital.hidden=false;vital.classList.toggle('low',hp<=30);
+      vital.querySelector('progress').value=hp;
+      vital.querySelector('b').textContent=hp;
+      if(hp<before)notify('受到撞击 · 生命值 −'+(before-hp));
+    }
+  }
+  const labelName=key=>[social.badge(key),displayName(key),health.get(key)<100?'♥ '+health.get(key):''].filter(Boolean).join(' · ');
   const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,drawStreets,
     id,driving:()=>business.driving||!!rides.seat,time});
   const status=text=>el('online').textContent=text;
@@ -77,7 +89,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     return {x,y:y??ground(x,z),z,id:streetScene.id,kind:streetScene.kind};
   }
   const mapSheet=createMapSheet({el,player,peers:visible,reset,displayName:labelName,drawStreets,goal:()=>business.goal,
-    meeting:together.meeting,
+    meeting:together.meeting,camera,onFoot:()=>!business.driving&&!rides.seat&&!social.frozen(),
     focus(id){selected=id;lastLabel=-Infinity;point();}
   });
   friend.onclick=point;
@@ -88,6 +100,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     lastLabel=-Infinity;point();
   };
   function clear(){
+    health.clear();vital.hidden=true;
     crowd.setTraffic?.(null);roadWeather=roadLights=undefined;
     streetScene=null;life.clear();
     racing.clear();social.clear();rides.clear();
@@ -109,6 +122,15 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(data.race||data.raceError){if(data.race)follow.stop();racing.receive(data);return;}
     if(data.trip?.race)racing.speed(data.trip.speed);
     if(!slot&&!data.id)return;
+    if(data.vitals&&!data.id)updateHealth(data.vitals);
+    if(data.relocate){
+      follow.stop();business.receive(data);player.life.reset();
+      onCorrection(data.relocate.pose);lastPose='';lastSent=-Infinity;
+      const {name,respawn}=data.relocate;
+      notify(respawn?'已在'+name+'复活 · 8 秒保护':'已回到'+name+' · 生命值已恢复');
+      return;
+    }
+    if(data.cash)mapSheet.setCash(data.cash);
     if('seat' in data){
       follow.stop();rides.set(data.seat,data.dismount);lastPose='';lastSent=-Infinity;return;
     }
@@ -145,6 +167,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     }
     if(data.id){
       attempt=0;slot=data.id;onSlot(data.slot??slot,data.resume);
+      if(data.vitals)updateHealth(data.vitals);
       if(data.resume?.trip)business.receive({trip:data.resume.trip});
       if(data.worldSync||data.city)send({world:true});
       else{
@@ -172,6 +195,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       add(data.joined);notify(displayName(data.joined[0])+' 已上线');refresh();return;
     }
     if(data.left){
+      health.delete(data.left);
       const peer=peers.get(data.left);
       if(peer){release(peer);peers.delete(data.left);labels.leave(data.left);notify((peer.nickname||playerName(data.left))+' 已离开');refresh();}
       return;

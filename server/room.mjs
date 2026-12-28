@@ -4,6 +4,8 @@ import {buildingCheck} from './blocks.mjs';
 import {roadRoom} from './road-traffic.mjs';
 import {createRaces} from './races.mjs';
 import {streetRounds} from './street-rounds.mjs';
+import {streetCash} from './street-cash.mjs';
+import {arrival,homes,recover,residence} from './health.mjs';
 import {sharedRides} from './shared-rides.mjs';
 import {togetherRoom} from './together.mjs';
 import {advance,cruise,dispatch,offer,driveInput,tripState} from './taxi.mjs';
@@ -86,14 +88,45 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
   const world=worldFeed(environment,clock,members);
   const pedestrianScene=pedestrianRoom({members,world,blocked,
     traffic:(x,z)=>roadTraffic.near(x,z)});
-  const roadTraffic=roadRoom({roads:citySurfaceRoads,members,world,blocked,pedestrians:pedestrianScene});
+  const roadTraffic=roadRoom({roads:citySurfaceRoads,members,world,blocked,pedestrians:pedestrianScene,racing:races.has});
   const life=lifeRoom({members,clock,broadcast,world,blocked});
   const together=togetherRoom({members,clock,broadcast,busy,blocked});
+  const cash=streetCash({members,clock,broadcast,blocked,
+    credit:(p,amount,ticket)=>queue.enqueue(p.account,()=>{
+      const ws=sockets.get(p);
+      if(members.get(ws)!==p||ws.readyState!==WebSocket.OPEN||Date.now()>=p.expires*1000)return;
+      return store.collectCash(p.account,amount,ticket);
+    })
+  });
   async function save(p){
     const state=snapshot(p,clock());
     p.dirty=false;
     try{await store.save(p.account,state);}
     catch(error){p.dirty=true;throw error;}
+  }
+  function relocate(p,home,respawn){
+    const pose=arrival(p,home,blocked);
+    if(!pose)return false;
+    together.leave(p);rides.leave(p);
+    life.action(p,['',false,0,0],sockets.get(p));
+    p.trip=null;p.offer=null;
+    p.pose=pose;p.last=Date.now();p.travel=5;p.walked=false;
+    p.movedAt=clock();p.dirty=true;
+    p.hp=100;p.protectedUntil=p.movedAt+(respawn?8000:3000);
+    changed.add(p);updatePlan(sockets.get(p),p);
+    p.reply({relocate:{pose,respawn,name:home?.name??'平遥二中',home:p.home?.id}});
+    return true;
+  }
+  function updateHealth(now){
+    const changes=[];
+    for(const p of members.values()){
+      if(!p.hp){
+        if(!relocate(p,p.home,true))relocate(p,null,true);
+      }else recover(p,now);
+      if(p.sentHp===p.hp)continue;
+      changes.push([p.id,p.hp]);p.sentHp=p.hp;
+    }
+    if(changes.length)broadcast({vitals:changes});
   }
   async function leave(ws){
     const p=members.get(ws);
@@ -180,15 +213,19 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         p.reply=reply;
         p.paint=wallet.paints[p.vehicle]??0;
         const resumed=restore(p,saved,clock(),blocked);
+        p.sentHp=p.hp;
+        p.assets=wallet.assets??[];
+        p.home=residence(saved?.home,p.assets)??homes.find(h=>p.assets.includes(h.id));
         p.plan=planAt(p.pose[0],p.pose[2]);
         const resume=resumed?{pose:p.pose,trip:tripState(p.trip)}:null;
         sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         await save(p);
         send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings(),
-          gatherings:together.list()}));
+          gatherings:together.list(),cash:cash.list(),home:p.home?.id,
+          vitals:Array.from(members.values(),q=>[q.id,q.hp])}));
         reply({lifeSnapshot:life.snapshot()});
-        broadcast({joined:state(p)},ws);return;
+        broadcast({joined:state(p),vitals:[[p.id,p.hp]]},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
       if(data&&Object.hasOwn(data,'life')&&Object.keys(data).length===1){
@@ -198,6 +235,16 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(!(Array.isArray(data)&&data.length===0)&&races.handle(p,data))return;
       // A fixed, empty pulse requests street time. No client-provided NPC state.
       if(Array.isArray(data)&&data.length===0){p.lastPulse=now;send(ws,JSON.stringify({clock:clock()}));return;}
+      if(typeof data?.home==='string'&&Object.keys(data).length===1){
+        const home=residence(data.home,p.assets);
+        if(!home)return reply({error:'尚未购买这处房产'});
+        if(p.trip||p.driver||p.round||busy(p))return reply({error:'请先下车并结束当前活动'});
+        if(clock()<p.movedAt+3000)return reply({error:'请稍后再回家'});
+        if(blocked(home.entry[0],home.entry[1]))return reply({error:'入口暂不可用'});
+        p.home=home;
+        relocate(p,home,false);
+        await save(p);return;
+      }
       if(data&&Object.keys(data).length===1){
         if(data.round){rounds.action(p,data.round);return;}
         if(data.seat){rides.action(p,data.seat);return;}
@@ -237,7 +284,14 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         if(typeof data.buy==='string'){
           if(now<(p.buyAfter??0)){reply({error:'请稍后再购买'});return;}
           p.buyAfter=now+350;
-          reply(await store.purchase(p.account,data.buy));
+          const purchase=await store.purchase(p.account,data.buy);
+          p.assets=purchase.wallet.assets;
+          const bought=residence(data.buy,p.assets);
+          if(!p.home&&bought){
+            p.home=bought;
+            await save(p);
+          }
+          reply({...purchase,home:p.home?.id});
         }else if(data.ride===true||data.visit===true||typeof data.purchaseVehicle==='string'||typeof data.equip==='string'||typeof data.mount==='string'||Array.isArray(data.vehicleChoice)){
           if(p.trip?.status==='driving'){reply({error:'请先完成或取消订单'});return;}
           if(p.riders?.size||p.trip?.airborne)return reply({socialError:'请先降落并让乘客下车'});
@@ -322,6 +376,8 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(p.trip)return;
       const [x,y,z]=data,[ox,oy,oz]=p.pose;
       const distance=Math.hypot(x-ox,y-oy,z-oz);
+      // Ignore walking frames already in transit when a relocation was sent.
+      if(distance>12&&clock()-p.movedAt<5000){reply({correction:p.pose});return;}
       const [hx,hz]=spawnPoint(p.slot);
       p.travel=Math.min(12,p.travel+Math.max(0,now-p.last)*.009);
       p.last=now;
@@ -334,6 +390,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         reply({correction:p.pose});return;
       }
       p.travel=home?Math.min(4,p.travel):p.travel-distance;
+      p.walked=true;
       updates++;
       if(distance>.0001||data[3]!==p.pose[3]){p.pose=data;p.dirty=true;changed.add(p);updatePlan(ws,p);}
     }
@@ -388,7 +445,9 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         }else p.reply({trip});
       }catch(error){console.error('Trip error',error.code);ws.close(1011);}
     }
+    updateHealth(now);
     rides.tick();
+    cash.tick(now);
     life.flush(now);
     pedestrianScene.tick(now);
     roadTraffic.tick(now);

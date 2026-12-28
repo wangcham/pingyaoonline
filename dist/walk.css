@@ -19,6 +19,19 @@ p{margin:0 0 20px;font-size:14px}
 #hud button,.panel,#toast,#tip{border:1px solid #ffffff47;background:#112f2bd9;border-radius:18px;padding:10px 14px;text-align:center}
 #hud button{min-height:44px}
 #exit{justify-self:start}
+#vital{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--top) + 48px);display:flex;align-items:center;gap:5px;padding:2px 9px;border-radius:14px;background:#102d28ed;color:#fff8e7;font-size:12px;font-variant-numeric:tabular-nums;line-height:16px}
+#vital span{color:#ff938c;font-size:15px}
+#vital progress{width:68px;height:7px;border:0;border-radius:5px;overflow:hidden;background:#ffffff40;appearance:none;--hp:#85e5aa}
+#vital progress::-webkit-progress-bar{background:#ffffff40}
+#vital progress::-webkit-progress-value{background:var(--hp)}
+#vital progress::-moz-progress-bar{background:var(--hp)}
+#vital.low progress{--hp:#ff8574}
+#vital.low{background:#5b211eeb}
+#hud:has(#vital:not([hidden])) #friends{top:calc(var(--top) + 74px)}
+@media(orientation:landscape) and (max-height:710px){
+ #hud:has(#vital:not([hidden])) #friends{top:var(--top)}
+ #hud #vital{top:auto;bottom:var(--bottom);left:var(--left);transform:none}
+}
 #dismount{grid-column:3;justify-self:end}
 .panel{padding:8px 15px}
 .panel small{display:block;color:#c8f6dd;font-size:11px;margin-top:2px}
@@ -150,6 +163,13 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #legend{padding:7px 2px 12px;font-size:12px;color:#135849}
 #legend span:nth-child(2){color:#425aa4}
 #legend span:last-child{color:#956217}
+#cash-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:#fff0c9;color:#69410d;border-radius:12px;margin-bottom:8px;padding:8px 10px}
+#cash-panel div{flex:1;min-width:110px}
+#meet #cash-stop{width:100%;background:#fffaee;color:#764a11}
+#cash-panel small{display:block;color:#755427;margin-top:3px}
+#meet #cash-view{background:#764a11;color:#fff9ec;padding:5px 10px;font-size:13px;flex-shrink:0}
+#cash-guide{position:absolute;left:50%;transform:translateX(-50%);top:32%;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 10px 4px 4px;border-radius:20px;background:#352811de;border:1px solid #ffda83;color:#fff3c5;font-size:13px;font-weight:650}
+#cash-guide b{border-radius:50%;width:21px;line-height:21px;text-align:center;background:#ffce5c;color:#623500;text-shadow:none}
 #emoji-picker{width:min(92vw,328px)}
 #signals-menu button{flex:1;background:#f4eddd;padding:9px 1px;font-size:13px}
 #signals-menu button:is(:hover,:focus-visible){background:#ffe2a3}
@@ -203,6 +223,7 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #market p{color:#606758;font-size:13px;line-height:1.6;margin:12px 0}
 #tabs{display:flex;gap:3px;background:#efeada;padding:3px;border-radius:13px}
 #tabs button{flex:1;padding:3px;color:#465748;background:none}
+#market #tabs button{min-width:0;padding-inline:1px;font-size:clamp(12px,3.4vw,14px);white-space:nowrap}
 #tabs [aria-pressed=true]{background:#fffdf8;color:#174839;box-shadow:0 1px 5px #17271616;font-weight:650}
 #stock{font-size:14px}
 #stock>div{border-bottom:1px solid #e3dfd1;padding:10px 0}
@@ -425,7 +446,7 @@ input{padding:8px 12px;border:1px solid #a6b1a0;border-radius:9px;background:#ff
 #hud:has(#social-status:not([hidden])) #friends,
 #hud:is(.racing,.race-guide) :is(#social-open,#social-status),
 #hud.passenger :is(#closet,#ride,#jump,#visit,#taxi,#race-enter,#pad),
-#hud.playing :is(#visit,#taxi,#race-enter,#closet){display:none!important}
+#hud.playing :is(#visit,#taxi,#race-enter,#closet,#cash-guide){display:none!important}
 #hud:is(.passenger,.playing) #emotes{top:calc(var(--top) + 52px)}
 #hud:is(.passenger,.playing) #social-open{top:calc(var(--top) + 104px)}
 #hud:has(#meter:not([hidden])) #social-open{top:calc(var(--top) + 52px)}

@@ -2,6 +2,7 @@ import {vehicleById,validPaint} from '../dist/fleet.js';
 import {stopById,dailyGoal,dailyReward} from '../dist/street-games.js';
 import {postgresDatabase,sqliteDatabase} from './database.mjs';
 import {photoStore} from './photo-store.mjs';
+import {homes} from './health.mjs';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
 export const catalog=[
@@ -18,7 +19,8 @@ export const catalog=[
   ['hecheng','平遥和诚中学',850000,2550],
   ['pingyao','平遥中学',880000,2700],
   ['tower','市楼',930000,2950,'地标'],
-  ['bank','日昇昌票号',980000,3200,'地标']
+  ['bank','日昇昌票号',980000,3200,'地标'],
+  ...homes.map(({id,name,price})=>[id,name,price,0,'房产'])
 ].map(([id,name,price,bonus,kind='学校'])=>({id,name,price,bonus,kind}));
 const byId=new Map(catalog.map(a=>[a.id,a]));
 // Rotate the route bonus at midnight in Pingyao (UTC+8).
@@ -176,6 +178,16 @@ export function gameStore(db,inviteCode=''){
     },
     save:(id,state)=>accounts([id],q=>save(q,id,state)),
     wallet:id=>accounts([id],q=>wallet(q,id)),
+    collectCash(id,amount,ticket){
+      if(!ticket||!Number.isSafeInteger(amount)||amount<=0||amount>5000)throw Error('Invalid street cash');
+      return accounts([id],async q=>{
+        // Reuse the unique settlement tickets, never the daily route counters.
+        // A lost COMMIT response must not let another player collect the drop.
+        const rows=await q('INSERT INTO deliveries(ticket,player,day) VALUES(?,?,?) ON CONFLICT DO NOTHING RETURNING ticket',
+          'cash:'+ticket,id,businessDay());
+        return rows.length?change(q,id,'街头拾金',amount):{claimed:true};
+      });
+    },
     purchase(id,key){
       return accounts([id],async q=>{
         const item=byId.get(key),current=await wallet(q,id);

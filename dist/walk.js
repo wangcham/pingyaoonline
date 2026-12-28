@@ -505,12 +505,24 @@ function denied(message,refresh=false){
   if(refresh)request().then(showError).catch(()=>location.reload());
   else showError();
 }
-function restorePose([x,y,z,angle]){
+let pendingArrival=null;
+function placePlayer([x,y,z,angle]){
+  if(!player.teleport([x,y,z],[x+Math.sin(angle),y,z+Math.cos(angle)],true))return false;
+  player.update(0,keys,camera,min,max);
+  return true;
+}
+function restorePose(pose){
   reset();
-  if(!player.teleport([x,y,z],[x+Math.sin(angle),y,z+Math.cos(angle)],true))spawn();
-  else player.update(0,keys,camera,min,max);
+  pendingArrival=null;
+  if(placePlayer(pose))return;
+  // An unloaded street tile is deliberately impassable. Stream the destination
+  // before trying the same exact pose again, without sending the old position.
+  if(city===balanced){
+    pendingArrival={pose,point:new T.Vector3(...pose.slice(0,3)),until:performance.now()+12000};
+  }else spawn();
 }
 function connection(ready){
+  if(!ready)pendingArrival=null;
   if(!ready)streetAudio.update(camera,null,0,'clear',false);
   if(!ready&&!joining)mouse.release();
   connected=ready;reset();
@@ -585,6 +597,17 @@ function frame(now){
   if(session.driving&&mouse.mode!=='idle')mouse.release();
   const elapsed=now-last,dt=Math.min(.12,Math.max(0,elapsed/1000));
   last=now;
+  if(pendingArrival){
+    const {pose,point,until}=pendingArrival;
+    if(!session.driving){
+      city.update(point,now,streetRange,camera,session.streetTime()*1000);
+      if(!placePlayer(pose)){
+        if(!city.entryReady&&now<until)return;
+        spawn();
+      }
+    }
+    pendingArrival=null;
+  }
   if(editing){session?.step(dt,now);return;}
   adjust(elapsed);
   const input=session.input(dt);
