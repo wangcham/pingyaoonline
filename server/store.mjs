@@ -8,7 +8,6 @@ import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
 export const catalog=[
   ['cake','景林江米油糕',580000,1200,'店铺'],
-  ['books','晓亮书店',620000,1400,'店铺'],
   ['second','平遥二中',680000,1700],
   ['gutao2','古陶二中',700000,1800],
   ['gutao1','古陶一中',720000,1900],
@@ -24,6 +23,7 @@ export const catalog=[
   ...homes.map(({id,name,price})=>[id,name,price,0,'房产'])
 ].map(([id,name,price,bonus,kind='学校'])=>({id,name,price,bonus,kind}));
 const byId=new Map(catalog.map(a=>[a.id,a]));
+const retiredAssetBonuses=new Map([['books',1400]]);
 // Rotate the route bonus at midnight in Pingyao (UTC+8).
 export const businessDay=()=>Math.floor((Date.now()+8*3600000)/86400000);
 export const lifetime=30*86400;
@@ -59,7 +59,7 @@ export function gameStore(db,inviteCode=''){
   }
   async function wallet(q,id,day=businessDay()){
     const assets=(await q('SELECT asset FROM assets WHERE player=? ORDER BY asset',id)).map(r=>r.asset);
-    const bonus=assets.reduce((n,key)=>n+(byId.get(key)?.bonus??0),0);
+    const bonus=assets.reduce((n,key)=>n+(byId.get(key)?.bonus??retiredAssetBonuses.get(key)??0),0);
     const routes=(await q('SELECT route FROM daily_routes WHERE player=? AND day=? ORDER BY route',id,day)).map(r=>r.route);
     const vehicles=['ebike',...(await q('SELECT vehicle FROM garage WHERE player=? ORDER BY vehicle',id)).map(r=>r.vehicle)];
     const active=(await q('SELECT active FROM preferences WHERE player=?',id))[0]?.active??'ebike';
