@@ -76,7 +76,7 @@ export function createSharedCrowd({scene,camera,asset,roads,ground,blocked}){
       rig.carry?.();
     }
   }
-  return {update,blocksWalk:traffic.blocksWalk,setTraffic:traffic.receive,receive(packet){
+  return {update,blocksWalk:traffic.blocksWalk,setTraffic:traffic.receive,removeTraffic:traffic.remove,receive(packet){
     if(packet.conditions)conditions=packet.conditions;
     for(const [id,event] of packet.updates)events.set(id,event);
   },setPlan(plan,reset=false){

@@ -184,3 +184,17 @@ for(let frame=0;frame<80;frame++){
  assert.equal(rainWalker.root.getObjectByName('雨天撑伞'),undefined);
  assert.equal(rainWalker.height,dryHeight);
 }
+
+{
+ const street=new T.Scene();
+ const rail=new T.Mesh(new T.BoxGeometry(20,.045,.025),new T.MeshBasicMaterial());
+ rail.position.y=1.05;
+ street.add(rail);
+ const runner=createStreetCharacter(new T.Scene(),flat,asset,noWall,createPavementSampler(street,flat));
+ for(const x of [0,11]){
+  assert.ok(runner.teleport([x,0,-2],[x,0,1]));
+  for(let i=0;i<30;i++)runner.update(.05,runKeys,camera,min,max);
+  if(x===0)assert.ok(runner.root.position.z<-.27&&runner.root.position.z>-.5,'sprinting stops just before a thin rail');
+  else assert.ok(runner.root.position.z>1,'can run through the opening past the rail');
+ }
+}

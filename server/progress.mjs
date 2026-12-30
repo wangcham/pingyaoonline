@@ -24,14 +24,16 @@ export function walkable(from,to,blocked){
     const f=i/steps,u=a+f*(x-a),v=c+f*(z-c);
     if(blocked(u,v,b+f*(y-b)-westGroundHeight(u,v)+1))return false;
   }
-  return true;
+  return (x===a&&z===c)||!blocked.crosses?.(from,to);
 }
 export function snapshot(p,clock,wall=Date.now()){
   const state={look:[p.outfit,p.face,p.bottom,p.kind,p.gender],pose:(p.boarded??p.pose).slice()};
   if(p.campus)state.campus=p.campus;
   if(p.home)state.home=p.home.id;
   const t=p.trip;
-  if(t&&['driving','roaming'].includes(t.status)){
+  // Street traffic is a temporary ride, never an addition to the garage.
+  if(t?.streetPaint!==undefined)state.pose[1]=westGroundHeight(t.x,t.z);
+  else if(t&&['driving','roaming'].includes(t.status)){
     state.ride={vehicle:t.vehicle,airborne:!!t.airborne};
     if(!t.fly&&t.health<100){
       state.ride.health=t.health;

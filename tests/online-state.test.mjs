@@ -5,7 +5,7 @@ import {advance,cruise,dispatch,driveInput,offer,tripState} from '../server/taxi
 import {worldFeed} from '../server/world.mjs';
 import {dealership} from '../dist/fleet.js';
 import {spawnPoint} from '../dist/profiles.js';
-import {buildingCheck} from '../server/blocks.mjs';
+import {buildingCheck,crossesWall} from '../server/blocks.mjs';
 
 const clear=()=>false;
 const player=()=>({outfit:1,face:2,bottom:3,kind:1,gender:0,pose:[0,0,0,.5],vehicle:'ebike'});
@@ -102,4 +102,13 @@ test('the room broadcasts one observation per refresh and gives late joins the s
   assert.equal(calls,2);
   assert.deepEqual(messages[0],messages[1]);
   assert.equal(messages[2].at(-1).world.at,now);
+});
+
+test('a step cannot skip a thin wall between samples, but gaps and raised paths stay open',()=>{
+  const wall={ring:[[.11,-1],[.13,-1],[.13,1],[.11,1]],holes:[],h:2};
+  const blocked=Object.assign(()=>false,{crosses:(a,b)=>crossesWall(wall,a,b)});
+  assert.equal(walkable([0,0,0],[.3,0,0],blocked),false);
+  assert.equal(walkable([.3,0,0],[0,0,0],blocked),false);
+  assert.equal(walkable([0,0,2],[.3,0,2],blocked),true);
+  assert.equal(walkable([0,4,0],[.3,4,0],blocked),true);
 });

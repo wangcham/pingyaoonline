@@ -1,6 +1,7 @@
 import {carBlocksWalk} from '../dist/vehicle-body.js';
 import {createFlow,vehicleOverlap} from './traffic-flow.mjs';
 import {vehicleById} from '../dist/fleet.js';
+import {boardingTarget,boardCar,parkCar} from './boarding.mjs';
 import {strike,tripState} from './taxi.mjs';
 import {westGroundHeight} from '../dist/west-terrain.js';
 import {walkable} from './progress.mjs';
@@ -47,12 +48,42 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
     }
     a.at=now;walkers.set(p,a);
   }
-  let next=0,sendAt=0;
+  let next=0,sendAt=0,parkingId=0;
+  function nearbyCars(x,z,except){
+    const list=flow.near(x,z);
+    for(const p of members.values())if(p!==except&&p.parked&&near(p.parked,{x,z},27))list.push(p.parked);
+    return list;
+  }
+  function targetFor(p){
+    if(racing(p))return;
+    return boardingTarget(p,members,flow.near(p.pose[0],p.pose[2]),blocked);
+  }
+  function board(p,key,now){
+    const target=targetFor(p);
+    if(!target||target.key!==key)return;
+    if(target.kind==='seat')return {ask:target.id};
+    const trip=boardCar(target,now);
+    if(!canPlace(p,trip,target.car))return;
+    // Claim synchronously, before any wallet or socket work. A second
+    // request, even in the same room tick, cannot claim the same car.
+    if(target.kind==='street'&&!flow.cars.delete(target.car))return;
+    p.parked=null;
+    return {trip};
+  }
+  function park(p){
+    parkCar(p,++parkingId,blocked,pose=>blocksWalk(p,pose)||[...members.values()].some(q=>
+      q!==p&&!q.driver&&Math.hypot(q.pose[0]-pose[0],q.pose[2]-pose[2])<.85));
+  }
   function tick(now){
     if(now<next||!members.size)return;
     next=now+100;
-    const viewers=[],people=new Map(),online=[],owners=[];
+    const parked=[],viewers=[],people=new Map(),online=[],owners=[];
     for(const p of members.values()){
+      if(p.parked){
+        const v=p.parked;
+        if(p.driver||p.trip||p.round||!near(v,{x:p.pose[0],z:p.pose[2]},75))p.parked=null;
+        else {parked.push(v);people.set(v,v);}
+      }
       if(p.world)online.push(p);
       if(p.driver||p.trip)walkers.delete(p);
       if(p.driver||p.trip?.airborne)continue;
@@ -95,11 +126,13 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       }
       observed.set(p,visible);
       const events=flow.events.filter(e=>near(e,eye,75));
-      p.reply({roadTraffic:{at:now,rows,states,events,lights:flow.profile.lights}});
+      const parkedCars=parked.filter(v=>near(v,eye,71)).map(v=>[v.id,v.vehicle,v.x,v.z,v.yaw,v.paint]);
+      const board=targetFor(p)?.key;
+      p.reply({roadTraffic:{at:now,rows,states,events,lights:flow.profile.lights,board,parked:parkedCars}});
     }
   }
   // Reserve the footprint during the wallet write, before charging for a car.
-  function canPlace(p,trip){
+  function canPlace(p,trip,claimed){
     const body=vehicleById.get(trip?.vehicle);
     if(!body?.width)return true;
     const {x,z,angle}=trip,dx=-Math.sin(angle),dz=-Math.cos(angle);
@@ -114,7 +147,7 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
         ...spec,x:other.x,z:other.z,dx:-Math.sin(other.angle),dz:-Math.cos(other.angle)
       }))return false;
     }
-    return !flow.near(x,z).some(q=>(car||q.motor)&&vehicleOverlap(body,pose,q));
+    return !nearbyCars(x,z,p).some(q=>q!==claimed&&(car||q.motor)&&vehicleOverlap(body,pose,q));
   }
   function blocksWalk(p,to){
     if(p.round||racing(p))return false;
@@ -128,7 +161,7 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       const {x:u,z:v,angle}=q.trip;
       if(carBlocksWalk(p.pose,to,u,westGroundHeight(u,v),v,angle,spec,padding))return true;
     }
-    return flow.near(x,z).some(v=>v.motor&&carBlocksWalk(p.pose,to,v.x,westGroundHeight(v.x,v.z),v.z,v.yaw,v,padding));
+    return nearbyCars(x,z).some(v=>v.motor&&carBlocksWalk(p.pose,to,v.x,westGroundHeight(v.x,v.z),v.z,v.yaw,v,padding));
   }
   function probe(p,now){
     if(p.round||p.trip.fly)return;
@@ -141,7 +174,7 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       }else if(q.trip.status==='racing'||!near(p.trip,q.trip,10))continue;
       others.push({...actor(q),owner:q});
     }
-    const nearby=flow.near(p.trip.x,p.trip.z);
+    const nearby=nearbyCars(p.trip.x,p.trip.z);
     if(!others.length&&!nearby.length)return;
     const candidates=others.concat(nearby);
     return (t,x,z,angle,spec)=>{
@@ -175,5 +208,5 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       }
     };
   }
-  return {tick,probe,canPlace,blocksWalk,near:flow.near,incident:flow.incident};
+  return {tick,probe,canPlace,blocksWalk,board,park,near:nearbyCars,incident:flow.incident};
 }

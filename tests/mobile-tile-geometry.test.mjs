@@ -128,3 +128,12 @@ test('fine tree geometry, visibility flags and night colours survive batch group
     assert.deepEqual(mesh.instanceColor.array,new Float32Array(new T.Color(0x818845).toArray()));
   }
 });
+
+test('walking stops at the thin rendered rail even when a streamed block has no wall polygons',async t=>{
+  const city=streamCity(new T.Scene(),()=>{}),x=-1875,z=128.7,y=city.ground(x,z);
+  const parts=[0,0xffffff,20000,0,0,0,40,0,0,0,30,x*1000,Math.round((y+1.1)*1000),z*1000];
+  t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({ground:[],walls:[],parts})}));
+  await city.load(0,0);
+  assert.ok(city.pavement.blocksStep({x,z:z-.35},x,z-.22,y));
+  assert.ok(!city.pavement.blocksStep({x:x+11,z:z-.1},x+11,z+.05,y));
+});

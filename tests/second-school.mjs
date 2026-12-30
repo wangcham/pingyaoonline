@@ -44,6 +44,15 @@ scene.updateMatrixWorld(true);
 // Follow the school's real rendered solids up from the courtyard. A shallow
 // doorstep, floating risers or a sealed ground-floor landing fail these checks.
 const sampler=createPavementSampler(scene,westGroundHeight);
+// Approach each original fence panel on both sides, including oblique runs.
+for(const [u,v] of d.fences){
+ const x=u+secondSchoolSurvey.origin[0],z=v+secondSchoolSurvey.origin[1];
+ for(const side of [-1,1]){
+  const hit=[[side,0],[0,side]].some(([dx,dz])=>
+   sampler.blocksStep({x:x+.57*dx,z:z+.57*dz},x+.43*dx,z+.43*dz,westGroundHeight(x,z)));
+  assert.ok(hit,'campus fence at '+[x,z,side]);
+ }
+}
 const northFaceZ=-main.d/2;
 function stairPoint(x,z){
  return [mainRecord.x+x*Math.cos(main.rotation)+z*Math.sin(main.rotation),
@@ -61,6 +70,13 @@ for(let z=northFaceZ-13.5;z<=northFaceZ-1.5;z+=.13){
  standing=top;climb.push(top);
 }
 assert.ok(standing-climb[0]>3&&new Set(climb.map(y=>y.toFixed(2))).size>=17,'front stair must reach the upper floor in distinct treads');
+// The upper side rails block a walker on the landing. The entrance below
+// the very same railing must still be reachable from the courtyard.
+for(const side of [-1,1]){
+ const [x,z]=stairPoint(side*8,northFaceZ-2.7),[u,v]=stairPoint(side*8.14,northFaceZ-2.7);
+ assert.ok(sampler.blocksStep({x,z},u,v,standing),'upper landing handrail must stop lateral movement');
+ assert.ok(!sampler.blocksStep({x,z},u,v,sampler(x,z)),'open porch below the handrail');
+}
 for(let z=northFaceZ-1.5;z>=northFaceZ-13.5;z-=.13){
  const [x,wz]=stairPoint(0,z),top=sampler(x,wz,standing);
  assert.ok(Math.abs(top-standing)<.35&&!sampler.blocked(x,wz,standing),'steps must also descend into the courtyard');

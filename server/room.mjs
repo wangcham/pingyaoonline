@@ -56,7 +56,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     return {cells:cells.size,plansSent,residents,shared:residents.filter(r=>r.players>1).length};
   }
   const seatInfo=p=>p.driver?[p.driver.id,p.seat]:p.trip?.status==='racing'
-    ?[null,null,0,true]:p.trip&&p.paint?[null,null,p.paint]:[];
+    ?[null,null,0,true]:p.trip&&(p.trip.streetPaint??p.paint)?[null,null,p.trip.streetPaint??p.paint]:[];
   const occupied={error:'车辆周围空间不足，请移到空地或等前车离开后再试'};
   // Only opted-in school IDs leave the owner's session. Keep the positional
   // player array unchanged for existing clients and multi-seat vehicles.
@@ -300,7 +300,15 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
           }
           return;
         }
-        if(typeof data.buy==='string'){
+        if(typeof data.board==='string'){
+          if(p.trip||p.driver||p.round||busy(p)||clock()-p.fallAt<2100)return;
+          const result=roadTraffic.board(p,data.board,clock());
+          if(!result)return reply({error:'请靠近停稳的汽车再按 F'});
+          if(result.ask)return rides.action(p,{ask:result.ask});
+          p.trip=result.trip;p.pose=tripState(p.trip).pose;
+          p.last=now;changed.add(p);updatePlan(ws,p);
+          await save(p);reply({trip:tripState(p.trip),boarded:data.board});
+        }else if(typeof data.buy==='string'){
           if(now<(p.buyAfter??0)){reply({error:'请稍后再购买'});return;}
           p.buyAfter=now+350;
           const purchase=await store.purchase(p.account,data.buy);
@@ -353,7 +361,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
           }
           if(!next){reply({error:'周围空间不足，请移到空地或前往平遥中学东南门'});return;}
           if((data.visit||data.ride)&&!roadTraffic.canPlace(p,next))return reply(occupied);
-          p.trip=next;
+          p.parked=null;p.trip=next;
           const trip=tripState(p.trip);
           p.pose=trip.pose;p.last=now;changed.add(p);updatePlan(ws,p);
           await save(p);reply({...result,trip});
@@ -369,13 +377,14 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
             const trip=dispatch(p,data.order,clock(),blocked);
             if(!trip){reply({error:'配送单不存在'});return;}
             if(!roadTraffic.canPlace(p,trip)){p.offer=trip.order;return reply(occupied);}
-            p.trip=trip;
+            p.parked=null;p.trip=trip;
             p.pose=tripState(p.trip).pose;
           }else{
             if(!p.trip)return;
             const free=p.trip.status==='roaming';
             if(free&&p.trip.airborne){reply({error:'请先在空地降落，再离机'});return;}
             for(const rider of p.riders??[])rides.drop(rider);
+            if(free)roadTraffic.park(p);
             p.trip=null;
             const [x,z]=spawnPoint(p.slot);
             if(!free)p.pose=[x,2.2,z,.1];

@@ -70,14 +70,17 @@
   <button id="zoom" type="button" hidden>看表情</button>
 </section>
 <section id="hud" hidden>
-  <div class="top"><button id="exit">〈 返回</button><button class="panel" id="map-open" aria-haspopup="dialog" disabled><b id="road">下西关街</b> · 地图<small id="online" role="status">正在连接</small></button><button id="dismount" hidden>下车</button></div>
-  <div id="cash-guide" hidden><b>¥</b><span></span></div>
-  <button id="mini-open" type="button" aria-label="放大街区地图，查看购车和任务地点">
-    <canvas id="mini-map" width="320" height="320"></canvas><b>北</b><span id="mini-label">点击放大</span>
-  </button>
+  <div class="top"><button id="exit">〈 返回</button><button class="panel" id="map-open" aria-haspopup="dialog" disabled><b id="road">下西关街</b> · 地图<small id="online" role="status">正在连接</small></button><button id="dismount" aria-keyshortcuts="F" hidden>下车</button></div>
+  <div id="mini-dock">
+    <div id="cash-guide" hidden><b>¥</b><span></span></div>
+    <button id="mini-open" type="button" aria-label="放大街区地图，查看购车和任务地点">
+      <canvas id="mini-map" width="320" height="320"></canvas><b>北</b><span id="mini-label">点击放大</span>
+    </button>
+  </div>
+  <aside id="key-guide" aria-label="常用快捷键" hidden></aside>
   <div id="business">
     <button id="wallet" aria-haspopup="dialog">资产</button>
-    <button id="taxi">限时送货</button>
+    <button id="taxi" aria-keyshortcuts="T">限时送货</button>
     <button id="visit" title="前往平遥中学东南门购车"><span id="visit-title">前往购车</span><small>平遥中学东南门</small></button>
     <button id="race-enter">多人竞速</button>
     <button id="book-open" aria-label="城市探索手册" aria-haspopup="dialog" aria-keyshortcuts="B" title="城市探索手册（B）" hidden>探索手册<small id="book-count"></small></button>
@@ -101,7 +104,8 @@
     <span id="route-left" hidden></span><span id="trip-info"></span>
     <progress id="route-progress" value="0" max="1" aria-label="配送进度"></progress>
   </div>
-  <button id="ride">骑电驴</button>
+  <button id="board" aria-keyshortcuts="F" hidden>上车</button>
+  <button id="ride" aria-keyshortcuts="R">骑电驴</button>
   <button id="closet">换装</button>
   <button id="emotes" aria-haspopup="dialog" title="动作与表情（G）" hidden>动作</button>
   <button id="social-open" aria-haspopup="dialog" aria-keyshortcuts="I" title="互动 · I">互动</button>

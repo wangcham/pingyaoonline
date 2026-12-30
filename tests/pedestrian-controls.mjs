@@ -10,7 +10,7 @@ let browser;
 async function exercise(touch,invite){
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1200,height:740},
     hasTouch:touch,isMobile:touch});
-  const errors=[],sent=[],received=[],gestures=[];
+  const errors=[],sent=[],received=[],gestures=[],poses=[];
   const press=selector=>touch?page.tap(selector):page.click(selector);
   page.setDefaultTimeout(90000);
   page.on('pageerror',e=>errors.push(e.message));
@@ -18,6 +18,7 @@ async function exercise(touch,invite){
     socket.on('framesent',({payload})=>{
       const msg=JSON.parse(payload);
       if(msg.horn||msg.signal===0)sent.push(msg);
+      if(Array.isArray(msg)&&msg.length===4)poses.push(msg);
     });
     socket.on('framereceived',({payload})=>{
       const msg=JSON.parse(payload);
@@ -47,7 +48,34 @@ async function exercise(touch,invite){
     await awaitPacket(()=>received.some(m=>m.signal?.[1]===0));
     await awaitPacket(()=>gestures.includes('wave'));
     assert.deepEqual(sent,[{signal:0}]);
-    await press('#ride');
+    const guide=page.locator('#key-guide');
+    if(touch){
+      assert.ok(!await guide.isVisible());
+      await press('#ride');
+    }else{
+      await guide.waitFor();
+      assert.match(await guide.textContent(),/F(靠近上车|上车驾驶)/);
+      assert.match(await guide.textContent(),/R骑电驴/);
+      await awaitPacket(()=>poses.length>0);
+      const [x,,z]=poses.at(-1);
+      await page.keyboard.down('w');
+      await awaitPacket(()=>Math.hypot(poses.at(-1)[0]-x,poses.at(-1)[2]-z)>.5);
+      await page.keyboard.up('w');
+      await page.keyboard.press('t');
+      await page.waitForSelector('#orders[open]');
+      await page.keyboard.press('f');
+      assert.ok(!await page.locator('#meter').isVisible());
+      await press('#orders-close');
+      assert.equal(await page.innerText('#ride'),'骑电驴');
+      if(!await page.locator('#board').isVisible()){
+        await page.keyboard.press('f');
+        await page.waitForTimeout(300);
+        assert.ok(!await page.locator('#meter').isVisible(),'F does not summon a vehicle');
+      }
+      await page.keyboard.press('r');
+      await page.waitForSelector('#key-guide span:has-text("下车")');
+      assert.match(await guide.textContent(),/F下车/);
+    }
     await page.waitForSelector('#meter:visible');
     await press('#emotes');
     await horn.waitFor();
@@ -65,6 +93,13 @@ async function exercise(touch,invite){
     await awaitPacket(()=>received.some(m=>m.horn));
     assert.deepEqual(sent,[{signal:0},{horn:true}]);
     assert.equal(received.filter(m=>m.horn).length,1);
+    if(!touch){
+      await page.keyboard.press('f');
+      await page.waitForSelector('#key-guide span:has-text("上车")');
+      assert.ok(!await page.locator('#meter').isVisible());
+      await page.keyboard.press('r');
+      await page.waitForSelector('#meter:visible');
+    }
     assert.deepEqual(errors,[]);
     console.log(touch?'touch':'keyboard','wave and horn requests acknowledged',new Set(gestures));
   }finally{await page.close();}

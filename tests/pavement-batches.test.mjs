@@ -102,3 +102,31 @@ test('rebuild local bounds after position edits or a changed index, including th
   index.needsUpdate=true;sample.invalidate();
   assert.equal(sample(x,z),.25);
 });
+
+test('walking probes use the rotated rail itself and leave low curbs, overhead beams and openings clear',()=>{
+  const scene=new T.Scene(),mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),3);
+  const matrix=new T.Matrix4();
+  mesh.setMatrixAt(0,matrix.makeScale(24,.04,.035).setPosition(0,1.08,0));
+  mesh.setMatrixAt(1,matrix.makeScale(30,.25,.1).setPosition(0,.125,0));
+  mesh.setMatrixAt(2,matrix.makeScale(30,.6,.1).setPosition(0,2.4,0));
+  mesh.rotation.y=.7;
+  scene.add(mesh);
+  const sample=createPavementSampler(scene,()=>0);
+  const point=(x,z)=>mesh.localToWorld(new T.Vector3(x,0,z));
+  const hits=(a,b)=>sample.blocksStep(a,b.x,b.z,0);
+  assert.ok(hits(point(0,-.35),point(.08,-.24)));
+  assert.ok(hits(point(0,.05),point(0,-.08)));
+  assert.ok(!hits(point(0,.1),point(0,.2)));
+  assert.ok(!hits(point(13,.05),point(13,-.08)));
+});
+
+test('a tall batched wall blocks steps across the full span between distant mesh vertices',()=>{
+  const scene=new T.Scene(),mesh=new T.Mesh(new T.PlaneGeometry(60,10),new T.MeshBasicMaterial());
+  mesh.position.y=5;
+  scene.add(mesh);
+  const sample=createPavementSampler(scene,()=>0);
+  for(const x of [-27,-15,0,15,27]){
+    assert.ok(sample.blocksStep({x,z:.33},x,.21,0),'solid wall at '+x);
+    assert.ok(!sample.blocksStep({x,z:.21},x+.1,.21,0),'walk along wall at '+x);
+  }
+});

@@ -23,7 +23,7 @@ export function explorer({el,send,reset,player,camera,touch,notify}){
   filter.replaceChildren(...['全部',...categories].map(c=>new Option(c,c)));
   unseen.checked=false;search.value='';
   el('book-walk').textContent=touch?'左手推摇杆移动，右手拖动画面转向。点「骑电驴」就能出发。':
-    '用 W A S D 移动，鼠标转向。按 Esc 释放鼠标，按 R 骑车，按 B 打开手册。';
+    'WASD 移动，鼠标转向，Esc 释放鼠标。靠近汽车按 F 上下车，R 骑电驴，T 送货，B 打开手册。';
 
   function begin(){
     if(!first)return;

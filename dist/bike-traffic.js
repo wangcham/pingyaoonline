@@ -300,7 +300,14 @@ export function trafficFrames(){
     let cars=0,bikes=0;
     return list.sort((a,b)=>a.distance-b.distance).filter(v=>v.motor?++cars<=maxStreetCars:++bikes<=maxStreetRiders);
   }
-  return {receive,sample};
+  // Remove a claimed vehicle from the interpolation buffer immediately.
+  function remove(key){
+    for(const frame of frames){
+      frame.rows=frame.rows.filter(row=>row[0]!==key);
+      frame.byId.delete(key);
+    }
+  }
+  return {receive,sample,remove};
 }
 export function createOnlineTraffic({scene,roads,ground,blocked}){
   const frames=trafficFrames(),group=new T.Group(),pose=new T.Object3D();
@@ -325,6 +332,7 @@ export function createOnlineTraffic({scene,roads,ground,blocked}){
     batches.finish();
   }
   update.blocksWalk=(from,to)=>bodies.some(v=>carBlocksWalk(from,to,v.x,v.y,v.z,v.yaw,trafficBody(v.type)));
+  update.remove=frames.remove;
   update.receive=frame=>{
     if(!frame)bodies.length=0;
     frames.receive(frame);

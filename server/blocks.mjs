@@ -1,5 +1,7 @@
 import {gunzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
+import {crossing} from '../dist/walk-contact.js';
+import {westGroundHeight} from '../dist/west-terrain.js';
 import {bodyEntry} from '../dist/vehicle-body.js';
 import {tileAt,tileKey,tileSize,home} from '../dist/tile-grid.js';
 import {pointInRing} from '../dist/geography.js';
@@ -25,6 +27,19 @@ export function wallContact(wall,x,z,dx,dz,body){
     }
   }
   if(pointInRing(x,z,ring)&&!holes.some(h=>pointInRing(x,z,h)))return {normal:1};
+}
+
+// A thin footprint can fall entirely between two sampled positions.
+export function crossesWall({ring,holes,h},[a,b,c],[x,y,z]){
+  for(const outline of [ring,...holes]){
+    let prev=outline.at(-1);
+    for(const next of outline){
+      const t=crossing(a,c,x,z,prev[0],prev[1],next[0],next[1]);
+      if(t!==null&&b+t*(y-b)+1-westGroundHeight(a+t*(x-a),c+t*(z-c))<=h)return true;
+      prev=next;
+    }
+  }
+  return false;
 }
 
 // Reuse the street tiles' building footprints. Keep only collision data in memory.
@@ -57,6 +72,18 @@ export function buildingCheck(){
     return tile(x,z).walls.some(({ring,h,holes,left,right,top,bottom})=>
       height<=h&&x>=left&&x<=right&&z>=top&&z<=bottom&&pointInRing(x,z,ring)&&!holes.some(h=>pointInRing(x,z,h)));
   }
+  blocked.crosses=(from,to)=>{
+    const x0=Math.min(from[0],to[0]),x1=Math.max(from[0],to[0]);
+    const z0=Math.min(from[2],to[2]),z1=Math.max(from[2],to[2]);
+    const [left,top]=tileAt(x0,z0),[right,bottom]=tileAt(x1,z1);
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+      for(const wall of tile(home[0]+i*tileSize,home[1]+j*tileSize).walls){
+        if(wall.left>x1||wall.right<x0||wall.top>z1||wall.bottom<z0)continue;
+        if(crossesWall(wall,from,to))return true;
+      }
+    }
+    return false;
+  };
   blocked.car=(x,z,dx,dz,body)=>{
     const w=Math.abs(dx)*body.front+Math.abs(dz)*body.width;
     const d=Math.abs(dz)*body.front+Math.abs(dx)*body.width;

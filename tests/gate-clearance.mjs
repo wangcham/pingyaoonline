@@ -17,7 +17,8 @@ for(const [index,{name,target:[x,,z]}] of dismissalStops.entries()){
         const t=Math.max(0,Math.min(1,((u-ax)*dx+(v-az)*dz)/(dx*dx+dz*dz)));
         return Math.hypot(u-ax-t*dx,v-az-t*dz)<.38;
       });
-      if(hit||sample.blocked(u,v,floor,.35)){
+      const [px,pz]=schoolWalkPoint(index,side,Math.max(0,i-1)/10);
+      if(hit||sample.blocked(u,v,floor,.35)||sample.blocksStep({x:px,z:pz},u,v,floor)){
         failures.push([name,side,i/10,u,v,hit]);break;
       }
     }

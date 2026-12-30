@@ -142,6 +142,7 @@ export function advance(t,now,blocked=()=>false,weather,contact){
 export function tripState(t){
   if(!t)return null;
   const state={pose:[t.x,t.y??2.2,t.z,t.angle],speed:t.speed,steer:t.steer,status:t.status,vehicle:t.vehicle};
+  if(t.streetPaint!==undefined)state.streetPaint=t.streetPaint;
   if(!t.fly)Object.assign(state,{health:t.health,braking:!!t.braking,impact:t.impact});
   if(t.fly)Object.assign(state,{airborne:t.airborne,altitude:t.altitude,pitch:t.pitch,roll:t.roll});
   if(!t.job)return state;

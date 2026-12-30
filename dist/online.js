@@ -93,7 +93,28 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     selected=ids[(ids.indexOf(selected)+1)%ids.length];
     lastLabel=-Infinity;point();
   };
+  const parked=new Map();
+  let boardKey;
+  function updateParking(rows){
+    const ids=new Set();
+    for(const [id,vehicle,x,z,yaw,paint] of rows){
+      ids.add(id);
+      if(parked.has(id))continue;
+      const {root}=peerVehicle(vehicle,null,paint);
+      root.position.set(x,ground(x,z),z);root.rotation.y=yaw;
+      scene.add(root);parked.set(id,{root,body:vehicleById.get(vehicle)});
+    }
+    for(const [id,{root}] of parked)if(!ids.has(id)){
+      root.removeFromParent();parked.delete(id);
+    }
+  }
+  function board(){
+    if(business.driving||rides.seat||player.life.falling)return;
+    if(!boardKey){notify('请靠近停稳的汽车，按 R 可骑电驴');return;}
+    follow.stop();reset();send({board:boardKey});
+  }
   function clear(){
+    boardKey=null;updateParking([]);
     crowd.setTraffic?.(null);roadWeather=roadLights=undefined;
     streetScene=null;life.clear();
     racing.clear();social.clear();rides.clear();
@@ -150,6 +171,8 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(data.horn){window.dispatchEvent(new CustomEvent('street-horn',{detail:data.horn}));return;}
     if(data.roadTraffic){
       const frame=data.roadTraffic;
+      boardKey=frame.board;
+      updateParking(frame.parked??[]);
       roadLights=frame.lights;
       business.roadInfo(frame);
       crowd.setTraffic?.(frame);
@@ -165,6 +188,12 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       business.receive({wallet:data.wallet});book.award(data);return;
     }
     if(data.wallet||data.error||'trip' in data){
+      if(data.boarded){
+        const [kind,id]=data.boarded.split(':');
+        if(kind==='park'){parked.get(+id)?.root.removeFromParent();parked.delete(+id);}
+        if(kind==='street')crowd.removeTraffic(+id);
+      }
+      if('trip' in data)boardKey=null;
       if(data.shop||data.offer||data.trip===null)follow.stop();
       business.receive(data);
       if(!data.id)return;
@@ -283,6 +312,10 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   }
   function blocksWalk(from,to){
     if(social.rival(slot))return false;
+    for(const {root,body} of parked.values()){
+      const {x,y,z}=root.position;
+      if(carBlocksWalk(from,to,x,y,z,root.rotation.y,body))return true;
+    }
     for(const peer of peers.values()){
       const body=vehicleById.get(peer.driving),root=peer.rig?.root;
       if(body?.category!=='汽车'||!root?.visible||peer.racing)continue;
@@ -370,10 +403,13 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({look}));
   }
   open();
-  return {step,blocksWalk,changeLook,changeCampus:value=>send({campus:value}),sounds:{peers,business,time,sceneSpeaker},input(dt){
+  return {step,blocksWalk,board,get boardLabel(){
+    if(!boardKey||business.driving||rides.seat||player.life.falling)return '';
+    return boardKey.startsWith('seat:')?'申请搭车':boardKey.startsWith('park:')?'重新上车':'上车驾驶';
+  },changeLook,changeCampus:value=>send({campus:value}),sounds:{peers,business,time,sceneSpeaker},input(dt){
     together.resetPose();
     follow.steer(dt,!!document.querySelector('dialog[open]'));return input;
-  },get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},
+  },get trip(){return business.trip;},get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},
   get canBoardFlight(){return helicopterNearby||business.garage.includes('helicopter');},
   park:()=>send(rides.seat?{seat:{exit:true}}:{taxi:false}),streetTime:()=>time()/1000,pause,resume(){paused=false;open();},close(){
     life.dispose();

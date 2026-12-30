@@ -121,7 +121,7 @@ async function prepareMap(){
 }
 const ground=(...args)=>city.ground(...args),blocked=(...args)=>city.blocked(...args);
 const pavement=(...args)=>city.pavement(...args);
-for(const key of ['blocked','occluded','stepHeight','support'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
+for(const key of ['blocked','occluded','stepHeight','support','blocksStep'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
 pavement.supportEdges=(...args)=>(city.pavement.supportEdges??city.pavement.carEdges)?.(...args);
 pavement.supportBlocked=(...args)=>(city.pavement.supportBlocked??city.blocked)(...args);
 pavement.blocksWalk=(start,x,y,z)=>session?.blocksWalk([start.x,start.y,start.z],[x,y,z]);
@@ -340,13 +340,51 @@ for(const [id,key] of [['ascend','Space'],['descend','KeyQ']]){
   };
   button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>keys.delete(key);
 }
+// Render only on a mode change. Use the same ride/dismount controls as touch.
+const hud=el('hud'),keyGuide=el('key-guide');
+let keyMode;
+function updateKeyGuide(){
+  const board=session.boardLabel;
+  const trip=session.trip,air=trip?.vehicle==='helicopter';
+  const mode=board+'|'+hud.className+'|'+(trip?.status??'')+'|'+(air||session.passengerFlight)+'|'+(trip?.health===0);
+  if(mode===keyMode)return;
+  keyMode=mode;
+  const race=hud.matches('.racing'),guide=hud.matches('.race-guide'),passenger=hud.matches('.passenger');
+  const delivery=trip?.status==='driving',playing=hud.matches('.playing');
+  const button=el('board');
+  button.hidden=!board||race||guide||playing;
+  button.textContent=touch?board:'F · '+board;
+  if(touch)return;
+  const hints=[];
+  if(!race&&!guide&&!delivery&&!playing)hints.push(['F',session.driving?el('dismount').textContent:board||'靠近上车']);
+  if(!race&&!guide&&!session.driving)hints.push(['R','骑电驴']);
+  if(!race&&!guide&&!playing&&!passenger)hints.push(['T',delivery?'取消订单':'送货']);
+  if(!passenger){
+    if(!trip)hints.push(['WASD','移动'],['Shift','奔跑'],['空格','跳跃']);
+    else if(air)hints.push(['WASD','飞行'],['空格','上升'],['Q','下降'],['C','换视角']);
+    else if(trip.health!==0&&!['expired','delivered'].includes(trip.status))
+      hints.push(['W','加速'],['S','刹车 / 倒车'],['A D','转向'],['H','鸣笛']);
+  }
+  if(race||guide)hints.push(['Esc',race?'退出竞速':'停止导航']);
+  else{
+    if(!session.driving)hints.push(['G','动作']);
+    hints.push(['I','互动'],['B','探索手册']);
+    if(!playing&&!passenger&&!delivery)hints.push(['J','资产'],['V','购车']);
+  }
+  keyGuide.replaceChildren(...hints.map(([key,label])=>{
+    const row=document.createElement('span'),cap=document.createElement('kbd');
+    cap.textContent=key;row.append(cap,label);return row;
+  }));
+  keyGuide.hidden=false;
+}
 window.onkeydown=e=>{
   if(e.code==='Escape'&&['pending','locked'].includes(mouse.mode)){
     mouse.release();reset();return;
   }
-  if(!entered||!connected||document.querySelector('dialog[open]'))return;
+  if(!entered||!connected||e.isComposing||document.querySelector('dialog[open]'))return;
   player.life.activity();
-  if(!editing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!editing){
     if(e.code==='KeyB'&&!el('hud').matches('.racing,.race-guide')){
       if(!e.repeat&&!el('book-open').hidden)el('book-open').click();
       return;
@@ -361,7 +399,7 @@ window.onkeydown=e=>{
     if(!e.repeat)el('emotes').click();
     return;
   }
-  if(el('hud').classList.contains('racing')&&['KeyJ','KeyF','KeyR','KeyV','Escape'].includes(e.code)){
+  if(hud.matches('.racing,.race-guide')&&['KeyJ','KeyF','KeyR','KeyT','KeyV','Escape'].includes(e.code)){
     if(e.code==='Escape'&&!e.repeat)el('race-stop').click();
     return;
   }
@@ -369,11 +407,19 @@ window.onkeydown=e=>{
     if(e.code==='KeyC'){if(!e.repeat)el('flight-view').click();return;}
     if(e.code==='Space')e.preventDefault();
   }
-  if(el('hud').matches('.playing,.passenger')&&['KeyF','KeyV'].includes(e.code))return;
+  if(!editing&&e.code==='KeyF'){
+    e.preventDefault();
+    if(e.repeat)return;
+    if(session.driving&&el('dismount').hidden){notify('配送中，请先完成或取消订单再下车');return;}
+    if(session.driving)el('dismount').click();
+    else if(!hud.matches('.playing'))session.board();
+    return;
+  }
+  if(hud.matches('.playing,.passenger')&&['KeyT','KeyV'].includes(e.code))return;
   if(!editing&&e.code==='KeyV'){if(!e.repeat&&!el('visit').hidden)el('visit').click();return;}
-  if(!editing&&e.code==='KeyR'){if(!e.repeat&&!el('ride').hidden)el('ride').click();return;}
+  if(!editing&&e.code==='KeyR'){if(!e.repeat&&!session.driving&&!el('ride').hidden)el('ride').click();return;}
   if(!editing&&e.code==='KeyJ'){e.preventDefault();el('wallet').click();return;}
-  if(!editing&&e.code==='KeyF'){e.preventDefault();if(!e.repeat)el('taxi').click();return;}
+  if(!editing&&e.code==='KeyT'){e.preventDefault();if(!e.repeat)el('taxi').click();return;}
   if(editing){if(e.code==='Escape')el('cancel').click();return;}
   if(e.code==='Escape')return exit();
   if(e.code==='Space'&&!session?.driving){e.preventDefault();if(!e.repeat)player.jump();}
@@ -431,10 +477,11 @@ function exit(){
   entered=false;reset();session?.close();session=null;slot=1;
   el('note').className='';el('note').textContent=normalNote;
   el('intro').hidden=false;el('hud').hidden=true;el('friend').hidden=true;
-  el('toast').hidden=true;spawn();spin=0;zoomed=false;showLook();
+  keyGuide.hidden=true;keyMode=null;el('toast').hidden=true;spawn();spin=0;zoomed=false;showLook();
 }
 el('exit').onclick=exit;
 el('quit').onclick=exit;
+el('board').onclick=()=>session?.board();
 el('dismount').onclick=()=>{if(session?.driving)session.park();};
 let account;
 el('photo-entry').onclick=()=>photos.open();
@@ -581,9 +628,8 @@ async function enter(){
     reset();camera.clearViewOffset();resize();spawn();
     entered=true;el('intro').hidden=true;el('hud').hidden=false;connection(false);
     el('online').textContent='正在连接…';
-    el('tip').textContent=touch?'点小地图找任务 · 点「前往购车」到平遥中学东南门':
-      'B 探索手册 · V 前往平遥中学东南门购车 · F 送货 · Esc 释放鼠标';
-    el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
+    el('tip').textContent='点小地图找任务 · 点「前往购车」到平遥中学东南门';
+    el('tip').hidden=!touch;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
       controls,spawn,touch,connected:connection,mapFeatures:city.mapFeatures,campus,
@@ -625,6 +671,7 @@ function frame(now){
   const input=session.input(dt);
   if(!session.driving)player.update(dt,input,camera,min,max);
   session?.step(dt,now);
+  updateKeyGuide();
   const flying=!el('flight').hidden||session.passengerFlight;
   const range=flying?flightRange:streetRange;
   if(camera.far!==range+40){

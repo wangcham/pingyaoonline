@@ -265,6 +265,26 @@ export function nearbyScenes(scene,ground){
   const floorAt=(x,z)=>current&&current.distance(x,z)<12?current.floor:null;
   const pavement=(x,z,y)=>floorAt(x,z)?.(x,z,y)??ground(x,z);
   for(const key of ['blocked','stepHeight'])pavement[key]=(x,z,y)=>floorAt(x,z)?.[key](x,z,y);
+  // Native scenes bypass the tile meshes. Reuse school floor probes and
+  // release each other local surface cache along with its original model.
+  const probes=new WeakMap();
+  pavement.blocksStep=(start,x,z,y)=>{
+    const hit=root=>{
+      if(!root?.visible)return false;
+      if(!probes.has(root))probes.set(root,createPavementSampler(root,ground));
+      return probes.get(root).blocksStep(start,x,z,y);
+    };
+    if(floorAt(x,z)?.blocksStep(start,x,z,y))return true;
+    for(const site of frontages)if(site.distance(x,z)<site.margin&&hit(site.root))return true;
+    if(parkDistance(x,z)<32&&hit(park))return true;
+    if(island&&Math.hypot(x-shunchengIsland.center[0],z-shunchengIsland.center[1])<shunchengIsland.asphalt+12&&hit(island.root))return true;
+    if(highSpeedFront&&Math.hypot(x-stationSite.center[0],z-stationSite.center[1])<160&&hit(highSpeedFront.root))return true;
+    if(heritage){
+      if(cityDistance(x,z)<45&&(hit(heritage.entries.get('wall')?.object)||hit(heritage.entries.get('tower')?.object)))return true;
+      for(const site of courtyards)if(site.distance(x,z)<24&&hit(heritage.entries.get(site.id)?.object))return true;
+    }
+    return false;
+  };
   pavement.occluded=(x,y,z)=>floorAt(x,z)?.occluded(x,y,z);
   pavement.support=(x,z,y)=>floorAt(x,z)?.support(x,z,y);
   pavement.supportEdges=(x,z,y)=>floorAt(x,z)?.carEdges(x,z,y);

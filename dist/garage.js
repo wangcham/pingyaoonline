@@ -88,17 +88,16 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
   const shop=showroom({el,send});
   function renderVehicles(){
     const current=vehicleById.get(wallet.active);
-    el('ride').textContent=(isBike(current.id)?'骑':'开')+(current.id==='trike'?'三轮':current.name);
     el('garage-balance').textContent='可用金币  '+format(wallet.coins);
     el('go-ride').textContent='驾驶'+current.name+'出发';
     if(dealer.open)shop.refresh(wallet);
   }
   el('visit').onclick=()=>{reset();vehicleResult.textContent='';send({visit:true});};
-  el('ride').onclick=()=>{reset();send({ride:true});};
+  el('ride').onclick=()=>{reset();send(wallet.active==='ebike'?{ride:true}:{mount:'ebike'});};
   el('dealer-close').onclick=()=>dealer.close();
   el('go-ride').onclick=()=>{
     dealer.close();
-    if(!trip)el('ride').click();
+    if(!trip)send({ride:true});
   };
   dealer.onclose=()=>{shop.clear();reset();};
   function render(){
@@ -292,7 +291,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       spawn();notify('已下车，回到平遥二中');return;
     }
     const incoming=data.trip,roaming=incoming.status==='roaming';
-    const first=!trip||trip.vehicle!==incoming.vehicle||data.shop||trip.order?.id!==incoming.order?.id||trip.race!==incoming.race;
+    const first=!trip||trip.vehicle!==incoming.vehicle||trip.streetPaint!==incoming.streetPaint||data.shop||trip.order?.id!==incoming.order?.id||trip.race!==incoming.race;
     const destination=roaming?null:stopById.get(incoming.order.to);
     if(first&&cockpit)setView(false);
     const newHit=Number.isFinite(incoming.impact?.at)&&trip&&incoming.impact.at!==trip.impact?.at;
@@ -310,7 +309,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
       if(destination){
         drop.position.set(destination.x,ground(destination.x,destination.z)+.12,destination.z);scene.add(drop);
       }else drop.removeFromParent();
-      reset();lastInput='';detachCar();car=vehicleModel(trip.vehicle,trip.race?0:wallet.paints?.[trip.vehicle]);
+      reset();lastInput='';detachCar();car=vehicleModel(trip.vehicle,trip.race?0:trip.streetPaint??wallet.paints?.[trip.vehicle]);
       if(isBike(trip.vehicle)){
         rider=bikeRider();
         car.setRiderMounted(true,rider);
@@ -345,7 +344,7 @@ export function garage({el,scene,camera,player,bikeRider,ground,controls,reset,s
     const height=aircraft?(trip.airborne?'高度 '+Math.round(trip.altitude)+' 米':touch?'按住＋起飞':'空格起飞 · Q 下降'):'';
     if(roaming){
       taxi.textContent='限时送货';meter.classList.remove('urgent');
-      el('destination').textContent=vehicleById.get(trip.vehicle).name+durability;
+      el('destination').textContent=(trip.streetPaint!==undefined?'临时 · ':'')+vehicleById.get(trip.vehicle).name+durability;
       el('remaining').textContent=Math.round(Math.abs(trip.speed)*3.6)+' km/h';
       el('trip-info').textContent=aircraft?height+(touch?'':' · C 切换视角'):nearDealer(trip.pose)?'平遥中学 · 东南门':roadHint||'自由驾驶';
       if(trip.health<100)el('trip-info').textContent=condition(trip.health);

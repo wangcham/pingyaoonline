@@ -461,14 +461,26 @@ export function streamCity(scene,warning){
   const ground=(x,z)=>x>-2160&&x< -1180&&z>40&&z<215?westRoadSurfaceHeight(x,z):westGroundHeight(x,z)+.08;
   const nearby=nearbyScenes(scene,ground);
   const {pavement}=nearby;
-  // Only a seated/leaning request inspects the geometry of a streamed tile.
-  // Do not feed the result back into walking, camera or vehicle collisions.
+  // Reuse the local surface cache for walking steps and seated/leaning
+  // requests. Static ground, camera and driving still use their own queries.
   const nativeSupport=pavement.support,nativeEdges=pavement.supportEdges,probes=new WeakMap();
   function probe(tile){
     if(!tile?.group.visible)return;
     if(!probes.has(tile))probes.set(tile,createPavementSampler(tile.group,ground));
     return probes.get(tile);
   }
+  const nativeStep=pavement.blocksStep;
+  pavement.blocksStep=(start,x,z,y)=>{
+    if(nativeStep(start,x,z,y))return true;
+    // Mesh instances are stored by centre, so a long rail can overhang
+    // the adjoining block. Only inspect loaded, visible street tiles.
+    const [i,j]=tileAt(x,z);
+    for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){
+      if(distance(a,b,x,z)>20)continue;
+      if(probe(tiles.get(tileKey(a,b)))?.blocksStep(start,x,z,y))return true;
+    }
+    return false;
+  };
   pavement.support=(x,z,y)=>{
     const native=nativeSupport(x,z,y);
     if(native>y)return native;

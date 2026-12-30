@@ -1,3 +1,4 @@
+import {blocksStep} from './walk-contact.js';
 import * as T from 'three';
 import {femaleGeometry} from './avatar-shape.js';
 import {pedestrianClothing} from './seasonal-clothing.js';
@@ -20,11 +21,11 @@ export function createAvatarClearance(buildings,ground) {
 const avatarCache=new Map();
 
 // The terrain function omits raised road slabs, curbs and paving overlays.
-// Keep only upward-facing triangles in the immediate walking area.
+// Index walking surfaces and nearby obstacles only in the local walking area.
 export function createPavementSampler(scene,terrain) {
   const area=new T.Box3(),bounds=new T.Box3(),sphere=new T.Sphere();
   const matrix=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-  let cells,stairs,obstacles,carEdges,bumperY,centerX=Infinity,centerZ=Infinity,radius=8;
+  let cells,stairs,obstacles,carEdges,walkFaces,bumperY,centerX=Infinity,centerZ=Infinity,radius=8;
   function covers(x,z,margin=1){
     return Math.max(Math.abs(x-centerX),Math.abs(z-centerZ))+margin<=radius;
   }
@@ -79,7 +80,7 @@ export function createPavementSampler(scene,terrain) {
     }
     return bounds;
   }
-  function cacheGeometry(geometry,transform,isStair=false,hasDetailedCollider=false){
+  function cacheGeometry(geometry,transform,isStair=false,hasDetailedCollider=false,foliage=false){
     if(!geometry.boundingBox)geometry.computeBoundingBox();
     if(!transformBounds(geometry.boundingBox,transform).intersectsBox(area))return;
     const bottom=bounds.min.y;
@@ -108,6 +109,15 @@ export function createPavementSampler(scene,terrain) {
       cacheCarEdge();
       const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z;
       const det=bx*cz-bz*cx;
+      // Read the actual face in world space. A batched wall can be much
+      // longer than a fixture, and a horizontal rail can miss bumper height.
+      if(walkFaces&&!isStair&&!foliage&&bounds.max.y-bounds.min.y>.005){
+        const by=b.y-a.y,cy=c.y-a.y,nx=by*cz-bz*cy,nz=bx*cy-by*cx;
+        if(nx*nx+nz*nz>25*det*det){
+          const face={points:[a.clone(),b.clone(),c.clone()],minY:bounds.min.y,maxY:bounds.max.y};
+          walkFaces.add(face,bounds.min.x-.3,bounds.min.z-.3,bounds.max.x+.3,bounds.max.z+.3);
+        }
+      }
       if(det>=-1e-8)continue;
       bounds.intersect(area);
       const surfaces=isStair?stairs:cells;
@@ -144,6 +154,7 @@ export function createPavementSampler(scene,terrain) {
     centerX=x;centerZ=z;bumperY=base+.78;
     area.min.set(x-radius,base-5,z-radius);area.max.set(x+radius,base+5,z+radius);
     cells=localGrid(2);stairs=localGrid(2);obstacles=localGrid(2);carEdges=localGrid(3);
+    if(walkFaces)walkFaces=localGrid(1);
     visitGeometry(scene,cacheGeometry);
   }
   // Use the same transformed instance extents for cache construction and
@@ -157,7 +168,7 @@ export function createPavementSampler(scene,terrain) {
       if(eligible||mesh.children.length)mesh.updateWorldMatrix(mesh===root,false);
       if(!eligible)return;
       const isStair=mesh.userData.walkableStairs===true;
-      if(!mesh.isInstancedMesh){visit(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider);return;}
+      if(!mesh.isInstancedMesh){visit(mesh.geometry,mesh.matrixWorld,isStair,mesh.userData.hasDetailedCollider,mesh.userData.seasonFoliage);return;}
       if(!mesh.boundingSphere)mesh.computeBoundingSphere();
       if(!area.intersectsSphere(sphere.copy(mesh.boundingSphere).applyMatrix4(mesh.matrixWorld)))return;
       // Reject distant instances in batch space before building a world
@@ -177,7 +188,7 @@ export function createPavementSampler(scene,terrain) {
         const rz=Math.abs(m[k+2])*ex+Math.abs(m[k+6])*ey+Math.abs(m[k+10])*ez;
         if(m[k+14]+rz<lo.z||m[k+14]-rz>hi.z)continue;
         mesh.getMatrixAt(i,matrix);
-        visit(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair);
+        visit(mesh.geometry,matrix.premultiply(mesh.matrixWorld),isStair,false,mesh.userData.seasonFoliage);
         if(centerX===Infinity)return;
       }
     });
@@ -246,6 +257,17 @@ export function createPavementSampler(scene,terrain) {
     const base=terrain(x,z,feetY);
     if(!covers(x,z,3.8)||Math.abs(base+.78-bumperY)>.20)collect(x,z,base);
     return carEdges.at(x,z);
+  };
+  // Only a moving avatar needs this index. Camera, driving, ground and
+  // teleport queries keep their original rules.
+  sample.blocksStep=(start,x,z,feetY)=>{
+    const base=terrain(x,z,feetY);
+    if(!walkFaces||!covers(x,z)||Math.abs(base+.78-bumperY)>.54){
+      walkFaces=true;
+      collect(x,z,base,covers(x,z)?radius:8);
+    }
+    for(const face of walkFaces.at(x,z))if(blocksStep(face,start,x,z,feetY))return true;
+    return false;
   };
   sample.blocked=(x,z,feetY=terrain(x,z),padding=.28)=>{
     const base=terrain(x,z,feetY);
@@ -770,7 +792,7 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     if(stepY!==undefined)delta=stepY-currentFloor;
     else if(onStair)delta=pavement(x,z,currentFloor)-currentFloor;
     if(Math.abs(delta)>=.36||bodyBlocked(x,z,currentFloor)||
-      pavement.blocksWalk?.(start,x,y,z))return 0;
+      pavement.blocksStep?.(start,x,z,currentFloor)||pavement.blocksWalk?.(start,x,y,z))return 0;
     const travelled=Math.hypot(x-start.x,z-start.z);
     start.set(x,y,z);
     onStair=stepY!==undefined;

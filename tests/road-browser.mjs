@@ -19,7 +19,8 @@ const school=process.argv.find(arg=>arg.startsWith('--school='))?.slice(9);
 const {eye,target}=schoolSiteStops.find(s=>s.id==='school-gutao-gate');
 const schoolViews={
   pingyao:[dealership.x,2.2,dealership.z,dealership.angle],
-  second:[-1858,2.2,135,Math.PI],
+  // Leave clearance to recall the sedan after riding the scooter, outside the active lanes.
+  second:[-1858,2.2,146,Math.PI],
   gutao:[eye[0],2.2,eye[2],Math.atan2(eye[0]-target[0],eye[2]-target[2])]
 };
 if(school)assert.ok(Object.hasOwn(schoolViews,school)&&!wreck);
@@ -72,6 +73,7 @@ try{
   page.on('console',msg=>{if(msg.type()==='error'&&msg.text().includes('Shader Error'))errors.push(msg.text());});
   page.on('websocket',socket=>socket.on('framereceived',({payload})=>{
     const data=JSON.parse(payload);
+    if(data.error||data.socialError)console.warn(data.error??data.socialError);
     if(data.roadTraffic)frames.push(data.roadTraffic);
     if(data.trip)trips.push(data.trip);
     if(data.wallet)wallets.push(data.wallet);
@@ -154,11 +156,32 @@ try{
   }
   await page.click('#dismount');
   await page.waitForSelector('#meter',{state:'hidden'});
+  if(school==='second'){
+    assert.equal(await page.innerText('#ride'),'骑电驴');
+    await page.locator('#board').filter({hasText:'重新上车'}).waitFor({timeout:12000});
+    await shot('board');
+    if(touch)await page.tap('#board');
+    else{
+      await page.keyboard.down('f');
+      await page.keyboard.down('f');
+      await page.keyboard.up('f');
+    }
+    await page.waitForSelector('#meter:visible',{timeout:8000});
+    assert.equal(trips.at(-1).vehicle,'sedan');
+    await page.keyboard.press('f');
+    await page.waitForSelector('#meter',{state:'hidden'});
+    await page.click('#ride');
+    await page.waitForSelector('#meter:visible',{timeout:8000});
+    assert.equal(trips.at(-1).vehicle,'ebike');
+    await page.waitForTimeout(300); // Server cooldown between garage switches.
+    await page.click('#dismount');
+    await page.waitForSelector('#meter',{state:'hidden'});
+  }
   await page.click('#social-open');
   await page.waitForSelector('#social-cars button:enabled');
   if(folder)await page.locator('#social-cars button:enabled').filter({hasText:'轿车'}).click();
   else await page.locator('#social-cars button:enabled').first().click();
-  await page.waitForSelector('#meter:visible');
+  await page.waitForSelector('#meter:visible',{timeout:15000});
   assert.match(await page.innerText('#meter'),/耐久 100%/);
   if(folder){
     assert.equal(trips.at(-1).vehicle,'sedan');
