@@ -37,6 +37,7 @@ async function exercise(touch,invite){
     await press('#start:enabled');
     await page.waitForSelector('#map-open:enabled');
     await page.waitForSelector('#travel[open]',{state:'detached'});
+    await press('#book-skip');
     if(touch)await press('#emotes');
     else await page.keyboard.press('g');
     await page.waitForSelector('#emoji-picker[open]');

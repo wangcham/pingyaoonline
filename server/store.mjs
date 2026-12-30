@@ -2,6 +2,7 @@ import {vehicleById,validPaint} from '../dist/fleet.js';
 import {stopById,dailyGoal,dailyReward} from '../dist/street-games.js';
 import {postgresDatabase,sqliteDatabase} from './database.mjs';
 import {photoStore} from './photo-store.mjs';
+import {byPlace,milestones,stampReward} from '../dist/exploration.js';
 import {homes} from './homes.mjs';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
@@ -178,6 +179,28 @@ export function gameStore(db,inviteCode=''){
     },
     save:(id,state)=>accounts([id],q=>save(q,id,state)),
     wallet:id=>accounts([id],q=>wallet(q,id)),
+    async passport(id){
+      const row=await one('SELECT stamps FROM exploration WHERE player=?',id);
+      return row?JSON.parse(row.stamps):null;
+    },
+    beginExploration:id=>accounts([id],q=>q('INSERT INTO exploration(player,stamps) VALUES(?,?) ON CONFLICT DO NOTHING',id,'[]')),
+    discover(id,key){
+      const place=byPlace.get(key);
+      if(!place)throw Error('Unknown place');
+      // The player lock covers the stamp, milestone and wallet in the same transaction.
+      return accounts([id],async q=>{
+        const [row]=await q('SELECT stamps FROM exploration WHERE player=?',id);
+        if(!row)return;
+        const stamps=JSON.parse(row.stamps);
+        if(stamps.includes(key))return;
+        stamps.push(key);
+        const milestone=milestones.find(([count])=>count===stamps.length);
+        await q('UPDATE exploration SET stamps=? WHERE player=?',JSON.stringify(stamps),id);
+        const reason='探索 · '+place.name+(milestone?' · '+milestone[2]:'');
+        const result=await change(q,id,reason,stampReward+(milestone?.[1]??0));
+        return {...result,discovered:key};
+      });
+    },
     collectCash(id,amount,ticket){
       if(!ticket||!Number.isSafeInteger(amount)||amount<=0||amount>5000)throw Error('Invalid street cash');
       return accounts([id],async q=>{

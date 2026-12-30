@@ -98,6 +98,7 @@ async function run(){
   await click('#start:enabled');
   await page.waitForSelector('#map-open:enabled');
   await page.waitForSelector('#travel[open]',{state:'detached'});
+  await click('#book-skip');
   const guest=await fetch(app.url+'/api/session',{method:'POST',headers:{origin:app.url,'content-type':'application/json'},
     body:JSON.stringify({action:'guest',code:invite})});
   peer=new WebSocket(app.url.replace('http','ws')+'/live',{origin:app.url,headers:{cookie:guest.headers.get('set-cookie').split(';')[0]}});

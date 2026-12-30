@@ -28,6 +28,7 @@ async function join(width,height){
   try{
     await p.click('#start:enabled',{timeout:90000});
     await p.waitForSelector('#map-open:enabled',{timeout:90000});
+    await p.click('#book-skip',{timeout:90000});
   }catch(error){
     console.error('Join failed',width,height,errors,await p.locator('body').innerText({timeout:3000}).catch(()=>''));
     throw error;

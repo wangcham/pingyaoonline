@@ -83,6 +83,7 @@ try{
   await page.click('#start:enabled');
   await page.waitForSelector('#map-open:enabled');
   await page.waitForSelector('#travel[open]',{state:'detached'});
+  if(!folder)await page.click('#book-skip');
   if(!folder)await page.click('#ride');
   await page.waitForSelector('#meter:visible');
   await page.waitForTimeout(1000);
@@ -164,7 +165,8 @@ try{
     assert.equal(trips.at(-1).health,100);
     assert.ok(wallets.length>=2);
     for(const wallet of wallets){
-      assert.equal(wallet.coins,135);
+      const exploration=wallet.ledger.filter(e=>e.reason.startsWith('探索 · ')).reduce((sum,e)=>sum+e.delta,0);
+      assert.equal(wallet.coins,135+exploration);
       assert.deepEqual(wallet.vehicles,['ebike','sedan']);
       assert.equal(wallet.paints.sedan,3);
     }

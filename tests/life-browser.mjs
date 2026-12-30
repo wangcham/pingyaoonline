@@ -33,6 +33,7 @@ try{
     if(touch)await p.tap('#start:enabled');else await p.click('#start:enabled');
     await p.waitForSelector('#map-open:enabled');
     await p.waitForSelector('#travel[open]',{state:'detached'});
+    await p.click('#book-skip');
     await p.waitForSelector('#emotes:visible');
   }
   // One software-rendered viewport plus a separate guest connection.

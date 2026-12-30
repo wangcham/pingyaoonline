@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {banSchema,paintSchema,photoSchema,forPostgres,poolFor,postgresConfig,postgresSchema,pgTransaction} from './database.mjs';
+import {banSchema,paintSchema,photoSchema,explorationSchema,forPostgres,poolFor,postgresConfig,postgresSchema,pgTransaction} from './database.mjs';
 
 const columns={
   players:'id name password coins session expires', administrators:'player granted',
@@ -12,7 +12,7 @@ const columns={
   gifts:'ticket sender recipient day', audit:'id actor subject event created',
   player_bans:'player actor reason created', vehicle_paints:'player vehicle paint',
   photo_reports:'id player place kind viewpoint status revision timeline created updated',
-  photo_images:'report slot label jpeg'
+  photo_images:'report slot label jpeg', exploration:'player stamps'
 };
 // The rc3 SQLite schema predates administrators and the online state tables.
 const legacy=['players','nicknames','assets','garage','preferences','daily_routes','ledger'];
@@ -55,7 +55,7 @@ export async function importRows(client,source,tables){
       await query("SELECT setval(pg_get_serial_sequence('pingyao."+table+"','id'),coalesce(max(id),1),count(*)>0) FROM "+table);
   }
   await query('CREATE TABLE schema_version(version INTEGER PRIMARY KEY)');
-  await query('INSERT INTO schema_version VALUES(4)');
+  await query('INSERT INTO schema_version VALUES(5)');
   return counts;
 }
 export async function upgradeAdmin(client){
@@ -87,13 +87,24 @@ export async function upgradePhotos(client){
   }
   return {version:4};
 }
+export async function upgradeExploration(client){
+  const {rows}=await client.query('SELECT version FROM pingyao.schema_version FOR UPDATE');
+  if(rows.length!==1||![1,2,3,4,5].includes(rows[0].version))throw Error('Unknown schema');
+  if(rows[0].version<5){
+    if(rows[0].version<4)await upgradePhotos(client);
+    await client.query(explorationSchema);
+    await client.query('UPDATE pingyao.schema_version SET version=5 WHERE version=4');
+  }
+  return {version:5};
+}
 export async function migrate(args,env=process.env){
   const [mode,path]=args;
-  if(!((['--empty','--upgrade-admin','--upgrade-paints','--upgrade-photos'].includes(mode)&&args.length===1)||(mode==='--from'&&path&&args.length===2)))
-    throw Error('Use --empty, --upgrade-photos, --upgrade-paints, --upgrade-admin or --from <offline SQLite backup>');
+  if(!((['--empty','--upgrade-admin','--upgrade-paints','--upgrade-photos','--upgrade-exploration'].includes(mode)&&args.length===1)||(mode==='--from'&&path&&args.length===2)))
+    throw Error('Use --empty, --upgrade-exploration, --upgrade-photos, --upgrade-paints, --upgrade-admin or --from <offline SQLite backup>');
   const pool=poolFor(postgresConfig(env));
   let source;
   try{
+    if(mode==='--upgrade-exploration')return await pgTransaction(pool,upgradeExploration);
     if(mode==='--upgrade-photos')return await pgTransaction(pool,upgradePhotos);
     if(mode==='--upgrade-paints')return await pgTransaction(pool,upgradePaints);
     if(mode==='--upgrade-admin')return await pgTransaction(pool,upgradeAdmin);

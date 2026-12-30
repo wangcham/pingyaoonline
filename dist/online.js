@@ -8,6 +8,8 @@ import {roadFeedback} from './road-feedback.js';
 import {lifeWeather} from './life-weather.js';
 import {raceUI} from './race-ui.js';
 import {createStreetMap} from './online-map.js';
+import {campuses} from './exploration.js';
+import {explorer} from './explorer.js';
 import {createMapSheet} from './meetup.js';
 import {createPlayerLabels} from './player-labels.js';
 import {lifeStreet,sampleScene} from './life-street.js';
@@ -29,7 +31,7 @@ function release(peer){
   peer.rig=null;
 }
 
-export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected,mapFeatures,savePhoto}){
+export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld,onCorrection,denied,profile,camera,ground,reset,crowd,controls,spawn,touch,connected,mapFeatures,savePhoto,campus}){
   const peers=new Map(),before=new T.Vector3(),friend=el('friend');
   let ws,slot,selected,retry,paused=false,closed=false,lastSent=-Infinity,lastPose='',lastLabel=-Infinity;
   const clock=roomTime();
@@ -47,7 +49,8 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   const follow=followCompanion({peers,controls,player,business,notify});
   const together=togetherView({el,peers,player,camera,business,follow,id,displayName,send,notify,time,savePhoto});
   const social=socialUI({el,peers,visible,player,camera,business,rides,follow,id,displayName,send,notify,reset,time,together});
-  const labelName=key=>[social.badge(key),displayName(key)].filter(Boolean).join(' · ');
+  const badges=new Map();
+  const labelName=key=>[social.badge(key),campuses.get(badges.get(key)),displayName(key)].filter(Boolean).join(' · ');
   const racing=raceUI({el,send,reset,notify,player,camera,peers,displayName,drawStreets,
     id,driving:()=>business.driving||!!rides.seat,time});
   const status=text=>el('online').textContent=text;
@@ -76,6 +79,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     const {x,y,z}=sampleScene(streetScene,now,0);
     return {x,y:y??ground(x,z),z,id:streetScene.id,kind:streetScene.kind};
   }
+  const book=explorer({el,send,reset,player,camera,touch,notify});
   const mapSheet=createMapSheet({el,player,peers:visible,reset,displayName:labelName,drawStreets,goal:()=>business.goal,
     meeting:together.meeting,camera,onFoot:()=>!business.driving&&!rides.seat&&!social.frozen(),
     focus(id){selected=id;lastLabel=-Infinity;point();}
@@ -91,9 +95,9 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     crowd.setTraffic?.(null);roadWeather=roadLights=undefined;
     streetScene=null;life.clear();
     racing.clear();social.clear();rides.clear();
-    together.clear();
+    together.clear();badges.clear();campus.close();
     for(const peer of peers.values())release(peer);
-    business.clear();connected(false);labels.clear();mapSheet.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
+    business.clear();connected(false);labels.clear();mapSheet.clear();book.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
   }
   function add([id,outfit,face,x,y,z,angle,bottom=0,kind=0,gender=0,driving=false,nickname='',driver,seat,paint=0]){
     if(id===slot){ownName=nickname;return;}
@@ -115,6 +119,18 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(data.race||data.raceError){if(data.race)follow.stop();racing.receive(data);return;}
     if(data.trip?.race)racing.speed(data.trip.speed);
     if(!slot&&!data.id)return;
+    if(data.campusError){campus.error(data.campusError);return;}
+    if(data.campusChanged){
+      const [who,school]=data.campusChanged;
+      if(school)badges.set(who,school);else badges.delete(who);
+      return;
+    }
+    if(!data.id&&'campus' in data){
+      campus.sync(data.campus);
+      if(data.campus?.visible)badges.set(slot,data.campus.id);else badges.delete(slot);
+      notify(data.campus?'校园身份已保存 · '+campuses.get(data.campus.id):'已取消校园身份');
+      return;
+    }
     if(data.relocate){
       follow.stop();business.receive(data);player.life.reset();
       onCorrection(data.relocate.pose);lastPose='';lastSent=-Infinity;
@@ -143,6 +159,9 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     }
     if(data.world){roadWeather=data.world;onWorld(data.world);return;}
     if(data.correction){onCorrection(data.correction);lastPose='';return;}
+    if(data.discovered){
+      business.receive({wallet:data.wallet});book.award(data);return;
+    }
     if(data.wallet||data.error||'trip' in data){
       if(data.shop||data.offer||data.trip===null)follow.stop();
       business.receive(data);
@@ -157,6 +176,10 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       if(!data.id)return;
     }
     if(data.id){
+      // Reconnects read the saved identity rather than replaying a stale selection.
+      profile=profile.slice(0,6);
+      campus.sync(data.campus);
+      for(const [who,school] of data.badges??[])badges.set(who,school);
       attempt=0;slot=data.id;onSlot(data.slot??slot,data.resume);
       if(data.resume?.trip)business.receive({trip:data.resume.trip});
       if(data.worldSync||data.city)send({world:true});
@@ -168,7 +191,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
         }).catch(()=>{});
       }
       lastSent=-Infinity;lastPose='';
-      data.players.forEach(add);labels.start(slot);mapSheet.start();refresh();social.receive(data);together.receive(data);connected(true);return;
+      data.players.forEach(add);labels.start(slot);mapSheet.start();refresh();social.receive(data);together.receive(data);connected(true);book.start(data);return;
     }
     if(data.signal?.[0]===slot&&data.signal[1]===0&&!business.driving&&!rides.seat)player.life.play('wave');
     if(data.signal||data.wait==='signal'){labels.receive(data);return;}
@@ -182,9 +205,11 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       return;
     }
     if(data.joined){
+      if(data.campusTag)badges.set(data.joined[0],data.campusTag);
       add(data.joined);notify(displayName(data.joined[0])+' 已上线');refresh();return;
     }
     if(data.left){
+      badges.delete(data.left);
       const peer=peers.get(data.left);
       if(peer){release(peer);peers.delete(data.left);labels.leave(data.left);notify((peer.nickname||playerName(data.left))+' 已离开');refresh();}
       return;
@@ -318,7 +343,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       else life.animate(peer,Math.min(.15,peer.elapsed),speed>.08?Math.min(speed,5):0);
       peer.elapsed=0;
     }
-    rides.update();social.update();labels.update(now);mapSheet.update(now);
+    rides.update();social.update();labels.update(now);mapSheet.update(now);book.update(now);
     together.frame();
     if(visible.size&&now-lastLabel>180){
       lastLabel=now;
@@ -333,7 +358,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({look}));
   }
   open();
-  return {step,changeLook,sounds:{peers,business,time,sceneSpeaker},input(dt){
+  return {step,changeLook,changeCampus:value=>send({campus:value}),sounds:{peers,business,time,sceneSpeaker},input(dt){
     together.resetPose();
     follow.steer(dt,!!document.querySelector('dialog[open]'));return input;
   },get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},

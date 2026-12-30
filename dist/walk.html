@@ -7,6 +7,7 @@
 <title>多人联机 · 网上平遥</title>
 <link rel="preload" href="./avatar/naiwa-mobile.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="./walk.css">
+<link rel="stylesheet" href="./explorer.css">
 <link rel="stylesheet" href="./race.css">
 <link rel="stylesheet" href="./photos.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","street-avatar-loader":"./vendor/loaders/GLTFLoader.js"}}</script>
@@ -52,6 +53,9 @@
     <div class="choice"><span>下装</span><div id="bottoms"></div></div>
     <div class="choice"><span>表情</span><div id="faces"></div></div>
     <div class="look"><output id="look" aria-live="polite"></output><button id="restore" hidden>上次搭配</button><button id="shuffle">换一套</button></div>
+    <button type="button" id="campus-open" aria-haspopup="dialog">
+      <span>校园身份</span><b id="campus-value">选择学校</b><span aria-hidden="true">›</span>
+    </button>
     <div id="account" hidden>
       <label id="name-field">昵称<input id="nickname" maxlength="32" placeholder="1–32 个字符" autocomplete="off" autocapitalize="none"></label>
       <div id="logged" hidden><span id="account-name"></span><button id="admin-entry" hidden>联机管理</button><button id="logout">退出账号</button></div>
@@ -76,6 +80,7 @@
     <button id="taxi">限时送货</button>
     <button id="visit" title="前往平遥中学东南门购车"><span id="visit-title">前往购车</span><small>平遥中学东南门</small></button>
     <button id="race-enter">多人竞速</button>
+    <button id="book-open" aria-label="城市探索手册" aria-haspopup="dialog" aria-keyshortcuts="B" title="城市探索手册（B）" hidden>探索手册<small id="book-count"></small></button>
   </div>
   <section id="race-hud" hidden>
     <button id="race-map" type="button" aria-label="竞速地图，点击查看全图">
@@ -115,6 +120,64 @@
   <button id="jump">跳</button>
   <div id="tip"></div>
 </section>
+<dialog id="passport" aria-labelledby="book-title">
+  <header>
+    <svg viewBox="0 0 210 128" aria-hidden="true">
+      <circle cx="141" cy="55" r="40" fill="#ef9a60"/>
+      <path d="M2 119L28 90 56 97 117 75 145 87 175 70 210 85V128H0" fill="#377065"/>
+      <path d="M0 123L45 113 74 102 100 106 171 88 184 92 210 74V128H0" fill="#26574b"/>
+      <g stroke="#efce91" stroke-width="1.4" fill="#163f36" stroke-linejoin="round">
+        <path d="M63 126L68 96H161L167 126M85 94V68H145V94M93 64V45H137V64M100 44V31H130V44"/>
+        <path d="M115 10V20M85 30Q96 33 115 17Q133 33 145 30L137 35H93Z"/>
+        <path d="M74 50Q90 51 101 40H129Q140 51 156 50L146 55H84Z"/>
+        <path d="M61 73Q78 74 91 62H139Q153 74 169 73L159 79H71Z"/>
+        <path d="M99 79V96M131 79V96M82 79V96M148 79V96M80 55V62M150 55V62M106 55V62M124 55V62"/>
+        <path d="M42 127V108H54V104H65V108H75V103H86V108H96V103H107V108H120V103H132V108H143V103H154V108H165V104H176V108H188V127" />
+        <path d="M104 128V123A11 11 0 0 1 126 123V128M15 128H210"/>
+      </g>
+      <g fill="#f49a60"><rect x="104" y="82" width="22" height="8" rx="1"/><circle cx="80" cy="65" r="3"/><circle cx="150" cy="65" r="3"/></g>
+      <path d="M30 42l6 3 6-5m5-11 5 2 4-4m134 3 4 2 4-4" stroke="#fff2cd" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div id="book-kicker">平遥 · 新手引导</div>
+    <h2 id="book-title">欢迎来平遥</h2>
+    <div id="book-summary"></div>
+    <button id="book-close" aria-label="关闭">×</button>
+  </header>
+  <section id="book-welcome">
+    <ol>
+      <li><b>在街上走走</b><span id="book-walk"></span></li>
+      <li><b>收集第一枚印章</b><span>靠近收录地点就会自动打卡。每处首次到访奖励 5,000 金币，进度随账号保存。</span></li>
+      <li><b>选好下一站</b><span>点「探索手册」选择地点，跟着方向箭头走。想赚运费，点「限时送货」接单。</span></li>
+    </ol>
+    <footer><button id="book-skip">自由逛逛</button><button id="book-start">打开探索手册 →</button></footer>
+  </section>
+  <section id="book-pages" hidden>
+    <nav aria-label="手册页面"><button id="book-spots">探索地点</button><button id="book-badges">印章与称号</button><button id="book-help">新手引导</button></nav>
+    <button id="book-campus" aria-haspopup="dialog"><span>校园身份</span><b id="book-campus-value"></b><span aria-hidden="true">›</span></button>
+    <div id="book-filters">
+      <select id="book-category" aria-label="选择地点分类"></select>
+      <input type="search" id="book-search" aria-label="搜索地点" placeholder="搜索学校、景点或街道" maxlength="36">
+      <label><input type="checkbox" id="book-unseen">未到访</label>
+    </div>
+    <div id="book-route" hidden><strong></strong><button id="book-stop">取消指引</button></div>
+    <div id="book-list" tabindex="0" aria-label="手册内容"></div>
+    <div id="book-note" role="status"></div>
+  </section>
+</dialog>
+<dialog id="campus-sheet" aria-labelledby="campus-title" aria-describedby="campus-info">
+  <header>
+    <button id="campus-close" aria-label="取消选择">×</button>
+    <small>网上平遥　 /　 角色档案</small>
+    <h2 id="campus-title">校园身份</h2>
+    <p id="campus-info">选一所学校作为游戏身份，随时可以更换或取消。</p>
+  </header>
+  <div id="campus-list" role="group" aria-label="选择学校"></div>
+  <footer>
+    <label><input type="checkbox" id="campus-visible">在昵称旁公开显示学校</label>
+    <p id="campus-hint" role="status"></p>
+    <div><button id="campus-clear">不选学校</button><button id="campus-save">确认选择</button></div>
+  </footer>
+</dialog>
 <dialog id="social" aria-labelledby="social-title">
   <header><h2 id="social-title">街区互动</h2><button id="social-close" aria-label="关闭互动">×</button></header>
   <output id="social-note" role="status"></output>

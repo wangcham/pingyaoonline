@@ -20,7 +20,7 @@ def include_module(path):
         include_module(path.parent / match)
 
 files = [root / name for name in [
-    'package-lock.json', 'dist/walk.html', 'dist/walk.css', 'tests/website.mjs', 'tests/admin.test.mjs',
+    'package-lock.json', 'dist/walk.html', 'dist/walk.css', 'dist/explorer.css', 'tests/exploration.test.mjs', 'tests/website.mjs', 'tests/admin.test.mjs',
     'tests/online-state.test.mjs', 'tests/storage.test.mjs', 'tests/shared-crowd.test.mjs', 'server/SAVES.md',
     'dist/home.html', 'dist/home.css', 'dist/gate.png', 'dist/admin-entry.css', 'dist/photos.css', 'tests/photos.test.mjs',
     'dist/travel.js', 'dist/travel.css', 'dist/pingyao-night.jpg',

@@ -9,7 +9,7 @@ test('two loopback peers, late join, non-drivable wreck, dismount and free garag
   const server=createServer(),sockets=[],saved=new Map(),purchases=[];
   const wallet={active:'sedan',vehicles:['ebike','sedan'],coins:135,paints:{sedan:3}};
   const store={
-    nickname:async()=>null,wallet:async()=>wallet,
+    nickname:async()=>null,passport:async()=>null,wallet:async()=>wallet,
     load:async id=>saved.get(id)??{pose:[-1875+Number(id)*2,2.2,134,0],ride:{vehicle:'sedan',health:id==='1'?0:71}},
     save:async(id,data)=>saved.set(id,data),
     vehicle:async(id,key,buy)=>{purchases.push([key,buy]);return {wallet};}

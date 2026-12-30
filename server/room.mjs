@@ -1,4 +1,5 @@
 import {westGroundHeight} from '../dist/west-terrain.js';
+import {nearby,places,validCampus} from '../dist/exploration.js';
 import {nearDealer,dealership} from '../dist/fleet.js';
 import {buildingCheck} from './blocks.mjs';
 import {roadRoom} from './road-traffic.mjs';
@@ -55,6 +56,9 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     return {cells:cells.size,plansSent,residents,shared:residents.filter(r=>r.players>1).length};
   }
   const seatInfo=p=>p.driver?[p.driver.id,p.seat]:p.trip&&p.trip.status!=='racing'&&p.paint?[null,null,p.paint]:[];
+  // Only opted-in school IDs leave the owner's session. Keep the positional
+  // player array unchanged for existing clients and multi-seat vehicles.
+  const badge=p=>p.campus?.visible?p.campus.id:null;
   function state(p){return [p.id,p.outfit,p.face,...p.pose,p.bottom,p.kind,p.gender,p.trip?.vehicle??false,p.nickname,...seatInfo(p)];}
   function log(id,online){
     events.unshift({id,online,at:Date.now()});events.length=Math.min(24,events.length);
@@ -191,7 +195,8 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(!p){
         const failed=failures.get(ip);
         if(failed?.count>=10&&failed.until>now)return ws.close(4029);
-        if(!Array.isArray(data)||![3,6].includes(data.length)||data[0]!==invite||!validProfile(...data.slice(1))){
+        if(!Array.isArray(data)||![3,6,7].includes(data.length)||data[0]!==invite||
+           !validProfile(...data.slice(1,6))||(data.length===7&&!validCampus(data[6]))){
           rejected++;
           failures.set(ip,failed?.until>now?{...failed,count:failed.count+1}:{count:1,until:now+60000});
           return ws.close(4003);
@@ -200,13 +205,15 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         const nickname=(await store.nickname(user.id))?.approved;
         if(!invite&&!nickname)return ws.close(4004);
         await replace(user.id);
-        const [wallet,saved]=await Promise.all([store.wallet(user.id),store.load(user.id)]);
+        const [wallet,saved,passport]=await Promise.all([store.wallet(user.id),store.load(user.id),store.passport(user.id)]);
         if(stopped||ws.readyState!==WebSocket.OPEN)return;
         if(members.size>=64)return ws.close(4013);
         clearTimeout(deadline);
         const id=++connections,slot=assignSlot(),[x,z]=spawnPoint(slot);
         p={id,slot,nickname:nickname??'',vehicle:wallet.active,account:user.id,expires:user.expires,plan:planAt(x,z),outfit:data[1],face:data[2],bottom:data[3]??0,kind:data[4]??0,gender:data[5]??0,pose:[x,2.2,z,.1],joined:now,last:now,alive:true,travel:5};
         p.reply=reply;
+        p.campus=data.length===7?data[6]:validCampus(saved?.campus)?saved.campus:null;
+        p.discovered=new Set(passport);p.guided=passport!==null;
         p.paint=wallet.paints[p.vehicle]??0;
         const resumed=restore(p,saved,clock(),blocked);
         p.assets=wallet.assets??[];
@@ -216,12 +223,29 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
         sockets.set(p,ws);
         members.set(ws,p);log(id,true);peak=Math.max(peak,members.size);plansSent++;
         await save(p);
-        send(ws,JSON.stringify({id,slot,wallet,catalog,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings(),
+        const badges=Array.from(members.values()).filter(badge).map(q=>[q.id,badge(q)]);
+        send(ws,JSON.stringify({id,slot,wallet,catalog,passport,campus:p.campus,badges,worldSync:true,resume,plan:p.plan,clock:clock(),players:Array.from(members.values(),state),lobbies:rounds.listings(),
           gatherings:together.list(),cash:cash.list(),home:p.home?.id}));
         reply({lifeSnapshot:life.snapshot()});
-        broadcast({joined:state(p)},ws);return;
+        broadcast({joined:state(p),campusTag:badge(p)},ws);return;
       }
       if(now>=p.expires*1000)return ws.close(4001);
+      if(data&&Object.hasOwn(data,'campus')&&Object.keys(data).length===1){
+        if(!validCampus(data.campus))return reply({campusError:'请选择列表中的学校'});
+        const before=badge(p);
+        if(p.campus?.id!==data.campus?.id||p.campus?.visible!==data.campus?.visible){
+          p.campus=data.campus;
+          await save(p);
+          if(before!==badge(p))broadcast({campusChanged:[p.id,badge(p)]},ws);
+        }
+        reply({campus:p.campus});
+        return;
+      }
+      if(data?.explore===true&&Object.keys(data).length===1){
+        if(!p.guided)await store.beginExploration(p.account);
+        p.guided=true;p.exploring=true;
+        return;
+      }
       if(clock()-p.fallAt<2100&&(data?.life||Array.isArray(data)&&data.length))return;
       if(data&&Object.hasOwn(data,'life')&&Object.keys(data).length===1){
         if(!life.action(p,data.life,ws))return deny('无效动作');
@@ -392,6 +416,23 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       if(p)queue.enqueue(p.account,()=>leave(ws)).catch(failed);
     });
   });
+  // Clients only opt in. Check the authoritative walking or vehicle pose.
+  function explore(ws,p){
+    if(!p.exploring||p.stamping||p.discovered.size===places.length||p.driver||
+       p.trip?.airborne||p.trip?.status==='racing'||p.changing||p.settling)return;
+    const [x,y,z]=p.pose;
+    const place=nearby(p.discovered,x,z);
+    if(!place||(!p.trip&&Math.abs(y-westGroundHeight(x,z))>4))return;
+    p.stamping=true;
+    queue.enqueue(p.account,async()=>{
+      if(members.get(ws)!==p||ws.readyState!==WebSocket.OPEN||Date.now()>=p.expires*1000)return;
+      const result=await store.discover(p.account,place.id);
+      p.discovered.add(place.id);
+      if(result)p.reply(result);
+    }).catch(error=>{
+      console.error('Exploration error',error.code);ws.close(1011);
+    }).finally(()=>{p.stamping=false;});
+  }
   function updatePlan(ws,p){
     const [x,,z]=p.pose;
     if(covers(p.plan,x,z))return;
@@ -440,6 +481,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     }
     rides.tick();
     cash.tick(now);
+    if(ticks%5===0)for(const [ws,p] of members)explore(ws,p);
     life.flush(now);
     pedestrianScene.tick(now);
     roadTraffic.tick(now);

@@ -46,8 +46,9 @@ export function accounts(store,production,invite,manualReview,{named=production,
     const fail=(status,error)=>respond(status,{error});
     const info=async user=>{
       const names=user&&await store.nickname(user.id);
+      const saved=user&&await store.load(user.id);
       return respond(200,{production:named,inviteRequired:!!invite,user:user?.name??null,active:!!user,
-        savedLook:user?(await store.load(user.id))?.look:undefined,
+        savedLook:saved?.look,campus:saved?.campus??null,
         admin:!!user&&await store.isAdmin(user.id),canApply:named&&!!adminCode,
         nickname:names?.approved??'',pending:names?.pending??'',manualReview});
     };

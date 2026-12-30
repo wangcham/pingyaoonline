@@ -1,0 +1,121 @@
+#hud #business #book-open{background:#fffae8;color:#134b40;line-height:1.25;padding:6px 7px;max-width:118px;border:1px solid #dec18c}
+@media(max-width:600px){#hud #business #book-open{max-width:94px;font-size:13px}}
+#book-count{display:block;font-size:11px;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#8e4323}
+#passport{width:min(94vw,520px);max-width:none;max-height:92dvh;border:0;border-radius:21px;padding:0;background:#fffbf1;color:#173e36;box-shadow:0 16px 80px #09272355;overscroll-behavior:contain;touch-action:pan-y}
+#passport::backdrop{background:#0828238c}
+#passport button,#passport input,#passport select{font:inherit;touch-action:manipulation;cursor:pointer}
+#passport :focus-visible{outline:3px solid #ce812eee;outline-offset:-3px}
+#passport header{position:relative;isolation:isolate;padding:23px 24px 21px;background:#15493f;color:#fff8e6;overflow:hidden}
+#passport svg{position:absolute;right:0;bottom:0;width:45%;max-height:100%;z-index:-1}
+#book-kicker{font-size:11px;color:#f6d89e;letter-spacing:.2em;font-weight:600}
+#book-title{font:700 clamp(23px,6vw,32px)/1.25 'Songti SC',serif;margin:8px 0}
+#book-summary{font-size:13px;color:#fff0ca;max-width:64%;font-variant-numeric:tabular-nums}
+#passport #book-close{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;color:white;background:#0c322a99;font-size:24px;line-height:1}
+#book-welcome ol{list-style:none;counter-reset:guide;margin:0;padding:5px 24px 0}
+#book-welcome li{counter-increment:guide;padding:17px 0 17px 48px;position:relative}
+#book-welcome li+li,#book-list>*+*{border-top:1px solid #e9e3d4}
+#book-welcome li:before{content:counter(guide,decimal-leading-zero);position:absolute;left:0;top:18px;width:34px;border-radius:50%;font:italic bold 16px/34px Georgia;text-align:center;background:#f4ead5;color:#96401e}
+#book-welcome span{display:block;color:#53665c;font-size:14px;line-height:1.65;margin-top:4px}
+#book-welcome b{font-size:17px}
+#book-welcome footer{display:flex;gap:10px;padding:6px 24px 23px}
+#book-welcome button{background:#eeeadd;border-radius:12px;min-height:46px;padding:6px 14px;font-weight:650}
+#book-welcome #book-start{background:#17604c;color:white;flex:1}
+#book-pages{display:flex;flex-direction:column;height:min(550px,92dvh - 136px);min-height:280px}
+#book-pages nav,#book-filters,#book-route{display:flex;align-items:center;gap:8px;padding:0 18px;flex:none}
+#book-pages nav{border-bottom:1px solid #dedacb;gap:16px}
+#book-pages nav button{height:45px;font-size:14px;font-weight:600;padding:0 2px;border-bottom:3px solid transparent;color:#54685e}
+#book-pages nav [aria-pressed=true]{border-color:#b6532a;color:#a7411f}
+#book-pages #book-help{margin-left:auto;font-size:13px}
+#book-filters{padding-block:11px;font-size:13px}
+#book-filters select,#book-search{border:1px solid #e1dcca;border-radius:9px;height:38px;padding:0 7px;color:#163f34;background:white;min-width:0}
+#book-filters select{width:120px}
+#book-search{user-select:text;-webkit-user-select:text;flex:1;cursor:text!important}
+#book-filters label{display:flex;align-items:center;white-space:nowrap;gap:4px;min-height:36px;cursor:pointer}
+#book-unseen{accent-color:#15493f;margin:0;width:16px;height:16px}
+#book-route{font-size:13px;background:#e3eee4;justify-content:space-between}
+#book-route button{color:#9a3e1e;min-height:38px;white-space:nowrap}
+#book-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;scrollbar-width:thin;outline:none}
+#book-list>button,#book-list>div{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:13px 19px;min-height:68px}
+#book-list>button:hover,#book-list>button[aria-pressed=true]{background:#f6efde}
+#book-list span{display:block;padding:5px;border:1px solid #d8d5c8;color:#6c756e;border-radius:5px;white-space:nowrap;font-size:12px;letter-spacing:.06em}
+#book-list .collected span{transform:rotate(-5deg);border:3px double #bd634a;color:#a63f24;font-weight:700;padding:3px;background:#fff3e7}
+#book-list small{display:block;font-size:12px;color:#627268;letter-spacing:0;margin-top:4px}
+#book-list button div:last-child,#book-list>div>span{margin-left:auto;text-align:right;font-size:13px;white-space:nowrap}
+#book-list button div:last-child small{color:#a34627}
+#book-list p{padding:32px 12px;text-align:center}
+#book-note{font-size:12px;padding:11px 18px;color:#57665d;border-top:1px solid #e4decb;background:#f6f1e4}
+@media(max-width:480px){
+ #passport header{padding:18px 16px}
+ #book-pages{height:calc(88dvh - 100px);max-height:560px}
+ #book-pages nav,#book-filters,#book-route,#book-list>button,#book-list>div{padding-inline:12px;gap:7px}
+ #book-filters select{width:105px}
+ #book-welcome ol,#book-welcome footer{padding-inline:16px}
+ #book-welcome button{font-size:14px;padding-inline:10px}
+ #book-list button{font-size:14px}
+ #book-search{font-size:16px!important}
+ #book-search::placeholder{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #passport{width:min(94vw,740px)}
+ #passport[open]{display:grid;grid-template-columns:30% 70%}
+ #passport header{padding:20px 12px}
+ #book-title{font-size:21px}
+ #book-summary{max-width:none}
+ #passport svg{width:100%}
+ #passport #book-close{position:fixed;top:5dvh;right:max(4vw,50vw - 360px);z-index:1;color:#16493e;background:#efe9da}
+ #book-pages{height:92dvh;min-height:230px}
+ #book-pages nav{padding-right:52px}
+ #book-welcome{height:92dvh;overflow:auto}
+ #book-welcome li{padding-block:10px}
+ #book-welcome span{font-size:13px}
+ #book-welcome li:before{top:10px}
+ #hud #business{gap:3px;top:calc(var(--top) + 46px)}
+ #hud #business #book-open{padding:4px 9px}
+}
+
+@media(orientation:landscape) and (max-height:370px){
+ #hud #business #book-open{position:absolute;right:calc(100% + 6px);top:0;width:94px}
+ #hud #friends{right:calc(var(--right) + 104px)}
+}
+
+/* Shared school selector in the wardrobe and the exploration handbook. */
+#campus-open,#passport #book-campus{display:flex;align-items:center;gap:8px;width:100%;min-height:39px;padding:7px 11px;font-size:13px;color:#17483d;background:#e6efe6;white-space:nowrap}
+#campus-open{border-radius:10px;margin:4px 0}
+#campus-open b,#book-campus b{margin-left:auto;text-overflow:ellipsis;overflow:hidden}
+#campus-open span:last-child,#book-campus span:last-child{font-size:20px;line-height:1}
+#campus-sheet{width:min(94vw,486px);max-width:none;max-height:92dvh;overscroll-behavior:contain;touch-action:pan-y;border:none;border-radius:20px;background:#fffaf0;padding:0;color:#153f35;box-shadow:0 16px 80px #09272355}
+#campus-sheet::backdrop{background:#08282391}
+#campus-sheet header{padding:21px 22px 19px;background:#15493f;color:#fff8e6}
+#campus-sheet small{color:#f3d69f;letter-spacing:.16em;font-weight:600}
+#campus-sheet h2{font:700 28px/1.25 'Songti SC',serif;margin:7px 0}
+#campus-sheet p{font-size:13px;line-height:1.55;margin:0}
+#campus-sheet button{touch-action:manipulation}
+#campus-close{float:right;width:36px;height:36px;border-radius:50%;background:#0c322a80;font-size:23px}
+#campus-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:18px}
+#campus-list button{background:#fffef9;border:1px solid #ded9c9;border-radius:11px;text-align:left;min-height:52px;font-size:14px;padding:9px;display:flex;align-items:center;gap:7px;line-height:1.45}
+#campus-list button:before{content:'';width:13px;height:13px;border-radius:50%;border:1px solid #c2bcab;flex:none}
+#campus-list [aria-pressed=true]{border-color:#24604f;background:#e4f0e7;font-weight:700}
+#campus-list [aria-pressed=true]:before{background:#175445;box-shadow:inset 0 0 0 3px #e4f0e7;border-color:#175445}
+#campus-sheet footer{margin:0 18px;border-top:1px solid #e8e0cf;padding:9px 0 18px}
+#campus-sheet label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:650;min-height:36px}
+#campus-visible{width:18px;height:18px;margin:0;accent-color:#175445}
+#campus-hint{color:#5d695d}
+#campus-sheet footer div{display:flex;gap:10px;margin-top:15px}
+#campus-sheet footer button{min-height:45px;padding:6px 18px;border-radius:12px;background:#eeeadd;font-weight:650}
+#campus-sheet footer #campus-save{flex:1;color:#fff;background:#17604c}
+@media(max-width:398px){
+ #campus-list{padding:12px;gap:6px}
+ #campus-list button{padding:7px;font-size:13px;gap:5px}
+ #campus-open,#passport #book-campus{font-size:12px;gap:5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #campus-sheet{width:min(94vw,760px)}
+ #campus-sheet[open]{display:grid;grid-template-columns:1fr 1.6fr}
+ #campus-sheet header{padding:14px}
+ #campus-sheet h2{font-size:22px}
+ #campus-list{grid-row:1/3;grid-column:2;padding:12px;gap:5px}
+ #campus-list button{min-height:40px;padding:5px 8px;font-size:13px}
+ #campus-sheet footer{margin:0 12px;padding:4px 0 10px}
+ #campus-sheet footer div{margin-top:7px}
+ #campus-sheet footer button{font-size:13px;padding:4px 6px}
+}

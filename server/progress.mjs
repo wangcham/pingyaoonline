@@ -28,6 +28,7 @@ export function walkable(from,to,blocked){
 }
 export function snapshot(p,clock,wall=Date.now()){
   const state={look:[p.outfit,p.face,p.bottom,p.kind,p.gender],pose:(p.boarded??p.pose).slice()};
+  if(p.campus)state.campus=p.campus;
   if(p.home)state.home=p.home.id;
   const t=p.trip;
   if(t&&['driving','roaming'].includes(t.status)){

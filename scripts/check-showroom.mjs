@@ -22,9 +22,13 @@ async function register(name,nickname,width,height){
   assert.equal(response.status(),200,await response.text());
   return page;
 }
-async function enter(page){
+async function enter(page,returning=false){
   await page.goto(app.url+'/walk.html');
   await page.click('#start:enabled',{timeout:90000});await page.waitForSelector('#map-open:enabled',{timeout:90000});
+  if(!returning){
+    await page.click('#book-skip',{timeout:90000});
+    await page.waitForFunction(()=>document.getElementById('book-count').textContent==='1 / 60');
+  }
 }
 async function visit(page){
   await page.click('#visit');await page.waitForSelector('#dealer[open]');
@@ -136,6 +140,8 @@ async function testCatalogue(id,balance){
   await enter(a);await enter(b);
   await visit(b);await b.click('#dealer-close');await b.click('#dismount');await b.waitForSelector('#ride');
   await visit(a);
+  await a.waitForFunction(()=>document.getElementById('book-count').textContent==='2 / 60');
+  balance+=10000; // First visits to the spawn school and the vehicle pickup school.
   const colors={};
   for(const [i,v] of vehicles.entries()){
     const paint=i%7+1;
@@ -164,7 +170,7 @@ async function testCatalogue(id,balance){
   await b.click('#social-open');
   await board();await snapshot(b,'mountain');
   await b.click('#dismount');await b.waitForSelector('#hud:not(.passenger)');
-  await enter(a);await a.waitForSelector('#meter');
+  await enter(a,true);await a.waitForSelector('#meter');
   await visit(a);
   assert.ok((await a.innerText('#vehicle-summary')).includes('山地自行车'));
   assert.equal(await a.getAttribute('#paint-list [aria-pressed=true]','aria-label'),paints[colors.mountain][0]);

@@ -9,6 +9,7 @@ import {streetRange,flightRange} from './tile-grid.js';
 import {streamCity} from './mobile-tiles.js';
 import {trackStreetActors} from './fixed-lighting.js';
 import {createMeadowUnderlay} from './tile-finishes.js';
+import {campusIdentity} from './campus-identity.js';
 import {avatars,genders,original,shirts,bottoms,faces,spawnPoint,validProfile} from './profiles.js';
 import {createDaySky} from './sky.js';
 import {streetAuth} from './street-auth.js';
@@ -144,6 +145,7 @@ const fromLink=location.hash.slice(1);
 if(/^[a-zA-Z0-9_-]{4,32}$/.test(fromLink))invite.value=fromLink;
 const normalNote=el('note').textContent;
 const storageKey='pingyao.walk.look.v1';
+const campus=campusIdentity(el,value=>session.changeCampus(value));
 const currentLook=()=>[outfit,face,bottom,kind,gender];
 function offerSavedLook(saved){
   if(!Array.isArray(saved)||saved.length!==5||!validProfile(...saved))return;
@@ -344,6 +346,10 @@ window.onkeydown=e=>{
   if(!entered||!connected||document.querySelector('dialog[open]'))return;
   player.life.activity();
   if(!editing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(e.code==='KeyB'&&!el('hud').matches('.racing,.race-guide')){
+      if(!e.repeat&&!el('book-open').hidden)el('book-open').click();
+      return;
+    }
     if(e.code==='KeyM'){if(!e.repeat)streetAudio.toggle();return;}
     if(e.code==='KeyI'&&!el('hud').matches('.racing,.race-guide')){
       if(!e.repeat)el('social-open').click();
@@ -399,7 +405,9 @@ function finishLook(accept){
   if(!editing)return;
   if(accept){
     saveLook();session?.changeLook(currentLook());
+    if(campus.changed())session?.changeCampus(campus.value);
   }else{
+    campus.cancel();
     [outfit,face,bottom,kind,gender]=editing.look;
     chosenAsset=editing.model;
     player.setAvatar(kind?'naiwa':'traveller');
@@ -462,6 +470,8 @@ async function request(data){
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'访问失败');
   const switching=result.active&&(!account?.active||account.user!==result.user);
+  // A guest's first join issues a cookie after the wardrobe selection.
+  if(!account||data?.action==='logout'||(switching&&result.production))campus.sync(result.campus);
   account=result;
   el('account').hidden=!account.user;
   el('logged').hidden=!account.user;
@@ -565,16 +575,17 @@ async function enter(){
     travel?.stage('正在连接街区…',80);
     el('start').textContent='正在连接街区…';
     const profile=[account.production?'':code,...currentLook()];
+    if(campus.changed())profile.push(campus.value);
     const module=await import('./online.js');
     reset();camera.clearViewOffset();resize();spawn();
     entered=true;el('intro').hidden=true;el('hud').hidden=false;connection(false);
     el('online').textContent='正在连接…';
     el('tip').textContent=touch?'点小地图找任务 · 点「前往购车」到平遥中学东南门':
-      '点小地图找任务 · V 前往平遥中学东南门购车 · F 送货 · Esc 释放鼠标';
+      'B 探索手册 · V 前往平遥中学东南门购车 · F 送货 · Esc 释放鼠标';
     el('tip').hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>el('tip').hidden=true,6000);
     last=performance.now();
     session=module.connectStreet({scene,asset,naiwa,player,notify,el,profile,denied,camera,reset,ground,crowd,
-      controls,spawn,touch,connected:connection,mapFeatures:city.mapFeatures,
+      controls,spawn,touch,connected:connection,mapFeatures:city.mapFeatures,campus,
       onWorld:climate.receive,onCorrection:restorePose,savePhoto,
       onSlot:(spawnSlot,resume)=>{
         if(!editing)saveLook();
