@@ -1,3 +1,4 @@
+import {carBlocksWalk} from '../dist/vehicle-body.js';
 import {createFlow,vehicleOverlap} from './traffic-flow.mjs';
 import {vehicleById} from '../dist/fleet.js';
 import {strike,tripState} from './taxi.mjs';
@@ -14,15 +15,17 @@ const near=(a,b,r)=>(a.x-b.x)**2+(a.z-b.z)**2<r*r;
 const impactSide=(lateral,width)=>Math.abs(lateral)<width*.2?0:Math.sign(lateral);
 function contact(t,x,z,angle,spec,q){
   const dx=-Math.sin(angle),dz=-Math.cos(angle),u=q.x-x,v=q.z-z;
+  if(!vehicleOverlap(spec,{x,z,dx,dz},q))return;
   const along=dx*u+dz*v;
-  if(along*t.speed<=0||!vehicleOverlap(spec,{x,z,dx,dz},q))return;
+  // A turning tail can sweep into a neighbour even as the centres move
+  // apart. Only allow separation when the previous bodies already overlap.
+  const old={x:t.x,z:t.z,dx:-Math.sin(t.angle),dz:-Math.cos(t.angle)};
+  if(vehicleOverlap(spec,old,q)&&Math.hypot(q.x-t.x,q.z-t.z)<=Math.hypot(u,v))return;
   const dot=dx*q.dx+dz*q.dz,cross=dx*q.dz-dz*q.dx;
   const side=dx*v-dz*u+cross*(q.front-q.rear)*.5;
   const width=Math.abs(dot)*q.width+Math.abs(cross)*(q.front+q.rear)*.5;
-  if(Math.hypot(q.x-t.x,q.z-t.z)<Math.hypot(u,v))return;
   const speed=Math.max(0,(t.speed-dot*q.speed)*Math.sign(t.speed));
-  if(!speed)return;
-  return {speed,side:impactSide(side,spec.width),end:t.speed<0?1:-1,normal:1-.5*Math.abs(side)/(spec.width+width),
+  return {speed,side:impactSide(side,spec.width),end:along<0?1:-1,normal:1-.5*Math.abs(side)/(spec.width+width),
     object:q.motor?'vehicle':'bike'};
 }
 export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>false,knockDown=()=>{}}){
@@ -95,6 +98,38 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       p.reply({roadTraffic:{at:now,rows,states,events,lights:flow.profile.lights}});
     }
   }
+  // Reserve the footprint during the wallet write, before charging for a car.
+  function canPlace(p,trip){
+    const body=vehicleById.get(trip?.vehicle);
+    if(!body?.width)return true;
+    const {x,z,angle}=trip,dx=-Math.sin(angle),dz=-Math.cos(angle);
+    const car=body.category==='汽车',pose={x,z,dx,dz};
+    if(car&&blocked.car?.(x,z,dx,dz,body))return false;
+    for(const q of members.values()){
+      if(q===p||q.trip?.status==='racing')continue;
+      const other=q.reservedTrip??q.trip;
+      if(!other||!near(other,pose,7))continue;
+      const spec=vehicleById.get(other.vehicle);
+      if(spec?.width&&(car||spec.category==='汽车')&&vehicleOverlap(body,pose,{
+        ...spec,x:other.x,z:other.z,dx:-Math.sin(other.angle),dz:-Math.cos(other.angle)
+      }))return false;
+    }
+    return !flow.near(x,z).some(q=>(car||q.motor)&&vehicleOverlap(body,pose,q));
+  }
+  function blocksWalk(p,to){
+    if(p.round||racing(p))return false;
+    const [x,,z]=p.pose,origin={x,z};
+    // Two centimetres of slack for rounded client poses near a parked car.
+    const padding=.26;
+    for(const q of members.values()){
+      if(!q.trip||q===p||q.round||q.trip.status==='racing')continue;
+      const spec=vehicleById.get(q.trip.vehicle);
+      if(spec?.category!=='汽车'||!near(q.trip,origin,17))continue;
+      const {x:u,z:v,angle}=q.trip;
+      if(carBlocksWalk(p.pose,to,u,westGroundHeight(u,v),v,angle,spec,padding))return true;
+    }
+    return flow.near(x,z).some(v=>v.motor&&carBlocksWalk(p.pose,to,v.x,westGroundHeight(v.x,v.z),v.z,v.yaw,v,padding));
+  }
   function probe(p,now){
     if(p.round||p.trip.fly)return;
     const others=[];
@@ -103,7 +138,7 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       if(!q.trip){
         const [x,y,z]=q.pose;
         if(now-q.fallAt<4000||!near(p.trip,{x,z},10)||Math.abs(y-westGroundHeight(x,z))>1.5)continue;
-      }else if(!['driving','roaming'].includes(q.trip.status)||!near(p.trip,q.trip,10))continue;
+      }else if(q.trip.status==='racing'||!near(p.trip,q.trip,10))continue;
       others.push({...actor(q),owner:q});
     }
     const nearby=flow.near(p.trip.x,p.trip.z);
@@ -115,12 +150,17 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
         const hit=contact(t,x,z,angle,spec,q);
         if(!hit)continue;
         if(q.owner&&q.pedestrian){
-          // Walkers do not pin a car in place or count as a second vehicle.
+          // At walking speed stop gently. Faster impacts retain the fall
+          // animation and cooldown, so the driver can clear the fallen player.
+          if(spec.category==='汽车'&&hit.speed*hit.normal<=3)return {...hit,speed:0};
           if(hit.speed*hit.normal>3&&walkable([x,westGroundHeight(x,z),z],q.owner.pose,blocked)){
             knockDown(q.owner,now);
           }
           continue;
         }
+        // A separating driver or a completed delivery should not have
+        // its speed or trip state overwritten by another car's manoeuvre.
+        if(!hit.speed||q.owner&&!['driving','roaming'].includes(q.owner.trip.status))return hit;
         if(q.owner){
           const other=q.owner.trip;
           // The opposing driver's right can be our right in a head-on crash.
@@ -135,5 +175,5 @@ export function roadRoom({roads,members,world,blocked,pedestrians,racing=()=>fal
       }
     };
   }
-  return {tick,probe,near:flow.near,incident:flow.incident};
+  return {tick,probe,canPlace,blocksWalk,near:flow.near,incident:flow.incident};
 }

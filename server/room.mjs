@@ -55,7 +55,9 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
     const residents=[...seen.values()];
     return {cells:cells.size,plansSent,residents,shared:residents.filter(r=>r.players>1).length};
   }
-  const seatInfo=p=>p.driver?[p.driver.id,p.seat]:p.trip&&p.trip.status!=='racing'&&p.paint?[null,null,p.paint]:[];
+  const seatInfo=p=>p.driver?[p.driver.id,p.seat]:p.trip?.status==='racing'
+    ?[null,null,0,true]:p.trip&&p.paint?[null,null,p.paint]:[];
+  const occupied={error:'车辆周围空间不足，请移到空地或等前车离开后再试'};
   // Only opted-in school IDs leave the owner's session. Keep the positional
   // player array unchanged for existing clients and multi-seat vehicles.
   const badge=p=>p.campus?.visible?p.campus.id:null;
@@ -340,15 +342,17 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
             if(!p.trip)pose[3]=Math.atan2(-Math.sin(pose[3]),-Math.cos(pose[3]));
             next=local?cruise({vehicle:key},pose,clock(),blocked):atShop(key);
             if(!next){reply({error:'停机位被占用'});return;}
-            p.changing=true;
+            if(!roadTraffic.canPlace(p,next))return reply(occupied);
+            p.changing=true;p.reservedTrip=next;
             try{result=await store.vehicle(p.account,key,choice?choice[2]:'purchaseVehicle' in data,choice?.[1]);}
-            finally{p.changing=false;}
+            finally{p.changing=false;p.reservedTrip=null;}
             if(result.error){reply(result);return;}
             p.vehicle=result.wallet.active;
             p.paint=result.wallet.paints[p.vehicle]??0;
             result.shop=!local;
           }
           if(!next){reply({error:'周围空间不足，请移到空地或前往平遥中学东南门'});return;}
+          if((data.visit||data.ride)&&!roadTraffic.canPlace(p,next))return reply(occupied);
           p.trip=next;
           const trip=tripState(p.trip);
           p.pose=trip.pose;p.last=now;changed.add(p);updatePlan(ws,p);
@@ -364,6 +368,7 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
             if(p.trip?.status==='driving'){reply({error:'请先完成当前订单'});return;}
             const trip=dispatch(p,data.order,clock(),blocked);
             if(!trip){reply({error:'配送单不存在'});return;}
+            if(!roadTraffic.canPlace(p,trip)){p.offer=trip.order;return reply(occupied);}
             p.trip=trip;
             p.pose=tripState(p.trip).pose;
           }else{
@@ -400,6 +405,9 @@ export function createRoom(server,allowed,invite,{site,clientIP,auth,store,envir
       p.last=now;
       const home=!p.round&&Math.hypot(x-hx,z-hz)<.01&&Math.abs(y-westGroundHeight(hx,hz))<.6;
       if(distance>p.travel&&!home)return deny('步行速度越界');
+      if(!home&&distance>.0001&&roadTraffic.blocksWalk(p,data)){
+        reply({correction:p.pose});return;
+      }
       if(!home&&!walkable(p.pose,data,blocked)){
         if(!p.corrected||now-p.corrected>10000){
           p.corrected=now;rejected++;await store.audit(p.account,'已校正步行位置');

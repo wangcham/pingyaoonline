@@ -1,3 +1,4 @@
+import {trafficBody} from '../dist/vehicle-body.js';
 import {riderRoads} from '../dist/traffic-lanes.js';
 import {makeGrid,projectOnSegment} from '../dist/geography.js';
 import {stationApproach} from '../dist/station-crowd.js';
@@ -278,11 +279,11 @@ export function createFlow(roads,blocked,random=Math.random){
       if(index.at(x,z).some(q=>sq(q,p)<(q.entry===entry?14:q.motor||motor?5:2.4)**2)||blocked(x,z))continue;
       const type=sparse?0:vehicleType(motor,random(),width);
       const bus=motor&&type===4,trike=!motor&&type===3;
-      const front=bus?3.32:motor?2.22:.93,rear=trike?1.86:front;
+      const body=motor?trafficBody(type):{front:.93,rear:trike?1.86:.93,width:trike?.58:.4};
       const school=profile.school>.35&&(pedestrianDistrict(x,z)==='school'||Math.hypot(x+1858,z-156)<125);
       const activity=bus?'公交':motor&&type===3?'出租':trike?'配送':school&&type!==5&&random()<.6?'接送':'';
       const max=(bus?7:motor?8:line.town?2.6:type===4?3.4:4.5)+random()*1.2;
-      const v={id:++serial,x,z,dx:line.dx,dz:line.dz,yaw:line.yaw,motor,type,front,rear,width:bus?1.07:motor?.94:trike?.58:.4,
+      const v={id:++serial,x,z,dx:line.dx,dz:line.dz,yaw:line.yaw,motor,type,...body,
         s,hops:0,max,speed:initial?0:max*.7,travel:0,offset:0,target:0,wait:0,activity,
         stopAt:activity?5+random()*20:undefined};
       if(occupied(v,v,index.at(x,z)))continue;

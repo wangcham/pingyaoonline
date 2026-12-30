@@ -1,7 +1,31 @@
 import {gunzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
-import {tileAt,tileKey} from '../dist/tile-grid.js';
+import {bodyEntry} from '../dist/vehicle-body.js';
+import {tileAt,tileKey,tileSize,home} from '../dist/tile-grid.js';
 import {pointInRing} from '../dist/geography.js';
+
+// Clip existing wall edges (including courtyards) in the vehicle frame.
+// This catches a thin wall through the side even when every corner is clear.
+export function wallContact(wall,x,z,dx,dz,body){
+  const {ring,holes}=wall;
+  for(const outline of [ring,...holes]){
+    let prev=outline.at(-1);
+    for(const next of outline){
+      const u=dx*(prev[1]-z)-dz*(prev[0]-x),v=dx*(prev[0]-x)+dz*(prev[1]-z);
+      const du=dx*(next[1]-prev[1])-dz*(next[0]-prev[0]);
+      const dv=dx*(next[0]-prev[0])+dz*(next[1]-prev[1]);
+      prev=next;
+      if(!du&&!dv)continue;
+      const entry=bodyEntry(u,v,u+du,v+dv,body);
+      if(entry===null)continue;
+      const exit=1-bodyEntry(u+du,v+dv,u,v,body);
+      const mid=(entry+exit)/2,offset=u+du*mid;
+      return {side:Math.abs(offset)<body.width*.2?0:Math.sign(offset),
+        end:v+dv*mid<0?1:-1,normal:Math.abs(du)/Math.hypot(du,dv)};
+    }
+  }
+  if(pointInRing(x,z,ring)&&!holes.some(h=>pointInRing(x,z,h)))return {normal:1};
+}
 
 // Reuse the street tiles' building footprints. Keep only collision data in memory.
 export function buildingCheck(){
@@ -33,6 +57,18 @@ export function buildingCheck(){
     return tile(x,z).walls.some(({ring,h,holes,left,right,top,bottom})=>
       height<=h&&x>=left&&x<=right&&z>=top&&z<=bottom&&pointInRing(x,z,ring)&&!holes.some(h=>pointInRing(x,z,h)));
   }
+  blocked.car=(x,z,dx,dz,body)=>{
+    const w=Math.abs(dx)*body.front+Math.abs(dz)*body.width;
+    const d=Math.abs(dz)*body.front+Math.abs(dx)*body.width;
+    const [left,top]=tileAt(x-w,z-d),[right,bottom]=tileAt(x+w,z+d);
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+      for(const wall of tile(home[0]+i*tileSize,home[1]+j*tileSize).walls){
+        if(wall.left>x+w||wall.right<x-w||wall.top>z+d||wall.bottom<z-d)continue;
+        const hit=wallContact(wall,x,z,dx,dz,body);
+        if(hit)return hit;
+      }
+    }
+  };
   blocked.signals=(x,z)=>tile(x,z).signals;
   return blocked;
 }

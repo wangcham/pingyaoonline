@@ -28,7 +28,7 @@ test('the cargo trike rests on one front tyre and two rolling hubs under the bed
 
 test('peer wheels follow signed travel and turn without affecting a second identical vehicle',()=>{
   try{
-    for(const {id} of vehicles){
+    for(const {id,category} of vehicles){
       if(id==='helicopter')continue;
       if(isBike(id))globalThis.document=plateDocument;
       else delete globalThis.document;
@@ -46,7 +46,7 @@ test('peer wheels follow signed travel and turn without affecting a second ident
       const origin=new Vector3();
       first.root.position.z=-1;
       first.roll(origin,0);
-      const radius=isBike(id)?id==='bicycle'?.332:.222:moving[0].parent.position.y;
+      const radius=isBike(id)?category==='自行车'?.332:.222:moving[0].parent.position.y;
       assert.ok(moving.every(w=>Math.abs(w.rotation.x+1/radius)<1e-6),id);
       first.root.position.z=1;
       first.roll(origin,0);
@@ -64,6 +64,9 @@ test('all showroom cars have distinct bodies, the selected paint and four workin
   for(const car of vehicles.filter(v=>v.category==='汽车')){
     const paint=paints[4][1],color=new Color(paint);
     const model=roadModel(car.id,paint);
+    assert.equal(model.halfWidth,car.width,car.id);
+    assert.equal(model.halfLength,car.front,car.id);
+    assert.equal(model.halfLength,car.rear,car.id);
     dimensions.add([model.halfWidth,model.halfLength].join(','));
     let painted=false;
     const wheels=[],seen=new Set();

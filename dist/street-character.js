@@ -769,7 +769,8 @@ export function createStreetPlayer(scene,ground,assets,blocked,pavement=ground) 
     let delta=y-start.y;
     if(stepY!==undefined)delta=stepY-currentFloor;
     else if(onStair)delta=pavement(x,z,currentFloor)-currentFloor;
-    if(Math.abs(delta)>=.36||bodyBlocked(x,z,currentFloor))return 0;
+    if(Math.abs(delta)>=.36||bodyBlocked(x,z,currentFloor)||
+      pavement.blocksWalk?.(start,x,y,z))return 0;
     const travelled=Math.hypot(x-start.x,z-start.z);
     start.set(x,y,z);
     onStair=stepY!==undefined;

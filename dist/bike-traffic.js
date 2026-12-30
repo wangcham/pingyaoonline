@@ -1,3 +1,4 @@
+import {trafficBody,carBlocksWalk} from './vehicle-body.js';
 import * as T from 'three';
 import {projectOnSegment} from './geography.js';
 import {riderRoads} from './traffic-lanes.js';
@@ -305,10 +306,11 @@ export function createOnlineTraffic({scene,roads,ground,blocked}){
   const frames=trafficFrames(),group=new T.Group(),pose=new T.Object3D();
   group.name='联机街头车流';scene.add(group);
   const batches=riderBatches(group,true);
+  const bodies=[];
   let previous=-Infinity,fallback;
   function update({x,z},seconds,epoch){
     if(Math.abs(seconds-previous)<1/30)return;
-    previous=seconds;batches.begin();
+    previous=seconds;batches.begin();bodies.length=0;
     const shared=frames.sample(x,z,seconds);
     const vehicles=shared??(fallback??=streetTraffic(roads))(x,z,seconds,epoch);
     group.userData.vehicles=vehicles;
@@ -316,12 +318,17 @@ export function createOnlineTraffic({scene,roads,ground,blocked}){
       if(!shared&&v.distance<(v.motor?3.5:1.6)**2)continue;
       const y=ground(v.x,v.z);
       if(blocked(v.x,y+.8,v.z))continue;
+      if(shared&&v.motor)bodies.push({x:v.x,y,z:v.z,yaw:v.yaw,type:v.type});
       pose.position.set(v.x,y,v.z);pose.rotation.y=v.yaw;pose.updateMatrix();
       batches.draw({...v,pose});
     }
     batches.finish();
   }
-  update.receive=frames.receive;
+  update.blocksWalk=(from,to)=>bodies.some(v=>carBlocksWalk(from,to,v.x,v.y,v.z,v.yaw,trafficBody(v.type)));
+  update.receive=frame=>{
+    if(!frame)bodies.length=0;
+    frames.receive(frame);
+  };
   return update;
 }
 

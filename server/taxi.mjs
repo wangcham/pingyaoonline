@@ -106,12 +106,21 @@ export function advance(t,now,blocked=()=>false,weather,contact){
   }
   if(!t.speed)return false;
   const yaw=-t.steer*Math.sign(t.speed)*Math.min(1.18,Math.abs(t.speed)*.19)*moving*Math.sqrt(traction);
+  const car=spec.category==='汽车';
   const steps=Math.ceil(Math.abs(t.speed)*moving/.45);
   for(let i=0;i<steps;i++){
     const angle=t.angle+yaw/steps,dx=-Math.sin(angle),dz=-Math.cos(angle);
     const x=t.x+dx*t.speed*moving/steps,z=t.z+dz*t.speed*moving/steps;
     const front=t.speed>0?spec.front:-spec.rear;
     if(x<west||x>east||z<north||z>south){t.speed=0;return false;}
+    if(car&&blocked.car){
+      const wall=blocked.car(x,z,dx,dz,spec);
+      // A legacy save may already have a corner inside a wall. In that
+      // case retain bumper checks until it has manoeuvred clear.
+      if(wall&&!blocked.car(t.x,t.z,-Math.sin(t.angle),-Math.cos(t.angle),spec)){
+        strike(t,now,wall);return false;
+      }
+    }
     const probe=offset=>blocked(x+dx*front-dz*offset,z+dz*front+dx*offset);
     const side=probe(0)?0:probe(-spec.width)?-1:probe(spec.width)?1:null;
     if(side!==null){

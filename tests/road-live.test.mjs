@@ -52,6 +52,9 @@ test('two loopback peers, late join, non-drivable wreck, dismount and free garag
   assert.deepEqual(room.stats().players[0].pose,a.hello.resume.pose);
   a.send({taxi:false});
   assert.ok((await a.wait(d=>d.trip===null)).dismount);
+  // One valid walking packet has both ends clear but crosses the other car.
+  a.send([-1869,2.2,134,0]);
+  assert.deepEqual((await a.wait(d=>d.correction)).correction,a.hello.resume.pose);
   const after=b.history.length;
   a.send({mount:'sedan'});
   const recalled=await a.wait(d=>d.trip?.health===100);

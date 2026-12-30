@@ -1,3 +1,4 @@
+import {vehicleById} from './fleet.js';
 import {createSeatedAvatar} from './seated-avatar.js';
 import {costume} from './costume.js';
 
@@ -38,7 +39,8 @@ export function followCompanion({peers,controls,player,business,notify}){
     }
     const air=t?.vehicle==='helicopter';
     if(air&&!t.airborne){stop();return;}
-    const gap=air?12:t?5:peer.driving?3:offset?.28:1.85;
+    const leader=vehicleById.get(peer.driving),own=vehicleById.get(t?.vehicle);
+    const gap=air?12:t?Math.max(5,(own?.front??0)+(leader?.rear??0)+1.2):peer.driving?3:offset?.28:1.85;
     const distance=meters(p,q);
     // A nearby companion beside the car can sit inside its turning circle.
     // Wait for them to move away instead of driving a loop around them.

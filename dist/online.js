@@ -1,3 +1,5 @@
+import {vehicleById} from './fleet.js';
+import {carBlocksWalk} from './vehicle-body.js';
 import {createSeatedAvatar} from './seated-avatar.js';
 import {followCompanion,rideView} from './companions.js';
 import {socialUI} from './social.js';
@@ -99,11 +101,11 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     for(const peer of peers.values())release(peer);
     business.clear();connected(false);labels.clear();mapSheet.clear();book.clear();peers.clear();selected=slot=null;friend.hidden=next.hidden=true;
   }
-  function add([id,outfit,face,x,y,z,angle,bottom=0,kind=0,gender=0,driving=false,nickname='',driver,seat,paint=0]){
+  function add([id,outfit,face,x,y,z,angle,bottom=0,kind=0,gender=0,driving=false,nickname='',driver,seat,paint=0,racing=false]){
     if(id===slot){ownName=nickname;return;}
     const peer={id,nickname,outfit,face,bottom,kind,gender,target:new T.Vector3(x,y,z),angle,asset:kind?naiwa:asset};
     if(driving&&driving!=='helicopter')peer.target.y=ground(x,z);
-    Object.assign(peer,{driving,driver,seat,paint});peers.set(id,peer);
+    Object.assign(peer,{driving,driver,seat,paint,racing});peers.set(id,peer);
   }
   function receive(data){
     if(data.together||data.togetherEnd||'togetherAsk' in data){together.receive(data);return;}
@@ -199,7 +201,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       const [id,outfit,face,bottom,kind,gender]=data.look,peer=peers.get(id);
       if(!peer)return;
       release(peer);
-      add([id,outfit,face,...peer.target.toArray(),peer.angle,bottom,kind,gender,peer.driving,peer.nickname,peer.driver,peer.seat,peer.paint]);
+      add([id,outfit,face,...peer.target.toArray(),peer.angle,bottom,kind,gender,peer.driving,peer.nickname,peer.driver,peer.seat,peer.paint,peer.racing]);
       peers.get(id).life=peer.life;
       peers.get(id).road=peer.road;
       return;
@@ -215,7 +217,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
       return;
     }
     if(!data.moves)return;
-    for(const [id,x,y,z,angle,driving,driver,seat,paint=0] of data.moves){
+    for(const [id,x,y,z,angle,driving,driver,seat,paint=0,racing=false] of data.moves){
       const peer=peers.get(id);
       if(peer){
         if(peer.driving!==driving||peer.driver!==driver||peer.paint!==paint){
@@ -223,7 +225,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
           if(!driving)peer.road=null;
           peer.driving=driving;peer.paint=paint;
         }
-        peer.driver=driver;peer.seat=seat;
+        peer.driver=driver;peer.seat=seat;peer.racing=racing;
         peer.target.set(x,driving&&driving!=='helicopter'?ground(x,z):y,z);peer.angle=angle;}
     }
   }
@@ -278,6 +280,16 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
   function pause(){
     paused=true;clearTimeout(retry);clear();
     const socket=ws;ws=null;socket?.close();
+  }
+  function blocksWalk(from,to){
+    if(social.rival(slot))return false;
+    for(const peer of peers.values()){
+      const body=vehicleById.get(peer.driving),root=peer.rig?.root;
+      if(body?.category!=='汽车'||!root?.visible||peer.racing)continue;
+      const {x,y,z}=root.position;
+      if(carBlocksWalk(from,to,x,y,z,root.rotation.y,body))return true;
+    }
+    return crowd.blocksWalk(from,to);
   }
   let helicopterNearby=false;
   function step(dt,now){
@@ -358,7 +370,7 @@ export function connectStreet({scene,asset,naiwa,player,notify,el,onSlot,onWorld
     if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({look}));
   }
   open();
-  return {step,changeLook,changeCampus:value=>send({campus:value}),sounds:{peers,business,time,sceneSpeaker},input(dt){
+  return {step,blocksWalk,changeLook,changeCampus:value=>send({campus:value}),sounds:{peers,business,time,sceneSpeaker},input(dt){
     together.resetPose();
     follow.steer(dt,!!document.querySelector('dialog[open]'));return input;
   },get driving(){return business.driving||!!rides.seat;},get passengerFlight(){return rides.seat?.vehicle==='helicopter';},

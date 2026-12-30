@@ -124,6 +124,7 @@ const pavement=(...args)=>city.pavement(...args);
 for(const key of ['blocked','occluded','stepHeight','support'])pavement[key]=(...args)=>city.pavement[key]?.(...args);
 pavement.supportEdges=(...args)=>(city.pavement.supportEdges??city.pavement.carEdges)?.(...args);
 pavement.supportBlocked=(...args)=>(city.pavement.supportBlocked??city.blocked)(...args);
+pavement.blocksWalk=(start,x,y,z)=>session?.blocksWalk([start.x,start.y,start.z],[x,y,z]);
 const player=createStreetPlayer(scene,ground,{traveller:asset,naiwa},blocked,pavement);
 player.setAvatar('naiwa');
 player.life=lifeController(player,pavement,blocked,notify);

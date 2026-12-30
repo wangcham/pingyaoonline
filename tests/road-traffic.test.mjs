@@ -572,5 +572,9 @@ test('NPC batches, remote damage and wipers are isolated from shared models',()=
     assert.equal(scene.getObjectByName('车流灯光').count,24);
     assert.equal(scene.getObjectByName('街头骑行 · 自行车轮').count,2);
     assert.equal(scene.getObjectByName('街头车流 · 公交').count,1);
+    assert.ok(update.blocksWalk([-2,0,13],[2,0,13]));
+    assert.ok(!update.blocksWalk([-2,0,14],[2,0,14]));
+    update.receive(null);
+    assert.ok(!update.blocksWalk([-2,0,13],[2,0,13]));
   }finally{globalThis.document=old;}
 });
